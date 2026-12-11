@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, List, Row, Space, Tag, Typography } from 'antd'
 import { validateWithSchema } from '../utils/jsonSchema'
 import { JsonCodeEditor } from './JsonCodeEditor'
@@ -7,6 +7,7 @@ const { Text } = Typography
 
 export interface JsonSchemaPanelProps {
   currentInput: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const DEFAULT_SCHEMA = JSON.stringify(
@@ -22,7 +23,7 @@ const DEFAULT_SCHEMA = JSON.stringify(
   2,
 )
 
-export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput }) => {
+export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, onRegisterExport }) => {
   const [payloadJson, setPayloadJson] = useState<string>(currentInput)
   const [schemaJson, setSchemaJson] = useState<string>(DEFAULT_SCHEMA)
 
@@ -30,6 +31,13 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput }
     () => validateWithSchema(payloadJson, schemaJson),
     [payloadJson, schemaJson],
   )
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: payloadJson,
+      filename: 'payload.json',
+    }))
+  }, [onRegisterExport, payloadJson])
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
