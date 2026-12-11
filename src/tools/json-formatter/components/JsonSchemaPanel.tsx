@@ -7,6 +7,7 @@ const { Text } = Typography
 
 export interface JsonSchemaPanelProps {
   currentInput: string
+  clearSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
@@ -23,9 +24,15 @@ const DEFAULT_SCHEMA = JSON.stringify(
   2,
 )
 
-export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, onRegisterExport }) => {
+export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [payloadJson, setPayloadJson] = useState<string>(currentInput)
   const [schemaJson, setSchemaJson] = useState<string>(DEFAULT_SCHEMA)
+
+  if (clearSeq !== prevClearSeq) {
+    setPrevClearSeq(clearSeq)
+    if (clearSeq > 0) setPayloadJson('')
+  }
 
   const result = useMemo(
     () => validateWithSchema(payloadJson, schemaJson),
