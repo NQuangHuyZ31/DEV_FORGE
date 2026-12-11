@@ -39,11 +39,11 @@ http.interceptors.request.use((config) => {
 
 export const authApi = {
   getGoogleLoginUrl(): string {
-    return `${API_BASE_URL}/auth/google/redirect`
+    return `${API_BASE_URL}/auth/google-auth/redirect`
   },
 
   async getConfig(): Promise<AuthConfig> {
-    const res = await http.get<ApiEnvelope<AuthConfig>>('/auth/config')
+    const res = await http.get<ApiEnvelope<AuthConfig>>('/auth/auth/config')
     return res.data.data
   },
 
@@ -53,12 +53,12 @@ export const authApi = {
     password: string
     password_confirmation: string
   }): Promise<AuthTokenPayload> {
-    const res = await http.post<ApiEnvelope<AuthTokenPayload>>('/auth/register', payload)
+    const res = await http.post<ApiEnvelope<AuthTokenPayload>>('/auth/auth/register', payload)
     return res.data.data
   },
 
   async login(payload: { email: string; password: string }): Promise<LoginResponse> {
-    const res = await http.post<ApiEnvelope<LoginResponse>>('/auth/login', payload)
+    const res = await http.post<ApiEnvelope<LoginResponse>>('/auth/auth/login', payload)
     return res.data.data
   },
 
@@ -66,30 +66,30 @@ export const authApi = {
     challenge_token: string
     code: string
   }): Promise<AuthTokenPayload> {
-    const res = await http.post<ApiEnvelope<AuthTokenPayload>>('/auth/2fa/challenge', payload)
+    const res = await http.post<ApiEnvelope<AuthTokenPayload>>('/auth/two-factor/verify-challenge', payload)
     return res.data.data
   },
 
   async me(): Promise<AuthUser> {
-    const res = await http.get<ApiEnvelope<AuthUser>>('/auth/me')
+    const res = await http.get<ApiEnvelope<AuthUser>>('/auth/auth/me')
     return res.data.data
   },
 
   async logout(): Promise<void> {
-    await http.post('/auth/logout')
+    await http.post('/auth/auth/logout')
   },
 
   async setupTwoFactor(): Promise<TwoFactorSetupData> {
-    const res = await http.post<ApiEnvelope<TwoFactorSetupData>>('/auth/2fa/setup')
+    const res = await http.post<ApiEnvelope<TwoFactorSetupData>>('/auth/two-factor/setup')
     return res.data.data
   },
 
   async confirmTwoFactor(code: string): Promise<{ recovery_codes: string[] }> {
-    const res = await http.post<ApiEnvelope<{ recovery_codes: string[] }>>('/auth/2fa/confirm', { code })
+    const res = await http.post<ApiEnvelope<{ recovery_codes: string[] }>>('/auth/two-factor/confirm', { code })
     return res.data.data
   },
 
   async disableTwoFactor(code: string): Promise<void> {
-    await http.post('/auth/2fa/disable', { code })
+    await http.post('/auth/two-factor/disable', { code })
   },
 }

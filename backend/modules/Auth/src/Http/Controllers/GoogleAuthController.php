@@ -7,6 +7,7 @@ namespace Modules\Auth\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Modules\Auth\Services\AuthService;
+use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Throwable;
 
@@ -19,6 +20,7 @@ class GoogleAuthController extends BaseController
         private readonly AuthService $authService,
     ) {}
 
+    #[RoutePolicy(methods: ['GET'])]
     public function redirect(): RedirectResponse
     {
         /** @var \Laravel\Socialite\Two\AbstractProvider $driver */
@@ -27,6 +29,7 @@ class GoogleAuthController extends BaseController
         return $driver->stateless()->redirect();
     }
 
+    #[RoutePolicy(methods: ['GET'])]
     public function callback(): RedirectResponse
     {
         $frontendUrl = rtrim((string) config('auth_module.frontend_url', 'http://localhost:5173'), '/');
