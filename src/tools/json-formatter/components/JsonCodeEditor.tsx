@@ -14,6 +14,15 @@ export interface JsonCodeEditorProps {
   placeholder?: string
 }
 
+const isDarkHex = (hexColor: string): boolean => {
+  const hex = hexColor.replace('#', '')
+  if (hex.length !== 6) return false
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  return (r * 299 + g * 587 + b * 114) / 1000 < 128
+}
+
 export const JsonCodeEditor: React.FC<JsonCodeEditorProps> = ({
   value,
   onChange,
@@ -23,37 +32,44 @@ export const JsonCodeEditor: React.FC<JsonCodeEditorProps> = ({
   placeholder,
 }) => {
   const { token } = theme.useToken()
+  const isDark = isDarkHex(token.colorBgContainer)
 
   const extensions = useMemo(() => {
-    const editorTheme = EditorView.theme({
-      '&': {
-        backgroundColor: token.colorBgContainer,
-        color: token.colorText,
-        fontSize: '13px',
-        fontFamily: token.fontFamilyCode,
+    const editorTheme = EditorView.theme(
+      {
+        '&, &.cm-editor': {
+          backgroundColor: token.colorBgContainer,
+          color: token.colorText,
+          fontSize: '13px',
+          fontFamily: token.fontFamilyCode,
+        },
+        '.cm-scroller': {
+          fontFamily: token.fontFamilyCode,
+        },
+        '.cm-gutters': {
+          backgroundColor: token.colorFillTertiary,
+          color: token.colorTextTertiary,
+          borderRight: `1px solid ${token.colorBorderSecondary}`,
+        },
+        '.cm-activeLine': {
+          backgroundColor: token.colorFillQuaternary,
+        },
+        '.cm-activeLineGutter': {
+          backgroundColor: token.colorFillSecondary,
+        },
+        '&.cm-focused .cm-cursor': {
+          borderLeftColor: token.colorPrimary,
+        },
       },
-      '.cm-gutters': {
-        backgroundColor: token.colorFillTertiary,
-        color: token.colorTextTertiary,
-        borderRight: `1px solid ${token.colorBorderSecondary}`,
-      },
-      '.cm-activeLine': {
-        backgroundColor: token.colorFillQuaternary,
-      },
-      '.cm-activeLineGutter': {
-        backgroundColor: token.colorFillSecondary,
-      },
-      '&.cm-focused .cm-cursor': {
-        borderLeftColor: token.colorPrimary,
-      },
-    })
+      { dark: isDark }
+    )
 
     const base = [json(), editorTheme, EditorView.lineWrapping]
     if (enableJsonLint && !readOnly) {
       base.push(lintGutter(), linter(jsonParseLinter()))
     }
     return base
-  }, [enableJsonLint, readOnly, token])
+  }, [enableJsonLint, isDark, readOnly, token])
 
   return (
     <div
@@ -66,6 +82,7 @@ export const JsonCodeEditor: React.FC<JsonCodeEditorProps> = ({
       <CodeMirror
         value={value}
         height={height}
+        theme={isDark ? 'dark' : 'light'}
         readOnly={readOnly}
         editable={!readOnly}
         placeholder={placeholder}
