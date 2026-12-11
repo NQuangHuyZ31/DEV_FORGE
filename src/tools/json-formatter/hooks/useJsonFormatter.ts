@@ -27,6 +27,7 @@ export function useJsonFormatter() {
   const [errorInfo, setErrorInfo] = useState<JsonErrorInfo | null>(null)
   const [isValid, setIsValid] = useState<boolean | null>(null)
   const [importSeq, setImportSeq] = useState<number>(0)
+  const [clearSeq, setClearSeq] = useState<number>(0)
   const debounceRef = useRef<number | null>(null)
 
   const clearDebounce = () => {
@@ -143,6 +144,7 @@ export function useJsonFormatter() {
     setOutput('')
     setErrorInfo(null)
     setIsValid(null)
+    setClearSeq((seq) => seq + 1)
   }
 
   const handleImportFile = async (file: File) => {
@@ -165,6 +167,7 @@ export function useJsonFormatter() {
   return {
     input,
     importSeq,
+    clearSeq,
     handleInputChange,
     output,
     indent,

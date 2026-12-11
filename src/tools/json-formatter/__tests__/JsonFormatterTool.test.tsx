@@ -128,4 +128,15 @@ describe('JsonFormatterTool', () => {
       expect(screen.getAllByText(/firstFile/).length).toBeGreaterThan(0)
     })
   })
+
+  it('clears active submenu content immediately when clicking Clear', async () => {
+    renderAt('/json-formatter/diff')
+
+    expect(screen.getAllByText(/DevForge/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /Clear/i }))
+
+    await waitFor(() => {
+      expect(screen.queryByText(/DevForge/)).not.toBeInTheDocument()
+    })
+  })
 })

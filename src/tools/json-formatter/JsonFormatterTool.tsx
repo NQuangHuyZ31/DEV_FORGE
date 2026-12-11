@@ -73,13 +73,13 @@ export const JsonFormatterTool: React.FC = () => {
       />
 
       {pathname === '/json-formatter/query' ? (
-        <JsonQueryPanel key={jf.importSeq} currentInput={jf.input} onRegisterExport={handleRegisterExport} />
+        <JsonQueryPanel key={jf.importSeq} currentInput={jf.input} clearSeq={jf.clearSeq} onRegisterExport={handleRegisterExport} />
       ) : pathname === '/json-formatter/convert' ? (
-        <JsonConvertPanel key={jf.importSeq} currentInput={jf.input} onRegisterExport={handleRegisterExport} />
+        <JsonConvertPanel key={jf.importSeq} currentInput={jf.input} clearSeq={jf.clearSeq} onRegisterExport={handleRegisterExport} />
       ) : pathname === '/json-formatter/schema' ? (
-        <JsonSchemaPanel key={jf.importSeq} currentInput={jf.input} onRegisterExport={handleRegisterExport} />
+        <JsonSchemaPanel key={jf.importSeq} currentInput={jf.input} clearSeq={jf.clearSeq} onRegisterExport={handleRegisterExport} />
       ) : pathname === '/json-formatter/diff' ? (
-        <JsonDiffPanel currentInput={jf.input} importSeq={jf.importSeq} onRegisterExport={handleRegisterExport} />
+        <JsonDiffPanel currentInput={jf.input} importSeq={jf.importSeq} clearSeq={jf.clearSeq} onRegisterExport={handleRegisterExport} />
       ) : (
         <FormatterWorkspace
           input={jf.input}

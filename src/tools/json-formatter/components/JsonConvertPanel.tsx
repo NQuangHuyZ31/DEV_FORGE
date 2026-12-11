@@ -11,6 +11,7 @@ type ConvertMode = 'format' | 'codegen'
 
 export interface JsonConvertPanelProps {
   currentInput: string
+  clearSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
@@ -21,9 +22,15 @@ const FORMAT_OPTIONS: Array<{ label: string; value: DataFormat }> = [
   { label: 'CSV', value: 'csv' },
 ]
 
-export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput, onRegisterExport }) => {
+export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [mode, setMode] = useState<ConvertMode>('format')
   const [sourceText, setSourceText] = useState<string>(currentInput)
+
+  if (clearSeq !== prevClearSeq) {
+    setPrevClearSeq(clearSeq)
+    if (clearSeq > 0) setSourceText('')
+  }
   const [fromFormat, setFromFormat] = useState<DataFormat>('json')
   const [toFormat, setToFormat] = useState<DataFormat>('yaml')
   const [codegenTarget, setCodegenTarget] = useState<CodegenTarget>('typescript')

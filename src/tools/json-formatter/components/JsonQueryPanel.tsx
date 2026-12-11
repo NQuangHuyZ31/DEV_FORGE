@@ -9,14 +9,21 @@ const { Text } = Typography
 
 export interface JsonQueryPanelProps {
   currentInput: string
+  clearSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const PRESET_QUERIES = ['$.*', '$..*', '$[0]', '$.items[*]', '$.users[*].email']
 
-export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, onRegisterExport }) => {
+export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [sourceJson, setSourceJson] = useState<string>(currentInput)
   const [expression, setExpression] = useState<string>('$.*')
+
+  if (clearSeq !== prevClearSeq) {
+    setPrevClearSeq(clearSeq)
+    if (clearSeq > 0) setSourceJson('')
+  }
 
   const result = useMemo(
     () => runJsonPathQuery(sourceJson, expression),
