@@ -3,11 +3,12 @@ import { Card, Row, Col, Typography, Space, Tag, Button, Tabs } from 'antd'
 import { LinkOutlined, CheckCircleOutlined, ApartmentOutlined } from '@ant-design/icons'
 import { availableIntegrations } from '@/integrations/registry'
 import type { HttpRequest } from '@/types/http'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useApiExplorer } from './hooks/useApiExplorer'
 import { EndpointList } from './components/EndpointList'
 import { EndpointInspector } from './components/EndpointInspector'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 interface ApiExplorerToolProps {
   onLoadIntoClient: (req: HttpRequest) => void
@@ -18,21 +19,15 @@ export const ApiExplorerTool: React.FC<ApiExplorerToolProps> = ({ onLoadIntoClie
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Predefined APIs Explorer
-          </Title>
-          <Text type="secondary">
-            Verified, CORS-enabled public API integrations ready to test, simulate, or import into the API Client.
-          </Text>
-        </div>
-        <Space wrap>
+      <ToolHeader
+        title="Predefined APIs Explorer"
+        description="Verified, CORS-enabled public API integrations ready to test, simulate, or import into the API Client."
+        extra={
           <Tag color="green" icon={<CheckCircleOutlined />}>
             CORS Guaranteed
           </Tag>
-        </Space>
-      </div>
+        }
+      />
 
       <Tabs
         activeKey={explorer.activeIntegrationId}
@@ -50,7 +45,7 @@ export const ApiExplorerTool: React.FC<ApiExplorerToolProps> = ({ onLoadIntoClie
       />
 
       <Card size="small" style={{ marginBottom: 16 }}>
-        <Row justify="space-between" align="middle">
+        <Row justify="space-between" align="middle" gutter={[12, 12]}>
           <Col>
             <Space direction="vertical" size={2}>
               <Text strong>{explorer.currentIntegration.name}</Text>

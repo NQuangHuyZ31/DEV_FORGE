@@ -3,31 +3,26 @@ import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input } from '
 import { ClearOutlined, LinkOutlined } from '@ant-design/icons'
 import type { UrlEncodeMode } from '@/utils/url'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useUrlEncoder, type UrlActionType } from './hooks/useUrlEncoder'
 
 const { TextArea } = Input
-const { Text, Title } = Typography
+const { Text } = Typography
 
 export const UrlEncoderTool: React.FC = () => {
   const ue = useUrlEncoder()
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            URL Encoder & Decoder
-          </Title>
-          <Text type="secondary">
-            Safely percent-encode and decode URL components and complete URLs with full Unicode support.
-          </Text>
-        </div>
-        <Space wrap>
+      <ToolHeader
+        title="URL Encoder & Decoder"
+        description="Safely percent-encode and decode URL components and complete URLs with full Unicode support."
+        extra={
           <Button icon={<ClearOutlined />} onClick={ue.handleClear} danger>
             Clear
           </Button>
-        </Space>
-      </div>
+        }
+      />
 
       <div style={{ margin: '16px 0' }}>
         <Space size="middle" wrap>
@@ -41,7 +36,7 @@ export const UrlEncoderTool: React.FC = () => {
             <Radio.Button value="decode">Decode URL</Radio.Button>
           </Radio.Group>
 
-          <Text strong style={{ marginLeft: 8 }}>
+          <Text strong>
             Encoding Scope:
           </Text>
           <Radio.Group

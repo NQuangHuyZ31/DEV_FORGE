@@ -1,16 +1,15 @@
 import React, { useState } from 'react'
-import { Typography, Alert, Tabs, Space } from 'antd'
+import { Alert, Tabs, Space } from 'antd'
 import {
   InfoCircleOutlined,
   FileImageOutlined,
   FileTextOutlined,
   NumberOutlined,
 } from '@ant-design/icons'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { Base64TextTab } from './components/Base64TextTab'
 import { Base64FileTab } from './components/Base64FileTab'
 import { Base64HexTab } from './components/Base64HexTab'
-
-const { Title, Text } = Typography
 
 type ToolTab = 'text' | 'file' | 'hex'
 
@@ -19,17 +18,10 @@ export const Base64Tool: React.FC = () => {
 
   return (
     <div className="tool-container">
-      {/* Header bar */}
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Base64 Multi-Format Suite
-          </Title>
-          <Text type="secondary">
-            Comprehensive Base64 toolkit supporting UTF-8 Text, Base64URL (RFC 4648 §5), Hex Bytes, and File/Image Data URLs.
-          </Text>
-        </div>
-      </div>
+      <ToolHeader
+        title="Base64 Multi-Format Suite"
+        description="Comprehensive Base64 toolkit supporting UTF-8 Text, Base64URL (RFC 4648 §5), Hex Bytes, and File/Image Data URLs."
+      />
 
       <Alert
         type="info"
