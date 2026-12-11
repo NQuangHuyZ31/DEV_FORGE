@@ -1,8 +1,8 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Slider, InputNumber, Switch, List, Row, Col, Tag } from 'antd'
 import { ReloadOutlined, KeyOutlined, CheckCircleOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
-import { ToolHeader } from '@/components/common/ToolHeader'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useUuidGenerator } from './hooks/useUuidGenerator'
 
 const { Text } = Typography

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, Space, Typography, Radio, Row, Col, Switch } from 'antd'
-import type { Base64Variant, Base64LineWrap } from '@/utils/base64'
+import type { Base64Variant, Base64LineWrap } from '@/tools/base64/utils/base64'
 import type { DirectionMode } from '../hooks/useBase64Text'
 
 const { Text } = Typography

@@ -1,4 +1,4 @@
-import type { ApiIntegration } from '@/types/integration'
+import type { ApiIntegration } from '@/core/types/integration'
 
 export const jsonPlaceholderIntegration: ApiIntegration = {
   id: 'jsonplaceholder',

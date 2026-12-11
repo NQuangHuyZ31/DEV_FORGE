@@ -1,4 +1,4 @@
-import type { ApiIntegration } from '@/types/integration'
+import type { ApiIntegration } from '@/core/types/integration'
 import { jsonPlaceholderIntegration } from './jsonplaceholder/config'
 
 export const dummyJsonIntegration: ApiIntegration = {

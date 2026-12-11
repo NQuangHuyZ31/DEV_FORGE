@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Tag, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { runJsonPathQuery } from '../utils/jsonQuery'
 import { JsonCodeEditor } from './JsonCodeEditor'
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Alert, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { useBase64Text } from '../hooks/useBase64Text'
 import { Base64TextConfigBar } from './Base64TextConfigBar'
 

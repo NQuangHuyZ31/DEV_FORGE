@@ -1,7 +1,7 @@
 import React from 'react'
 import { Alert, Space, Typography, Radio, Row, Col, Input } from 'antd'
 import { SafetyCertificateOutlined, EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons'
-import type { AuthType, ApiKeyLocation } from '@/types/http'
+import type { AuthType, ApiKeyLocation } from '@/core/types/http'
 
 const { Text } = Typography
 

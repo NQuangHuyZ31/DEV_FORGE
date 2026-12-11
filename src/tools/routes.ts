@@ -1,6 +1,6 @@
 import React from 'react'
 import { Navigate, type RouteObject } from 'react-router-dom'
-import type { ToolRenderContext, ToolRouteModule } from '@/types/tools'
+import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
 import { uuidRoute } from './uuid/route'

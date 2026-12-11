@@ -1,4 +1,4 @@
-import type { AuthConfig, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/types/http'
+import type { AuthConfig, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
 
 export interface BuildRequestResult {
   fullUrl: string

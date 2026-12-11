@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Tooltip, message } from 'antd'
 import { CopyOutlined, CheckOutlined } from '@ant-design/icons'
-import { copyToClipboard } from '@/utils/clipboard'
+import { copyToClipboard } from '@/core/utils/clipboard'
 
 interface CopyButtonProps {
   text: string

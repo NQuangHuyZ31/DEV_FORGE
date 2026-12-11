@@ -7,7 +7,7 @@ import {
   detectMimeTypeFromBytes,
   extractCleanBase64,
   applyLineWrap,
-} from '../base64'
+} from '../utils/base64'
 
 describe('Base64 Utilities Extended', () => {
   it('correctly encodes and decodes plain ASCII', () => {

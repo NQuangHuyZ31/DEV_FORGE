@@ -9,7 +9,7 @@ DevForge MUST be organized into two independent top-level directories at the rep
 DevForge/
 ├── frontend/                 # React 19 + TypeScript + Vite SPA (package.json)
 │   └── src/
-│       ├── core/             # Shared system abstractions (plus components/common, layout, services/http, types, utils)
+│       ├── core/             # Shared Core (components/, hooks/, services/http/, types/, utils/)
 │       └── tools/
 │           └── <tool-name>/  # Independent frontend tool module
 └── backend/                  # PHP 8.3+ / Laravel API (composer.json)
@@ -31,8 +31,8 @@ DevForge/
 ## 3. Modular Structure Within Both Sides
 
 ### Frontend (`Core` + Tool Modules)
-- **`Core` Layer:** `components/common/`, `components/layout/`, `services/http/`, `types/`, `utils/`, `core/`. MUST NOT import from `tools/*`.
-- **Tool Modules (`tools/<tool-name>/`):** Self-contained per tool; registered via `tools/registry.ts` and `types/tools.ts`. MUST NOT cross-import other tool modules' internals.
+- **`Core` Layer (`src/core/`):** `components/common/`, `components/layout/`, `hooks/`, `services/http/`, `types/`, `utils/`. MUST NOT import from `tools/*`.
+- **Tool Modules (`tools/<tool-name>/`):** Self-contained per tool (`route.tsx`, `components/`, `hooks/`, `utils/`, `__tests__/`); registered via `tools/routes.ts`, `tools/registry.ts`, and `core/types/tools.ts`. MUST NOT cross-import other tool modules' internals.
 - See `.agents/rules/frontend.md` for full frontend rules.
 
 ### Backend (`Core` + Feature Modules)

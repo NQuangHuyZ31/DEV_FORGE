@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, Radio, Space, Switch, Typography } from 'antd'
 import { CheckCircleOutlined, CodeOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
-import type { IndentOption } from '@/utils/json'
+import type { IndentOption } from '@/tools/json-formatter/utils/json'
 
 const { Text } = Typography
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatJson, validateJson } from '../json'
+import { formatJson, validateJson } from '../utils/json'
 
 describe('JSON Utilities', () => {
   it('validates correct JSON successfully', () => {

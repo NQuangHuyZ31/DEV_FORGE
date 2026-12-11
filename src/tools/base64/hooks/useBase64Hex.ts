@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { hexToBase64, base64ToHex } from '@/utils/base64'
+import { hexToBase64, base64ToHex } from '@/tools/base64/utils/base64'
 
 export type HexDirectionMode = 'encode' | 'decode'
 

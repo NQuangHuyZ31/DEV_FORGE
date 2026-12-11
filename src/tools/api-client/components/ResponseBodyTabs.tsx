@@ -1,7 +1,7 @@
 import React from 'react'
 import { Tabs, Input } from 'antd'
-import type { HttpResponse } from '@/types/http'
-import { formatHttpResponseBody } from '@/services/http/response-parser'
+import type { HttpResponse } from '@/core/types/http'
+import { formatHttpResponseBody } from '@/core/services/http/response-parser'
 
 const { TextArea } = Input
 

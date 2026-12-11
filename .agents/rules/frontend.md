@@ -3,13 +3,13 @@
 Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). Read when creating or editing frontend code.
 
 ## 1. Modular Architecture (`Core` + Tool Modules)
-- **Module `Core` (Shared System Layer):**
-  - Currently spans `src/components/common/`, `src/components/layout/`, `src/services/http/`, `src/types/`, `src/utils/` (and `src/core/` for new shared abstractions).
+- **Module `Core` (`src/core/`):**
+  - Consolidates all shared system UI, layout, hooks, HTTP client, types, and generic utilities (`src/core/components/`, `src/core/hooks/`, `src/core/services/http/`, `src/core/types/`, `src/core/utils/`).
   - Contains only system-level UI, layout, HTTP client, and generic helpers used by 2+ tool modules.
   - **Invariant:** `Core` MUST NOT import from `src/tools/*` or contain tool-specific business logic.
 - **Tool Modules (`src/tools/<tool-name>/`):**
-  - Each tool is an independent module owning its entry component (`<Name>Tool.tsx`), sub-components (`components/`), local hooks (`hooks/`), tool-specific types/configs/utils (`types/`, `configs/`, `utils/`), and tests (`__tests__/`).
-  - Register every tool in `src/tools/registry.ts` and `src/types/tools.ts`.
+  - Each tool is an independent module owning its route (`route.tsx`), entry component (`<Name>Tool.tsx`), sub-components (`components/`), local hooks (`hooks/`), tool-specific types/configs/utils (`types/`, `configs/`, `utils/`), and tests (`__tests__/`).
+  - Register every tool in `src/tools/routes.ts` (derived into `src/tools/registry.ts` and typed via `src/core/types/tools.ts`).
   - **Invariant:** Tool modules MUST NOT cross-import each other's internals; share reusable pieces via `Core`.
 - **Strict 150-Line Limit (Hard Invariant):** TSX files MUST NOT exceed 150 lines. Decompose approaching ~120–130 lines into:
   1. Static configs/presets/columns → `configs/*.ts`
@@ -24,7 +24,7 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 
 ## 3. TypeScript Invariants
 - **No `any`:** New or modified code MUST NOT introduce `any`. Use explicit interfaces, generics, or `unknown` with narrowing.
-- **Type Placement:** Shared types go in `src/types/`; tool-local types stay inside `src/tools/<tool-name>/types/`.
+- **Type Placement:** Shared types go in `src/core/types/`; tool-local types stay inside `src/tools/<tool-name>/types/`.
 - **Component Props:** Declare an explicit typed interface for every component's props.
 
 ## 4. UI, CSS, Language & Ant Design Standards
@@ -38,8 +38,8 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 - **Responsive Design (Mandatory):** Every layout, page, and tool module MUST work cleanly across mobile (`< 768px`), tablet (`768px–1024px`), and desktop (`> 1024px`) viewports with no horizontal page overflow.
   - Use Ant Design v6 responsive primitives (`Row`/`Col` with `xs`/`sm`/`md`/`lg`/`xl` breakpoints, `Grid.useBreakpoint()`, `Space wrap`, and collapsible `Drawer`/`Sider` navigation on small screens) and/or Tailwind responsive utilities.
   - Avoid fixed pixel widths/heights that clip content on narrow screens; use flexible sizing (`width: 100%`, `maxWidth`, `flex-wrap`) and `overflow-x: auto` for code, JSON, and table containers.
-- **Reuse `Core` Components:** Always check `src/components/common/` (`CopyButton`, `StatusBadge`, `CorsInfoModal`) and `src/services/http/` before creating new shared UI or HTTP helpers.
+- **Reuse `Core` Components:** Always check `src/core/components/common/` (`ToolHeader`, `CopyButton`, `StatusBadge`, `CorsInfoModal`), `src/core/utils/`, `src/core/hooks/`, and `src/core/services/http/` before creating new shared UI or HTTP helpers.
 
 ## 5. Imports & Linting
-- **Path Alias:** Always use `@/` (mapped to `./src/`) for cross-directory imports (e.g., `@/components/common/CopyButton`, `@/services/http/http-client`). Sibling relative imports (`./`) are allowed within the same module. Avoid `../../` or deeper.
+- **Path Alias:** Always use `@/` (mapped to `./src/`) for cross-directory imports (e.g., `@/core/components/common/CopyButton`, `@/core/services/http/http-client`). Sibling relative imports (`./`) are allowed within the same module. Avoid `../../` or deeper.
 - **Hooks & Exports:** Satisfy `oxlint` rules (`react/rules-of-hooks`, `react/only-export-components`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`).

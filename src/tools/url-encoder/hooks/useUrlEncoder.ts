@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { encodeUrl, decodeUrl, type UrlEncodeMode } from '@/utils/url'
+import { encodeUrl, decodeUrl, type UrlEncodeMode } from '@/tools/url-encoder/utils/url'
 
 export type UrlActionType = 'encode' | 'decode'
 

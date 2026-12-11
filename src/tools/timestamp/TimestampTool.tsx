@@ -1,9 +1,9 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Input, Radio, Row, Col, Descriptions, Tag, Alert } from 'antd'
 import { ClockCircleOutlined, ThunderboltOutlined, GlobalOutlined } from '@ant-design/icons'
-import type { TimestampUnit } from '@/utils/timestamp'
-import { CopyButton } from '@/components/common/CopyButton'
-import { ToolHeader } from '@/components/common/ToolHeader'
+import type { TimestampUnit } from '@/tools/timestamp/utils/timestamp'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useTimestampConverter } from './hooks/useTimestampConverter'
 import { DateToTimestampCard } from './components/DateToTimestampCard'
 

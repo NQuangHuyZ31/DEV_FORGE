@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import { Card, Tag, Typography, Space, Alert, Spin, Empty, Button, Radio, Tooltip } from 'antd'
 import { DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
-import type { HttpResponse, HttpErrorInfo } from '@/types/http'
-import { downloadBlob } from '@/core/file'
-import { StatusBadge } from '@/components/common/StatusBadge'
-import { CopyButton } from '@/components/common/CopyButton'
+import type { HttpResponse, HttpErrorInfo } from '@/core/types/http'
+import { downloadBlob } from '@/core/utils/file'
+import { StatusBadge } from '@/core/components/common/StatusBadge'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { ResponseBodyTabs } from './ResponseBodyTabs'
 
 const { Text, Paragraph } = Typography

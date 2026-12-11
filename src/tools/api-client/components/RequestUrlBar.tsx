@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, Space, Select, Input, Button, Tag, Tooltip, Typography } from 'antd'
 import { SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
-import type { HttpMethod } from '@/types/http'
+import type { HttpMethod } from '@/core/types/http'
 
 const { Text } = Typography
 

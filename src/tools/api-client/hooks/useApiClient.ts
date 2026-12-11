@@ -7,7 +7,7 @@ import type {
   AuthType,
   ApiKeyLocation,
   HttpRequest,
-} from '@/types/http'
+} from '@/core/types/http'
 
 const DEFAULT_URL = 'https://jsonplaceholder.typicode.com/posts/1'
 const DEFAULT_HEADERS: KeyValuePair[] = [

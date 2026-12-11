@@ -1,5 +1,5 @@
 import type { AxiosResponse } from 'axios'
-import type { HttpResponse } from '@/types/http'
+import type { HttpResponse } from '@/core/types/http'
 
 const MAX_SAFE_BODY_LENGTH = 5 * 1024 * 1024 // 5 MB limit to avoid freezing the browser
 

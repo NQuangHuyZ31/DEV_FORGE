@@ -5,7 +5,7 @@ import {
   convertDateToTimestamp,
   getCurrentTimezoneInfo,
   type TimestampUnit,
-} from '@/utils/timestamp'
+} from '@/tools/timestamp/utils/timestamp'
 
 export function useTimestampConverter() {
   const [currentEpoch, setCurrentEpoch] = useState<number>(() => Math.floor(Date.now() / 1000))

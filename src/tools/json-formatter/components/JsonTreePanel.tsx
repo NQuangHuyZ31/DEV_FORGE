@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Empty, Input, Space, Tag, Tree, Typography, theme } from 'antd'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { buildJsonTree, collectExpandableKeys, filterJsonTree, type JsonTreeNode } from '../utils/jsonTree'
 
 const { Search } = Input

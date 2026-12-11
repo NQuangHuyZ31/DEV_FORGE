@@ -1,5 +1,5 @@
 import { isAxiosError, isCancel } from 'axios'
-import type { HttpErrorInfo, HttpResponse } from '@/types/http'
+import type { HttpErrorInfo, HttpResponse } from '@/core/types/http'
 
 export function mapHttpError(
   err: unknown,

@@ -99,26 +99,24 @@ DevForge/
 ├── .agents/                    # Quy tắc và hướng dẫn của AI Agent
 ├── public/                     # Static assets công khai
 ├── src/
-│   ├── components/
-│   │   ├── common/             # Reusable UI (ToolHeader, CopyButton, StatusBadge, CorsInfoModal)
-│   │   └── layout/             # Shell, Header, Sidebar, Layout chính
-│   ├── core/                   # Shared Core abstractions (file.ts, storage.ts, hooks/useHttpExecution.ts)
+│   ├── core/                   # Toàn bộ thành phần dùng chung (Frontend Core)
+│   │   ├── components/         # common/ (ToolHeader, CopyButton, StatusBadge, CorsInfoModal) & layout/
+│   │   ├── hooks/              # Shared hooks (useHttpExecution)
+│   │   ├── services/http/      # HTTP client, request builder, response parser, error mapper
+│   │   ├── types/              # Shared TypeScript interfaces & types (http, integration, tools)
+│   │   └── utils/              # Shared utilities (clipboard, file, storage) + __tests__/
 │   ├── integrations/           # Cấu hình các API định sẵn (JSONPlaceholder, DummyJSON)
-│   ├── services/
-│   │   └── http/               # HTTP client, request builder, response parser, error mapper
 │   ├── tools/                  # Các module công cụ độc lập (Core-isolated, <= 150 dòng/TSX)
 │   │   ├── routes.ts           # Tổng hợp RouteObject[] từ từng tool cho react-router-dom
 │   │   ├── registry.ts         # Metadata registry suy ra từ toolRouteModules
-│   │   ├── json-formatter/     # Formatter & Validator JSON (route.tsx, configs/, hooks/)
-│   │   ├── base64/             # Base64 Multi-Format Suite (route.tsx, components/, hooks/)
-│   │   ├── uuid/               # UUID v4 Generator (route.tsx, hooks/)
-│   │   ├── timestamp/          # Timestamp Converter (route.tsx, components/, hooks/)
-│   │   ├── url-encoder/        # URL Encoder / Decoder (route.tsx, hooks/)
-│   │   ├── regex-tester/       # Regex Tester & Builder (route.tsx, components/, hooks/)
+│   │   ├── json-formatter/     # Formatter & Validator JSON (route.tsx, configs/, hooks/, utils/)
+│   │   ├── base64/             # Base64 Multi-Format Suite (route.tsx, components/, hooks/, utils/)
+│   │   ├── uuid/               # UUID v4 Generator (route.tsx, hooks/, utils/)
+│   │   ├── timestamp/          # Timestamp Converter (route.tsx, components/, hooks/, utils/)
+│   │   ├── url-encoder/        # URL Encoder / Decoder (route.tsx, hooks/, utils/)
+│   │   ├── regex-tester/       # Regex Tester & Builder (route.tsx, components/, hooks/, utils/)
 │   │   ├── api-client/         # REST API Client Cockpit (route.tsx, components/, hooks/)
 │   │   └── api-explorer/       # Predefined APIs Explorer (route.tsx, components/, configs/, hooks/)
-│   ├── types/                  # TypeScript interface và type definitions
-│   ├── utils/                  # Hàm logic thuần túy (JSON, Base64, UUID, URL, Timestamp, Clipboard)
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css               # Theme tokens, font JetBrains Mono & Inter

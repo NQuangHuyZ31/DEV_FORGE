@@ -1,7 +1,7 @@
 import React from 'react'
 import { Button, Checkbox, Input, Typography, Empty } from 'antd'
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
-import type { KeyValuePair } from '@/types/http'
+import type { KeyValuePair } from '@/core/types/http'
 
 const { Text } = Typography
 

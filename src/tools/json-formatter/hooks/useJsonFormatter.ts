@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { formatJson, validateJson, type IndentOption } from '@/utils/json'
+import { formatJson, validateJson, type IndentOption } from '@/tools/json-formatter/utils/json'
 import { SAMPLE_JSON } from '../configs/sampleJson'
 import { downloadTextFile, readJsonFile } from '../utils/jsonFile'
 import {

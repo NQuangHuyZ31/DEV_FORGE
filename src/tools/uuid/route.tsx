@@ -1,4 +1,4 @@
-import type { ToolRouteModule } from '@/types/tools'
+import type { ToolRouteModule } from '@/core/types/tools'
 import { UuidTool } from './UuidTool'
 
 export const uuidRoute: ToolRouteModule = {

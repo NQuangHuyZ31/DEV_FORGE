@@ -1,6 +1,6 @@
 import React from 'react'
 import { Input, Typography } from 'antd'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 
 const { Text } = Typography
 const { TextArea } = Input

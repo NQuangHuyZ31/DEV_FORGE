@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
-import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/types/http'
-import { defaultHttpClient } from '@/services/http/http-client'
+import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/core/types/http'
+import { defaultHttpClient } from '@/core/services/http/http-client'
 
 /**
  * Shared hook managing HTTP request execution, cancellation, response, and error state.

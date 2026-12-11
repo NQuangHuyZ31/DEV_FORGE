@@ -1,5 +1,5 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse, isAxiosError } from 'axios'
-import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/types/http'
+import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/core/types/http'
 import { buildRequest } from './request-builder'
 import { parseAxiosResponse } from './response-parser'
 import { mapHttpError } from './error-mapper'

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Segmented, Select, Space, Typography } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { generateCodeFromJson, type CodegenTarget } from '../utils/jsonCodegen'
 import { convertDataFormat, type DataFormat } from '../utils/jsonConvert'
 import { JsonCodeEditor } from './JsonCodeEditor'

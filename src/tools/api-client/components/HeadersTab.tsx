@@ -1,5 +1,5 @@
 import React from 'react'
-import type { KeyValuePair } from '@/types/http'
+import type { KeyValuePair } from '@/core/types/http'
 import { KeyValueEditor } from './KeyValueEditor'
 
 interface HeadersTabProps {

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { executeRegex, REGEX_PRESETS, type RegexExecutionResult } from '@/utils/regex'
+import { executeRegex, REGEX_PRESETS, type RegexExecutionResult } from '@/tools/regex-tester/utils/regex'
 
 export function useRegexTester() {
   const [pattern, setPattern] = useState<string>('\\b([A-Z][a-z]+)\\s+(\\d{4})\\b')

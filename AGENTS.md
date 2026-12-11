@@ -18,14 +18,13 @@
 ### Modular Architecture (`Core` + Feature/Tool Modules)
 
 - **Module `Core` (Shared System Layer):**
-  - Frontend: `src/components/common/`, `src/components/layout/`, `src/services/http/`, `src/types/`, `src/utils/` (and `src/core/` for new shared abstractions).
-  - Backend: `modules/Core/` (`BaseController`, `BaseRepository`, `ApiResponseTrait`, shared middleware/traits).
+  - Frontend: `src/core/` (`components/common/`, `components/layout/`, `hooks/`, `services/http/`, `types/`, `utils/`).
+  - Backend: `modules/Core/` (`BaseController`, `BaseRepository`, `ApiResponseTrait`, `ApiFormRequest`, `ModuleServiceProvider`, shared middleware/traits).
   - **Rule:** `Core` MUST NOT import from any tool or feature module. Promote code to `Core` only when used by the system or 2+ modules.
 - **Tool / Feature Modules:**
-  - Frontend: Each tool is an independent module under `src/tools/<tool-name>/`, registered via `src/tools/registry.ts` and `src/types/tools.ts`.
+  - Frontend: Each tool is an independent module under `src/tools/<tool-name>/`, owning its `route.tsx`, components, hooks, utils, and tests, registered via `src/tools/routes.ts` and `src/tools/registry.ts`.
   - Backend: Each domain feature is an independent module under `modules/<ModuleName>/` following strict 3-layer `Controller → Service → Repository`.
   - **Rule:** Tool/feature modules MUST NOT cross-import each other's internals; share via `Core`.
-- **Known Legacy Exception:** Existing tools (`json-formatter`, `base64`, `uuid`, `timestamp`, `url-encoder`, `regex-tester`) currently store pure helpers in `src/utils/*.ts`. Do not mass-refactor legacy code unprompted; apply strict module isolation to new tools and extensions.
 
 ### Domain Rules
 
