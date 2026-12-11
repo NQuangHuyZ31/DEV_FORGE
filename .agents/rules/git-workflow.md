@@ -8,6 +8,10 @@ Scope: All branches, commits, PRs, and releases in DevForge.
 
 ## 2. Invariants & Prohibitions
 - **NO Direct Commit on `main`:** Always develop and commit on a fixed category branch (`feature`, `fix`, `refactor`, `hotfix`, `test`, `chore`), then merge into `main`.
+- **Pre-Work Sync (`origin/main` First):** Before exploring code, planning, or editing on any working branch:
+  1. Run `git status --short`, `git branch --show-current`, and `git fetch origin`.
+  2. If the working tree is clean and the branch is behind `origin/main`, immediately run `git merge origin/main` so work starts on the latest merged code (if a merge conflict occurs, **STOP and report**).
+  3. If the working tree has uncommitted changes, **STOP and ask the user** before merging `origin/main`.
 - **Auto-Ship & Sync After Task Completion:** Once an approved task is implemented and passes all Quality Gates (`lint`, `build`, `test`), automatically:
   1. Fetch and merge `origin/main` into the working branch first (if a merge conflict occurs, **STOP and report** to the user — never force-overwrite).
   2. Stage explicit file paths (`git add <file>...`), commit using Conventional Commits (English), and push `origin/<branch>`.

@@ -36,6 +36,7 @@ In the final **Ship** report, explicitly state the status of both files separate
 
 ## 2. Git Operation Restrictions
 
+- **Pre-Work Sync Exception:** At the start of a task, if the working tree is clean (`git status --short` empty), follow `.agents/rules/git-workflow.md` to `git fetch origin` and `git merge origin/main` before exploring/editing so you always work on the latest merged code.
 - **Auto-Ship Exception:** Once an approved task is implemented and all Quality Gates pass, follow `.agents/rules/git-workflow.md` to sync `origin/main`, commit, push, merge into `main`, and sync clean worktrees.
 - **Unfinished / Mid-Task Safety:** Do NOT commit or push partial/broken work that has not passed Quality Gates (`lint`, `build`, `test`).
 - **Release & Deploy Safety:** NEVER bump versions, create/push release tags, or deploy to production unless explicitly requested by the user (`.agents/rules/release-and-deploy.md`).
