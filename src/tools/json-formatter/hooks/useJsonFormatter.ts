@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatJson, validateJson, type IndentOption } from '@/utils/json'
 import { SAMPLE_JSON } from '../configs/sampleJson'
+import { downloadJsonFile, readJsonFile } from '../utils/jsonFile'
 
 export interface JsonErrorInfo {
   message: string
@@ -8,16 +9,29 @@ export interface JsonErrorInfo {
   column?: number
 }
 
+export type FormatterViewMode = 'code' | 'tree'
+
 export function useJsonFormatter() {
   const [input, setInput] = useState<string>(SAMPLE_JSON)
-  const [output, setOutput] = useState<string>('')
+  const [output, setOutput] = useState<string>(() => formatJson(SAMPLE_JSON, 2).result)
   const [indent, setIndent] = useState<IndentOption>(2)
+  const [autoFormat, setAutoFormat] = useState<boolean>(false)
+  const [viewMode, setViewMode] = useState<FormatterViewMode>('code')
   const [errorInfo, setErrorInfo] = useState<JsonErrorInfo | null>(null)
   const [isValid, setIsValid] = useState<boolean | null>(null)
+  const debounceRef = useRef<number | null>(null)
 
-  const handleFormat = (overrideIndent?: IndentOption) => {
-    const selectedIndent = overrideIndent ?? indent
-    const res = formatJson(input, selectedIndent)
+  const clearDebounce = () => {
+    if (debounceRef.current !== null) {
+      window.clearTimeout(debounceRef.current)
+      debounceRef.current = null
+    }
+  }
+
+  useEffect(() => clearDebounce, [])
+
+  const applyFormatResult = (raw: string, selectedIndent: IndentOption) => {
+    const res = formatJson(raw, selectedIndent)
     if (res.success) {
       setOutput(res.result)
       setErrorInfo(null)
@@ -31,6 +45,36 @@ export function useJsonFormatter() {
       })
       setIsValid(false)
     }
+  }
+
+  const handleInputChange = (nextInput: string) => {
+    setInput(nextInput)
+    clearDebounce()
+
+    if (!autoFormat) return
+
+    if (!nextInput.trim()) {
+      setOutput('')
+      setErrorInfo(null)
+      setIsValid(null)
+      return
+    }
+
+    debounceRef.current = window.setTimeout(() => {
+      applyFormatResult(nextInput, indent)
+    }, 250)
+  }
+
+  const handleAutoFormatChange = (enabled: boolean) => {
+    setAutoFormat(enabled)
+    clearDebounce()
+    if (enabled && input.trim()) {
+      applyFormatResult(input, indent)
+    }
+  }
+
+  const handleFormat = (overrideIndent?: IndentOption) => {
+    applyFormatResult(input, overrideIndent ?? indent)
   }
 
   const handleValidate = () => {
@@ -50,15 +94,12 @@ export function useJsonFormatter() {
 
   const handleIndentChange = (nextIndent: IndentOption) => {
     setIndent(nextIndent)
-    if (input) handleFormat(nextIndent)
+    if (input) applyFormatResult(input, nextIndent)
   }
 
   const handleLoadSample = () => {
     setInput(SAMPLE_JSON)
-    const res = formatJson(SAMPLE_JSON, indent)
-    setOutput(res.result)
-    setErrorInfo(null)
-    setIsValid(true)
+    applyFormatResult(SAMPLE_JSON, indent)
   }
 
   const handleClear = () => {
@@ -68,11 +109,35 @@ export function useJsonFormatter() {
     setIsValid(null)
   }
 
+  const handleImportFile = async (file: File) => {
+    try {
+      const content = await readJsonFile(file)
+      setInput(content)
+      applyFormatResult(content, indent)
+    } catch (err: unknown) {
+      setErrorInfo({
+        message: err instanceof Error ? err.message : 'Failed to read JSON file',
+      })
+      setIsValid(false)
+    }
+  }
+
+  const handleExportFile = () => {
+    const content = output || input
+    if (!content.trim()) return
+    downloadJsonFile(content, 'formatted.json')
+  }
+
   return {
     input,
     setInput,
+    handleInputChange,
     output,
     indent,
+    autoFormat,
+    handleAutoFormatChange,
+    viewMode,
+    setViewMode,
     errorInfo,
     isValid,
     handleFormat,
@@ -80,5 +145,7 @@ export function useJsonFormatter() {
     handleIndentChange,
     handleLoadSample,
     handleClear,
+    handleImportFile,
+    handleExportFile,
   }
 }
