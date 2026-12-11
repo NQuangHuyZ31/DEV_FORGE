@@ -94,4 +94,16 @@ describe('JsonFormatterTool', () => {
     expect(screen.getByText('Original JSON')).toBeInTheDocument()
     expect(screen.getByText('Structural Diff')).toBeInTheDocument()
   })
+
+  it('loads imported .json file into Original JSON on Compare / Diff view', async () => {
+    renderAt('/json-formatter/diff')
+
+    const fileInput = screen.getByLabelText('Import file') as HTMLInputElement
+    const file = new File(['{"importedKey": 123}'], 'diff-left.json', { type: 'application/json' })
+    fireEvent.change(fileInput, { target: { files: [file] } })
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/importedKey/).length).toBeGreaterThan(0)
+    })
+  })
 })

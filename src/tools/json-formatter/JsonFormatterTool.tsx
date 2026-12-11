@@ -79,7 +79,7 @@ export const JsonFormatterTool: React.FC = () => {
       ) : pathname === '/json-formatter/schema' ? (
         <JsonSchemaPanel key={jf.importSeq} currentInput={jf.input} onRegisterExport={handleRegisterExport} />
       ) : pathname === '/json-formatter/diff' ? (
-        <JsonDiffPanel key={jf.importSeq} currentInput={jf.input} onRegisterExport={handleRegisterExport} />
+        <JsonDiffPanel key={jf.importSeq} currentInput={jf.input} importSeq={jf.importSeq} onRegisterExport={handleRegisterExport} />
       ) : (
         <FormatterWorkspace
           input={jf.input}
