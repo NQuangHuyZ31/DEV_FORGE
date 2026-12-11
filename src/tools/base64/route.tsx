@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { Base64Tool } from './Base64Tool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderBase64 = createLazyRenderer(() =>
+  import('./Base64Tool').then((m) => m.Base64Tool),
+)
 
 export const base64Route: ToolRouteModule = {
   metadata: {
@@ -20,5 +24,5 @@ export const base64Route: ToolRouteModule = {
       { key: 'token', path: '/base64/token', label: 'JWT & Basic Auth' },
     ],
   },
-  render: () => <Base64Tool />,
+  render: () => renderBase64(),
 }

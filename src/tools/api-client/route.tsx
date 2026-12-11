@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { ApiClientTool } from './ApiClientTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderApiClient = createLazyRenderer(() =>
+  import('./ApiClientTool').then((m) => m.ApiClientTool),
+)
 
 export const apiClientRoute: ToolRouteModule = {
   metadata: {
@@ -14,10 +18,9 @@ export const apiClientRoute: ToolRouteModule = {
     tags: ['api', 'http', 'rest', 'client', 'fetch', 'postman', 'headers', 'params'],
     badge: 'HTTP',
   },
-  render: (context) => (
-    <ApiClientTool
-      initialRequest={context.pendingApiRequest}
-      onSwitchToExplorer={() => context.onSelectTool('api-explorer')}
-    />
-  ),
+  render: (context) =>
+    renderApiClient({
+      initialRequest: context.pendingApiRequest,
+      onSwitchToExplorer: () => context.onSelectTool('api-explorer'),
+    }),
 }

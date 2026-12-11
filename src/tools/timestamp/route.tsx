@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { TimestampTool } from './TimestampTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderTimestamp = createLazyRenderer(() =>
+  import('./TimestampTool').then((m) => m.TimestampTool),
+)
 
 export const timestampRoute: ToolRouteModule = {
   metadata: {
@@ -14,5 +18,5 @@ export const timestampRoute: ToolRouteModule = {
     tags: ['timestamp', 'unix', 'epoch', 'date', 'time', 'iso8601', 'utc'],
     badge: 'Core',
   },
-  render: () => <TimestampTool />,
+  render: () => renderTimestamp(),
 }
