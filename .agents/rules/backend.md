@@ -1,6 +1,6 @@
 # Backend Engineering Rules (PHP 8.3+ / Laravel Modular Architecture)
 
-Scope: Laravel backend directory (e.g. `backend/` or `modules/*/src/`) when backend is integrated into DevForge.
+Scope: `backend/` (`backend/modules/Core/` and `backend/modules/<ModuleName>/src/`) when backend is integrated into DevForge.
 
 ## 1. Modular Architecture (`Core` + Feature Modules)
 - **Module `Core` (`modules/Core/`):** Shared `BaseController`, `BaseRepository`, `ApiResponseTrait`, shared middleware, and cross-cutting traits/helpers. `Core` MUST NOT import from domain feature modules.
