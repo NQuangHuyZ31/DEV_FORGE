@@ -3,6 +3,7 @@ import { Card, Space, Tag, Button, Descriptions, Divider, Alert, Spin, Typograph
 import { SendOutlined, PlayCircleOutlined } from '@ant-design/icons'
 import type { ApiEndpoint, ApiIntegration } from '@/types/integration'
 import type { HttpResponse, HttpErrorInfo } from '@/types/http'
+import { formatHttpResponseBody } from '@/services/http/response-parser'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { CopyButton } from '@/components/common/CopyButton'
 import { METHOD_COLORS } from '../configs/methodColors'
@@ -123,9 +124,7 @@ export const EndpointInspector: React.FC<EndpointInspectorProps> = ({
           margin: 0,
         }}
       >
-        {quickResponse.isJson && quickResponse.parsedJson
-          ? JSON.stringify(quickResponse.parsedJson, null, 2)
-          : quickResponse.body}
+        {formatHttpResponseBody(quickResponse)}
       </pre>
     )}
 

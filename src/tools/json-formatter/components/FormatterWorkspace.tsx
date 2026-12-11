@@ -1,10 +1,11 @@
 import React, { useRef } from 'react'
-import { Alert, Button, Card, Col, Input, Radio, Row, Segmented, Space, Switch, Typography } from 'antd'
-import { ApartmentOutlined, CheckCircleOutlined, CodeOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Col, Input, Row, Segmented, Space, Typography } from 'antd'
+import { ApartmentOutlined, CodeOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
 import type { IndentOption } from '@/utils/json'
 import type { FormatterViewMode, JsonErrorInfo } from '../hooks/useJsonFormatter'
 import { JsonTreePanel } from './JsonTreePanel'
+import { FormatterToolbar } from './FormatterToolbar'
 
 const { TextArea } = Input
 const { Text } = Typography
@@ -50,26 +51,17 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
         aria-label="Import JSON file"
       />
 
-      <div style={{ margin: '12px 0 16px' }}>
-        <Space wrap size="middle">
-          <Text strong>Indentation:</Text>
-          <Radio.Group value={props.indent} onChange={(e) => props.onIndentChange(e.target.value as IndentOption)}>
-            <Radio.Button value={2}>2 Spaces</Radio.Button>
-            <Radio.Button value={4}>4 Spaces</Radio.Button>
-            <Radio.Button value="minified">Minify / Compact</Radio.Button>
-          </Radio.Group>
-          <Button type="primary" icon={<CodeOutlined />} onClick={props.onFormat}>Format JSON</Button>
-          <Button icon={<CheckCircleOutlined />} onClick={props.onValidate}>Validate Syntax</Button>
-          <Space size="small">
-            <Switch checked={props.autoFormat} onChange={props.onAutoFormatChange} aria-label="Auto-format" />
-            <Text>Auto-format</Text>
-          </Space>
-          <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import .json</Button>
-          <Button icon={<DownloadOutlined />} onClick={props.onExportFile} disabled={!props.output && !props.input.trim()}>
-            Export .json
-          </Button>
-        </Space>
-      </div>
+      <FormatterToolbar
+        indent={props.indent}
+        autoFormat={props.autoFormat}
+        canExport={Boolean(props.output || props.input.trim())}
+        onIndentChange={props.onIndentChange}
+        onAutoFormatChange={props.onAutoFormatChange}
+        onFormat={props.onFormat}
+        onValidate={props.onValidate}
+        onTriggerImport={() => fileInputRef.current?.click()}
+        onExportFile={props.onExportFile}
+      />
 
       {props.errorInfo && (
         <Alert

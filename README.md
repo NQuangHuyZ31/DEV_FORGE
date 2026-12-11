@@ -100,8 +100,9 @@ DevForge/
 ├── public/                     # Static assets công khai
 ├── src/
 │   ├── components/
-│   │   ├── common/             # Reusable UI (CopyButton, StatusBadge, CorsInfoModal)
+│   │   ├── common/             # Reusable UI (ToolHeader, CopyButton, StatusBadge, CorsInfoModal)
 │   │   └── layout/             # Shell, Header, Sidebar, Layout chính
+│   ├── core/                   # Shared Core abstractions (file.ts, storage.ts, hooks/useHttpExecution.ts)
 │   ├── integrations/           # Cấu hình các API định sẵn (JSONPlaceholder, DummyJSON)
 │   ├── services/
 │   │   └── http/               # HTTP client, request builder, response parser, error mapper

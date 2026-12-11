@@ -1,6 +1,7 @@
 import React from 'react'
 import { Tabs, Input } from 'antd'
 import type { HttpResponse } from '@/types/http'
+import { formatHttpResponseBody } from '@/services/http/response-parser'
 
 const { TextArea } = Input
 
@@ -10,10 +11,7 @@ interface ResponseBodyTabsProps {
 }
 
 export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, rawView }) => {
-  const formattedBody =
-    !rawView && response.isJson && response.parsedJson
-      ? JSON.stringify(response.parsedJson, null, 2)
-      : response.body
+  const formattedBody = formatHttpResponseBody(response, rawView)
 
   return (
     <Tabs

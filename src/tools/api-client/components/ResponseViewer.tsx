@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Card, Tag, Typography, Space, Alert, Spin, Empty, Button, Radio, Tooltip } from 'antd'
 import { DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpResponse, HttpErrorInfo } from '@/types/http'
+import { downloadBlob } from '@/core/file'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { CopyButton } from '@/components/common/CopyButton'
 import { ResponseBodyTabs } from './ResponseBodyTabs'
@@ -27,15 +28,11 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
 
   const handleDownloadResponse = () => {
     if (!response) return
-    const blob = new Blob([response.body], {
-      type: response.contentType || 'application/json',
-    })
-    const fileUrl = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = fileUrl
-    a.download = `response-${Date.now()}.${response.isJson ? 'json' : 'txt'}`
-    a.click()
-    URL.revokeObjectURL(fileUrl)
+    downloadBlob(
+      response.body,
+      `response-${Date.now()}.${response.isJson ? 'json' : 'txt'}`,
+      response.contentType || 'application/json'
+    )
   }
 
   return (

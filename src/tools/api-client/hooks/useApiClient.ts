@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useHttpExecution } from '@/core/hooks/useHttpExecution'
 import type {
   HttpMethod,
   KeyValuePair,
@@ -6,10 +7,7 @@ import type {
   AuthType,
   ApiKeyLocation,
   HttpRequest,
-  HttpResponse,
-  HttpErrorInfo,
 } from '@/types/http'
-import { defaultHttpClient } from '@/services/http/http-client'
 
 const DEFAULT_URL = 'https://jsonplaceholder.typicode.com/posts/1'
 const DEFAULT_HEADERS: KeyValuePair[] = [
@@ -33,9 +31,7 @@ export function useApiClient(initialRequest?: Partial<HttpRequest>) {
     initialRequest?.auth?.apiKeyLocation || 'header'
   )
 
-  const [loading, setLoading] = useState<boolean>(false)
-  const [response, setResponse] = useState<HttpResponse | null>(null)
-  const [errorInfo, setErrorInfo] = useState<HttpErrorInfo | null>(null)
+  const { loading, response, errorInfo, execute, cancel } = useHttpExecution()
   const [corsModalOpen, setCorsModalOpen] = useState<boolean>(false)
   const [useProxy, setUseProxy] = useState<boolean>(false)
 
@@ -54,10 +50,6 @@ export function useApiClient(initialRequest?: Partial<HttpRequest>) {
 
   const handleSend = async (overrideProxy?: boolean) => {
     if (loading) return
-
-    setErrorInfo(null)
-    setResponse(null)
-    setLoading(true)
 
     const shouldProxy = overrideProxy !== undefined ? overrideProxy : useProxy
     const req: HttpRequest = {
@@ -78,26 +70,7 @@ export function useApiClient(initialRequest?: Partial<HttpRequest>) {
       useProxy: shouldProxy,
     }
 
-    try {
-      const result = await defaultHttpClient.execute(req)
-      setLoading(false)
-
-      if (result.success && result.response) {
-        setResponse(result.response)
-      } else if (result.error) {
-        setErrorInfo(result.error)
-        if (result.error.rawResponse) {
-          setResponse(result.error.rawResponse)
-        }
-      }
-    } catch (err: unknown) {
-      setLoading(false)
-      setErrorInfo({
-        group: 'unknown',
-        title: 'Unexpected Client Error',
-        message: err instanceof Error ? err.message : String(err),
-      })
-    }
+    await execute(req)
   }
 
   const handleRetryWithProxy = () => {
@@ -106,8 +79,7 @@ export function useApiClient(initialRequest?: Partial<HttpRequest>) {
   }
 
   const handleCancel = () => {
-    defaultHttpClient.cancel()
-    setLoading(false)
+    cancel()
   }
 
   return {

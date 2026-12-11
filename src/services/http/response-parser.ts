@@ -141,3 +141,13 @@ export async function parseResponse(
     timestamp: Date.now(),
   }
 }
+
+/**
+ * Format an HttpResponse body for display (pretty-printing JSON unless raw mode is enabled).
+ */
+export function formatHttpResponseBody(response: HttpResponse, raw = false): string {
+  if (!raw && response.isJson && response.parsedJson !== undefined) {
+    return JSON.stringify(response.parsedJson, null, 2)
+  }
+  return response.body
+}
