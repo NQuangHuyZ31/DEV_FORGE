@@ -17,8 +17,9 @@ import { RegexMatchesList } from './components/RegexMatchesList'
 import { RegexReplaceTab } from './components/RegexReplaceTab'
 import { RegexBuilderModal } from './components/RegexBuilderModal'
 import { RegexCheatSheetModal } from './components/RegexCheatSheetModal'
+import { ToolHeader } from '@/components/common/ToolHeader'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 export const RegexTesterTool: React.FC = () => {
   // Regex pattern and flags
@@ -73,35 +74,30 @@ export const RegexTesterTool: React.FC = () => {
 
   return (
     <div className="tool-container">
-      {/* Header Bar */}
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Regex Tester & Builder
-          </Title>
-          <Text type="secondary">
-            Kiểm tra biểu thức chính quy (Regular Expression) theo thời gian thực, bóc tách capture groups, thay thế chuỗi và thư viện mẫu.
-          </Text>
-        </div>
-        <Space wrap>
-          <Button icon={<BookOutlined />} onClick={() => setCheatSheetOpen(true)}>
-            Cheat Sheet Cú pháp
-          </Button>
-          <Button icon={<BuildOutlined />} type="dashed" onClick={() => setBuilderModalOpen(true)}>
-            Trình tạo Regex Nhanh
-          </Button>
-          <Button
-            icon={<ClearOutlined />}
-            danger
-            onClick={() => {
-              setPattern('')
-              setTestString('')
-            }}
-          >
-            Clear
-          </Button>
-        </Space>
-      </div>
+      <ToolHeader
+        title="Regex Tester & Builder"
+        description="Real-time regular expression tester with capture groups, substitution, and preset pattern library."
+        extra={
+          <>
+            <Button icon={<BookOutlined />} onClick={() => setCheatSheetOpen(true)}>
+              Syntax Cheat Sheet
+            </Button>
+            <Button icon={<BuildOutlined />} type="dashed" onClick={() => setBuilderModalOpen(true)}>
+              Quick Regex Builder
+            </Button>
+            <Button
+              icon={<ClearOutlined />}
+              danger
+              onClick={() => {
+                setPattern('')
+                setTestString('')
+              }}
+            >
+              Clear
+            </Button>
+          </>
+        }
+      />
 
       {/* Preset Library Selection */}
       <Card size="small" style={{ margin: '14px 0' }} className="config-card">
@@ -109,12 +105,12 @@ export const RegexTesterTool: React.FC = () => {
           <Col xs={24} md={8}>
             <Space align="center">
               <ThunderboltOutlined style={{ color: '#fa8c16' }} />
-              <Text strong>Thư viện mẫu Regex:</Text>
+              <Text strong>Regex Pattern Library:</Text>
             </Space>
           </Col>
           <Col xs={24} md={16}>
             <Select
-              placeholder="Chọn mẫu có sẵn (Email, SĐT VN, URL, IPv4, Date, Hex...)"
+              placeholder="Select a preset (Email, VN Phone, URL, IPv4, Date, Hex...)"
               style={{ width: '100%' }}
               onChange={handleSelectPreset}
               options={REGEX_PRESETS.map((p) => ({

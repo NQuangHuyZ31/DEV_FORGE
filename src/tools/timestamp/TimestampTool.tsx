@@ -27,8 +27,9 @@ import {
   type TimestampUnit,
 } from '@/utils/timestamp'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 
 export const TimestampTool: React.FC = () => {
   const [currentEpoch, setCurrentEpoch] = useState<number>(() => Math.floor(Date.now() / 1000))
@@ -60,29 +61,25 @@ export const TimestampTool: React.FC = () => {
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Unix Timestamp Converter
-          </Title>
-          <Text type="secondary">
-            Convert epoch timestamps between Seconds, Milliseconds, ISO 8601 UTC, and Local timezone.
-          </Text>
-        </div>
-        <Card
-          size="small"
-          style={{ background: 'var(--card-bg-subtle, rgba(22, 119, 255, 0.06))' }}
-        >
-          <Space>
-            <ClockCircleOutlined style={{ color: '#1677ff' }} />
-            <Text>Current Epoch:</Text>
-            <Text strong code style={{ fontSize: 15 }}>
-              {currentEpoch}
-            </Text>
-            <CopyButton text={String(currentEpoch)} size="small" />
-          </Space>
-        </Card>
-      </div>
+      <ToolHeader
+        title="Unix Timestamp Converter"
+        description="Convert epoch timestamps between Seconds, Milliseconds, ISO 8601 UTC, and Local timezone."
+        extra={
+          <Card
+            size="small"
+            style={{ background: 'var(--card-bg-subtle)' }}
+          >
+            <Space wrap>
+              <ClockCircleOutlined style={{ color: '#1677ff' }} />
+              <Text>Current Epoch:</Text>
+              <Text strong code style={{ fontSize: 15 }}>
+                {currentEpoch}
+              </Text>
+              <CopyButton text={String(currentEpoch)} size="small" />
+            </Space>
+          </Card>
+        }
+      />
 
       <div style={{ margin: '16px 0' }}>
         <Space wrap>
@@ -120,14 +117,14 @@ export const TimestampTool: React.FC = () => {
                     value={inputTimestamp}
                     onChange={(e) => setInputTimestamp(e.target.value)}
                     placeholder="Enter timestamp (e.g. 1776543210 or 1776543210000)"
-                    style={{ fontFamily: 'monospace' }}
+                    className="monospace-editor"
                   />
                   <CopyButton text={inputTimestamp} />
                 </div>
               </div>
 
               <div>
-                <Space align="center">
+                <Space align="center" wrap>
                   <Text strong>Unit Mode:</Text>
                   <Radio.Group
                     value={unit}

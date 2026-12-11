@@ -8,9 +8,10 @@ import {
 } from '@ant-design/icons'
 import { formatJson, validateJson, type IndentOption } from '@/utils/json'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 
 const { TextArea } = Input
-const { Text, Title } = Typography
+const { Text } = Typography
 
 const SAMPLE_JSON = `{
   "name": "DevForge",
@@ -91,24 +92,20 @@ export const JsonFormatterTool: React.FC = () => {
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            JSON Formatter & Validator
-          </Title>
-          <Text type="secondary">
-            Inspect, validate syntax, beautify or compact JSON with zero server roundtrips.
-          </Text>
-        </div>
-        <Space wrap>
-          <Button icon={<FileTextOutlined />} onClick={handleLoadSample}>
-            Load Sample
-          </Button>
-          <Button icon={<ClearOutlined />} onClick={handleClear} danger>
-            Clear
-          </Button>
-        </Space>
-      </div>
+      <ToolHeader
+        title="JSON Formatter & Validator"
+        description="Inspect, validate syntax, beautify or compact JSON with zero server roundtrips."
+        extra={
+          <>
+            <Button icon={<FileTextOutlined />} onClick={handleLoadSample}>
+              Load Sample
+            </Button>
+            <Button icon={<ClearOutlined />} onClick={handleClear} danger>
+              Clear
+            </Button>
+          </>
+        }
+      />
 
       <div style={{ margin: '16px 0' }}>
         <Space wrap size="middle">

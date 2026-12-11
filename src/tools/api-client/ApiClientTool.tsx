@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Card, Button, Tabs, Space, Typography } from 'antd'
+import { Card, Button, Tabs } from 'antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import type {
   HttpMethod,
@@ -19,8 +19,7 @@ import { HeadersTab } from './components/HeadersTab'
 import { BodyTab } from './components/BodyTab'
 import { AuthTab } from './components/AuthTab'
 import { ResponseViewer } from './components/ResponseViewer'
-
-const { Title, Text } = Typography
+import { ToolHeader } from '@/components/common/ToolHeader'
 
 interface ApiClientToolProps {
   initialRequest?: Partial<HttpRequest>
@@ -137,30 +136,25 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({
 
   return (
     <div className="tool-container">
-      {/* Header bar */}
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            REST API Client
-          </Title>
-          <Text type="secondary">
-            Send in-browser HTTP requests (GET, POST, PUT, PATCH, DELETE) with custom headers, query params, and auth.
-          </Text>
-        </div>
-        <Space wrap>
-          {onSwitchToExplorer && (
-            <Button onClick={onSwitchToExplorer}>
-              Load Predefined API Presets
+      <ToolHeader
+        title="REST API Client"
+        description="Send in-browser HTTP requests (GET, POST, PUT, PATCH, DELETE) with custom headers, query params, and auth."
+        extra={
+          <>
+            {onSwitchToExplorer && (
+              <Button onClick={onSwitchToExplorer}>
+                Load Predefined API Presets
+              </Button>
+            )}
+            <Button
+              icon={<InfoCircleOutlined />}
+              onClick={() => setCorsModalOpen(true)}
+            >
+              CORS & Network Guide
             </Button>
-          )}
-          <Button
-            icon={<InfoCircleOutlined />}
-            onClick={() => setCorsModalOpen(true)}
-          >
-            CORS & Network Guide
-          </Button>
-        </Space>
-      </div>
+          </>
+        }
+      />
 
       {/* URL & Method Bar */}
       <RequestUrlBar
