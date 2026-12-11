@@ -40,6 +40,23 @@ function devCorsProxyPlugin(): Plugin {
               return
             }
 
+            let parsedUrl: URL
+            try {
+              parsedUrl = new URL(url)
+            } catch {
+              res.statusCode = 400
+              res.setHeader('Content-Type', 'application/json')
+              res.end(JSON.stringify({ error: 'Invalid target URL' }))
+              return
+            }
+
+            if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+              res.statusCode = 400
+              res.setHeader('Content-Type', 'application/json')
+              res.end(JSON.stringify({ error: 'Only http and https protocols are allowed' }))
+              return
+            }
+
             const sanitizedHeaders = { ...headers }
             delete sanitizedHeaders['host']
             delete sanitizedHeaders['origin']
@@ -70,15 +87,16 @@ function devCorsProxyPlugin(): Plugin {
                 durationMs,
               })
             )
-          } catch (err: any) {
+          } catch (err: unknown) {
+            const errorObj = err as { message?: string; code?: string }
             res.setHeader('Content-Type', 'application/json')
             res.setHeader('Access-Control-Allow-Origin', '*')
             res.statusCode = 200
             res.end(
               JSON.stringify({
                 proxyError: true,
-                message: err.message || 'Remote request failed',
-                code: err.code || 'PROXY_ERROR',
+                message: errorObj?.message || 'Remote request failed',
+                code: errorObj?.code || 'PROXY_ERROR',
               })
             )
           }

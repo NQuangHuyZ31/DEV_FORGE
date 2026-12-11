@@ -36,34 +36,38 @@ npm test
 php artisan test
 ```
 
-## 3. Commit & Push (Only When Explicitly Requested by User)
+## 3. Auto-Ship & Sync Flow (After Quality Gates Pass)
 
-```powershell
-# Stage explicit file paths only (NEVER git add .)
-git add <explicit-file-paths>
-git commit -m "feat(scope): clear description in english"
+1. **Pre-Commit Sync (`origin/main` → working branch):**
+   ```powershell
+   git fetch origin
+   git merge origin/main
+   ```
+   *(If a merge conflict occurs, STOP and resolve with the user before committing/merging.)*
 
-# Push to working branch only (NEVER push directly to main)
-git push -u origin <branch>
-```
+2. **Stage & Commit on Working Branch (NEVER `git add .`):**
+   ```powershell
+   git add <explicit-file-paths>
+   git commit -m "feat(scope): clear description in english"
+   git push -u origin <branch>
+   ```
 
-## 4. Post-Commit: Ask to Merge into `main`
+3. **Merge into `main` & Push:**
+   ```powershell
+   git checkout main
+   git pull origin main
+   git merge --no-ff <branch>
+   git push origin main
+   git checkout <branch>
+   ```
 
-Immediately after committing (and pushing) on a working branch, **MUST ask the user**:
-> *"Do you want to merge `<branch>` into `main` now?"*
+4. **Sync Other Clean Worktrees:**
+   For each sibling worktree (`..\DevForge`, `..\DevForge-feature`, `..\DevForge-fix`, `..\DevForge-refactor`):
+   - Check `git -C <path> status --short`.
+   - If clean, fast-forward from `origin/main`: `git -C <path> merge origin/main`.
+   - If dirty (uncommitted work), **skip** that worktree and inform the user.
 
-Only if the user explicitly confirms:
-- **Via PR (recommended if `main` is protected):** Open/merge the PR targeting `main` (e.g., `gh pr create --base main --head <branch>` / GitHub UI).
-- **Via local merge (when user requests direct merge):**
-  ```powershell
-  git checkout main
-  git pull origin main
-  git merge --no-ff <branch>
-  git push origin main
-  ```
-*(Note: If `main` is checked out in another worktree, run the merge from that worktree or via PR.)*
-
-## 5. Pre-Commit Checklist
+## 4. Pre-Commit Checklist
 
 1. No `.env`, secrets, `node_modules/`, `dist/`, or `vendor/` staged.
 2. `npm run lint`, `npm run build`, and `npm test` pass with 0 errors.

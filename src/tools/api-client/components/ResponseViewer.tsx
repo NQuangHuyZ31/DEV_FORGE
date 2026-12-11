@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { Card, Space, Typography, Tag, Radio, Tooltip, Button, Spin, Alert, Tabs, Empty, Input } from 'antd'
+import { Card, Tag, Typography, Space, Alert, Spin, Empty, Button, Radio, Tooltip } from 'antd'
 import { DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpResponse, HttpErrorInfo } from '@/types/http'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ResponseBodyTabs } from './ResponseBodyTabs'
 
 const { Text, Paragraph } = Typography
-const { TextArea } = Input
 
 interface ResponseViewerProps {
   loading: boolean
@@ -69,21 +69,13 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
           </Space>
           {response && (
             <Space>
-              <Radio.Group
-                size="small"
-                value={rawView}
-                onChange={(e) => setRawView(e.target.value)}
-              >
+              <Radio.Group size="small" value={rawView} onChange={(e) => setRawView(e.target.value)}>
                 <Radio.Button value={false}>Formatted</Radio.Button>
                 <Radio.Button value={true}>Raw</Radio.Button>
               </Radio.Group>
               <CopyButton text={response.body} size="small" />
               <Tooltip title="Download response body">
-                <Button
-                  size="small"
-                  icon={<DownloadOutlined />}
-                  onClick={handleDownloadResponse}
-                />
+                <Button size="small" icon={<DownloadOutlined />} onClick={handleDownloadResponse} />
               </Tooltip>
             </Space>
           )}
@@ -100,7 +92,6 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
         </div>
       )}
 
-      {/* Error Display */}
       {errorInfo && !loading && (
         <Alert
           type={errorInfo.group === 'cors' || errorInfo.group === 'network' ? 'warning' : 'error'}
@@ -124,14 +115,11 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
                       style={{ background: '#722ed1', borderColor: '#722ed1' }}
                       onClick={onRetryWithProxy}
                     >
-                      ⚡ Thử lại bằng CORS Proxy (Bypass CORS)
+                      Retry with CORS Proxy (Bypass CORS)
                     </Button>
                   )}
-                  <Button
-                    size="small"
-                    onClick={onOpenCorsGuide}
-                  >
-                    Xem Hướng Dẫn CORS
+                  <Button size="small" onClick={onOpenCorsGuide}>
+                    View CORS Guide
                   </Button>
                 </Space>
               )}
@@ -141,61 +129,13 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
         />
       )}
 
-      {/* Response Body & Tabs */}
-      {!loading && response && (
-        <Tabs
-          defaultActiveKey="body"
-          items={[
-            {
-              key: 'body',
-              label: 'Response Body',
-              children: (
-                <TextArea
-                  value={
-                    !rawView && response.isJson && response.parsedJson
-                      ? JSON.stringify(response.parsedJson, null, 2)
-                      : response.body
-                  }
-                  readOnly
-                  rows={16}
-                  className="monospace-editor"
-                />
-              ),
-            },
-            {
-              key: 'headers',
-              label: `Headers (${Object.keys(response.headers).length})`,
-              children: (
-                <div style={{ maxHeight: 350, overflowY: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: 'monospace' }}>
-                    <thead>
-                      <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
-                        <th style={{ padding: '8px 12px', width: '35%' }}>Header Name</th>
-                        <th style={{ padding: '8px 12px' }}>Value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(response.headers).map(([k, v]) => (
-                        <tr key={k} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                          <td style={{ padding: '6px 12px', color: '#1677ff', fontWeight: 600 }}>{k}</td>
-                          <td style={{ padding: '6px 12px', wordBreak: 'break-all' }}>{v}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ),
-            },
-          ]}
-        />
-      )}
+      {!loading && response && <ResponseBodyTabs response={response} rawView={rawView} />}
 
-      {/* Empty State */}
       {!loading && !response && !errorInfo && (
         <Empty
           description={
             <span>
-              Chưa có phản hồi nào. Hãy nhập URL và nhấn <strong>Send</strong> để gửi request.
+              No response yet. Enter a URL and click <strong>Send</strong> to dispatch a request.
             </span>
           }
           style={{ padding: '40px 0' }}

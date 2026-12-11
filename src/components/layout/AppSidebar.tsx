@@ -11,7 +11,6 @@ import {
   SearchOutlined,
 } from '@ant-design/icons'
 import type { ToolId, ToolMetadata } from '@/types/tools'
-import { toolsRegistry } from '@/tools/registry'
 
 const { Sider } = Layout
 
@@ -27,6 +26,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 }
 
 interface AppSidebarProps {
+  tools: ToolMetadata[]
   selectedToolId: ToolId
   onSelectTool: (id: ToolId) => void
   searchQuery: string
@@ -73,6 +73,7 @@ const buildGroupItems = (
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
+  tools,
   selectedToolId,
   onSelectTool,
   searchQuery,
@@ -86,7 +87,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 }) => {
   const { token } = theme.useToken()
 
-  const filteredTools = toolsRegistry.filter((t) => {
+  const filteredTools = tools.filter((t) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
     return (
