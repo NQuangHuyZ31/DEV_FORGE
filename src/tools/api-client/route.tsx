@@ -1,0 +1,23 @@
+import type { ToolRouteModule } from '@/types/tools'
+import { ApiClientTool } from './ApiClientTool'
+
+export const apiClientRoute: ToolRouteModule = {
+  metadata: {
+    id: 'api-client',
+    path: '/api-client',
+    code: 'F-09',
+    name: 'REST API Client',
+    shortName: 'API Client',
+    description: 'Modern in-browser HTTP client supporting GET, POST, PUT, PATCH, DELETE, headers, and auth.',
+    category: 'api',
+    icon: 'SendOutlined',
+    tags: ['api', 'http', 'rest', 'client', 'fetch', 'postman', 'headers', 'params'],
+    badge: 'HTTP',
+  },
+  render: (context) => (
+    <ApiClientTool
+      initialRequest={context.pendingApiRequest}
+      onSwitchToExplorer={() => context.onSelectTool('api-explorer')}
+    />
+  ),
+}

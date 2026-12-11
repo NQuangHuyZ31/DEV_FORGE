@@ -1,4 +1,5 @@
 import type React from 'react'
+import type { RouteObject } from 'react-router-dom'
 import type { HttpRequest } from './http'
 
 export type ToolId =
@@ -15,6 +16,7 @@ export type ToolCategory = 'data' | 'api'
 
 export interface ToolMetadata {
   id: ToolId
+  path: string
   code: string
   name: string
   shortName: string
@@ -31,4 +33,9 @@ export interface ToolRenderContext {
   onLoadIntoClient: (req: HttpRequest) => void
 }
 
-export type ToolRenderer = (toolId: ToolId, context: ToolRenderContext) => React.ReactNode
+export interface ToolRouteModule {
+  metadata: ToolMetadata
+  render: (context: ToolRenderContext) => React.ReactNode
+}
+
+export type ToolRoutesBuilder = (context: ToolRenderContext) => RouteObject[]

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
+import { useLocation, useNavigate, useRoutes } from 'react-router-dom'
 import { Layout, ConfigProvider, theme as antdTheme, Typography, Grid } from 'antd'
-import type { ToolId, ToolMetadata, ToolRenderer } from '@/types/tools'
+import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/types/tools'
 import type { HttpRequest } from '@/types/http'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
@@ -11,13 +12,14 @@ const { Text } = Typography
 
 interface AppLayoutProps {
   tools: ToolMetadata[]
-  renderTool: ToolRenderer
+  buildRoutes: ToolRoutesBuilder
 }
 
-export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
+export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
+  const location = useLocation()
+  const navigate = useNavigate()
   const screens = Grid.useBreakpoint()
   const isMobile = screens.md === false
-  const [selectedToolId, setSelectedToolId] = useState<ToolId>('json-formatter')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     try {
@@ -45,10 +47,28 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
     })
   }
 
+  const activeTool = tools.find((tool) => tool.path === location.pathname) ?? tools[0]
+  const selectedToolId: ToolId = activeTool?.id ?? 'json-formatter'
+
+  const handleSelectTool = (id: ToolId) => {
+    const target = tools.find((tool) => tool.id === id)
+    if (target) {
+      void navigate(target.path)
+    }
+  }
+
   const handleLoadIntoClient = (req: HttpRequest) => {
     setPendingApiRequest(req)
-    setSelectedToolId('api-client')
+    handleSelectTool('api-client')
   }
+
+  const routeElement = useRoutes(
+    buildRoutes({
+      pendingApiRequest,
+      onSelectTool: handleSelectTool,
+      onLoadIntoClient: handleLoadIntoClient,
+    })
+  )
 
   return (
     <ConfigProvider
@@ -82,7 +102,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
             <AppSidebar
               tools={tools}
               selectedToolId={selectedToolId}
-              onSelectTool={setSelectedToolId}
+              onSelectTool={handleSelectTool}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               collapsed={sidebarCollapsed}
@@ -95,11 +115,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
 
             <Layout className="px-3 pb-4 md:px-6 md:pb-6">
               <Content className="py-4 md:py-6 min-h-[480px]">
-                {renderTool(selectedToolId, {
-                  pendingApiRequest,
-                  onSelectTool: setSelectedToolId,
-                  onLoadIntoClient: handleLoadIntoClient,
-                })}
+                {routeElement}
               </Content>
 
               <Footer className="text-center !py-4 !px-0 text-[13px]">

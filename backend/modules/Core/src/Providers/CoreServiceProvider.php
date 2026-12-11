@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Core\Providers;
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\ServiceProvider;
-
 /**
  * Service provider for the DevForge Core module package.
  */
-class CoreServiceProvider extends ServiceProvider
+class CoreServiceProvider extends ModuleServiceProvider
 {
     /**
-     * Bootstrap Core routes and shared module resources.
+     * Bootstrap Core routes and dynamically discover routes for modular backend features.
      */
     public function boot(): void
     {
-        Route::middleware('api')
-            ->prefix('api')
-            ->group(__DIR__.'/../../routes/api.php');
+        $this->registerModuleRoutes(dirname(__DIR__, 2));
+
+        self::discoverModuleRoutes($this->app, $this->app->basePath('modules'));
     }
 }

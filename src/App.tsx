@@ -1,9 +1,14 @@
+import { BrowserRouter } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { toolsRegistry } from '@/tools/registry'
-import { renderToolContent } from '@/tools/tool-renderer'
+import { buildToolRoutes } from '@/tools/routes'
 
 function App() {
-  return <AppLayout tools={toolsRegistry} renderTool={renderToolContent} />
+  return (
+    <BrowserRouter>
+      <AppLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />
+    </BrowserRouter>
+  )
 }
 
 export default App
