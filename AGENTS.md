@@ -58,7 +58,7 @@ Every task MUST follow this sequence:
 | **4. Implement** | *Reviewable diff* | Switch to the target category branch if needed. Implement strictly within the approved scope, applying modular boundaries and Library-First. If unexpected scope changes arise, STOP and request approval. |
 | **5. Verify** | *Test evidence* | Write/update unit & component tests; run all applicable quality gates (`npm run lint`, `npm run build`, `npm test`, and `php artisan test` when backend is present). |
 | **6. Review** | *Approved change* | Inspect complete `git diff` for correctness, security, complexity, and module boundaries; remove dead code; sync `README.md` and `DEVFORGE.md` if applicable; present changes for user review. |
-| **7. Ship** | *Release evidence* | Report implementation summary, files changed, reused/installed libraries, test evidence, and doc status. Only commit, push, or release when explicitly requested/approved by the user. |
+| **7. Ship** | *Release evidence* | Report implementation summary, files changed, reused/installed libraries, test evidence, and doc status. Follow `.agents/rules/git-workflow.md` to sync `origin/main`, commit, push, merge into `main`, and sync clean worktrees. Only tag releases or deploy when explicitly requested (`.agents/rules/release-and-deploy.md`). |
 
 ---
 

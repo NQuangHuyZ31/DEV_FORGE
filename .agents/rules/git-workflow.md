@@ -7,12 +7,15 @@ Scope: All branches, commits, PRs, and releases in DevForge.
 - If the current branch contains unrelated uncommitted work: **STOP and ask the user** before making changes.
 
 ## 2. Invariants & Prohibitions
-- **NO Direct Push to `main`:** Always push to a working branch (`git push -u origin <branch>`) and open a PR targeting `main` (unless the user explicitly approves merging into `main` after commit).
-- **Post-Commit `main` Merge Prompt:** Immediately after completing a commit on a working branch, MUST ask the user whether they want to merge that branch into `main`. Only proceed to merge into `main` after explicit user confirmation.
+- **NO Direct Commit on `main`:** Always develop and commit on a fixed category branch (`feature`, `fix`, `refactor`, `hotfix`, `test`, `chore`), then merge into `main`.
+- **Auto-Ship & Sync After Task Completion:** Once an approved task is implemented and passes all Quality Gates (`lint`, `build`, `test`), automatically:
+  1. Fetch and merge `origin/main` into the working branch first (if a merge conflict occurs, **STOP and report** to the user — never force-overwrite).
+  2. Stage explicit file paths (`git add <file>...`), commit using Conventional Commits (English), and push `origin/<branch>`.
+  3. Merge `<branch>` into `main` (`--no-ff`) and push `origin/main`.
+  4. Fast-forward `origin/main` into other clean worktrees (`chore`, `feature`, `fix`, `refactor`); **skip** any worktree with uncommitted changes and report it.
 - **NO Destructive Git:** NEVER run `git reset --hard`, `git checkout -B` over active branches, `git clean -fd`, force-push, or `git stash drop`.
 - **Selective Staging:** Stage explicit file paths (`git add <file>...`). NEVER blind `git add .`.
 - **No Sensitive/Build Artifacts:** NEVER commit `.env`, secrets, `node_modules/`, `dist/`, or `vendor/`.
-- **No Unrequested Git Mutations:** Do NOT commit or push unless explicitly instructed by the user.
 
 ## 3. Conventional Commits (Strict English)
 - Format: `type(scope): subject` (`feat`, `fix`, `refactor`, `test`, `chore`, `docs`, `ci`).
