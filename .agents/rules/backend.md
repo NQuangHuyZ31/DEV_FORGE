@@ -21,8 +21,13 @@ Scope: `backend/` (`backend/modules/Core/` and `backend/modules/<ModuleName>/src
    - Extends `Modules\Core\Repositories\BaseRepository` and implements `<Model>RepositoryInterface` in `src/Repositories/Interfaces/`.
    - Bind interfaces in `<ModuleName>ServiceProvider`.
 
-## 3. Library-First Principle (Composer & Laravel Built-ins)
-- Prefer Laravel built-in features (`Http` client, `Cache`, `Validator`, `Queue`, `Storage`, `Sanctum`) and reputable Composer packages (proposed in **Plan** before `composer require`) over hand-rolled utilities.
+## 3. Library-First Principle (Mandatory: Composer & Laravel Built-ins)
+- **NEVER reinvent with raw PHP** when Laravel built-ins or a vetted Composer package already solve the problem safely and cleanly.
+- Before writing custom backend logic or utilities, MUST check in order:
+  1. Installed packages in `backend/composer.json` and shared helpers in `backend/modules/Core/`.
+  2. Laravel built-in capabilities (`Http` client/Guzzle, `Str`/`Arr`, `Carbon`, `Cache`, `Validator`, `Queue`, `Storage`, `Sanctum`, `RateLimiter`, `Crypt`).
+  3. For non-trivial capabilities (JWT/OAuth, YAML/XML/CSV/Excel/PDF, Markdown, QR code, OpenAPI/Swagger docs, RBAC/permissions, advanced query filtering), search for and propose a reputable, maintained Composer package (compatible with PHP 8.3+ / Laravel 12) in the **Plan** step before running `composer require`.
+- **Forbidden Hand-Rolled Code:** Do NOT write raw cURL wrappers, custom crypto/token signers, manual CSV/XML parsers, or custom auth/validation boilerplate from scratch.
 
 ## 4. Validation, API Contracts & Reliability
 - Validate all inputs via dedicated `FormRequest` classes in `src/Http/Requests/`.
