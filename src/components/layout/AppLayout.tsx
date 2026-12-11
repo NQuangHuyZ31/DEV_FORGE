@@ -67,7 +67,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
       }}
     >
       <div className={`app-root ${isDarkMode ? 'dark-theme' : 'light-theme'}`}>
-        <Layout style={{ minHeight: '100vh' }}>
+        <Layout className="min-h-screen">
           <AppHeader
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -93,8 +93,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
               onCloseMobile={() => setMobileDrawerOpen(false)}
             />
 
-            <Layout style={{ padding: isMobile ? '0 12px 16px' : '0 24px 24px' }}>
-              <Content style={{ padding: isMobile ? '16px 0' : '24px 0', minHeight: 480 }}>
+            <Layout className="px-3 pb-4 md:px-6 md:pb-6">
+              <Content className="py-4 md:py-6 min-h-[480px]">
                 {renderTool(selectedToolId, {
                   pendingApiRequest,
                   onSelectTool: setSelectedToolId,
@@ -102,7 +102,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
                 })}
               </Content>
 
-              <Footer style={{ textAlign: 'center', padding: '16px 0', fontSize: 13 }}>
+              <Footer className="text-center !py-4 !px-0 text-[13px]">
                 <Text type="secondary">
                   DevForge v1.3 • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design
                 </Text>

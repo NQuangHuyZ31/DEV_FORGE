@@ -1,29 +1,10 @@
 import React from 'react'
-import { Layout, Menu, Tag, Drawer, Input, Empty, theme } from 'antd'
-import {
-  CodeOutlined,
-  SwapOutlined,
-  KeyOutlined,
-  ClockCircleOutlined,
-  LinkOutlined,
-  SendOutlined,
-  ApartmentOutlined,
-  SearchOutlined,
-} from '@ant-design/icons'
+import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
+import { SearchOutlined } from '@ant-design/icons'
 import type { ToolId, ToolMetadata } from '@/types/tools'
+import { buildSidebarGroupItems } from './sidebarConfig'
 
 const { Sider } = Layout
-
-const ICON_MAP: Record<string, React.ReactNode> = {
-  CodeOutlined: <CodeOutlined />,
-  SwapOutlined: <SwapOutlined />,
-  KeyOutlined: <KeyOutlined />,
-  ClockCircleOutlined: <ClockCircleOutlined />,
-  LinkOutlined: <LinkOutlined />,
-  SendOutlined: <SendOutlined />,
-  ApartmentOutlined: <ApartmentOutlined />,
-  SearchOutlined: <SearchOutlined />,
-}
 
 interface AppSidebarProps {
   tools: ToolMetadata[]
@@ -37,39 +18,6 @@ interface AppSidebarProps {
   isMobile: boolean
   mobileOpen: boolean
   onCloseMobile: () => void
-}
-
-const buildGroupItems = (
-  label: string,
-  tools: ToolMetadata[],
-  color: string,
-  collapsed: boolean
-) => {
-  if (tools.length === 0) return []
-  return [
-    {
-      type: 'group' as const,
-      label,
-      children: tools.map((tool) => ({
-        key: tool.id,
-        icon: ICON_MAP[tool.icon],
-        label: (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span>{tool.shortName}</span>
-            {tool.badge && !collapsed && (
-              <Tag
-                color={color}
-                bordered={false}
-                style={{ margin: 0, fontSize: 10, padding: '0 5px', lineHeight: '16px', borderRadius: 4 }}
-              >
-                {tool.code}
-              </Tag>
-            )}
-          </div>
-        ),
-      })),
-    },
-  ]
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
@@ -99,10 +47,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   const dataTools = filteredTools.filter((t) => t.category === 'data')
   const apiTools = filteredTools.filter((t) => t.category === 'api')
-  const showBadges = isMobile ? false : collapsed
+  const hideBadges = isMobile ? false : collapsed
   const menuItems = [
-    ...buildGroupItems('DATA UTILITIES', dataTools, 'blue', showBadges),
-    ...buildGroupItems('REST & APIS', apiTools, 'purple', showBadges),
+    ...buildSidebarGroupItems('DATA UTILITIES', dataTools, 'blue', hideBadges),
+    ...buildSidebarGroupItems('REST & APIS', apiTools, 'purple', hideBadges),
   ]
 
   const menuContent =
@@ -116,10 +64,10 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           if (isMobile) onCloseMobile()
         }}
         items={menuItems}
-        style={{ borderRight: 0, background: 'transparent' }}
+        className="!border-r-0 !bg-transparent"
       />
     ) : (
-      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No matching tools" style={{ marginTop: 32 }} />
+      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No matching tools" className="mt-8" />
     )
 
   if (isMobile) {
@@ -132,7 +80,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         size="default"
         styles={{ body: { padding: '12px 0' } }}
       >
-        <div style={{ padding: '0 16px 12px' }}>
+        <div className="px-4 pb-3">
           <Input
             prefix={<SearchOutlined style={{ color: token.colorTextTertiary }} />}
             placeholder="Search tools..."
@@ -153,11 +101,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       onCollapse={onCollapse}
       breakpoint="lg"
       width={240}
-      className="app-sidebar"
+      className="app-sidebar !sticky top-16 h-[calc(100vh-64px)] self-start overflow-hidden border-r border-slate-200 dark:border-gray-800"
       theme={isDarkMode ? 'dark' : 'light'}
       style={{ background: token.colorBgContainer }}
     >
-      <div style={{ height: '100%', overflowY: 'auto', paddingTop: 4 }}>{menuContent}</div>
+      <div className="flex-1 min-h-0 overflow-y-auto pt-1">{menuContent}</div>
     </Sider>
   )
 }

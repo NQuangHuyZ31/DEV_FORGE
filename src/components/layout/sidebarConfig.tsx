@@ -1,0 +1,57 @@
+import React from 'react'
+import { Tag } from 'antd'
+import {
+  CodeOutlined,
+  SwapOutlined,
+  KeyOutlined,
+  ClockCircleOutlined,
+  LinkOutlined,
+  SendOutlined,
+  ApartmentOutlined,
+  SearchOutlined,
+} from '@ant-design/icons'
+import type { ToolMetadata } from '@/types/tools'
+
+export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
+  CodeOutlined: <CodeOutlined />,
+  SwapOutlined: <SwapOutlined />,
+  KeyOutlined: <KeyOutlined />,
+  ClockCircleOutlined: <ClockCircleOutlined />,
+  LinkOutlined: <LinkOutlined />,
+  SendOutlined: <SendOutlined />,
+  ApartmentOutlined: <ApartmentOutlined />,
+  SearchOutlined: <SearchOutlined />,
+}
+
+export const buildSidebarGroupItems = (
+  label: string,
+  tools: ToolMetadata[],
+  color: string,
+  collapsed: boolean
+) => {
+  if (tools.length === 0) return []
+  return [
+    {
+      type: 'group' as const,
+      label,
+      children: tools.map((tool) => ({
+        key: tool.id,
+        icon: SIDEBAR_ICON_MAP[tool.icon],
+        label: (
+          <div className="flex justify-between items-center gap-2">
+            <span>{tool.shortName}</span>
+            {tool.badge && !collapsed && (
+              <Tag
+                color={color}
+                bordered={false}
+                className="!m-0 !text-[10px] !px-1.5 !leading-4 !rounded"
+              >
+                {tool.code}
+              </Tag>
+            )}
+          </div>
+        ),
+      })),
+    },
+  ]
+}
