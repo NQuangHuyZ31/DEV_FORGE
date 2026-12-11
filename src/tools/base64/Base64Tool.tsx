@@ -6,7 +6,7 @@ import {
   FileTextOutlined,
   NumberOutlined,
 } from '@ant-design/icons'
-import { ToolHeader } from '@/components/common/ToolHeader'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { Base64TextTab } from './components/Base64TextTab'
 import { Base64FileTab } from './components/Base64FileTab'
 import { Base64HexTab } from './components/Base64HexTab'

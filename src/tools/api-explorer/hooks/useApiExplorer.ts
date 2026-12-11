@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { availableIntegrations } from '@/integrations/registry'
 import { useHttpExecution } from '@/core/hooks/useHttpExecution'
-import type { ApiEndpoint } from '@/types/integration'
-import type { HttpRequest } from '@/types/http'
+import type { ApiEndpoint } from '@/core/types/integration'
+import type { HttpRequest } from '@/core/types/http'
 import { mapEndpointToHttpRequest } from '@/integrations/jsonplaceholder/mapper'
 
 export function useApiExplorer(onLoadIntoClient: (req: HttpRequest) => void) {

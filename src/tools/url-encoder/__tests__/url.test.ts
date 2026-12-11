@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { encodeUrl, decodeUrl } from '../url'
+import { encodeUrl, decodeUrl } from '../utils/url'
 
 describe('URL Utilities', () => {
   it('encodes component preserving Unicode (T-07)', () => {

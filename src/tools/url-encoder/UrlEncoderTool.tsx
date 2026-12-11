@@ -1,9 +1,9 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input } from 'antd'
 import { ClearOutlined, LinkOutlined } from '@ant-design/icons'
-import type { UrlEncodeMode } from '@/utils/url'
-import { CopyButton } from '@/components/common/CopyButton'
-import { ToolHeader } from '@/components/common/ToolHeader'
+import type { UrlEncodeMode } from '@/tools/url-encoder/utils/url'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useUrlEncoder, type UrlActionType } from './hooks/useUrlEncoder'
 
 const { TextArea } = Input

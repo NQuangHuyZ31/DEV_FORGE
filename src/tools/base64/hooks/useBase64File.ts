@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Base64 } from 'js-base64'
-import { downloadBlob } from '@/core/file'
-import { extractCleanBase64, detectMimeTypeFromBytes } from '@/utils/base64'
+import { downloadBlob } from '@/core/utils/file'
+import { extractCleanBase64, detectMimeTypeFromBytes } from '@/tools/base64/utils/base64'
 
 function decodeBase64ToBytes(cleanBase64: string): Uint8Array {
   return Base64.toUint8Array(cleanBase64)

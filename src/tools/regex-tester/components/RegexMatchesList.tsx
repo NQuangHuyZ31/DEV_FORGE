@@ -1,7 +1,7 @@
 import React from 'react'
 import { List, Space, Tag, Typography } from 'antd'
-import type { RegexMatchItem } from '@/utils/regex'
-import { CopyButton } from '@/components/common/CopyButton'
+import type { RegexMatchItem } from '@/tools/regex-tester/utils/regex'
+import { CopyButton } from '@/core/components/common/CopyButton'
 
 const { Text } = Typography
 

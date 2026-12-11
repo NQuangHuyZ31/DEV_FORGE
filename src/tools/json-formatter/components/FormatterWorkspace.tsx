@@ -7,8 +7,8 @@ import {
   SortAscendingOutlined,
   ToolOutlined,
 } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
-import type { IndentOption } from '@/utils/json'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import type { IndentOption } from '@/tools/json-formatter/utils/json'
 import type { FormatterViewMode, JsonErrorInfo } from '../hooks/useJsonFormatter'
 import type { SortDirection } from '../utils/jsonTransform'
 import { JsonCodeEditor } from './JsonCodeEditor'

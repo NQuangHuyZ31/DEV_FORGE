@@ -1,5 +1,5 @@
-import type { ApiEndpoint, ApiIntegration } from '@/types/integration'
-import type { HttpRequest, KeyValuePair } from '@/types/http'
+import type { ApiEndpoint, ApiIntegration } from '@/core/types/integration'
+import type { HttpRequest, KeyValuePair } from '@/core/types/http'
 
 export function mapEndpointToHttpRequest(
   integration: ApiIntegration,

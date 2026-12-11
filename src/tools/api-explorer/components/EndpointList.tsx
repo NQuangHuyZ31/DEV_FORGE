@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, List, Space, Tag, Typography } from 'antd'
-import type { ApiEndpoint } from '@/types/integration'
+import type { ApiEndpoint } from '@/core/types/integration'
 import { METHOD_COLORS } from '../configs/methodColors'
 
 const { Text } = Typography

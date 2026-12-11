@@ -1,5 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
-import { AppLayout } from '@/components/layout/AppLayout'
+import { AppLayout } from '@/core/components/layout/AppLayout'
 import { toolsRegistry } from '@/tools/registry'
 import { buildToolRoutes } from '@/tools/routes'
 

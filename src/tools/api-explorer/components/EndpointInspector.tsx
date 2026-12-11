@@ -1,11 +1,11 @@
 import React from 'react'
 import { Card, Space, Tag, Button, Descriptions, Divider, Alert, Spin, Typography } from 'antd'
 import { SendOutlined, PlayCircleOutlined } from '@ant-design/icons'
-import type { ApiEndpoint, ApiIntegration } from '@/types/integration'
-import type { HttpResponse, HttpErrorInfo } from '@/types/http'
-import { formatHttpResponseBody } from '@/services/http/response-parser'
-import { StatusBadge } from '@/components/common/StatusBadge'
-import { CopyButton } from '@/components/common/CopyButton'
+import type { ApiEndpoint, ApiIntegration } from '@/core/types/integration'
+import type { HttpResponse, HttpErrorInfo } from '@/core/types/http'
+import { formatHttpResponseBody } from '@/core/services/http/response-parser'
+import { StatusBadge } from '@/core/components/common/StatusBadge'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { METHOD_COLORS } from '../configs/methodColors'
 
 const { Text } = Typography

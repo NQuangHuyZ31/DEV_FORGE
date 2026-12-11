@@ -1,7 +1,7 @@
 import React from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
-import type { ToolId, ToolMetadata } from '@/types/tools'
+import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import { buildSidebarGroupItems } from './sidebarConfig'
 
 const { Sider } = Layout

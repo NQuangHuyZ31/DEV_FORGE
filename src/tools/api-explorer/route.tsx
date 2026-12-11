@@ -1,4 +1,4 @@
-import type { ToolRouteModule } from '@/types/tools'
+import type { ToolRouteModule } from '@/core/types/tools'
 import { ApiExplorerTool } from './ApiExplorerTool'
 
 export const apiExplorerRoute: ToolRouteModule = {

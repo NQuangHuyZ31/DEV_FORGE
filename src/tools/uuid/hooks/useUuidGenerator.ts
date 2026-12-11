@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { generateUuids } from '@/utils/uuid'
+import { generateUuids } from '@/tools/uuid/utils/uuid'
 
 export function useUuidGenerator() {
   const [count, setCount] = useState<number>(5)

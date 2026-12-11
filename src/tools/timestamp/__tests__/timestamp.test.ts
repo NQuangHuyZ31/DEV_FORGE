@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { convertTimestampToDate, convertDateToTimestamp } from '../timestamp'
+import { convertTimestampToDate, convertDateToTimestamp } from '../utils/timestamp'
 
 describe('Timestamp Utilities', () => {
   it('correctly converts seconds timestamp (T-06)', () => {

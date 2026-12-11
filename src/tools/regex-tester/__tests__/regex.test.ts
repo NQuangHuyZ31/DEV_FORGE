@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { executeRegex, REGEX_PRESETS } from '../regex'
+import { executeRegex, REGEX_PRESETS } from '../utils/regex'
 
 describe('Regex Utilities', () => {
   it('executes valid pattern and finds all matches with global flag', () => {

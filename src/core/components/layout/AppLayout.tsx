@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { useLocation, useNavigate, useRoutes } from 'react-router-dom'
 import { Layout, ConfigProvider, theme as antdTheme, Typography, Grid } from 'antd'
-import { getStorageItem, setStorageItem } from '@/core/storage'
-import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/types/tools'
-import type { HttpRequest } from '@/types/http'
+import { getStorageItem, setStorageItem } from '@/core/utils/storage'
+import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools'
+import type { HttpRequest } from '@/core/types/http'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
-import { CorsInfoModal } from '@/components/common/CorsInfoModal'
+import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 
 const { Content, Footer } = Layout
 const { Text } = Typography

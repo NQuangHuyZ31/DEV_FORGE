@@ -6,7 +6,7 @@ import {
   prepareBody,
   buildRequest,
 } from '../request-builder'
-import type { HttpRequest } from '@/types/http'
+import type { HttpRequest } from '@/core/types/http'
 
 describe('HTTP Request Builder', () => {
   it('validates HTTP and HTTPS URLs strictly', () => {

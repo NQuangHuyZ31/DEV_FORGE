@@ -2,7 +2,7 @@ import React from 'react'
 import { Card, Space, Typography, Descriptions, DatePicker } from 'antd'
 import { CalendarOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 
 const { Text } = Typography
 

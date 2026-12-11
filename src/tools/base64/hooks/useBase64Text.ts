@@ -4,7 +4,7 @@ import {
   decodeBase64Utf8,
   type Base64Variant,
   type Base64LineWrap,
-} from '@/utils/base64'
+} from '@/tools/base64/utils/base64'
 
 export type DirectionMode = 'encode' | 'decode'
 

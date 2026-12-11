@@ -1,4 +1,4 @@
-import type { ToolRouteModule } from '@/types/tools'
+import type { ToolRouteModule } from '@/core/types/tools'
 import { Base64Tool } from './Base64Tool'
 
 export const base64Route: ToolRouteModule = {

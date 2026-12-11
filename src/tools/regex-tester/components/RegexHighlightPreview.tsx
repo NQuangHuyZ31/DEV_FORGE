@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { Card, Input, Typography, Tag, Space } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
-import type { RegexExecutionResult } from '@/utils/regex'
+import type { RegexExecutionResult } from '@/tools/regex-tester/utils/regex'
 
 const { Text } = Typography
 const { TextArea } = Input

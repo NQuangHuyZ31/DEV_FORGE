@@ -1,15 +1,15 @@
 import React from 'react'
 import { Card, Button, Tabs } from 'antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
-import type { HttpRequest } from '@/types/http'
-import { CorsInfoModal } from '@/components/common/CorsInfoModal'
+import type { HttpRequest } from '@/core/types/http'
+import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 import { RequestUrlBar } from './components/RequestUrlBar'
 import { ParamsTab } from './components/ParamsTab'
 import { HeadersTab } from './components/HeadersTab'
 import { BodyTab } from './components/BodyTab'
 import { AuthTab } from './components/AuthTab'
 import { ResponseViewer } from './components/ResponseViewer'
-import { ToolHeader } from '@/components/common/ToolHeader'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useApiClient } from './hooks/useApiClient'
 
 interface ApiClientToolProps {

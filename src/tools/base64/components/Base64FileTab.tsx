@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, Button, Row, Col, Input, Tag, Upload, Descriptions, Alert, Typography } from 'antd'
 import { UploadOutlined, DownloadOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { useBase64File } from '../hooks/useBase64File'
 
 const { TextArea } = Input

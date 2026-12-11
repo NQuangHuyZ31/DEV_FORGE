@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mapHttpError } from '../error-mapper'
-import type { HttpResponse } from '@/types/http'
+import type { HttpResponse } from '@/core/types/http'
 
 describe('HTTP Error Mapper', () => {
   it('maps HTTP 429 to rate limit error (API-17)', () => {

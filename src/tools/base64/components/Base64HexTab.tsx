@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
-import { CopyButton } from '@/components/common/CopyButton'
+import { CopyButton } from '@/core/components/common/CopyButton'
 import { useBase64Hex, type HexDirectionMode } from '../hooks/useBase64Hex'
 
 const { TextArea } = Input
