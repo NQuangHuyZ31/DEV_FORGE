@@ -71,7 +71,7 @@ class TwoFactorService
             return null;
         }
 
-        if (! $this->google2fa->verifyKey($secret, trim($code))) {
+        if (! $this->google2fa->verifyKey($secret, trim($code), 2)) {
             return null;
         }
 
@@ -101,7 +101,7 @@ class TwoFactorService
         $clean = trim($code);
         $secret = $freshUser->two_factor_secret;
 
-        if (is_string($secret) && $secret !== '' && $this->google2fa->verifyKey($secret, $clean)) {
+        if (is_string($secret) && $secret !== '' && $this->google2fa->verifyKey($secret, $clean, 2)) {
             return true;
         }
 

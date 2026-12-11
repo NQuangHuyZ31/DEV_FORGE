@@ -57,8 +57,11 @@ class TwoFactorController extends BaseController
             return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
         }
 
-        /** @var User $user */
-        $user = $request->user();
+        $user = $request->user('api');
+        if (! $user instanceof User) {
+            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        }
+
         $setup = $this->twoFactor->setup($user);
 
         return $this->respondSuccess($setup, 'Two-factor setup initialized');
@@ -71,8 +74,11 @@ class TwoFactorController extends BaseController
             return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
         }
 
-        /** @var User $user */
-        $user = $request->user();
+        $user = $request->user('api');
+        if (! $user instanceof User) {
+            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        }
+
         $recoveryCodes = $this->twoFactor->confirm($user, $request->string('code')->toString());
 
         if ($recoveryCodes === null) {
@@ -91,8 +97,11 @@ class TwoFactorController extends BaseController
             return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
         }
 
-        /** @var User $user */
-        $user = $request->user();
+        $user = $request->user('api');
+        if (! $user instanceof User) {
+            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        }
+
         if (! $this->twoFactor->disable($user, $request->string('code')->toString())) {
             return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }

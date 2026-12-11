@@ -24,7 +24,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const screens = Grid.useBreakpoint()
   const isMobile = screens.md === false
   const { isDarkMode, toggleTheme } = useTheme()
-  const { user, logout } = useAuth()
+  const { user, loading: authLoading, logout } = useAuth()
 
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)
@@ -72,6 +72,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         isMobile={isMobile}
         onOpenMobileMenu={() => setMobileDrawerOpen(true)}
         user={user}
+        authLoading={authLoading}
         onOpenLogin={() => void navigate('/login')}
         onOpenTwoFactor={() => setTwoFactorOpen(true)}
         onLogout={() => void logout()}

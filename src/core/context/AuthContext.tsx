@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react'
+import { isAxiosError } from 'axios'
 import { AUTH_TOKEN_STORAGE_KEY, authApi } from '@/core/services/auth/authApi'
 import type { AuthTokenPayload, AuthUser, LoginResponse } from '@/core/types/auth'
 import { getStorageItem, setStorageItem } from '@/core/utils/storage'
@@ -43,8 +44,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const me = await authApi.me()
       setUser(me)
-    } catch {
-      clearSession()
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 401) {
+        clearSession()
+      }
     } finally {
       setLoading(false)
     }
@@ -58,8 +61,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((me) => {
         if (active) setUser(me)
       })
-      .catch(() => {
-        if (active) clearSession()
+      .catch((err) => {
+        if (active && isAxiosError(err) && err.response?.status === 401) {
+          clearSession()
+        }
       })
       .finally(() => {
         if (active) setLoading(false)

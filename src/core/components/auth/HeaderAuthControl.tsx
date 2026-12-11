@@ -1,10 +1,11 @@
 import React from 'react'
-import { Avatar, Button, Dropdown, Space } from 'antd'
+import { Avatar, Button, Dropdown, Space, Spin } from 'antd'
 import { LoginOutlined, LogoutOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons'
 import type { AuthUser } from '@/core/types/auth'
 
 export interface HeaderAuthControlProps {
   user: AuthUser | null
+  loading?: boolean
   compact?: boolean
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
@@ -13,11 +14,16 @@ export interface HeaderAuthControlProps {
 
 export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
   user,
+  loading = false,
   compact = false,
   onOpenLogin,
   onOpenTwoFactor,
   onLogout,
 }) => {
+  if (loading && !user) {
+    return <Spin size="small" />
+  }
+
   if (!user) {
     return (
       <Button type="primary" size="small" icon={<LoginOutlined />} onClick={onOpenLogin}>

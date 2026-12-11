@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
 import { AuthPage } from '../AuthPage'
+import { GuestOnly } from '../GuestOnly'
 import { RequireAuth } from '../RequireAuth'
 
 beforeAll(() => {
@@ -151,5 +152,41 @@ describe('AuthPage', () => {
     )
 
     expect(screen.getByText('Protected Collections')).toBeInTheDocument()
+  })
+
+  it('redirects authenticated users away from /login via GuestOnly', () => {
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <AuthContext.Provider
+          value={makeMockAuth({
+            user: {
+              id: 1,
+              name: 'Dev User',
+              email: 'dev@devforge.local',
+              avatar: null,
+              two_factor_enabled: false,
+              two_factor_feature_enabled: true,
+              has_google: false,
+            },
+            loading: false,
+          })}
+        >
+          <Routes>
+            <Route
+              path="/login"
+              element={
+                <GuestOnly>
+                  <AuthPage />
+                </GuestOnly>
+              }
+            />
+            <Route path="/json-formatter" element={<div>Workspace Home</div>} />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Workspace Home')).toBeInTheDocument()
+    expect(screen.queryByText('DevForge Account')).not.toBeInTheDocument()
   })
 })
