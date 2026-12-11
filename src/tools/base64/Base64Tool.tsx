@@ -1,26 +1,73 @@
-import React, { useState } from 'react'
-import { Alert, Tabs, Space } from 'antd'
-import {
-  InfoCircleOutlined,
-  FileImageOutlined,
-  FileTextOutlined,
-  NumberOutlined,
-} from '@ant-design/icons'
+import React, { useCallback, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Alert, Button, Tag } from 'antd'
+import { DownloadOutlined, InfoCircleOutlined, UploadOutlined } from '@ant-design/icons'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
-import { Base64TextTab } from './components/Base64TextTab'
+import { downloadBlob, readTextFile } from '@/core/utils/file'
 import { Base64FileTab } from './components/Base64FileTab'
 import { Base64HexTab } from './components/Base64HexTab'
+import { Base64TextTab } from './components/Base64TextTab'
+import { Base64TokenTab } from './components/Base64TokenTab'
 
-type ToolTab = 'text' | 'file' | 'hex'
+const SECTION_LABELS: Record<string, string> = {
+  '/base64': 'Text / String',
+  '/base64/file': 'File & Image',
+  '/base64/hex': 'Hex Bytes',
+  '/base64/token': 'JWT & Basic Auth',
+}
 
 export const Base64Tool: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ToolTab>('text')
+  const { pathname } = useLocation()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const exportGetterRef = useRef<(() => { content: string; filename: string }) | null>(null)
+  const [importedText, setImportedText] = useState<string | undefined>(undefined)
+  const [importSeq, setImportSeq] = useState<number>(0)
+
+  const sectionLabel = SECTION_LABELS[pathname] ?? 'Text / String'
+
+  const handleRegisterExport = useCallback((getter: () => { content: string; filename: string }) => {
+    exportGetterRef.current = getter
+  }, [])
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const content = await readTextFile(file)
+      setImportedText(content)
+      setImportSeq((seq) => seq + 1)
+      e.target.value = ''
+    }
+  }
+
+  const handleExportClick = () => {
+    const payload = exportGetterRef.current?.()
+    if (!payload || !payload.content.trim()) return
+    downloadBlob(payload.content, payload.filename, 'text/plain;charset=utf-8')
+  }
 
   return (
     <div className="tool-container">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".txt,.b64,.jwt,.token,.json,text/plain"
+        style={{ display: 'none' }}
+        onChange={handleFileChange}
+        aria-label="Import text file"
+      />
+
       <ToolHeader
         title="Base64 Multi-Format Suite"
-        description="Comprehensive Base64 toolkit supporting UTF-8 Text, Base64URL (RFC 4648 §5), Hex Bytes, and File/Image Data URLs."
+        description="UTF-8 Text, Base64URL, Hex Bytes, File/Image Data URLs, and JWT / Basic Auth Inspector."
+        extra={
+          <>
+            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
+            {pathname !== '/base64/file' && (
+              <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import</Button>
+            )}
+            <Button icon={<DownloadOutlined />} onClick={handleExportClick}>Export</Button>
+          </>
+        }
       />
 
       <Alert
@@ -32,43 +79,15 @@ export const Base64Tool: React.FC = () => {
         style={{ margin: '14px 0' }}
       />
 
-      <Tabs
-        activeKey={activeTab}
-        onChange={(k) => setActiveTab(k as ToolTab)}
-        type="card"
-        items={[
-          {
-            key: 'text',
-            label: (
-              <Space>
-                <FileTextOutlined />
-                <span>Text / String (UTF-8)</span>
-              </Space>
-            ),
-            children: <Base64TextTab />,
-          },
-          {
-            key: 'file',
-            label: (
-              <Space>
-                <FileImageOutlined />
-                <span>File & Image (Data URL)</span>
-              </Space>
-            ),
-            children: <Base64FileTab />,
-          },
-          {
-            key: 'hex',
-            label: (
-              <Space>
-                <NumberOutlined />
-                <span>Hex Bytes ➔ Base64</span>
-              </Space>
-            ),
-            children: <Base64HexTab />,
-          },
-        ]}
-      />
+      {pathname === '/base64/file' ? (
+        <Base64FileTab onRegisterExport={handleRegisterExport} />
+      ) : pathname === '/base64/hex' ? (
+        <Base64HexTab key={importSeq} defaultHex={importedText} onRegisterExport={handleRegisterExport} />
+      ) : pathname === '/base64/token' ? (
+        <Base64TokenTab key={importSeq} defaultToken={importedText} onRegisterExport={handleRegisterExport} />
+      ) : (
+        <Base64TextTab key={importSeq} defaultInput={importedText} onRegisterExport={handleRegisterExport} />
+      )}
     </div>
   )
 }

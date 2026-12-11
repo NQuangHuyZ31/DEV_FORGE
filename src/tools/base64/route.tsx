@@ -11,8 +11,14 @@ export const base64Route: ToolRouteModule = {
     description: 'UTF-8 safe Base64 conversion supporting Vietnamese accents and emoji characters.',
     category: 'data',
     icon: 'SwapOutlined',
-    tags: ['base64', 'encode', 'decode', 'utf8', 'string', 'text'],
+    tags: ['base64', 'encode', 'decode', 'utf8', 'string', 'text', 'jwt', 'basic-auth', 'hex'],
     badge: 'Core',
+    children: [
+      { key: 'text', path: '/base64', label: 'Text / String' },
+      { key: 'file', path: '/base64/file', label: 'File & Image' },
+      { key: 'hex', path: '/base64/hex', label: 'Hex Bytes' },
+      { key: 'token', path: '/base64/token', label: 'JWT & Basic Auth' },
+    ],
   },
   render: () => <Base64Tool />,
 }
