@@ -1,7 +1,6 @@
 import React from 'react'
 import { Navigate, type RouteObject } from 'react-router-dom'
-import { AuthCallbackPage } from '@/core/components/auth/AuthCallbackPage'
-import { AuthPage } from '@/core/components/auth/AuthPage'
+import { RequireAuth } from '@/core/components/auth/RequireAuth'
 import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
@@ -36,16 +35,11 @@ export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
       path: '/',
       element: defaultRedirect,
     },
-    {
-      path: '/login',
-      element: React.createElement(AuthPage),
-    },
-    {
-      path: '/auth/callback',
-      element: React.createElement(AuthCallbackPage),
-    },
     ...toolRouteModules.flatMap((module) => {
-      const element = module.render(context)
+      const rendered = module.render(context)
+      const element = module.metadata.requiresAuth
+        ? React.createElement(RequireAuth, null, rendered)
+        : rendered
       if (!module.metadata.children?.length) {
         return [{ path: module.metadata.path, element }]
       }

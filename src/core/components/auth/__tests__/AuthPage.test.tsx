@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
 import { AuthPage } from '../AuthPage'
+import { RequireAuth } from '../RequireAuth'
 
 beforeAll(() => {
   if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -88,5 +89,63 @@ describe('AuthPage', () => {
     await waitFor(() => {
       expect(screen.getByText('Two-Factor Authentication Required')).toBeInTheDocument()
     })
+  })
+
+  it('redirects unauthenticated users from RequireAuth to /login', () => {
+    render(
+      <MemoryRouter initialEntries={['/collections']}>
+        <AuthContext.Provider value={makeMockAuth({ user: null, loading: false })}>
+          <Routes>
+            <Route path="/login" element={<AuthPage />} />
+            <Route
+              path="/collections"
+              element={
+                <RequireAuth>
+                  <div>Protected Collections</div>
+                </RequireAuth>
+              }
+            />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('DevForge Account')).toBeInTheDocument()
+    expect(screen.queryByText('Protected Collections')).not.toBeInTheDocument()
+  })
+
+  it('renders protected content inside RequireAuth when user is authenticated', () => {
+    render(
+      <MemoryRouter initialEntries={['/collections']}>
+        <AuthContext.Provider
+          value={makeMockAuth({
+            user: {
+              id: 1,
+              name: 'Dev User',
+              email: 'dev@devforge.local',
+              avatar: null,
+              two_factor_enabled: false,
+              two_factor_feature_enabled: true,
+              has_google: false,
+            },
+            loading: false,
+          })}
+        >
+          <Routes>
+            <Route path="/login" element={<AuthPage />} />
+            <Route
+              path="/collections"
+              element={
+                <RequireAuth>
+                  <div>Protected Collections</div>
+                </RequireAuth>
+              }
+            />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Protected Collections')).toBeInTheDocument()
   })
 })
