@@ -32,15 +32,17 @@ class JwtTokenService
     }
 
     /**
-     * Issue a signed JWT for either full API access or a short-lived 2FA challenge.
+     * Issue a signed JWT for API access, refresh, or a short-lived 2FA challenge.
      *
      * @return array{token: string, expires_in: int}
      */
     public function issueToken(User $user, string $purpose = 'access'): array
     {
-        $ttlMinutes = $purpose === '2fa_challenge'
-            ? (int) config('auth_module.two_factor_challenge_ttl', 5)
-            : (int) config('auth_module.jwt_ttl', 60);
+        $ttlMinutes = match ($purpose) {
+            '2fa_challenge' => (int) config('auth_module.two_factor_challenge_ttl', 5),
+            'refresh' => (int) config('auth_module.jwt_refresh_ttl', 10080),
+            default => (int) config('auth_module.jwt_ttl', 60),
+        };
 
         $now = time();
         $exp = $now + ($ttlMinutes * 60);
@@ -87,9 +89,9 @@ class JwtTokenService
     /**
      * Blacklist a token until its natural expiration timestamp.
      */
-    public function revokeToken(string $token): void
+    public function revokeToken(string $token, string $expectedPurpose = 'access'): void
     {
-        $decoded = $this->verifyToken($token, 'access');
+        $decoded = $this->verifyToken($token, $expectedPurpose);
         if ($decoded === null) {
             return;
         }

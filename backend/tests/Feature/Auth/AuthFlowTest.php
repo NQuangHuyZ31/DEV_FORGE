@@ -30,7 +30,9 @@ class AuthFlowTest extends TestCase
             ->assertJsonPath('data.user.email', 'dev@devforge.io');
 
         $token = $register->json('data.access_token');
+        $refreshToken = $register->json('data.refresh_token');
         $this->assertNotEmpty($token);
+        $this->assertNotEmpty($refreshToken);
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/auth/auth/me')
@@ -38,12 +40,49 @@ class AuthFlowTest extends TestCase
             ->assertJsonPath('data.email', 'dev@devforge.io');
 
         $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/auth/auth/logout')
+            ->postJson('/api/auth/auth/logout', ['refresh_token' => $refreshToken])
             ->assertOk();
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/auth/auth/me')
             ->assertUnauthorized();
+
+        $this->postJson('/api/auth/auth/refresh', ['refresh_token' => $refreshToken])
+            ->assertUnauthorized();
+    }
+
+    public function test_refresh_token_rotates_without_requiring_valid_access_token(): void
+    {
+        $register = $this->postJson('/api/auth/auth/register', [
+            'name' => 'Refresh User',
+            'email' => 'refresh@devforge.io',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ])->assertCreated();
+
+        $refreshToken = $register->json('data.refresh_token');
+
+        // Refresh without Authorization header (simulating expired access_token)
+        $refreshed = $this->postJson('/api/auth/auth/refresh', [
+            'refresh_token' => $refreshToken,
+        ])->assertOk();
+
+        $newAccess = $refreshed->json('data.access_token');
+        $newRefresh = $refreshed->json('data.refresh_token');
+
+        $this->assertNotEmpty($newAccess);
+        $this->assertNotEmpty($newRefresh);
+        $this->assertNotSame($refreshToken, $newRefresh);
+
+        // Old refresh token is revoked after rotation
+        $this->postJson('/api/auth/auth/refresh', ['refresh_token' => $refreshToken])
+            ->assertUnauthorized();
+
+        // New access token works
+        $this->withHeader('Authorization', "Bearer {$newAccess}")
+            ->getJson('/api/auth/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.email', 'refresh@devforge.io');
     }
 
     public function test_two_factor_setup_confirm_challenge_and_recovery_code(): void

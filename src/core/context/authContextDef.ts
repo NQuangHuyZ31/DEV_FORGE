@@ -8,7 +8,7 @@ export interface AuthContextValue {
   login: (email: string, password: string) => Promise<LoginResponse>
   register: (name: string, email: string, password: string, passwordConfirmation: string) => Promise<AuthTokenPayload>
   verifyTwoFactor: (challengeToken: string, code: string) => Promise<AuthTokenPayload>
-  completeOAuthToken: (accessToken: string) => Promise<AuthUser>
+  completeOAuthToken: (accessToken: string, refreshToken?: string | null) => Promise<AuthUser>
   refreshUser: () => Promise<void>
   logout: () => Promise<void>
 }

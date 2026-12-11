@@ -20,6 +20,7 @@ export const AuthCallbackPage: React.FC = () => {
   }, [])
 
   const token = params.get('token')
+  const refreshToken = params.get('refresh_token')
   const requires2fa = params.get('requires_2fa') === '1'
   const challengeToken = params.get('challenge_token')
   const callbackError = params.get('error')
@@ -27,7 +28,7 @@ export const AuthCallbackPage: React.FC = () => {
   useEffect(() => {
     if (!token) return
     let active = true
-    void completeOAuthToken(token)
+    void completeOAuthToken(token, refreshToken)
       .then(() => {
         if (active) void navigate('/', { replace: true })
       })
@@ -37,7 +38,7 @@ export const AuthCallbackPage: React.FC = () => {
     return () => {
       active = false
     }
-  }, [completeOAuthToken, navigate, token])
+  }, [completeOAuthToken, navigate, refreshToken, token])
 
   const handleVerify2FA = async () => {
     if (!challengeToken || !otpCode.trim()) return

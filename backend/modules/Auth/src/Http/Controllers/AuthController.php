@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Auth\Http\Requests\LoginRequest;
+use Modules\Auth\Http\Requests\RefreshTokenRequest;
 use Modules\Auth\Http\Requests\RegisterRequest;
 use Modules\Auth\Resources\UserResource;
 use Modules\Auth\Services\AuthService;
@@ -43,6 +44,7 @@ class AuthController extends BaseController
 
         return $this->respondSuccess([
             'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
             'token_type' => $result['token_type'],
             'expires_in' => $result['expires_in'],
             'user' => new UserResource($result['user']),
@@ -71,6 +73,7 @@ class AuthController extends BaseController
         return $this->respondSuccess([
             'requires_2fa' => false,
             'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
             'token_type' => $result['token_type'],
             'expires_in' => $result['expires_in'],
             'user' => new UserResource($result['user']),
@@ -88,18 +91,17 @@ class AuthController extends BaseController
         return $this->respondSuccess(new UserResource($user), 'Authenticated user');
     }
 
-    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
-    public function refresh(Request $request): JsonResponse
+    #[RoutePolicy(methods: ['POST'], middleware: [])]
+    public function refresh(RefreshTokenRequest $request): JsonResponse
     {
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        $result = $this->authService->refreshByToken($request->string('refresh_token')->toString());
+        if (! $result['ok']) {
+            return $this->respondError('Invalid or expired refresh token.', Response::HTTP_UNAUTHORIZED);
         }
-
-        $result = $this->authService->refresh($user, $request->bearerToken());
 
         return $this->respondSuccess([
             'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
             'token_type' => $result['token_type'],
             'expires_in' => $result['expires_in'],
             'user' => new UserResource($result['user']),
@@ -109,7 +111,11 @@ class AuthController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function logout(Request $request): JsonResponse
     {
-        $this->authService->logout($request->bearerToken());
+        $refreshToken = $request->input('refresh_token');
+        $this->authService->logout(
+            $request->bearerToken(),
+            is_string($refreshToken) ? $refreshToken : null,
+        );
         Auth::forgetGuards();
 
         return $this->respondSuccess(null, 'Logged out successfully');
