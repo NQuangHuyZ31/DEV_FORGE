@@ -39,7 +39,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
     })
   }
 
-  const activeTool = tools.find((tool) => tool.path === location.pathname) ?? tools[0]
+  const activeTool =
+    tools.find(
+      (tool) =>
+        tool.path === location.pathname ||
+        tool.children?.some((sub) => sub.path === location.pathname),
+    ) ?? tools[0]
   const selectedToolId: ToolId = activeTool?.id ?? 'json-formatter'
 
   const handleSelectTool = (id: ToolId) => {
@@ -94,7 +99,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
             <AppSidebar
               tools={tools}
               selectedToolId={selectedToolId}
+              activePath={location.pathname}
               onSelectTool={handleSelectTool}
+              onSelectPath={(path) => void navigate(path)}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               collapsed={sidebarCollapsed}

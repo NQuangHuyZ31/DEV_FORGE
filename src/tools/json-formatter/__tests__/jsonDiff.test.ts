@@ -12,14 +12,15 @@ describe('jsonDiff', () => {
     expect(result.stats.removedLines).toBeGreaterThan(0)
   })
 
-  it('treats objects with reordered keys as structurally identical', () => {
-    const left = '{"a": 1, "b": 2}'
-    const right = '{"b": 2, "a": 1}'
+  it('normalizes key order when ignoreKeyOrder is enabled', () => {
+    const left = '{"z": 1, "a": 2}'
+    const right = '{"a": 2, "z": 1}'
 
-    const result = compareJson(left, right)
+    const result = compareJson(left, right, { ignoreKeyOrder: true })
     expect(result.valid).toBe(true)
     expect(result.stats.addedLines).toBe(0)
     expect(result.stats.removedLines).toBe(0)
+    expect(result.leftFormatted).toBe(result.rightFormatted)
   })
 
   it('reports syntax or empty errors on either side', () => {

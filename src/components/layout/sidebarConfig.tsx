@@ -34,10 +34,8 @@ export const buildSidebarGroupItems = (
     {
       type: 'group' as const,
       label,
-      children: tools.map((tool) => ({
-        key: tool.id,
-        icon: SIDEBAR_ICON_MAP[tool.icon],
-        label: (
+      children: tools.map((tool) => {
+        const labelNode = (
           <div className="flex justify-between items-center gap-2">
             <span>{tool.shortName}</span>
             {tool.badge && !collapsed && (
@@ -50,8 +48,26 @@ export const buildSidebarGroupItems = (
               </Tag>
             )}
           </div>
-        ),
-      })),
+        )
+
+        if (tool.children?.length) {
+          return {
+            key: tool.id,
+            icon: SIDEBAR_ICON_MAP[tool.icon],
+            label: labelNode,
+            children: tool.children.map((sub) => ({
+              key: sub.path,
+              label: sub.label,
+            })),
+          }
+        }
+
+        return {
+          key: tool.id,
+          icon: SIDEBAR_ICON_MAP[tool.icon],
+          label: labelNode,
+        }
+      }),
     },
   ]
 }

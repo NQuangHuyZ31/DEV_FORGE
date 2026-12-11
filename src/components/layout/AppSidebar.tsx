@@ -9,7 +9,9 @@ const { Sider } = Layout
 interface AppSidebarProps {
   tools: ToolMetadata[]
   selectedToolId: ToolId
+  activePath: string
   onSelectTool: (id: ToolId) => void
+  onSelectPath: (path: string) => void
   searchQuery: string
   onSearchChange: (q: string) => void
   collapsed: boolean
@@ -23,7 +25,9 @@ interface AppSidebarProps {
 export const AppSidebar: React.FC<AppSidebarProps> = ({
   tools,
   selectedToolId,
+  activePath,
   onSelectTool,
+  onSelectPath,
   searchQuery,
   onSearchChange,
   collapsed,
@@ -53,14 +57,25 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     ...buildSidebarGroupItems('REST & APIS', apiTools, 'purple', hideBadges),
   ]
 
+  const openSubMenuKeys = tools.filter((t) => t.children?.length).map((t) => t.id)
+  const activeTool = tools.find((t) => t.id === selectedToolId)
+  const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)
+    ? activePath
+    : selectedToolId
+
   const menuContent =
     menuItems.length > 0 ? (
       <Menu
         mode="inline"
         theme={isDarkMode ? 'dark' : 'light'}
-        selectedKeys={[selectedToolId]}
+        selectedKeys={[selectedKey]}
+        defaultOpenKeys={openSubMenuKeys}
         onClick={({ key }) => {
-          onSelectTool(key as ToolId)
+          if (key.startsWith('/')) {
+            onSelectPath(key)
+          } else {
+            onSelectTool(key as ToolId)
+          }
           if (isMobile) onCloseMobile()
         }}
         items={menuItems}
