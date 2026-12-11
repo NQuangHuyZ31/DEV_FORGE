@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Modules\Auth\Repositories\Interfaces\AuthRepositoryInterface;
 
 /**
- * Coordinates registration, password login, Google OAuth login, and JWT issuance.
+ * Coordinates registration, password login, Google OAuth login, and JWT token rotation.
  */
 class AuthService
 {
@@ -21,7 +21,7 @@ class AuthService
 
     /**
      * @param  array{name: string, email: string, password: string}  $data
-     * @return array{access_token: string, token_type: string, expires_in: int, user: User}
+     * @return array{access_token: string, refresh_token: string, token_type: string, expires_in: int, user: User}
      */
     public function register(array $data): array
     {
@@ -32,14 +32,7 @@ class AuthService
             'password' => $data['password'],
         ]);
 
-        $issued = $this->jwt->issueToken($user, 'access');
-
-        return [
-            'access_token' => $issued['token'],
-            'token_type' => 'Bearer',
-            'expires_in' => $issued['expires_in'],
-            'user' => $user,
-        ];
+        return $this->issueTokenPair($user);
     }
 
     /**
@@ -48,6 +41,7 @@ class AuthService
      *     requires_2fa?: bool,
      *     challenge_token?: string,
      *     access_token?: string,
+     *     refresh_token?: string,
      *     token_type?: string,
      *     expires_in?: int,
      *     user?: User
@@ -69,6 +63,7 @@ class AuthService
      *     requires_2fa?: bool,
      *     challenge_token?: string,
      *     access_token?: string,
+     *     refresh_token?: string,
      *     token_type?: string,
      *     expires_in?: int,
      *     user?: User
@@ -101,7 +96,7 @@ class AuthService
     }
 
     /**
-     * @return array{ok: bool, access_token?: string, token_type?: string, expires_in?: int, user?: User}
+     * @return array{ok: bool, access_token?: string, refresh_token?: string, token_type?: string, expires_in?: int, user?: User}
      */
     public function verifyTwoFactorChallenge(string $challengeToken, string $code): array
     {
@@ -116,41 +111,57 @@ class AuthService
             return ['ok' => false];
         }
 
-        $issued = $this->jwt->issueToken($user, 'access');
-
-        return [
-            'ok' => true,
-            'access_token' => $issued['token'],
-            'token_type' => 'Bearer',
-            'expires_in' => $issued['expires_in'],
-            'user' => $user,
-        ];
+        return ['ok' => true, ...$this->issueTokenPair($user)];
     }
 
     /**
-     * @return array{access_token: string, token_type: string, expires_in: int, user: User}
+     * Rotate an incoming refresh token into a new access + refresh token pair.
+     *
+     * @return array{ok: bool, access_token?: string, refresh_token?: string, token_type?: string, expires_in?: int, user?: User}
      */
-    public function refresh(User $user, ?string $currentToken = null): array
+    public function refreshByToken(string $refreshToken): array
     {
-        if ($currentToken !== null) {
-            $this->jwt->revokeToken($currentToken);
+        $claims = $this->jwt->verifyToken($refreshToken, 'refresh');
+        if ($claims === null || ! isset($claims['sub'])) {
+            return ['ok' => false];
         }
 
-        $issued = $this->jwt->issueToken($user, 'access');
+        /** @var User|null $user */
+        $user = $this->users->find((int) $claims['sub']);
+        if ($user === null) {
+            return ['ok' => false];
+        }
 
-        return [
-            'access_token' => $issued['token'],
-            'token_type' => 'Bearer',
-            'expires_in' => $issued['expires_in'],
-            'user' => $user,
-        ];
+        $this->jwt->revokeToken($refreshToken, 'refresh');
+
+        return ['ok' => true, ...$this->issueTokenPair($user)];
     }
 
-    public function logout(?string $token): void
+    public function logout(?string $accessToken, ?string $refreshToken = null): void
     {
-        if ($token !== null && $token !== '') {
-            $this->jwt->revokeToken($token);
+        if ($accessToken !== null && $accessToken !== '') {
+            $this->jwt->revokeToken($accessToken, 'access');
         }
+        if ($refreshToken !== null && $refreshToken !== '') {
+            $this->jwt->revokeToken($refreshToken, 'refresh');
+        }
+    }
+
+    /**
+     * @return array{access_token: string, refresh_token: string, token_type: string, expires_in: int, user: User}
+     */
+    private function issueTokenPair(User $user): array
+    {
+        $access = $this->jwt->issueToken($user, 'access');
+        $refresh = $this->jwt->issueToken($user, 'refresh');
+
+        return [
+            'access_token' => $access['token'],
+            'refresh_token' => $refresh['token'],
+            'token_type' => 'Bearer',
+            'expires_in' => $access['expires_in'],
+            'user' => $user,
+        ];
     }
 
     /**
@@ -159,6 +170,7 @@ class AuthService
      *     requires_2fa?: bool,
      *     challenge_token?: string,
      *     access_token?: string,
+     *     refresh_token?: string,
      *     token_type?: string,
      *     expires_in?: int,
      *     user?: User
@@ -176,15 +188,10 @@ class AuthService
             ];
         }
 
-        $issued = $this->jwt->issueToken($user, 'access');
-
         return [
             'ok' => true,
             'requires_2fa' => false,
-            'access_token' => $issued['token'],
-            'token_type' => 'Bearer',
-            'expires_in' => $issued['expires_in'],
-            'user' => $user,
+            ...$this->issueTokenPair($user),
         ];
     }
 }

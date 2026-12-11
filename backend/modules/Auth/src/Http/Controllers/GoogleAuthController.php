@@ -60,7 +60,10 @@ class GoogleAuthController extends BaseController
                 return redirect()->away("{$frontendUrl}/auth/callback#{$query}");
             }
 
-            $query = http_build_query(['token' => $result['access_token']]);
+            $query = http_build_query([
+                'token' => $result['access_token'],
+                'refresh_token' => $result['refresh_token'],
+            ]);
 
             return redirect()->away("{$frontendUrl}/auth/callback#{$query}");
         } catch (Throwable) {

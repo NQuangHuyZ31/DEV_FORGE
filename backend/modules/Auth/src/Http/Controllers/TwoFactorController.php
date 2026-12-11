@@ -44,6 +44,7 @@ class TwoFactorController extends BaseController
 
         return $this->respondSuccess([
             'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
             'token_type' => $result['token_type'],
             'expires_in' => $result['expires_in'],
             'user' => new UserResource($result['user']),
