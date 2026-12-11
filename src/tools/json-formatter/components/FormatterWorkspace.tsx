@@ -1,13 +1,11 @@
-import React, { useRef } from 'react'
+import React from 'react'
 import { Alert, Button, Card, Col, Dropdown, Radio, Row, Segmented, Space, Switch, Typography } from 'antd'
 import {
   ApartmentOutlined,
   CheckCircleOutlined,
   CodeOutlined,
-  DownloadOutlined,
   SortAscendingOutlined,
   ToolOutlined,
-  UploadOutlined,
 } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
 import type { IndentOption } from '@/utils/json'
@@ -37,32 +35,11 @@ export interface FormatterWorkspaceProps {
   onSortKeys: (direction: SortDirection) => void
   onEscape: () => void
   onUnescape: () => void
-  onImportFile: (file: File) => Promise<void>
-  onExportFile: () => void
 }
 
 export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (file) {
-      await props.onImportFile(file)
-      e.target.value = ''
-    }
-  }
-
   return (
     <>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json,application/json"
-        style={{ display: 'none' }}
-        onChange={handleFileChange}
-        aria-label="Import JSON file"
-      />
-
       <div style={{ margin: '12px 0 16px' }}>
         <Space wrap size="small">
           <Radio.Group value={props.indent} onChange={(e) => props.onIndentChange(e.target.value as IndentOption)}>
@@ -79,8 +56,8 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
                 { key: 'asc', label: 'Sort Keys (A–Z)', onClick: () => props.onSortKeys('asc') },
                 { key: 'desc', label: 'Sort Keys (Z–A)', onClick: () => props.onSortKeys('desc') },
                 { type: 'divider' },
-                { key: 'escape', label: 'Escape JSON String', onClick: props.onEscape },
-                { key: 'unescape', label: 'Unescape JSON String', onClick: props.onUnescape },
+                { key: 'escape', label: 'Escape JSON String', onClick: () => props.onEscape() },
+                { key: 'unescape', label: 'Unescape JSON String', onClick: () => props.onUnescape() },
               ],
             }}
           >
@@ -90,10 +67,6 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
             <Switch checked={props.autoFormat} onChange={props.onAutoFormatChange} aria-label="Auto-format" />
             <Text>Auto-format</Text>
           </Space>
-          <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import .json</Button>
-          <Button icon={<DownloadOutlined />} onClick={props.onExportFile} disabled={!props.output && !props.input.trim()}>
-            Export .json
-          </Button>
         </Space>
       </div>
 

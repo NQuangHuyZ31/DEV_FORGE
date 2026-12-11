@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Row, Segmented, Space, Switch, Tag, Typography, theme } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { compareJson } from '../utils/jsonDiff'
@@ -9,12 +9,13 @@ type DiffLayout = 'inline' | 'side-by-side'
 
 export interface JsonDiffPanelProps {
   currentInput: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const DEFAULT_LEFT = '{\n  "name": "DevForge",\n  "version": "1.2.0",\n  "features": ["json", "base64"]\n}'
 const DEFAULT_RIGHT = '{\n  "version": "1.3.0",\n  "name": "DevForge",\n  "features": ["json", "base64", "diff"],\n  "active": true\n}'
 
-export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput }) => {
+export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput, onRegisterExport }) => {
   const { token } = theme.useToken()
   const [leftJson, setLeftJson] = useState(DEFAULT_LEFT)
   const [rightJson, setRightJson] = useState(DEFAULT_RIGHT)
@@ -25,6 +26,13 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput }) =>
     () => compareJson(leftJson, rightJson, { ignoreKeyOrder }),
     [leftJson, rightJson, ignoreKeyOrder],
   )
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: diffResult.rightFormatted || rightJson,
+      filename: 'diff-modified.json',
+    }))
+  }, [diffResult.rightFormatted, onRegisterExport, rightJson])
 
   const handleSwap = () => {
     setLeftJson(rightJson)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatJson, validateJson, type IndentOption } from '@/utils/json'
 import { SAMPLE_JSON } from '../configs/sampleJson'
-import { downloadJsonFile, readJsonFile } from '../utils/jsonFile'
+import { downloadTextFile, readJsonFile } from '../utils/jsonFile'
 import {
   escapeJsonString,
   repairJsonText,
@@ -26,6 +26,7 @@ export function useJsonFormatter() {
   const [viewMode, setViewMode] = useState<FormatterViewMode>('code')
   const [errorInfo, setErrorInfo] = useState<JsonErrorInfo | null>(null)
   const [isValid, setIsValid] = useState<boolean | null>(null)
+  const [importSeq, setImportSeq] = useState<number>(0)
   const debounceRef = useRef<number | null>(null)
 
   const clearDebounce = () => {
@@ -148,6 +149,7 @@ export function useJsonFormatter() {
     try {
       const content = await readJsonFile(file)
       setInput(content)
+      setImportSeq((seq) => seq + 1)
       applyFormatResult(content, indent)
     } catch (err: unknown) {
       setErrorInfo({ message: err instanceof Error ? err.message : 'Failed to read JSON file' })
@@ -155,13 +157,14 @@ export function useJsonFormatter() {
     }
   }
 
-  const handleExportFile = () => {
-    const content = output || input
-    if (content.trim()) downloadJsonFile(content, 'formatted.json')
+  const handleExportFile = (customContent?: string, filename = 'formatted.json') => {
+    const content = customContent ?? (output || input)
+    if (content.trim()) downloadTextFile(content, filename, 'text/plain;charset=utf-8')
   }
 
   return {
     input,
+    importSeq,
     handleInputChange,
     output,
     indent,

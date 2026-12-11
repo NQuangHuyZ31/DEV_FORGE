@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Tag, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
@@ -9,11 +9,12 @@ const { Text } = Typography
 
 export interface JsonQueryPanelProps {
   currentInput: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const PRESET_QUERIES = ['$.*', '$..*', '$[0]', '$.items[*]', '$.users[*].email']
 
-export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput }) => {
+export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, onRegisterExport }) => {
   const [sourceJson, setSourceJson] = useState<string>(currentInput)
   const [expression, setExpression] = useState<string>('$.*')
 
@@ -21,6 +22,13 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput }) 
     () => runJsonPathQuery(sourceJson, expression),
     [sourceJson, expression],
   )
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: result.formatted || sourceJson,
+      filename: 'query-result.json',
+    }))
+  }, [onRegisterExport, result.formatted, sourceJson])
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">

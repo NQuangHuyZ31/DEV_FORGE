@@ -63,7 +63,7 @@ describe('JsonFormatterTool', () => {
   it('imports a .json file and formats its contents', async () => {
     renderAt('/json-formatter')
 
-    const fileInput = screen.getByLabelText('Import JSON file') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Import file') as HTMLInputElement
     const file = new File(['{"hello":"world"}'], 'sample.json', { type: 'application/json' })
     fireEvent.change(fileInput, { target: { files: [file] } })
 
@@ -75,10 +75,14 @@ describe('JsonFormatterTool', () => {
   it('renders JSONPath Query, Convert & Codegen, Schema Validator, and Diff submenu views', () => {
     renderAt('/json-formatter/query')
     expect(screen.getByPlaceholderText(/Enter JSONPath expression/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Import/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Export/i })).toBeInTheDocument()
     cleanup()
 
     renderAt('/json-formatter/convert')
     expect(screen.getByText('Generated Output')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Import/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Export/i })).toBeInTheDocument()
     cleanup()
 
     renderAt('/json-formatter/schema')

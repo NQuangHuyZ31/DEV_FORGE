@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Segmented, Select, Space, Typography } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
@@ -11,6 +11,7 @@ type ConvertMode = 'format' | 'codegen'
 
 export interface JsonConvertPanelProps {
   currentInput: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const FORMAT_OPTIONS: Array<{ label: string; value: DataFormat }> = [
@@ -20,7 +21,7 @@ const FORMAT_OPTIONS: Array<{ label: string; value: DataFormat }> = [
   { label: 'CSV', value: 'csv' },
 ]
 
-export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput }) => {
+export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput, onRegisterExport }) => {
   const [mode, setMode] = useState<ConvertMode>('format')
   const [sourceText, setSourceText] = useState<string>(currentInput)
   const [fromFormat, setFromFormat] = useState<DataFormat>('json')
@@ -40,6 +41,15 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
 
   const outputText = mode === 'format' ? (formatResult?.result ?? '') : (codegenResult?.code ?? '')
   const errorText = mode === 'format' ? formatResult?.error : codegenResult?.error
+
+  useEffect(() => {
+    const ext = mode === 'format' ? toFormat : codegenTarget === 'php' ? 'php' : 'ts'
+    const prefix = mode === 'format' ? 'converted' : 'generated'
+    onRegisterExport?.(() => ({
+      content: outputText || sourceText,
+      filename: `${prefix}.${ext}`,
+    }))
+  }, [codegenTarget, mode, onRegisterExport, outputText, sourceText, toFormat])
 
   const handleSwapFormats = () => {
     setFromFormat(toFormat)
