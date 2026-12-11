@@ -8,36 +8,33 @@ import { RegexMatchesList } from './components/RegexMatchesList'
 import { RegexReplaceTab } from './components/RegexReplaceTab'
 import { RegexBuilderModal } from './components/RegexBuilderModal'
 import { RegexCheatSheetModal } from './components/RegexCheatSheetModal'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useRegexTester } from './hooks/useRegexTester'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 
 export const RegexTesterTool: React.FC = () => {
   const rx = useRegexTester()
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Regex Tester & Builder
-          </Title>
-          <Text type="secondary">
-            Test regular expressions in real time with match highlighting, capture groups, substitution, and preset templates.
-          </Text>
-        </div>
-        <Space wrap>
-          <Button icon={<BookOutlined />} onClick={() => rx.setCheatSheetOpen(true)}>
-            Syntax Cheat Sheet
-          </Button>
-          <Button icon={<BuildOutlined />} type="dashed" onClick={() => rx.setBuilderModalOpen(true)}>
-            Quick Regex Builder
-          </Button>
-          <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>
-            Clear
-          </Button>
-        </Space>
-      </div>
+      <ToolHeader
+        title="Regex Tester & Builder"
+        description="Test regular expressions in real time with match highlighting, capture groups, substitution, and preset templates."
+        extra={
+          <>
+            <Button icon={<BookOutlined />} onClick={() => rx.setCheatSheetOpen(true)}>
+              Syntax Cheat Sheet
+            </Button>
+            <Button icon={<BuildOutlined />} type="dashed" onClick={() => rx.setBuilderModalOpen(true)}>
+              Quick Regex Builder
+            </Button>
+            <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>
+              Clear
+            </Button>
+          </>
+        }
+      />
 
       <Card size="small" style={{ margin: '14px 0' }} className="config-card">
         <Row justify="space-between" align="middle" gutter={[12, 12]}>

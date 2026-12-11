@@ -3,36 +3,36 @@ import { Card, Button, Space, Typography, Input, Radio, Row, Col, Descriptions, 
 import { ClockCircleOutlined, ThunderboltOutlined, GlobalOutlined } from '@ant-design/icons'
 import type { TimestampUnit } from '@/utils/timestamp'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useTimestampConverter } from './hooks/useTimestampConverter'
 import { DateToTimestampCard } from './components/DateToTimestampCard'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 
 export const TimestampTool: React.FC = () => {
   const ts = useTimestampConverter()
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            Unix Timestamp Converter
-          </Title>
-          <Text type="secondary">
-            Convert epoch timestamps between Seconds, Milliseconds, ISO 8601 UTC, and Local timezone.
-          </Text>
-        </div>
-        <Card size="small" style={{ background: 'var(--card-bg-subtle, rgba(22, 119, 255, 0.06))' }}>
-          <Space>
-            <ClockCircleOutlined style={{ color: '#1677ff' }} />
-            <Text>Current Epoch:</Text>
-            <Text strong code style={{ fontSize: 15 }}>
-              {ts.currentEpoch}
-            </Text>
-            <CopyButton text={String(ts.currentEpoch)} size="small" />
-          </Space>
-        </Card>
-      </div>
+      <ToolHeader
+        title="Unix Timestamp Converter"
+        description="Convert epoch timestamps between Seconds, Milliseconds, ISO 8601 UTC, and Local timezone."
+        extra={
+          <Card
+            size="small"
+            style={{ background: 'var(--card-bg-subtle)' }}
+          >
+            <Space wrap>
+              <ClockCircleOutlined style={{ color: '#1677ff' }} />
+              <Text>Current Epoch:</Text>
+              <Text strong code style={{ fontSize: 15 }}>
+                {ts.currentEpoch}
+              </Text>
+              <CopyButton text={String(ts.currentEpoch)} size="small" />
+            </Space>
+          </Card>
+        }
+      />
 
       <div style={{ margin: '16px 0' }}>
         <Space wrap>
@@ -65,24 +65,26 @@ export const TimestampTool: React.FC = () => {
                     value={ts.inputTimestamp}
                     onChange={(e) => ts.setInputTimestamp(e.target.value)}
                     placeholder="Enter timestamp (e.g. 1776543210 or 1776543210000)"
-                    style={{ fontFamily: 'monospace' }}
+                    className="monospace-editor"
                   />
                   <CopyButton text={ts.inputTimestamp} />
                 </div>
               </div>
 
-              <Space align="center">
-                <Text strong>Unit Mode:</Text>
-                <Radio.Group
-                  value={ts.unit}
-                  onChange={(e) => ts.setUnit(e.target.value as TimestampUnit)}
-                  size="small"
-                >
-                  <Radio.Button value="auto">Auto Detect</Radio.Button>
-                  <Radio.Button value="s">Seconds (s)</Radio.Button>
-                  <Radio.Button value="ms">Milliseconds (ms)</Radio.Button>
-                </Radio.Group>
-              </Space>
+              <div>
+                <Space align="center" wrap>
+                  <Text strong>Unit Mode:</Text>
+                  <Radio.Group
+                    value={ts.unit}
+                    onChange={(e) => ts.setUnit(e.target.value as TimestampUnit)}
+                    size="small"
+                  >
+                    <Radio.Button value="auto">Auto Detect</Radio.Button>
+                    <Radio.Button value="s">Seconds (s)</Radio.Button>
+                    <Radio.Button value="ms">Milliseconds (ms)</Radio.Button>
+                  </Radio.Group>
+                </Space>
+              </div>
 
               {ts.convResult.isValid ? (
                 <Descriptions bordered size="small" column={1} style={{ marginTop: 8 }}>

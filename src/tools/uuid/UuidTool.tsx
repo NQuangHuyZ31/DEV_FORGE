@@ -2,31 +2,36 @@ import React from 'react'
 import { Card, Button, Space, Typography, Slider, InputNumber, Switch, List, Row, Col, Tag } from 'antd'
 import { ReloadOutlined, KeyOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useUuidGenerator } from './hooks/useUuidGenerator'
 
-const { Text, Title } = Typography
+const { Text } = Typography
 
 export const UuidTool: React.FC = () => {
   const ug = useUuidGenerator()
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            UUID v4 Generator
-          </Title>
-          <Text type="secondary">
-            Generate cryptographically secure random Version 4 UUIDs using browser Web Crypto APIs.
-          </Text>
-        </div>
-        <Space wrap>
-          <CopyButton text={ug.allUuidsText} label="Copy All UUIDs" type="primary" size="middle" />
-          <Button icon={<ReloadOutlined />} onClick={() => ug.handleGenerate()}>
-            Regenerate
-          </Button>
-        </Space>
-      </div>
+      <ToolHeader
+        title="UUID v4 Generator"
+        description="Generate cryptographically secure random Version 4 UUIDs using browser Web Crypto APIs."
+        extra={
+          <>
+            <CopyButton
+              text={ug.allUuidsText}
+              label="Copy All UUIDs"
+              type="primary"
+              size="middle"
+            />
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => ug.handleGenerate()}
+            >
+              Regenerate
+            </Button>
+          </>
+        }
+      />
 
       <Card style={{ margin: '16px 0' }} className="config-card">
         <Row gutter={[24, 16]} align="middle">
@@ -52,7 +57,7 @@ export const UuidTool: React.FC = () => {
             </Space>
           </Col>
 
-          <Col xs={24} md={8} style={{ textAlign: 'right' }}>
+          <Col xs={24} md={8}>
             <Tag color="cyan" icon={<CheckCircleOutlined />}>
               RFC 4122 Compliant (crypto.randomUUID)
             </Tag>

@@ -3,34 +3,31 @@ import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input } from '
 import { ClearOutlined, CodeOutlined, CheckCircleOutlined, FileTextOutlined } from '@ant-design/icons'
 import type { IndentOption } from '@/utils/json'
 import { CopyButton } from '@/components/common/CopyButton'
+import { ToolHeader } from '@/components/common/ToolHeader'
 import { useJsonFormatter } from './hooks/useJsonFormatter'
 
 const { TextArea } = Input
-const { Text, Title } = Typography
+const { Text } = Typography
 
 export const JsonFormatterTool: React.FC = () => {
   const jf = useJsonFormatter()
 
   return (
     <div className="tool-container">
-      <div className="tool-header">
-        <div>
-          <Title level={4} style={{ margin: 0 }}>
-            JSON Formatter & Validator
-          </Title>
-          <Text type="secondary">
-            Inspect, validate syntax, beautify or compact JSON with zero server roundtrips.
-          </Text>
-        </div>
-        <Space wrap>
-          <Button icon={<FileTextOutlined />} onClick={jf.handleLoadSample}>
-            Load Sample
-          </Button>
-          <Button icon={<ClearOutlined />} onClick={jf.handleClear} danger>
-            Clear
-          </Button>
-        </Space>
-      </div>
+      <ToolHeader
+        title="JSON Formatter & Validator"
+        description="Inspect, validate syntax, beautify or compact JSON with zero server roundtrips."
+        extra={
+          <>
+            <Button icon={<FileTextOutlined />} onClick={jf.handleLoadSample}>
+              Load Sample
+            </Button>
+            <Button icon={<ClearOutlined />} onClick={jf.handleClear} danger>
+              Clear
+            </Button>
+          </>
+        }
+      />
 
       <div style={{ margin: '16px 0' }}>
         <Space wrap size="middle">
