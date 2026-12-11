@@ -27,11 +27,16 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 - **Type Placement:** Shared types go in `src/types/`; tool-local types stay inside `src/tools/<tool-name>/types/`.
 - **Component Props:** Declare an explicit typed interface for every component's props.
 
-## 4. UI, Language & Ant Design Standards
+## 4. UI, CSS, Language & Ant Design Standards
 - **Strict English:** 100% of user-facing web UI text (titles, buttons, labels, placeholders, toasts, errors, empty states) MUST be in English.
 - **Design System:** Use Ant Design v6 components and theme tokens (`theme.useToken()`); avoid hardcoded light/dark colors that break theme switching.
+- **CSS & Tailwind CSS:**
+  - Use **Tailwind CSS** utility classes (with responsive prefixes `sm:`, `md:`, `lg:`, `xl:`) for layout, flex/grid, spacing, and responsive styling instead of adding scattered custom CSS classes.
+  - **Ant Design Coexistence:** Ensure Tailwind's preflight/reset does not override Ant Design v6 component styles (use proper CSS `@layer` ordering or disable conflicting preflight when configuring Tailwind). Avoid `!important`.
+  - **Theme-Safe Colors:** Use `theme.useToken()` or theme CSS variables for colors; avoid hardcoded light/dark Tailwind color utilities (e.g., `bg-white`, `text-black`) that break dark/light theme switching.
+  - **Minimal Global CSS:** Keep `index.css` minimal (base resets, theme CSS variables, and shared utilities like `.monospace-editor`).
 - **Responsive Design (Mandatory):** Every layout, page, and tool module MUST work cleanly across mobile (`< 768px`), tablet (`768px–1024px`), and desktop (`> 1024px`) viewports with no horizontal page overflow.
-  - Use Ant Design v6 responsive primitives (`Row`/`Col` with `xs`/`sm`/`md`/`lg`/`xl` breakpoints, `Grid.useBreakpoint()`, `Space wrap`, and collapsible `Drawer`/`Sider` navigation on small screens).
+  - Use Ant Design v6 responsive primitives (`Row`/`Col` with `xs`/`sm`/`md`/`lg`/`xl` breakpoints, `Grid.useBreakpoint()`, `Space wrap`, and collapsible `Drawer`/`Sider` navigation on small screens) and/or Tailwind responsive utilities.
   - Avoid fixed pixel widths/heights that clip content on narrow screens; use flexible sizing (`width: 100%`, `maxWidth`, `flex-wrap`) and `overflow-x: auto` for code, JSON, and table containers.
 - **Reuse `Core` Components:** Always check `src/components/common/` (`CopyButton`, `StatusBadge`, `CorsInfoModal`) and `src/services/http/` before creating new shared UI or HTTP helpers.
 
