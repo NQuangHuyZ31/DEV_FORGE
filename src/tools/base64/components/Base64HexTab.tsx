@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -9,12 +9,21 @@ const { Text } = Typography
 
 interface Base64HexTabProps {
   defaultHex?: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 export const Base64HexTab: React.FC<Base64HexTabProps> = ({
   defaultHex = '48656c6c6f20446576466f726765',
+  onRegisterExport,
 }) => {
   const state = useBase64Hex(defaultHex)
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: state.output || state.input,
+      filename: state.mode === 'encode' ? 'hex-to-base64.txt' : 'base64-to-hex.txt',
+    }))
+  }, [onRegisterExport, state.input, state.mode, state.output])
 
   return (
     <div>

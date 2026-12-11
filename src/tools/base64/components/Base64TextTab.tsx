@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Card, Button, Space, Typography, Alert, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -10,12 +10,21 @@ const { Text } = Typography
 
 interface Base64TextTabProps {
   defaultInput?: string
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 export const Base64TextTab: React.FC<Base64TextTabProps> = ({
   defaultInput = 'Xin chào Việt Nam! 🇻🇳 DevForge rocks 🚀',
+  onRegisterExport,
 }) => {
   const state = useBase64Text(defaultInput)
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: state.output || state.input,
+      filename: state.mode === 'encode' ? 'base64-encoded.txt' : 'base64-decoded.txt',
+    }))
+  }, [onRegisterExport, state.input, state.mode, state.output])
 
   return (
     <div>

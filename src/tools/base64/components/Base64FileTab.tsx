@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Card, Button, Row, Col, Input, Tag, Upload, Descriptions, Alert, Typography } from 'antd'
 import { UploadOutlined, DownloadOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -8,8 +8,19 @@ const { TextArea } = Input
 const { Text } = Typography
 const { Dragger } = Upload
 
-export const Base64FileTab: React.FC = () => {
+export interface Base64FileTabProps {
+  onRegisterExport?: (getter: () => { content: string; filename: string }) => void
+}
+
+export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }) => {
   const state = useBase64File()
+
+  useEffect(() => {
+    onRegisterExport?.(() => ({
+      content: state.fileDataUrl || state.fileDecodeInput,
+      filename: 'data-url.txt',
+    }))
+  }, [onRegisterExport, state.fileDataUrl, state.fileDecodeInput])
 
   return (
     <Row gutter={[16, 16]}>
