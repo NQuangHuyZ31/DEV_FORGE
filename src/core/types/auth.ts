@@ -1,0 +1,35 @@
+export interface AuthUser {
+  id: number
+  name: string
+  email: string
+  avatar: string | null
+  two_factor_enabled: boolean
+  two_factor_feature_enabled: boolean
+  has_google: boolean
+}
+
+export interface AuthConfig {
+  two_factor_enabled: boolean
+  google_oauth_enabled: boolean
+}
+
+export interface AuthTokenPayload {
+  access_token: string
+  token_type: string
+  expires_in: number
+  user: AuthUser
+}
+
+export interface LoginResponse {
+  requires_2fa: boolean
+  challenge_token?: string
+  access_token?: string
+  token_type?: string
+  expires_in?: number
+  user?: AuthUser
+}
+
+export interface TwoFactorSetupData {
+  secret: string
+  otpauth_url: string
+}

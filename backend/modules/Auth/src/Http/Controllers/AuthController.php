@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Auth\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Modules\Auth\Http\Requests\LoginRequest;
+use Modules\Auth\Http\Requests\RegisterRequest;
+use Modules\Auth\Resources\UserResource;
+use Modules\Auth\Services\AuthService;
+use Modules\Auth\Services\TwoFactorService;
+use Modules\Core\Http\Controllers\BaseController;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Handles registration, password login, session info, token refresh, and logout.
+ */
+class AuthController extends BaseController
+{
+    public function __construct(
+        private readonly AuthService $authService,
+        private readonly TwoFactorService $twoFactor,
+    ) {}
+
+    public function config(): JsonResponse
+    {
+        return $this->respondSuccess([
+            'two_factor_enabled' => $this->twoFactor->isFeatureEnabled(),
+            'google_oauth_enabled' => ! empty(config('services.google.client_id')),
+        ], 'Auth configuration');
+    }
+
+    public function register(RegisterRequest $request): JsonResponse
+    {
+        $result = $this->authService->register($request->validated());
+
+        return $this->respondSuccess([
+            'access_token' => $result['access_token'],
+            'token_type' => $result['token_type'],
+            'expires_in' => $result['expires_in'],
+            'user' => new UserResource($result['user']),
+        ], 'Registered successfully', Response::HTTP_CREATED);
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $result = $this->authService->login(
+            $request->string('email')->toString(),
+            $request->string('password')->toString(),
+        );
+
+        if (! $result['ok']) {
+            return $this->respondError('Invalid email or password.', Response::HTTP_UNAUTHORIZED);
+        }
+
+        if ($result['requires_2fa'] ?? false) {
+            return $this->respondSuccess([
+                'requires_2fa' => true,
+                'challenge_token' => $result['challenge_token'],
+            ], 'Two-factor authentication required');
+        }
+
+        return $this->respondSuccess([
+            'requires_2fa' => false,
+            'access_token' => $result['access_token'],
+            'token_type' => $result['token_type'],
+            'expires_in' => $result['expires_in'],
+            'user' => new UserResource($result['user']),
+        ], 'Logged in successfully');
+    }
+
+    public function me(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $this->respondSuccess(new UserResource($user), 'Authenticated user');
+    }
+
+    public function refresh(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $result = $this->authService->refresh($user, $request->bearerToken());
+
+        return $this->respondSuccess([
+            'access_token' => $result['access_token'],
+            'token_type' => $result['token_type'],
+            'expires_in' => $result['expires_in'],
+            'user' => new UserResource($result['user']),
+        ], 'Token refreshed');
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $this->authService->logout($request->bearerToken());
+        Auth::forgetGuards();
+
+        return $this->respondSuccess(null, 'Logged out successfully');
+    }
+}
