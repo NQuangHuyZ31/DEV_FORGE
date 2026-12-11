@@ -4,18 +4,27 @@ declare(strict_types=1);
 
 namespace Modules\Core\Providers;
 
+use Illuminate\Support\Facades\Route;
+use Modules\Core\Http\Controllers\DynamicRouteController;
+
 /**
  * Service provider for the DevForge Core module package.
  */
 class CoreServiceProvider extends ModuleServiceProvider
 {
     /**
-     * Bootstrap Core routes and dynamically discover routes for modular backend features.
+     * Bootstrap Core routes, discover module routes, and register dynamic module routing fallback.
      */
     public function boot(): void
     {
         $this->registerModuleRoutes(dirname(__DIR__, 2));
 
         self::discoverModuleRoutes($this->app, $this->app->basePath('modules'));
+
+        Route::middleware('api')
+            ->prefix('api')
+            ->any('/{module}/{controller}/{action?}/{params?}', DynamicRouteController::class)
+            ->where('params', '.*')
+            ->name('api.dynamic');
     }
 }
