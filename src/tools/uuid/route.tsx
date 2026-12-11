@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { UuidTool } from './UuidTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderUuid = createLazyRenderer(() =>
+  import('./UuidTool').then((m) => m.UuidTool),
+)
 
 export const uuidRoute: ToolRouteModule = {
   metadata: {
@@ -14,5 +18,5 @@ export const uuidRoute: ToolRouteModule = {
     tags: ['uuid', 'guid', 'v4', 'random', 'generator', 'id'],
     badge: 'Core',
   },
-  render: () => <UuidTool />,
+  render: () => renderUuid(),
 }

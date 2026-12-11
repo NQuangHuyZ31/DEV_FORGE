@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { UrlEncoderTool } from './UrlEncoderTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderUrlEncoder = createLazyRenderer(() =>
+  import('./UrlEncoderTool').then((m) => m.UrlEncoderTool),
+)
 
 export const urlEncoderRoute: ToolRouteModule = {
   metadata: {
@@ -14,5 +18,5 @@ export const urlEncoderRoute: ToolRouteModule = {
     tags: ['url', 'uri', 'encode', 'decode', 'component', 'percent'],
     badge: 'Core',
   },
-  render: () => <UrlEncoderTool />,
+  render: () => renderUrlEncoder(),
 }

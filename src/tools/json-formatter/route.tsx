@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { JsonFormatterTool } from './JsonFormatterTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderJsonFormatter = createLazyRenderer(() =>
+  import('./JsonFormatterTool').then((m) => m.JsonFormatterTool),
+)
 
 export const jsonFormatterRoute: ToolRouteModule = {
   metadata: {
@@ -21,5 +25,5 @@ export const jsonFormatterRoute: ToolRouteModule = {
       { key: 'diff', path: '/json-formatter/diff', label: 'Compare / Diff' },
     ],
   },
-  render: () => <JsonFormatterTool />,
+  render: () => renderJsonFormatter(),
 }

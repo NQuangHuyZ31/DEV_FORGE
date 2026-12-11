@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { Suspense, useState } from 'react'
 import { useLocation, useNavigate, useRoutes } from 'react-router-dom'
-import { Layout, Typography, Grid } from 'antd'
+import { Layout, Typography, Grid, Spin } from 'antd'
 import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools'
 import type { HttpRequest } from '@/core/types/http'
 import { useTheme } from '@/core/hooks/useTheme'
@@ -95,7 +95,17 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         />
 
         <Layout className="px-3 pb-4 md:px-6 md:pb-6">
-          <Content className="py-4 md:py-6 min-h-[480px]">{routeElement}</Content>
+          <Content className="py-4 md:py-6 min-h-[480px]">
+            <Suspense
+              fallback={
+                <div className="flex justify-center items-center py-16">
+                  <Spin size="large" />
+                </div>
+              }
+            >
+              {routeElement}
+            </Suspense>
+          </Content>
 
           <Footer className="text-center !py-4 !px-0 text-[13px]">
             <Text type="secondary">

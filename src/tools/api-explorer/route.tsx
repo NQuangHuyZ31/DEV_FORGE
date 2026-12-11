@@ -1,5 +1,9 @@
 import type { ToolRouteModule } from '@/core/types/tools'
-import { ApiExplorerTool } from './ApiExplorerTool'
+import { createLazyRenderer } from '@/core/utils/lazyTool'
+
+const renderApiExplorer = createLazyRenderer(() =>
+  import('./ApiExplorerTool').then((m) => m.ApiExplorerTool),
+)
 
 export const apiExplorerRoute: ToolRouteModule = {
   metadata: {
@@ -14,5 +18,8 @@ export const apiExplorerRoute: ToolRouteModule = {
     tags: ['predefined', 'mock', 'jsonplaceholder', 'endpoints', 'cors', 'templates'],
     badge: 'Presets',
   },
-  render: (context) => <ApiExplorerTool onLoadIntoClient={context.onLoadIntoClient} />,
+  render: (context) =>
+    renderApiExplorer({
+      onLoadIntoClient: context.onLoadIntoClient,
+    }),
 }

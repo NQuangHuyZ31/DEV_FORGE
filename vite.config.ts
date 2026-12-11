@@ -118,6 +118,46 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['axios'],
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /[\\/]node_modules[\\/](react|react-dom|react-router-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: 'vendor-icons',
+              test: /[\\/]node_modules[\\/]@ant-design[\\/]icons/,
+              priority: 35,
+            },
+            {
+              name: 'vendor-antd',
+              test: /[\\/]node_modules[\\/](antd|@ant-design|@rc-component|rc-)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-codemirror',
+              test: /[\\/]node_modules[\\/](@codemirror|@uiw[\\/]react-codemirror|@lezer)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'vendor-json-tools',
+              test: /[\\/]node_modules[\\/](ajv|fast-xml-parser|js-yaml|jsonpath-plus|jsonrepair|papaparse|diff)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor-utils',
+              test: /[\\/]node_modules[\\/](axios|dayjs|js-base64|qrcode\.react|framer-motion)[\\/]/,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'node',
