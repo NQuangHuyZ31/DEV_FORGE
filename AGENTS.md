@@ -12,8 +12,8 @@
 
 | Area | Path | Stack |
 |---|---|---|
-| Frontend SPA | `src/` | React 19, TypeScript, Vite 8, Ant Design 6, Axios, Vitest, oxlint |
-| Backend API *(planned/integrated)* | `backend/` *(or Laravel root when added)* | PHP 8.3+, Laravel, PHPUnit/Pest |
+| Frontend SPA | `frontend/src/` *(currently root `src/` prior to migration)* | React 19, TypeScript, Vite 8, Ant Design 6, Axios, Vitest, oxlint |
+| Backend API *(planned/integrated)* | `backend/` (`backend/modules/`) | PHP 8.3+, Laravel, PHPUnit/Pest |
 
 ### Modular Architecture (`Core` + Feature/Tool Modules)
 
@@ -33,6 +33,7 @@ Read only rules relevant to the task:
 
 | Domain | Rule |
 |---|---|
+| Architecture (FE/BE Split) | `.agents/rules/architecture.md` |
 | Frontend | `.agents/rules/frontend.md` |
 | Backend | `.agents/rules/backend.md` |
 | Database | `.agents/rules/database.md` |
@@ -40,6 +41,7 @@ Read only rules relevant to the task:
 | Security & Browser | `.agents/rules/security-and-browser.md` |
 | Simplicity & Library-First | `.agents/rules/complexity.md` |
 | Git & Release | `.agents/rules/git-workflow.md` |
+| Release & Deploy | `.agents/rules/release-and-deploy.md` |
 | Docs Sync | `.agents/rules/agents.md` |
 
 ---

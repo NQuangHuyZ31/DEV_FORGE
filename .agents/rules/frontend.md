@@ -1,6 +1,6 @@
 # Frontend Engineering Rules (React 19 + TypeScript + Ant Design 6)
 
-Scope: `src/`. Read when creating or editing frontend code.
+Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). Read when creating or editing frontend code.
 
 ## 1. Modular Architecture (`Core` + Tool Modules)
 - **Module `Core` (Shared System Layer):**

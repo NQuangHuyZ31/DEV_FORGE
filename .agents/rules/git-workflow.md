@@ -7,7 +7,8 @@ Scope: All branches, commits, PRs, and releases in DevForge.
 - If the current branch contains unrelated uncommitted work: **STOP and ask the user** before making changes.
 
 ## 2. Invariants & Prohibitions
-- **NO Direct Push to `main`:** Always push to a working branch (`git push -u origin <branch>`) and open a PR targeting `main`.
+- **NO Direct Push to `main`:** Always push to a working branch (`git push -u origin <branch>`) and open a PR targeting `main` (unless the user explicitly approves merging into `main` after commit).
+- **Post-Commit `main` Merge Prompt:** Immediately after completing a commit on a working branch, MUST ask the user whether they want to merge that branch into `main`. Only proceed to merge into `main` after explicit user confirmation.
 - **NO Destructive Git:** NEVER run `git reset --hard`, `git checkout -B` over active branches, `git clean -fd`, force-push, or `git stash drop`.
 - **Selective Staging:** Stage explicit file paths (`git add <file>...`). NEVER blind `git add .`.
 - **No Sensitive/Build Artifacts:** NEVER commit `.env`, secrets, `node_modules/`, `dist/`, or `vendor/`.
