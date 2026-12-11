@@ -1,0 +1,46 @@
+import React from 'react'
+import { Navigate, type RouteObject } from 'react-router-dom'
+import type { ToolRenderContext, ToolRouteModule } from '@/types/tools'
+import { jsonFormatterRoute } from './json-formatter/route'
+import { base64Route } from './base64/route'
+import { uuidRoute } from './uuid/route'
+import { timestampRoute } from './timestamp/route'
+import { urlEncoderRoute } from './url-encoder/route'
+import { regexTesterRoute } from './regex-tester/route'
+import { apiClientRoute } from './api-client/route'
+import { apiExplorerRoute } from './api-explorer/route'
+
+export const DEFAULT_TOOL_PATH = jsonFormatterRoute.metadata.path
+
+export const toolRouteModules: ToolRouteModule[] = [
+  jsonFormatterRoute,
+  base64Route,
+  uuidRoute,
+  timestampRoute,
+  urlEncoderRoute,
+  regexTesterRoute,
+  apiClientRoute,
+  apiExplorerRoute,
+]
+
+export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
+  const defaultRedirect = React.createElement(Navigate, {
+    to: DEFAULT_TOOL_PATH,
+    replace: true,
+  })
+
+  return [
+    {
+      path: '/',
+      element: defaultRedirect,
+    },
+    ...toolRouteModules.map((module) => ({
+      path: module.metadata.path,
+      element: module.render(context),
+    })),
+    {
+      path: '*',
+      element: defaultRedirect,
+    },
+  ]
+}

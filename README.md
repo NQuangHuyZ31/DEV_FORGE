@@ -81,6 +81,7 @@ DevForge được xây dựng theo kiến trúc Single Page Application (SPA), c
 | Thành phần | Công nghệ | Phiên bản |
 |---|---|---|
 | **Core UI** | React | 19.x |
+| **Routing** | React Router (`react-router-dom`) | 7.x |
 | **Language** | TypeScript | 5.x / 7.x (Strict mode) |
 | **Bundler** | Vite | 8.x |
 | **Design System** | Ant Design (`antd`) & `@ant-design/icons` | 5.x / 6.x |
@@ -105,16 +106,16 @@ DevForge/
 │   ├── services/
 │   │   └── http/               # HTTP client, request builder, response parser, error mapper
 │   ├── tools/                  # Các module công cụ độc lập (Core-isolated, <= 150 dòng/TSX)
-│   │   ├── registry.ts         # Metadata registry của các công cụ
-│   │   ├── tool-renderer.tsx   # Composition renderer ánh xạ ToolId -> Component
-│   │   ├── json-formatter/     # Formatter & Validator JSON (configs/, hooks/)
-│   │   ├── base64/             # Base64 Multi-Format Suite (components/, hooks/)
-│   │   ├── uuid/               # UUID v4 Generator (hooks/)
-│   │   ├── timestamp/          # Timestamp Converter (components/, hooks/)
-│   │   ├── url-encoder/        # URL Encoder / Decoder (hooks/)
-│   │   ├── regex-tester/       # Regex Tester & Builder (components/, hooks/)
-│   │   ├── api-client/         # REST API Client Cockpit (components/, hooks/)
-│   │   └── api-explorer/       # Predefined APIs Explorer (components/, configs/, hooks/)
+│   │   ├── routes.ts           # Tổng hợp RouteObject[] từ từng tool cho react-router-dom
+│   │   ├── registry.ts         # Metadata registry suy ra từ toolRouteModules
+│   │   ├── json-formatter/     # Formatter & Validator JSON (route.tsx, configs/, hooks/)
+│   │   ├── base64/             # Base64 Multi-Format Suite (route.tsx, components/, hooks/)
+│   │   ├── uuid/               # UUID v4 Generator (route.tsx, hooks/)
+│   │   ├── timestamp/          # Timestamp Converter (route.tsx, components/, hooks/)
+│   │   ├── url-encoder/        # URL Encoder / Decoder (route.tsx, hooks/)
+│   │   ├── regex-tester/       # Regex Tester & Builder (route.tsx, components/, hooks/)
+│   │   ├── api-client/         # REST API Client Cockpit (route.tsx, components/, hooks/)
+│   │   └── api-explorer/       # Predefined APIs Explorer (route.tsx, components/, configs/, hooks/)
 │   ├── types/                  # TypeScript interface và type definitions
 │   ├── utils/                  # Hàm logic thuần túy (JSON, Base64, UUID, URL, Timestamp, Clipboard)
 │   ├── App.tsx
