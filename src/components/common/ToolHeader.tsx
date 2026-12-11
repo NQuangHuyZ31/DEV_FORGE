@@ -11,15 +11,15 @@ interface ToolHeaderProps {
 
 export const ToolHeader: React.FC<ToolHeaderProps> = ({ title, description, extra }) => {
   return (
-    <div className="tool-header">
-      <div className="tool-header-info">
-        <Title level={4} style={{ margin: 0 }}>
+    <div className="flex flex-col md:flex-row justify-between items-stretch md:items-start gap-3 mb-4">
+      <div className="flex-1 min-w-[220px]">
+        <Title level={4} className="!m-0">
           {title}
         </Title>
         <Text type="secondary">{description}</Text>
       </div>
       {extra && (
-        <Space wrap className="tool-header-actions">
+        <Space wrap className="shrink-0">
           {extra}
         </Space>
       )}
