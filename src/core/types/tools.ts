@@ -31,6 +31,7 @@ export interface ToolMetadata {
   icon: string
   badge?: string
   tags: string[]
+  requiresAuth?: boolean
   children?: ToolSubMenuItem[]
 }
 

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Space, Tag, Typography, theme } from 'antd'
 import { CodeOutlined, GoogleOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import { motion } from 'framer-motion'
 
 const { Title, Text } = Typography
 
@@ -27,59 +28,60 @@ export const AuthBrandPanel: React.FC = () => {
 
   return (
     <div
-      className="auth-brand-panel hidden lg:flex flex-col justify-between p-8 relative overflow-hidden"
+      className="hidden lg:flex flex-col justify-between h-full p-8 relative overflow-hidden"
       style={{
-        background: `linear-gradient(145deg, ${token.colorPrimary}1a 0%, ${token.colorBgElevated} 55%, ${token.colorPrimary}14 100%)`,
+        background: `linear-gradient(155deg, ${token.colorPrimary}22 0%, ${token.colorBgElevated} 52%, #722ed11f 100%)`,
         borderRight: `1px solid ${token.colorBorderSecondary}`,
       }}
     >
-      <div
-        className="auth-orb auth-orb-primary"
-        style={{ background: `${token.colorPrimary}33` }}
-      />
-      <div
-        className="auth-orb auth-orb-secondary"
-        style={{ background: `${token.colorInfo}2b` }}
+      <motion.div
+        aria-hidden
+        animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0.55, 0.35] }}
+        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full blur-2xl"
+        style={{ background: `${token.colorPrimary}44` }}
       />
 
       <div className="relative z-10">
-        <Space align="center" className="mb-6">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-sm"
-            style={{
-              background: `linear-gradient(135deg, ${token.colorPrimary}, ${token.colorInfo})`,
-              color: '#fff',
-            }}
-          >
+        <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-medium mb-5 border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          Privacy-First Workspace
+        </div>
+
+        <Space align="center" className="mb-5 flex">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1677ff] to-[#722ed1] flex items-center justify-center text-lg shadow-md shadow-blue-500/30 text-white">
             <CodeOutlined />
           </div>
           <div>
             <Text strong className="text-base block leading-tight">
               DevForge
             </Text>
-            <Tag color="blue" className="!m-0 !mt-0.5 text-[11px]">
+            <Tag color="blue" bordered={false} className="!m-0 !mt-0.5 text-[11px]">
               Developer Cockpit
             </Tag>
           </div>
         </Space>
 
-        <Title level={3} className="!mt-2 !mb-3 leading-snug">
+        <Title level={3} className="!mt-1 !mb-3 leading-snug">
           Build, inspect &amp; ship faster from one unified workspace.
         </Title>
         <Text type="secondary" className="text-sm leading-relaxed block">
-          Access your REST API cockpit, JSON Studio, and cryptographic utilities with synced account security.
+          Save API collections, sync folders, and unlock protected workspace tools with unified account security.
         </Text>
       </div>
 
       <div className="relative z-10 flex flex-col gap-3 mt-8">
         {HIGHLIGHTS.map((item, index) => (
-          <div
+          <motion.div
             key={item.title}
-            className="auth-feature-item flex items-start gap-3 p-3 rounded-xl transition-all duration-300"
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.15 + index * 0.1, duration: 0.35 }}
+            whileHover={{ y: -2, scale: 1.01 }}
+            className="flex items-start gap-3 p-3 rounded-xl cursor-default transition-shadow hover:shadow-md"
             style={{
               background: `${token.colorBgContainer}cc`,
               border: `1px solid ${token.colorBorderSecondary}`,
-              animationDelay: `${index * 110}ms`,
             }}
           >
             <div
@@ -99,7 +101,7 @@ export const AuthBrandPanel: React.FC = () => {
                 {item.desc}
               </Text>
             </div>
-          </div>
+          </motion.div>
         ))}
       </div>
     </div>

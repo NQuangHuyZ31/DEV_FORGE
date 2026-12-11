@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Divider, Form, Input, Tabs } from 'antd'
 import { GoogleOutlined, LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons'
+import { motion } from 'framer-motion'
 import { authApi } from '@/core/services/auth/authApi'
 
 interface AuthFormsProps {
@@ -10,7 +11,7 @@ interface AuthFormsProps {
 }
 
 export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onRegister }) => (
-  <div className="auth-step-enter">
+  <div>
     <Tabs
       className="mt-3"
       items={[
@@ -25,16 +26,18 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
               <Form.Item name="password" label="Password" rules={[{ required: true }]}>
                 <Input.Password size="large" prefix={<LockOutlined />} placeholder="Password" />
               </Form.Item>
-              <Button
-                type="primary"
-                size="large"
-                htmlType="submit"
-                block
-                loading={submitting}
-                className="auth-primary-btn mt-1"
-              >
-                Sign In
-              </Button>
+              <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
+                <Button
+                  type="primary"
+                  size="large"
+                  htmlType="submit"
+                  block
+                  loading={submitting}
+                  className="mt-1 !h-11 !font-semibold !border-0 !bg-gradient-to-r !from-[#1677ff] !to-[#5b46f6] shadow-md shadow-blue-500/25"
+                >
+                  Sign In
+                </Button>
+              </motion.div>
             </Form>
           ),
         },
@@ -69,16 +72,18 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
               >
                 <Input.Password size="large" prefix={<LockOutlined />} placeholder="Confirm password" />
               </Form.Item>
-              <Button
-                type="primary"
-                size="large"
-                htmlType="submit"
-                block
-                loading={submitting}
-                className="auth-primary-btn mt-1"
-              >
-                Create Account
-              </Button>
+              <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
+                <Button
+                  type="primary"
+                  size="large"
+                  htmlType="submit"
+                  block
+                  loading={submitting}
+                  className="mt-1 !h-11 !font-semibold !border-0 !bg-gradient-to-r !from-[#1677ff] !to-[#5b46f6] shadow-md shadow-blue-500/25"
+                >
+                  Create Account
+                </Button>
+              </motion.div>
             </Form>
           ),
         },
@@ -89,16 +94,18 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
       OR
     </Divider>
 
-    <Button
-      size="large"
-      icon={<GoogleOutlined />}
-      block
-      className="auth-oauth-btn"
-      onClick={() => {
-        window.location.href = authApi.getGoogleLoginUrl()
-      }}
-    >
-      Continue with Google
-    </Button>
+    <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
+      <Button
+        size="large"
+        icon={<GoogleOutlined />}
+        block
+        className="!h-11 !font-medium"
+        onClick={() => {
+          window.location.href = authApi.getGoogleLoginUrl()
+        }}
+      >
+        Continue with Google
+      </Button>
+    </motion.div>
   </div>
 )

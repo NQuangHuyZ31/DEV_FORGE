@@ -1,7 +1,14 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuth } from '@/core/hooks/useAuth'
+
+interface LocationState {
+  from?: {
+    pathname?: string
+    search?: string
+  }
+}
 
 function extractError(err: unknown, fallback: string): string {
   if (isAxiosError<{ message?: string }>(err)) {
@@ -13,6 +20,9 @@ function extractError(err: unknown, fallback: string): string {
 export function useAuthForm() {
   const { login, register, verifyTwoFactor } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const from = (location.state as LocationState | null)?.from
+  const redirectTarget = from?.pathname ? `${from.pathname}${from.search ?? ''}` : '/'
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [challengeToken, setChallengeToken] = useState<string | null>(null)
@@ -26,7 +36,7 @@ export function useAuthForm() {
       if (res.requires_2fa && res.challenge_token) {
         setChallengeToken(res.challenge_token)
       } else {
-        void navigate('/')
+        void navigate(redirectTarget, { replace: true })
       }
     } catch (err) {
       setError(extractError(err, 'Invalid credentials'))
@@ -45,7 +55,7 @@ export function useAuthForm() {
     setError(null)
     try {
       await register(values.name, values.email, values.password, values.confirm)
-      void navigate('/')
+      void navigate(redirectTarget, { replace: true })
     } catch (err) {
       setError(extractError(err, 'Registration failed'))
     } finally {
@@ -59,7 +69,7 @@ export function useAuthForm() {
     setError(null)
     try {
       await verifyTwoFactor(challengeToken, otpCode)
-      void navigate('/')
+      void navigate(redirectTarget, { replace: true })
     } catch (err) {
       setError(extractError(err, 'Invalid 2FA code'))
     } finally {

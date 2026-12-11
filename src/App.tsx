@@ -1,15 +1,30 @@
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/core/context/AuthContext'
-import { AppLayout } from '@/core/components/layout/AppLayout'
+import { ThemeProvider } from '@/core/context/ThemeContext'
+import { AuthCallbackPage } from '@/core/components/auth/AuthCallbackPage'
+import { AuthPage } from '@/core/components/auth/AuthPage'
+import { PublicLayout } from '@/core/components/layout/PublicLayout'
+import { WorkspaceLayout } from '@/core/components/layout/WorkspaceLayout'
 import { toolsRegistry } from '@/tools/registry'
 import { buildToolRoutes } from '@/tools/routes'
 
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <AppLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/login" element={<AuthPage />} />
+              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            </Route>
+            <Route
+              path="/*"
+              element={<WorkspaceLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />}
+            />
+          </Routes>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   )
 }
