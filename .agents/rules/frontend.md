@@ -30,6 +30,9 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 ## 4. UI, Language & Ant Design Standards
 - **Strict English:** 100% of user-facing web UI text (titles, buttons, labels, placeholders, toasts, errors, empty states) MUST be in English.
 - **Design System:** Use Ant Design v6 components and theme tokens (`theme.useToken()`); avoid hardcoded light/dark colors that break theme switching.
+- **Responsive Design (Mandatory):** Every layout, page, and tool module MUST work cleanly across mobile (`< 768px`), tablet (`768px–1024px`), and desktop (`> 1024px`) viewports with no horizontal page overflow.
+  - Use Ant Design v6 responsive primitives (`Row`/`Col` with `xs`/`sm`/`md`/`lg`/`xl` breakpoints, `Grid.useBreakpoint()`, `Space wrap`, and collapsible `Drawer`/`Sider` navigation on small screens).
+  - Avoid fixed pixel widths/heights that clip content on narrow screens; use flexible sizing (`width: 100%`, `maxWidth`, `flex-wrap`) and `overflow-x: auto` for code, JSON, and table containers.
 - **Reuse `Core` Components:** Always check `src/components/common/` (`CopyButton`, `StatusBadge`, `CorsInfoModal`) and `src/services/http/` before creating new shared UI or HTTP helpers.
 
 ## 5. Imports & Linting
