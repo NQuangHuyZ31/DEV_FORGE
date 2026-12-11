@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Button, Card, Input, Space, Spin, Typography } from 'antd'
-import { SafetyOutlined } from '@ant-design/icons'
+import { Alert, Button, Input, Space, Spin, Typography, theme } from 'antd'
+import { GoogleOutlined, SafetyOutlined } from '@ant-design/icons'
 import { useAuth } from '@/core/hooks/useAuth'
 
-const { Title } = Typography
+const { Title, Text } = Typography
 
 export const AuthCallbackPage: React.FC = () => {
+  const { token: themeToken } = theme.useToken()
   const { completeOAuthToken, verifyTwoFactor } = useAuth()
   const navigate = useNavigate()
   const [otpCode, setOtpCode] = useState('')
@@ -53,36 +54,58 @@ export const AuthCallbackPage: React.FC = () => {
   }
 
   return (
-    <div style={{ maxWidth: 440, margin: '48px auto' }}>
-      <Card>
-        <Title level={4} style={{ marginTop: 0 }}>Completing Google Sign-In</Title>
+    <div className="min-h-[calc(100vh-180px)] flex items-center justify-center py-8 px-4">
+      <div
+        className="auth-card-enter w-full max-w-[440px] rounded-2xl p-6 sm:p-8"
+        style={{
+          background: themeToken.colorBgContainer,
+          border: `1px solid ${themeToken.colorBorderSecondary}`,
+          boxShadow: '0 20px 50px -12px rgba(0, 0, 0, 0.25)',
+        }}
+      >
+        <Space align="center" className="mb-4">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-base"
+            style={{ background: `${themeToken.colorPrimary}1f`, color: themeToken.colorPrimary }}
+          >
+            <GoogleOutlined />
+          </div>
+          <div>
+            <Title level={4} className="!m-0">Completing Google Sign-In</Title>
+            <Text type="secondary" className="text-xs">Verifying your OAuth session securely...</Text>
+          </div>
+        </Space>
+
         {(callbackError || runtimeError) && (
-          <Space direction="vertical" style={{ width: '100%' }}>
+          <Space direction="vertical" className="w-full mt-2">
             <Alert type="error" showIcon message={callbackError || runtimeError} />
-            <Button onClick={() => void navigate('/login')}>Back to Sign In</Button>
+            <Button block size="large" onClick={() => void navigate('/login')}>Back to Sign In</Button>
           </Space>
         )}
 
         {!callbackError && !runtimeError && requires2fa && challengeToken && (
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space direction="vertical" className="w-full mt-2" size="middle">
             <Alert type="info" showIcon message="Enter your 2FA code to finish Google sign-in." />
             <Input
+              size="large"
               prefix={<SafetyOutlined />}
               placeholder="6-digit OTP or recovery code"
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value)}
               onPressEnter={handleVerify2FA}
             />
-            <Button type="primary" loading={submitting} onClick={handleVerify2FA}>Verify &amp; Continue</Button>
+            <Button type="primary" size="large" block loading={submitting} onClick={handleVerify2FA} className="auth-primary-btn">
+              Verify &amp; Continue
+            </Button>
           </Space>
         )}
 
         {!callbackError && !runtimeError && !requires2fa && (
-          <div style={{ textAlign: 'center', padding: 24 }}>
+          <div className="text-center py-8">
             <Spin size="large" />
           </div>
         )}
-      </Card>
+      </div>
     </div>
   )
 }
