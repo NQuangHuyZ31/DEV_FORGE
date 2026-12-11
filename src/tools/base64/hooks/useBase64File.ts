@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Base64 } from 'js-base64'
+import { downloadBlob } from '@/core/file'
 import { extractCleanBase64, detectMimeTypeFromBytes } from '@/utils/base64'
 
 function decodeBase64ToBytes(cleanBase64: string): Uint8Array {
@@ -38,14 +39,8 @@ export function useBase64File() {
     try {
       const bytes = decodeBase64ToBytes(clean)
       const mime = dataUrlMime || detectMimeTypeFromBytes(bytes) || 'application/octet-stream'
-      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: mime })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
       const extension = mime.split('/')[1]?.replace('+xml', '') || 'bin'
-      a.download = `decoded-${Date.now()}.${extension}`
-      a.click()
-      URL.revokeObjectURL(url)
+      downloadBlob(bytes.buffer as ArrayBuffer, `decoded-${Date.now()}.${extension}`, mime)
     } catch (err: unknown) {
       setFileError(err instanceof Error ? err.message : 'Failed to download binary file')
     }

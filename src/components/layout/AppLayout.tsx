@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useLocation, useNavigate, useRoutes } from 'react-router-dom'
 import { Layout, ConfigProvider, theme as antdTheme, Typography, Grid } from 'antd'
+import { getStorageItem, setStorageItem } from '@/core/storage'
 import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/types/tools'
 import type { HttpRequest } from '@/types/http'
 import { AppHeader } from './AppHeader'
@@ -22,13 +23,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
   const isMobile = screens.md === false
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('devforge_theme')
-      if (saved !== null) return saved === 'dark'
-    } catch {
-      // ignore storage errors
-    }
-    return true
+    const saved = getStorageItem('devforge_theme')
+    return saved !== null ? saved === 'dark' : true
   })
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false)
@@ -38,11 +34,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
   const handleToggleTheme = () => {
     setIsDarkMode((prev) => {
       const next = !prev
-      try {
-        localStorage.setItem('devforge_theme', next ? 'dark' : 'light')
-      } catch {
-        // ignore storage errors
-      }
+      setStorageItem('devforge_theme', next ? 'dark' : 'light')
       return next
     })
   }

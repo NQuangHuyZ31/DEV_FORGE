@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { availableIntegrations } from '@/integrations/registry'
+import { useHttpExecution } from '@/core/hooks/useHttpExecution'
 import type { ApiEndpoint } from '@/types/integration'
-import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/types/http'
+import type { HttpRequest } from '@/types/http'
 import { mapEndpointToHttpRequest } from '@/integrations/jsonplaceholder/mapper'
-import { defaultHttpClient } from '@/services/http/http-client'
 
 export function useApiExplorer(onLoadIntoClient: (req: HttpRequest) => void) {
   const [activeIntegrationId, setActiveIntegrationId] = useState<string>(
@@ -12,9 +12,13 @@ export function useApiExplorer(onLoadIntoClient: (req: HttpRequest) => void) {
   const [selectedEndpoint, setSelectedEndpoint] = useState<ApiEndpoint>(
     availableIntegrations[0].endpoints[0]
   )
-  const [executing, setExecuting] = useState<boolean>(false)
-  const [quickResponse, setQuickResponse] = useState<HttpResponse | null>(null)
-  const [quickError, setQuickError] = useState<HttpErrorInfo | null>(null)
+  const {
+    loading: executing,
+    response: quickResponse,
+    errorInfo: quickError,
+    execute,
+    reset,
+  } = useHttpExecution()
 
   const currentIntegration =
     availableIntegrations.find((item) => item.id === activeIntegrationId) ||
@@ -25,34 +29,18 @@ export function useApiExplorer(onLoadIntoClient: (req: HttpRequest) => void) {
     const target = availableIntegrations.find((i) => i.id === key)
     if (target && target.endpoints.length > 0) {
       setSelectedEndpoint(target.endpoints[0])
-      setQuickResponse(null)
-      setQuickError(null)
+      reset()
     }
   }
 
   const handleSelectEndpoint = (endpoint: ApiEndpoint) => {
     setSelectedEndpoint(endpoint)
-    setQuickResponse(null)
-    setQuickError(null)
+    reset()
   }
 
   const handleQuickRun = async () => {
     const req = mapEndpointToHttpRequest(currentIntegration, selectedEndpoint)
-    setExecuting(true)
-    setQuickResponse(null)
-    setQuickError(null)
-
-    const result = await defaultHttpClient.execute(req)
-    setExecuting(false)
-
-    if (result.success && result.response) {
-      setQuickResponse(result.response)
-    } else if (result.error) {
-      setQuickError(result.error)
-      if (result.error.rawResponse) {
-        setQuickResponse(result.error.rawResponse)
-      }
-    }
+    await execute(req)
   }
 
   const handleOpenInClient = () => {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Core\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use Illuminate\Routing\Controller;
 use Modules\Core\Traits\ApiResponseTrait;
 
 /**
