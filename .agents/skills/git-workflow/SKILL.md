@@ -47,7 +47,23 @@ git commit -m "feat(scope): clear description in english"
 git push -u origin <branch>
 ```
 
-## 4. Pre-Commit Checklist
+## 4. Post-Commit: Ask to Merge into `main`
+
+Immediately after committing (and pushing) on a working branch, **MUST ask the user**:
+> *"Do you want to merge `<branch>` into `main` now?"*
+
+Only if the user explicitly confirms:
+- **Via PR (recommended if `main` is protected):** Open/merge the PR targeting `main` (e.g., `gh pr create --base main --head <branch>` / GitHub UI).
+- **Via local merge (when user requests direct merge):**
+  ```powershell
+  git checkout main
+  git pull origin main
+  git merge --no-ff <branch>
+  git push origin main
+  ```
+*(Note: If `main` is checked out in another worktree, run the merge from that worktree or via PR.)*
+
+## 5. Pre-Commit Checklist
 
 1. No `.env`, secrets, `node_modules/`, `dist/`, or `vendor/` staged.
 2. `npm run lint`, `npm run build`, and `npm test` pass with 0 errors.
