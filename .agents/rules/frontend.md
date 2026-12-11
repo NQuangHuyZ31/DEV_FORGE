@@ -43,3 +43,14 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 ## 5. Imports & Linting
 - **Path Alias:** Always use `@/` (mapped to `./src/`) for cross-directory imports (e.g., `@/core/components/common/CopyButton`, `@/core/services/http/http-client`). Sibling relative imports (`./`) are allowed within the same module. Avoid `../../` or deeper.
 - **Hooks & Exports:** Satisfy `oxlint` rules (`react/rules-of-hooks`, `react/only-export-components`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`).
+
+## 6. Frontend API & State Rules (Axios + Thunk & Slice)
+- **Axios HTTP Transport:** All backend and external API calls MUST use `axios` via the shared `Core` HTTP layer (`src/core/services/http/`, configured with `VITE_API_BASE_URL` and shared interceptors/error mapping). NEVER use raw `fetch()` or ad-hoc `axios.create()` inside components.
+- **Redux Toolkit (`createAsyncThunk` + `createSlice`):**
+  - **Thunks:** Encapsulate async API calls in `createAsyncThunk` functions that invoke typed `axios` service functions and return normalized errors via `rejectWithValue` (no `any`).
+  - **Slices:** Manage async API state (`data`, `status: 'idle' | 'loading' | 'succeeded' | 'failed'`, `error`) inside `createSlice` using `extraReducers` (`pending`, `fulfilled`, `rejected`).
+  - **Component Isolation:** UI components and local hooks MUST dispatch thunks and read state via typed hooks/selectors (`useAppDispatch`, `useAppSelector`) rather than calling `axios` directly inside `useEffect` or event handlers.
+- **Store & Module Boundaries:**
+  - Central store configuration, typed hooks (`useAppDispatch`, `useAppSelector`), and shared app/auth slices live in `src/core/store/`.
+  - Tool-specific slices and thunks live inside `src/tools/<tool-name>/store/` (`<name>Slice.ts`, `<name>Thunks.ts`). `Core` MUST NOT import from `src/tools/*`, and tool modules MUST NOT cross-import each other's slices.
+- **Package Note (Library-First):** `@reduxjs/toolkit` and `react-redux` are not yet installed in `package.json`; propose adding both in the **Plan** step before implementing the first Redux-backed API feature.
