@@ -13,6 +13,7 @@ use Modules\Auth\Http\Requests\RegisterRequest;
 use Modules\Auth\Resources\UserResource;
 use Modules\Auth\Services\AuthService;
 use Modules\Auth\Services\TwoFactorService;
+use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,6 +27,7 @@ class AuthController extends BaseController
         private readonly TwoFactorService $twoFactor,
     ) {}
 
+    #[RoutePolicy(methods: ['GET'])]
     public function config(): JsonResponse
     {
         return $this->respondSuccess([
@@ -34,6 +36,7 @@ class AuthController extends BaseController
         ], 'Auth configuration');
     }
 
+    #[RoutePolicy(methods: ['POST'])]
     public function register(RegisterRequest $request): JsonResponse
     {
         $result = $this->authService->register($request->validated());
@@ -46,6 +49,7 @@ class AuthController extends BaseController
         ], 'Registered successfully', Response::HTTP_CREATED);
     }
 
+    #[RoutePolicy(methods: ['POST'])]
     public function login(LoginRequest $request): JsonResponse
     {
         $result = $this->authService->login(
@@ -73,6 +77,7 @@ class AuthController extends BaseController
         ], 'Logged in successfully');
     }
 
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function me(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -81,6 +86,7 @@ class AuthController extends BaseController
         return $this->respondSuccess(new UserResource($user), 'Authenticated user');
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function refresh(Request $request): JsonResponse
     {
         /** @var User $user */
@@ -95,6 +101,7 @@ class AuthController extends BaseController
         ], 'Token refreshed');
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function logout(Request $request): JsonResponse
     {
         $this->authService->logout($request->bearerToken());

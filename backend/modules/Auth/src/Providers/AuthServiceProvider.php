@@ -7,16 +7,15 @@ namespace Modules\Auth\Providers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\ServiceProvider;
 use Modules\Auth\Repositories\AuthRepository;
 use Modules\Auth\Repositories\Interfaces\AuthRepositoryInterface;
 use Modules\Auth\Services\JwtTokenService;
+use Modules\Core\Providers\ModuleServiceProvider;
 
 /**
  * Service provider for the DevForge Auth module package.
  */
-class AuthServiceProvider extends ServiceProvider
+class AuthServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
@@ -47,9 +46,5 @@ class AuthServiceProvider extends ServiceProvider
 
             return $repo->find((int) $claims['sub']);
         });
-
-        Route::middleware('api')
-            ->prefix('api')
-            ->group(__DIR__.'/../../routes/api.php');
     }
 }

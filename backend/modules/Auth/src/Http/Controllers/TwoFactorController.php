@@ -12,6 +12,7 @@ use Modules\Auth\Http\Requests\TwoFactorVerifyRequest;
 use Modules\Auth\Resources\UserResource;
 use Modules\Auth\Services\AuthService;
 use Modules\Auth\Services\TwoFactorService;
+use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,6 +26,7 @@ class TwoFactorController extends BaseController
         private readonly AuthService $authService,
     ) {}
 
+    #[RoutePolicy(methods: ['POST'])]
     public function verifyChallenge(TwoFactorVerifyRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {
@@ -48,6 +50,7 @@ class TwoFactorController extends BaseController
         ], 'Two-factor authentication verified');
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function setup(Request $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {
@@ -61,6 +64,7 @@ class TwoFactorController extends BaseController
         return $this->respondSuccess($setup, 'Two-factor setup initialized');
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function confirm(TwoFactorCodeRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {
@@ -80,6 +84,7 @@ class TwoFactorController extends BaseController
         ], 'Two-factor authentication enabled');
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function disable(TwoFactorCodeRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {

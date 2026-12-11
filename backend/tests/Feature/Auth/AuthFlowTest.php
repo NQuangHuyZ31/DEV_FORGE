@@ -18,7 +18,7 @@ class AuthFlowTest extends TestCase
 
     public function test_user_can_register_fetch_me_and_logout_with_jwt(): void
     {
-        $register = $this->postJson('/api/auth/register', [
+        $register = $this->postJson('/api/auth/auth/register', [
             'name' => 'Nguyen Van A',
             'email' => 'dev@devforge.io',
             'password' => 'secret1234',
@@ -33,16 +33,16 @@ class AuthFlowTest extends TestCase
         $this->assertNotEmpty($token);
 
         $this->withHeader('Authorization', "Bearer {$token}")
-            ->getJson('/api/auth/me')
+            ->getJson('/api/auth/auth/me')
             ->assertOk()
             ->assertJsonPath('data.email', 'dev@devforge.io');
 
         $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/auth/logout')
+            ->postJson('/api/auth/auth/logout')
             ->assertOk();
 
         $this->withHeader('Authorization', "Bearer {$token}")
-            ->getJson('/api/auth/me')
+            ->getJson('/api/auth/auth/me')
             ->assertUnauthorized();
     }
 
@@ -53,7 +53,7 @@ class AuthFlowTest extends TestCase
             'password' => 'secret1234',
         ]);
 
-        $login = $this->postJson('/api/auth/login', [
+        $login = $this->postJson('/api/auth/auth/login', [
             'email' => '2fa@devforge.io',
             'password' => 'secret1234',
         ])->assertOk();
@@ -61,21 +61,21 @@ class AuthFlowTest extends TestCase
         $token = $login->json('data.access_token');
 
         $setup = $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/auth/2fa/setup')
+            ->postJson('/api/auth/two-factor/setup')
             ->assertOk();
 
         $secret = $setup->json('data.secret');
         $otp = app(Google2FA::class)->getCurrentOtp($secret);
 
         $confirm = $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/auth/2fa/confirm', ['code' => $otp])
+            ->postJson('/api/auth/two-factor/confirm', ['code' => $otp])
             ->assertOk();
 
         $recoveryCodes = $confirm->json('data.recovery_codes');
         $this->assertCount(8, $recoveryCodes);
 
         // Next login requires 2FA challenge
-        $challengeLogin = $this->postJson('/api/auth/login', [
+        $challengeLogin = $this->postJson('/api/auth/auth/login', [
             'email' => '2fa@devforge.io',
             'password' => 'secret1234',
         ])->assertOk()
@@ -84,14 +84,14 @@ class AuthFlowTest extends TestCase
         $challengeToken = $challengeLogin->json('data.challenge_token');
 
         // Verify using a single-use recovery code
-        $this->postJson('/api/auth/2fa/challenge', [
+        $this->postJson('/api/auth/two-factor/verify-challenge', [
             'challenge_token' => $challengeToken,
             'code' => $recoveryCodes[0],
         ])->assertOk()
             ->assertJsonStructure(['data' => ['access_token', 'user']]);
 
         // Reusing the same recovery code fails
-        $this->postJson('/api/auth/2fa/challenge', [
+        $this->postJson('/api/auth/two-factor/verify-challenge', [
             'challenge_token' => $challengeToken,
             'code' => $recoveryCodes[0],
         ])->assertUnauthorized();
@@ -109,7 +109,7 @@ class AuthFlowTest extends TestCase
         ]);
 
         // Login skips 2FA challenge when disabled globally
-        $login = $this->postJson('/api/auth/login', [
+        $login = $this->postJson('/api/auth/auth/login', [
             'email' => $user->email,
             'password' => 'secret1234',
         ])->assertOk()
@@ -119,7 +119,7 @@ class AuthFlowTest extends TestCase
 
         // Setup endpoint is blocked when 2FA feature is disabled
         $this->withHeader('Authorization', "Bearer {$token}")
-            ->postJson('/api/auth/2fa/setup')
+            ->postJson('/api/auth/two-factor/setup')
             ->assertForbidden();
     }
 
@@ -137,7 +137,7 @@ class AuthFlowTest extends TestCase
 
         Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
 
-        $response = $this->get('/api/auth/google/callback');
+        $response = $this->get('/api/auth/google-auth/callback');
         $response->assertRedirect();
 
         $location = (string) $response->headers->get('Location');
