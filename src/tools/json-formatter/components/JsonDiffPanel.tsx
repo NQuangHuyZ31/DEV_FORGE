@@ -9,15 +9,16 @@ type DiffLayout = 'inline' | 'side-by-side'
 
 export interface JsonDiffPanelProps {
   currentInput: string
+  importSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
 const DEFAULT_LEFT = '{\n  "name": "DevForge",\n  "version": "1.2.0",\n  "features": ["json", "base64"]\n}'
 const DEFAULT_RIGHT = '{\n  "version": "1.3.0",\n  "name": "DevForge",\n  "features": ["json", "base64", "diff"],\n  "active": true\n}'
 
-export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput, onRegisterExport }) => {
+export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput, importSeq = 0, onRegisterExport }) => {
   const { token } = theme.useToken()
-  const [leftJson, setLeftJson] = useState(DEFAULT_LEFT)
+  const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_LEFT)
   const [rightJson, setRightJson] = useState(DEFAULT_RIGHT)
   const [ignoreKeyOrder, setIgnoreKeyOrder] = useState(true)
   const [layout, setLayout] = useState<DiffLayout>('inline')
