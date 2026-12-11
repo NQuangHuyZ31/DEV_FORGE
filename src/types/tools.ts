@@ -14,6 +14,12 @@ export type ToolId =
 
 export type ToolCategory = 'data' | 'api'
 
+export interface ToolSubMenuItem {
+  key: string
+  path: string
+  label: string
+}
+
 export interface ToolMetadata {
   id: ToolId
   path: string
@@ -25,6 +31,7 @@ export interface ToolMetadata {
   icon: string
   badge?: string
   tags: string[]
+  children?: ToolSubMenuItem[]
 }
 
 export interface ToolRenderContext {

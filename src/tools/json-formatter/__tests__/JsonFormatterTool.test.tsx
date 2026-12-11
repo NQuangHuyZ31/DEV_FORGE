@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { JsonFormatterTool } from '../JsonFormatterTool'
 
@@ -11,6 +12,11 @@ beforeAll(() => {
       unobserve(): void {}
       disconnect(): void {}
     }
+  }
+
+  if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+    Range.prototype.getClientRects = () =>
+      ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList
   }
 
   if (typeof window.matchMedia !== 'function') {
@@ -34,17 +40,20 @@ afterEach(() => {
   cleanup()
 })
 
+function renderAt(path = '/json-formatter') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <JsonFormatterTool />
+    </MemoryRouter>,
+  )
+}
+
 describe('JsonFormatterTool', () => {
-  it('renders Format & Tree and Compare / Diff tabs', () => {
-    render(<JsonFormatterTool />)
+  it('renders Format & Tree view by default and switches to Tree inspector', () => {
+    renderAt('/json-formatter')
 
-    expect(screen.getByText('JSON Formatter & Validator')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Format & Tree/i })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Compare \/ Diff/i })).toBeInTheDocument()
-  })
-
-  it('switches to Tree view and displays JSONPath inspector', () => {
-    render(<JsonFormatterTool />)
+    expect(screen.getByText('JSON Formatter & Suite')).toBeInTheDocument()
+    expect(screen.getByText('Format & Tree')).toBeInTheDocument()
 
     fireEvent.click(screen.getByText('Tree'))
     expect(screen.getByPlaceholderText('Search keys, values, or JSONPath...')).toBeInTheDocument()
@@ -52,7 +61,7 @@ describe('JsonFormatterTool', () => {
   })
 
   it('imports a .json file and formats its contents', async () => {
-    render(<JsonFormatterTool />)
+    renderAt('/json-formatter')
 
     const fileInput = screen.getByLabelText('Import JSON file') as HTMLInputElement
     const file = new File(['{"hello":"world"}'], 'sample.json', { type: 'application/json' })
@@ -63,12 +72,22 @@ describe('JsonFormatterTool', () => {
     })
   })
 
-  it('switches to Compare / Diff tab and shows structural diff summary', () => {
-    render(<JsonFormatterTool />)
+  it('renders JSONPath Query, Convert & Codegen, Schema Validator, and Diff submenu views', () => {
+    renderAt('/json-formatter/query')
+    expect(screen.getByPlaceholderText(/Enter JSONPath expression/i)).toBeInTheDocument()
+    cleanup()
 
-    fireEvent.click(screen.getByRole('tab', { name: /Compare \/ Diff/i }))
+    renderAt('/json-formatter/convert')
+    expect(screen.getByText('Generated Output')).toBeInTheDocument()
+    cleanup()
+
+    renderAt('/json-formatter/schema')
+    expect(screen.getByText('JSON Payload')).toBeInTheDocument()
+    expect(screen.getByText('JSON Schema')).toBeInTheDocument()
+    cleanup()
+
+    renderAt('/json-formatter/diff')
     expect(screen.getByText('Original JSON')).toBeInTheDocument()
-    expect(screen.getByText('Modified JSON')).toBeInTheDocument()
     expect(screen.getByText('Structural Diff')).toBeInTheDocument()
   })
 })

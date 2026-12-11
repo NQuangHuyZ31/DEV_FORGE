@@ -34,10 +34,16 @@ export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
       path: '/',
       element: defaultRedirect,
     },
-    ...toolRouteModules.map((module) => ({
-      path: module.metadata.path,
-      element: module.render(context),
-    })),
+    ...toolRouteModules.flatMap((module) => {
+      const element = module.render(context)
+      if (!module.metadata.children?.length) {
+        return [{ path: module.metadata.path, element }]
+      }
+      return [
+        { path: module.metadata.path, element },
+        { path: `${module.metadata.path}/*`, element },
+      ]
+    }),
     {
       path: '*',
       element: defaultRedirect,

@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { formatJson, validateJson, type IndentOption } from '@/utils/json'
 import { SAMPLE_JSON } from '../configs/sampleJson'
 import { downloadJsonFile, readJsonFile } from '../utils/jsonFile'
+import {
+  escapeJsonString,
+  repairJsonText,
+  sortJsonKeys,
+  unescapeJsonString,
+  type SortDirection,
+} from '../utils/jsonTransform'
 
 export interface JsonErrorInfo {
   message: string
@@ -38,11 +45,7 @@ export function useJsonFormatter() {
       setIsValid(true)
     } else {
       setOutput(res.result)
-      setErrorInfo({
-        message: res.error || 'Syntax Error',
-        line: res.line,
-        column: res.column,
-      })
+      setErrorInfo({ message: res.error || 'Syntax Error', line: res.line, column: res.column })
       setIsValid(false)
     }
   }
@@ -50,32 +53,23 @@ export function useJsonFormatter() {
   const handleInputChange = (nextInput: string) => {
     setInput(nextInput)
     clearDebounce()
-
     if (!autoFormat) return
-
     if (!nextInput.trim()) {
       setOutput('')
       setErrorInfo(null)
       setIsValid(null)
       return
     }
-
-    debounceRef.current = window.setTimeout(() => {
-      applyFormatResult(nextInput, indent)
-    }, 250)
+    debounceRef.current = window.setTimeout(() => applyFormatResult(nextInput, indent), 250)
   }
 
   const handleAutoFormatChange = (enabled: boolean) => {
     setAutoFormat(enabled)
     clearDebounce()
-    if (enabled && input.trim()) {
-      applyFormatResult(input, indent)
-    }
+    if (enabled && input.trim()) applyFormatResult(input, indent)
   }
 
-  const handleFormat = (overrideIndent?: IndentOption) => {
-    applyFormatResult(input, overrideIndent ?? indent)
-  }
+  const handleFormat = (overrideIndent?: IndentOption) => applyFormatResult(input, overrideIndent ?? indent)
 
   const handleValidate = () => {
     const res = validateJson(input)
@@ -84,11 +78,52 @@ export function useJsonFormatter() {
       setErrorInfo(null)
     } else {
       setIsValid(false)
-      setErrorInfo({
-        message: res.error || 'Invalid JSON syntax',
-        line: res.line,
-        column: res.column,
-      })
+      setErrorInfo({ message: res.error || 'Invalid JSON syntax', line: res.line, column: res.column })
+    }
+  }
+
+  const handleRepair = () => {
+    const res = repairJsonText(input, indent)
+    if (res.success) {
+      setInput(res.result)
+      setOutput(res.result)
+      setErrorInfo(null)
+      setIsValid(true)
+    } else {
+      setErrorInfo({ message: res.error || 'Could not repair JSON' })
+      setIsValid(false)
+    }
+  }
+
+  const handleSortKeys = (direction: SortDirection) => {
+    const res = sortJsonKeys(input, direction, indent)
+    if (res.success) {
+      setOutput(res.result)
+      setErrorInfo(null)
+      setIsValid(true)
+    } else {
+      setErrorInfo({ message: res.error || 'Cannot sort invalid JSON' })
+      setIsValid(false)
+    }
+  }
+
+  const handleEscape = () => {
+    const res = escapeJsonString(output || input)
+    if (res.success) {
+      setOutput(res.result)
+      setErrorInfo(null)
+    } else {
+      setErrorInfo({ message: res.error || 'Cannot escape input' })
+    }
+  }
+
+  const handleUnescape = () => {
+    const res = unescapeJsonString(input)
+    if (res.success) {
+      setInput(res.result)
+      applyFormatResult(res.result, indent)
+    } else {
+      setErrorInfo({ message: res.error || 'Cannot unescape input' })
     }
   }
 
@@ -115,22 +150,18 @@ export function useJsonFormatter() {
       setInput(content)
       applyFormatResult(content, indent)
     } catch (err: unknown) {
-      setErrorInfo({
-        message: err instanceof Error ? err.message : 'Failed to read JSON file',
-      })
+      setErrorInfo({ message: err instanceof Error ? err.message : 'Failed to read JSON file' })
       setIsValid(false)
     }
   }
 
   const handleExportFile = () => {
     const content = output || input
-    if (!content.trim()) return
-    downloadJsonFile(content, 'formatted.json')
+    if (content.trim()) downloadJsonFile(content, 'formatted.json')
   }
 
   return {
     input,
-    setInput,
     handleInputChange,
     output,
     indent,
@@ -142,6 +173,10 @@ export function useJsonFormatter() {
     isValid,
     handleFormat,
     handleValidate,
+    handleRepair,
+    handleSortKeys,
+    handleEscape,
+    handleUnescape,
     handleIndentChange,
     handleLoadSample,
     handleClear,
