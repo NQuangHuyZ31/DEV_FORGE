@@ -34,7 +34,7 @@ export const AuthPage: React.FC = () => {
             DevForge Account
           </Title>
           <Text type="secondary" className="text-sm">
-            Sign in with JWT, Google OAuth, or Two-Factor Authentication.
+            Sign in to access your workspace, saved collections, and account settings.
           </Text>
         </div>
 
