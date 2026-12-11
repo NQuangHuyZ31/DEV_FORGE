@@ -116,7 +116,27 @@ export class HttpClient {
         // If local dev proxy is not responding or in production build, fallback to public CORS proxy
       }
 
-      // Step B: Public CORS proxy fallback
+      // Step B: Public CORS proxy fallback (skip for localhost/loopback targets)
+      let targetHostname = ''
+      try {
+        targetHostname = new URL(built.fullUrl).hostname.toLowerCase()
+      } catch {
+        // ignore URL parse failure; already validated by buildRequest
+      }
+      if (targetHostname === 'localhost' || targetHostname === '127.0.0.1' || targetHostname === '::1') {
+        this.activeAbortController = null
+        return {
+          success: false,
+          error: {
+            group: 'cors',
+            title: 'Localhost CORS / Connection Error',
+            message:
+              'Public CORS proxy cannot reach localhost targets on your machine. Enable CORS headers (Access-Control-Allow-Origin) on your local server for this origin.',
+            hint: 'In Laravel backend, ensure https://dev-forge-pied.vercel.app is allowed in config/cors.php and clear config cache.',
+          },
+        }
+      }
+
       try {
         const publicProxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(built.fullUrl)}`
         const publicRes = await axios.request({
