@@ -8,18 +8,18 @@ const { Title, Text } = Typography
 const HIGHLIGHTS = [
   {
     icon: <SafetyCertificateOutlined />,
-    title: 'JWT + Two-Factor Auth',
-    desc: 'Hardened session security with TOTP & recovery codes.',
+    title: 'Two-Step Account Protection',
+    desc: 'Extra verification and recovery codes to keep your account safe.',
   },
   {
     icon: <GoogleOutlined />,
-    title: 'One-Click Google OAuth',
-    desc: 'Seamless sign-in with instant token handoff.',
+    title: 'Fast Google Sign-In',
+    desc: 'Sign in quickly using your existing Google account.',
   },
   {
     icon: <LockOutlined />,
-    title: 'In-Browser Privacy First',
-    desc: 'Developer utilities run locally without leaking payloads.',
+    title: 'Privacy-First Utilities',
+    desc: 'Core utilities run locally without sending your payloads.',
   },
 ]
 
