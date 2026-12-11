@@ -8,6 +8,8 @@ import {
   SafetyCertificateOutlined,
   MenuOutlined,
 } from '@ant-design/icons'
+import { HeaderAuthControl } from '@/core/components/auth/HeaderAuthControl'
+import type { AuthUser } from '@/core/types/auth'
 
 const { Header } = Layout
 
@@ -19,6 +21,10 @@ interface AppHeaderProps {
   onOpenCorsGuide: () => void
   isMobile: boolean
   onOpenMobileMenu: () => void
+  user: AuthUser | null
+  onOpenLogin: () => void
+  onOpenTwoFactor: () => void
+  onLogout: () => void
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -29,6 +35,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenCorsGuide,
   isMobile,
   onOpenMobileMenu,
+  user,
+  onOpenLogin,
+  onOpenTwoFactor,
+  onLogout,
 }) => {
   const { token } = theme.useToken()
   const searchInputRef = useRef<InputRef>(null)
@@ -119,6 +129,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             />
           </Tooltip>
+
+          <HeaderAuthControl
+            user={user}
+            compact={isMobile}
+            onOpenLogin={onOpenLogin}
+            onOpenTwoFactor={onOpenTwoFactor}
+            onLogout={onLogout}
+          />
         </Space>
       </div>
     </Header>

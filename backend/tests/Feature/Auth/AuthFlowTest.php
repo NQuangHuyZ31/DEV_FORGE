@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Auth;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Socialite\Contracts\User as SocialiteUser;
+use Laravel\Socialite\Facades\Socialite;
+use Mockery;
+use PragmaRX\Google2FA\Google2FA;
+use Tests\TestCase;
+
+class AuthFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_user_can_register_fetch_me_and_logout_with_jwt(): void
+    {
+        $register = $this->postJson('/api/auth/register', [
+            'name' => 'Nguyen Van A',
+            'email' => 'dev@devforge.io',
+            'password' => 'secret1234',
+            'password_confirmation' => 'secret1234',
+        ]);
+
+        $register->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.email', 'dev@devforge.io');
+
+        $token = $register->json('data.access_token');
+        $this->assertNotEmpty($token);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.email', 'dev@devforge.io');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/auth/logout')
+            ->assertOk();
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/auth/me')
+            ->assertUnauthorized();
+    }
+
+    public function test_two_factor_setup_confirm_challenge_and_recovery_code(): void
+    {
+        $user = User::factory()->create([
+            'email' => '2fa@devforge.io',
+            'password' => 'secret1234',
+        ]);
+
+        $login = $this->postJson('/api/auth/login', [
+            'email' => '2fa@devforge.io',
+            'password' => 'secret1234',
+        ])->assertOk();
+
+        $token = $login->json('data.access_token');
+
+        $setup = $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/auth/2fa/setup')
+            ->assertOk();
+
+        $secret = $setup->json('data.secret');
+        $otp = app(Google2FA::class)->getCurrentOtp($secret);
+
+        $confirm = $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/auth/2fa/confirm', ['code' => $otp])
+            ->assertOk();
+
+        $recoveryCodes = $confirm->json('data.recovery_codes');
+        $this->assertCount(8, $recoveryCodes);
+
+        // Next login requires 2FA challenge
+        $challengeLogin = $this->postJson('/api/auth/login', [
+            'email' => '2fa@devforge.io',
+            'password' => 'secret1234',
+        ])->assertOk()
+            ->assertJsonPath('data.requires_2fa', true);
+
+        $challengeToken = $challengeLogin->json('data.challenge_token');
+
+        // Verify using a single-use recovery code
+        $this->postJson('/api/auth/2fa/challenge', [
+            'challenge_token' => $challengeToken,
+            'code' => $recoveryCodes[0],
+        ])->assertOk()
+            ->assertJsonStructure(['data' => ['access_token', 'user']]);
+
+        // Reusing the same recovery code fails
+        $this->postJson('/api/auth/2fa/challenge', [
+            'challenge_token' => $challengeToken,
+            'code' => $recoveryCodes[0],
+        ])->assertUnauthorized();
+    }
+
+    public function test_two_factor_can_be_disabled_via_env_config(): void
+    {
+        config(['auth_module.two_factor_enabled' => false]);
+
+        $user = User::factory()->create([
+            'email' => 'envoff@devforge.io',
+            'password' => 'secret1234',
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        // Login skips 2FA challenge when disabled globally
+        $login = $this->postJson('/api/auth/login', [
+            'email' => $user->email,
+            'password' => 'secret1234',
+        ])->assertOk()
+            ->assertJsonPath('data.requires_2fa', false);
+
+        $token = $login->json('data.access_token');
+
+        // Setup endpoint is blocked when 2FA feature is disabled
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/auth/2fa/setup')
+            ->assertForbidden();
+    }
+
+    public function test_google_oauth_callback_issues_jwt_redirect(): void
+    {
+        $socialiteUser = Mockery::mock(SocialiteUser::class);
+        $socialiteUser->shouldReceive('getId')->andReturn('google-12345');
+        $socialiteUser->shouldReceive('getEmail')->andReturn('google@devforge.io');
+        $socialiteUser->shouldReceive('getName')->andReturn('Google User');
+        $socialiteUser->shouldReceive('getAvatar')->andReturn('https://example.com/avatar.png');
+
+        $provider = Mockery::mock();
+        $provider->shouldReceive('stateless')->andReturnSelf();
+        $provider->shouldReceive('user')->andReturn($socialiteUser);
+
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $response = $this->get('/api/auth/google/callback');
+        $response->assertRedirect();
+
+        $location = (string) $response->headers->get('Location');
+        $this->assertStringContainsString('/auth/callback#token=', $location);
+        $this->assertDatabaseHas('users', [
+            'email' => 'google@devforge.io',
+            'google_id' => 'google-12345',
+        ]);
+    }
+}

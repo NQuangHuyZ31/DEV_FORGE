@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Auth\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Auth\Http\Requests\TwoFactorCodeRequest;
+use Modules\Auth\Http\Requests\TwoFactorVerifyRequest;
+use Modules\Auth\Resources\UserResource;
+use Modules\Auth\Services\AuthService;
+use Modules\Auth\Services\TwoFactorService;
+use Modules\Core\Http\Controllers\BaseController;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Manages env-toggleable TOTP two-factor authentication setup, verification, and disablement.
+ */
+class TwoFactorController extends BaseController
+{
+    public function __construct(
+        private readonly TwoFactorService $twoFactor,
+        private readonly AuthService $authService,
+    ) {}
+
+    public function verifyChallenge(TwoFactorVerifyRequest $request): JsonResponse
+    {
+        if (! $this->twoFactor->isFeatureEnabled()) {
+            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
+        }
+
+        $result = $this->authService->verifyTwoFactorChallenge(
+            $request->string('challenge_token')->toString(),
+            $request->string('code')->toString(),
+        );
+
+        if (! $result['ok']) {
+            return $this->respondError('Invalid or expired 2FA verification code.', Response::HTTP_UNAUTHORIZED);
+        }
+
+        return $this->respondSuccess([
+            'access_token' => $result['access_token'],
+            'token_type' => $result['token_type'],
+            'expires_in' => $result['expires_in'],
+            'user' => new UserResource($result['user']),
+        ], 'Two-factor authentication verified');
+    }
+
+    public function setup(Request $request): JsonResponse
+    {
+        if (! $this->twoFactor->isFeatureEnabled()) {
+            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        $setup = $this->twoFactor->setup($user);
+
+        return $this->respondSuccess($setup, 'Two-factor setup initialized');
+    }
+
+    public function confirm(TwoFactorCodeRequest $request): JsonResponse
+    {
+        if (! $this->twoFactor->isFeatureEnabled()) {
+            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        $recoveryCodes = $this->twoFactor->confirm($user, $request->string('code')->toString());
+
+        if ($recoveryCodes === null) {
+            return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $this->respondSuccess([
+            'recovery_codes' => $recoveryCodes,
+        ], 'Two-factor authentication enabled');
+    }
+
+    public function disable(TwoFactorCodeRequest $request): JsonResponse
+    {
+        if (! $this->twoFactor->isFeatureEnabled()) {
+            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
+        }
+
+        /** @var User $user */
+        $user = $request->user();
+        if (! $this->twoFactor->disable($user, $request->string('code')->toString())) {
+            return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        return $this->respondSuccess(null, 'Two-factor authentication disabled');
+    }
+}

@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
+import { AuthPage } from '../AuthPage'
+
+beforeAll(() => {
+  if (typeof globalThis.ResizeObserver === 'undefined') {
+    globalThis.ResizeObserver = class ResizeObserver {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+  }
+
+  if (typeof window.matchMedia !== 'function') {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    })
+  }
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+function makeMockAuth(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
+  return {
+    user: null,
+    token: null,
+    loading: false,
+    login: vi.fn().mockResolvedValue({ requires_2fa: false }),
+    register: vi.fn(),
+    verifyTwoFactor: vi.fn(),
+    completeOAuthToken: vi.fn(),
+    refreshUser: vi.fn(),
+    logout: vi.fn(),
+    ...overrides,
+  }
+}
+
+describe('AuthPage', () => {
+  it('renders Sign In, Create Account, and Google OAuth button', () => {
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider value={makeMockAuth()}>
+          <AuthPage />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('DevForge Account')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Sign In' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Create Account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument()
+  })
+
+  it('prompts for 2FA code when login returns requires_2fa', async () => {
+    const login = vi.fn().mockResolvedValue({
+      requires_2fa: true,
+      challenge_token: 'challenge-123',
+    })
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider value={makeMockAuth({ login })}>
+          <AuthPage />
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'a@b.com' } })
+    fireEvent.change(screen.getByPlaceholderText('Password'), { target: { value: 'secret123' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Sign In$/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Two-Factor Authentication Required')).toBeInTheDocument()
+    })
+  })
+})

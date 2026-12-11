@@ -1,4 +1,5 @@
 import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from '@/core/context/AuthContext'
 import { AppLayout } from '@/core/components/layout/AppLayout'
 import { toolsRegistry } from '@/tools/registry'
 import { buildToolRoutes } from '@/tools/routes'
@@ -6,7 +7,9 @@ import { buildToolRoutes } from '@/tools/routes'
 function App() {
   return (
     <BrowserRouter>
-      <AppLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />
+      <AuthProvider>
+        <AppLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />
+      </AuthProvider>
     </BrowserRouter>
   )
 }

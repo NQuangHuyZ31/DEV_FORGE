@@ -7,6 +7,8 @@ import type { HttpRequest } from '@/core/types/http'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
 import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
+import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
+import { useAuth } from '@/core/hooks/useAuth'
 
 const { Content, Footer } = Layout
 const { Text } = Typography
@@ -28,7 +30,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
   })
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false)
+  const { user, logout } = useAuth()
   const [corsModalOpen, setCorsModalOpen] = useState<boolean>(false)
+  const [twoFactorOpen, setTwoFactorOpen] = useState<boolean>(false)
   const [pendingApiRequest, setPendingApiRequest] = useState<HttpRequest | undefined>(undefined)
 
   const handleToggleTheme = () => {
@@ -93,6 +97,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
             onOpenCorsGuide={() => setCorsModalOpen(true)}
             isMobile={isMobile}
             onOpenMobileMenu={() => setMobileDrawerOpen(true)}
+            user={user}
+            onOpenLogin={() => void navigate('/login')}
+            onOpenTwoFactor={() => setTwoFactorOpen(true)}
+            onLogout={() => void logout()}
           />
 
           <Layout>
@@ -127,6 +135,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ tools, buildRoutes }) => {
         </Layout>
 
         <CorsInfoModal open={corsModalOpen} onClose={() => setCorsModalOpen(false)} />
+        <TwoFactorModal open={twoFactorOpen} onClose={() => setTwoFactorOpen(false)} />
       </div>
     </ConfigProvider>
   )
