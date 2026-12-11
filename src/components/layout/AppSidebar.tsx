@@ -10,8 +10,7 @@ import {
   ApartmentOutlined,
   SearchOutlined,
 } from '@ant-design/icons'
-import type { ToolId } from '@/types/tools'
-import { toolsRegistry } from '@/tools/registry'
+import type { ToolId, ToolMetadata } from '@/types/tools'
 
 const { Sider } = Layout
 
@@ -27,6 +26,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 }
 
 interface AppSidebarProps {
+  tools: ToolMetadata[]
   selectedToolId: ToolId
   onSelectTool: (id: ToolId) => void
   searchQuery: string
@@ -35,13 +35,14 @@ interface AppSidebarProps {
 }
 
 export const AppSidebar: React.FC<AppSidebarProps> = ({
+  tools,
   selectedToolId,
   onSelectTool,
   searchQuery,
   collapsed,
   onCollapse,
 }) => {
-  const filteredTools = toolsRegistry.filter((t) => {
+  const filteredTools = tools.filter((t) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
     return (

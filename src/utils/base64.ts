@@ -1,3 +1,5 @@
+import { Base64 } from 'js-base64'
+
 export type Base64Variant = 'standard' | 'base64url'
 export type Base64LineWrap = 0 | 64 | 76
 
@@ -19,10 +21,54 @@ export interface Base64Result {
   isDataUrl?: boolean
 }
 
+function formatEncodedOutput(
+  standardEncoded: string,
+  { variant = 'standard', padding = true, lineWrap = 0 }: Base64EncodeOptions
+): string {
+  let encoded = standardEncoded
+  if (variant === 'base64url') {
+    encoded = encoded.replace(/\+/g, '-').replace(/\//g, '_')
+  }
+  if (!padding) {
+    encoded = encoded.replace(/=+$/, '')
+  }
+  return applyLineWrap(encoded, lineWrap)
+}
+
+function normalizeBase64Input(
+  clean: string,
+  variant: 'auto' | Base64Variant = 'auto'
+): { normalized?: string; error?: string } {
+  let normalized = clean
+  if (
+    variant === 'base64url' ||
+    (variant === 'auto' && (normalized.includes('-') || normalized.includes('_')))
+  ) {
+    normalized = normalized.replace(/-/g, '+').replace(/_/g, '/')
+  }
+
+  const mod = normalized.length % 4
+  if (mod === 2) normalized += '=='
+  else if (mod === 3) normalized += '='
+  else if (mod === 1) {
+    return { error: 'Invalid Base64 format: illegal length (remainder 1)' }
+  }
+
+  if (!/^[A-Za-z0-9+/=]+$/.test(normalized)) {
+    return { error: 'Invalid Base64 format: contains unsupported characters' }
+  }
+
+  return { normalized }
+}
+
 /**
  * Clean whitespace and optional Data URL prefixes (e.g. data:image/png;base64,...)
  */
-export function extractCleanBase64(input: string): { clean: string; dataUrlMime?: string; isDataUrl: boolean } {
+export function extractCleanBase64(input: string): {
+  clean: string
+  dataUrlMime?: string
+  isDataUrl: boolean
+} {
   let text = input.trim()
   let dataUrlMime: string | undefined
   let isDataUrl = false
@@ -34,7 +80,6 @@ export function extractCleanBase64(input: string): { clean: string; dataUrlMime?
     isDataUrl = true
   }
 
-  // Remove any whitespace, newlines, or line breaks (common in MIME/PEM)
   const clean = text.replace(/[\r\n\s]/g, '')
   return { clean, dataUrlMime, isDataUrl }
 }
@@ -52,37 +97,15 @@ export function applyLineWrap(str: string, wrap: number): string {
 }
 
 /**
- * Safely encode a UTF-8 string to Base64 (Standard or Base64URL)
+ * Safely encode a UTF-8 string to Base64 (Standard or Base64URL) using js-base64
  */
 export function encodeBase64Utf8(input: string, options: Base64EncodeOptions = {}): Base64Result {
   if (input === '') {
     return { success: true, result: '' }
   }
 
-  const { variant = 'standard', padding = true, lineWrap = 0 } = options
-
   try {
-    const encoder = new TextEncoder()
-    const bytes = encoder.encode(input)
-    let binary = ''
-    const len = bytes.byteLength
-    for (let i = 0; i < len; i++) {
-      binary += String.fromCharCode(bytes[i])
-    }
-    let encoded = btoa(binary)
-
-    if (variant === 'base64url') {
-      encoded = encoded.replace(/\+/g, '-').replace(/\//g, '_')
-      if (!padding) {
-        encoded = encoded.replace(/=+$/, '')
-      }
-    } else {
-      if (!padding) {
-        encoded = encoded.replace(/=+$/, '')
-      }
-    }
-
-    encoded = applyLineWrap(encoded, lineWrap)
+    const encoded = formatEncodedOutput(Base64.encode(input, false), options)
     return { success: true, result: encoded }
   } catch (err: unknown) {
     return {
@@ -108,47 +131,15 @@ export function decodeBase64Utf8(input: string, options: Base64DecodeOptions = {
     return { success: true, result: '', isDataUrl, detectedMimeType: dataUrlMime }
   }
 
-  // Convert Base64URL characters to Standard Base64 if needed
-  let normalized = clean
-  if (variant === 'base64url' || (variant === 'auto' && (normalized.includes('-') || normalized.includes('_')))) {
-    normalized = normalized.replace(/-/g, '+').replace(/_/g, '/')
-  }
-
-  // Auto-restore missing padding
-  const mod = normalized.length % 4
-  if (mod === 2) {
-    normalized += '=='
-  } else if (mod === 3) {
-    normalized += '='
-  } else if (mod === 1) {
-    return {
-      success: false,
-      result: '',
-      error: 'Invalid Base64 format: illegal length (remainder 1)',
-    }
-  }
-
-  // Validate allowed characters
-  const base64Regex = /^[A-Za-z0-9+/=]+$/
-  if (!base64Regex.test(normalized)) {
-    return {
-      success: false,
-      result: '',
-      error: 'Invalid Base64 format: contains unsupported characters',
-    }
+  const { normalized, error } = normalizeBase64Input(clean, variant)
+  if (!normalized) {
+    return { success: false, result: '', error }
   }
 
   try {
-    const binary = atob(normalized)
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i)
-    }
-
+    const bytes = Base64.toUint8Array(normalized)
     const detectedMime = dataUrlMime || detectMimeTypeFromBytes(bytes)
-
-    const decoder = new TextDecoder('utf-8', { fatal: true })
-    const decoded = decoder.decode(bytes)
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 
     return {
       success: true,
@@ -174,7 +165,7 @@ export function decodeBase64Utf8(input: string, options: Base64DecodeOptions = {
 }
 
 /**
- * Convert Hex String to Base64
+ * Convert Hex String to Base64 using js-base64
  */
 export function hexToBase64(hexInput: string, options: Base64EncodeOptions = {}): Base64Result {
   const cleanHex = hexInput.replace(/[^0-9A-Fa-f]/g, '')
@@ -191,26 +182,12 @@ export function hexToBase64(hexInput: string, options: Base64EncodeOptions = {})
   }
 
   try {
-    const byteCount = cleanHex.length / 2
-    let binary = ''
-    for (let i = 0; i < byteCount; i++) {
-      const byte = parseInt(cleanHex.substr(i * 2, 2), 16)
-      binary += String.fromCharCode(byte)
+    const bytes = new Uint8Array(cleanHex.length / 2)
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = parseInt(cleanHex.slice(i * 2, i * 2 + 2), 16)
     }
 
-    let encoded = btoa(binary)
-    const { variant = 'standard', padding = true, lineWrap = 0 } = options
-
-    if (variant === 'base64url') {
-      encoded = encoded.replace(/\+/g, '-').replace(/\//g, '_')
-      if (!padding) {
-        encoded = encoded.replace(/=+$/, '')
-      }
-    } else if (!padding) {
-      encoded = encoded.replace(/=+$/, '')
-    }
-
-    encoded = applyLineWrap(encoded, lineWrap)
+    const encoded = formatEncodedOutput(Base64.fromUint8Array(bytes, false), options)
     return { success: true, result: encoded }
   } catch (err: unknown) {
     return {
@@ -222,7 +199,7 @@ export function hexToBase64(hexInput: string, options: Base64EncodeOptions = {})
 }
 
 /**
- * Convert Base64 to Hex String
+ * Convert Base64 to Hex String using js-base64
  */
 export function base64ToHex(base64Input: string, spaceDelimited = false): Base64Result {
   const { clean } = extractCleanBase64(base64Input)
@@ -230,20 +207,15 @@ export function base64ToHex(base64Input: string, spaceDelimited = false): Base64
     return { success: true, result: '' }
   }
 
-  let normalized = clean.replace(/-/g, '+').replace(/_/g, '/')
-  const mod = normalized.length % 4
-  if (mod === 2) normalized += '=='
-  else if (mod === 3) normalized += '='
+  const { normalized, error } = normalizeBase64Input(clean, 'auto')
+  if (!normalized) {
+    return { success: false, result: '', error }
+  }
 
   try {
-    const binary = atob(normalized)
-    const hexArr: string[] = []
-    for (let i = 0; i < binary.length; i++) {
-      const hex = binary.charCodeAt(i).toString(16).padStart(2, '0')
-      hexArr.push(hex)
-    }
-    const result = spaceDelimited ? hexArr.join(' ') : hexArr.join('')
-    return { success: true, result }
+    const bytes = Base64.toUint8Array(normalized)
+    const hexArr = Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
+    return { success: true, result: spaceDelimited ? hexArr.join(' ') : hexArr.join('') }
   } catch (err: unknown) {
     return {
       success: false,
@@ -259,19 +231,15 @@ export function base64ToHex(base64Input: string, spaceDelimited = false): Base64
 export function detectMimeTypeFromBytes(bytes: Uint8Array): string | undefined {
   if (bytes.length < 4) return undefined
 
-  // PNG: 89 50 4E 47
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
     return 'image/png'
   }
-  // JPEG: FF D8 FF
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return 'image/jpeg'
   }
-  // GIF: GIF87a or GIF89a
   if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
     return 'image/gif'
   }
-  // WEBP: RIFF....WEBP
   if (
     bytes[0] === 0x52 &&
     bytes[1] === 0x49 &&
@@ -285,11 +253,10 @@ export function detectMimeTypeFromBytes(bytes: Uint8Array): string | undefined {
   ) {
     return 'image/webp'
   }
-  // PDF: %PDF
   if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
     return 'application/pdf'
   }
-  // SVG text check
+
   try {
     const prefix = new TextDecoder('utf-8')
       .decode(bytes.slice(0, Math.min(bytes.length, 128)))

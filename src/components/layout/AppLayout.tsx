@@ -1,23 +1,20 @@
 import React, { useState } from 'react'
 import { Layout, ConfigProvider, theme as antdTheme, Typography } from 'antd'
-import type { ToolId } from '@/types/tools'
+import type { ToolId, ToolMetadata, ToolRenderer } from '@/types/tools'
 import type { HttpRequest } from '@/types/http'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
-import { JsonFormatterTool } from '@/tools/json-formatter/JsonFormatterTool'
-import { Base64Tool } from '@/tools/base64/Base64Tool'
-import { UuidTool } from '@/tools/uuid/UuidTool'
-import { TimestampTool } from '@/tools/timestamp/TimestampTool'
-import { UrlEncoderTool } from '@/tools/url-encoder/UrlEncoderTool'
-import { RegexTesterTool } from '@/tools/regex-tester/RegexTesterTool'
-import { ApiClientTool } from '@/tools/api-client/ApiClientTool'
-import { ApiExplorerTool } from '@/tools/api-explorer/ApiExplorerTool'
 import { CorsInfoModal } from '@/components/common/CorsInfoModal'
 
 const { Content, Footer } = Layout
 const { Text } = Typography
 
-export const AppLayout: React.FC = () => {
+interface AppLayoutProps {
+  tools: ToolMetadata[]
+  renderTool: ToolRenderer
+}
+
+export const AppLayout: React.FC<AppLayoutProps> = ({ tools, renderTool }) => {
   const [selectedToolId, setSelectedToolId] = useState<ToolId>('json-formatter')
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -58,34 +55,6 @@ export const AppLayout: React.FC = () => {
     setSelectedToolId('api-client')
   }
 
-  const renderTool = () => {
-    switch (selectedToolId) {
-      case 'json-formatter':
-        return <JsonFormatterTool />
-      case 'base64':
-        return <Base64Tool />
-      case 'uuid':
-        return <UuidTool />
-      case 'timestamp':
-        return <TimestampTool />
-      case 'url-encoder':
-        return <UrlEncoderTool />
-      case 'regex-tester':
-        return <RegexTesterTool />
-      case 'api-client':
-        return (
-          <ApiClientTool
-            initialRequest={pendingApiRequest}
-            onSwitchToExplorer={() => setSelectedToolId('api-explorer')}
-          />
-        )
-      case 'api-explorer':
-        return <ApiExplorerTool onLoadIntoClient={handleLoadIntoClient} />
-      default:
-        return <JsonFormatterTool />
-    }
-  }
-
   return (
     <ConfigProvider
       theme={{
@@ -110,6 +79,7 @@ export const AppLayout: React.FC = () => {
 
           <Layout>
             <AppSidebar
+              tools={tools}
               selectedToolId={selectedToolId}
               onSelectTool={handleSelectTool}
               searchQuery={searchQuery}
@@ -119,7 +89,11 @@ export const AppLayout: React.FC = () => {
 
             <Layout style={{ padding: '0 24px 24px' }}>
               <Content style={{ padding: '24px 0', minHeight: 480 }}>
-                {renderTool()}
+                {renderTool(selectedToolId, {
+                  pendingApiRequest,
+                  onSelectTool: handleSelectTool,
+                  onLoadIntoClient: handleLoadIntoClient,
+                })}
               </Content>
 
               <Footer style={{ textAlign: 'center', padding: '16px 0', fontSize: 13 }}>

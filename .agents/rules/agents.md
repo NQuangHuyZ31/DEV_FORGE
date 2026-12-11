@@ -36,8 +36,7 @@ In the final **Ship** report, explicitly state the status of both files separate
 
 ## 2. Git Operation Restrictions
 
-- Do NOT automatically run `git add`, `git commit`, `git push`, or any Git command that modifies repository history or pushes to a remote.
-- Do NOT stage files or create commits automatically after implementing features, fixing bugs, or updating docs.
-- Leave all changes in the working tree for the user to review during the **Review** step.
-- You may use read-only Git commands (`git status`, `git diff`, `git log`, `git branch --show-current`) to inspect the repository.
-- Only perform Git state-modifying operations when the user explicitly requests that specific operation.
+- **Auto-Ship Exception:** Once an approved task is implemented and all Quality Gates pass, follow `.agents/rules/git-workflow.md` to sync `origin/main`, commit, push, merge into `main`, and sync clean worktrees.
+- **Unfinished / Mid-Task Safety:** Do NOT commit or push partial/broken work that has not passed Quality Gates (`lint`, `build`, `test`).
+- **Release & Deploy Safety:** NEVER bump versions, create/push release tags, or deploy to production unless explicitly requested by the user (`.agents/rules/release-and-deploy.md`).
+- You may always use read-only Git commands (`git status`, `git diff`, `git log`, `git branch --show-current`) to inspect the repository.

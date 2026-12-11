@@ -1,44 +1,13 @@
-import React, { useState } from 'react'
-import {
-  Card,
-  Button,
-  Space,
-  Typography,
-  Slider,
-  InputNumber,
-  Switch,
-  List,
-  Row,
-  Col,
-  Tag,
-} from 'antd'
-import {
-  ReloadOutlined,
-  KeyOutlined,
-  CheckCircleOutlined,
-} from '@ant-design/icons'
-import { generateUuids } from '@/utils/uuid'
+import React from 'react'
+import { Card, Button, Space, Typography, Slider, InputNumber, Switch, List, Row, Col, Tag } from 'antd'
+import { ReloadOutlined, KeyOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/components/common/CopyButton'
+import { useUuidGenerator } from './hooks/useUuidGenerator'
 
 const { Text, Title } = Typography
 
 export const UuidTool: React.FC = () => {
-  const [count, setCount] = useState<number>(5)
-  const [uppercase, setUppercase] = useState<boolean>(false)
-  const [hyphens, setHyphens] = useState<boolean>(true)
-  const [uuids, setUuids] = useState<string[]>(() =>
-    generateUuids(5, { uppercase: false, hyphens: true })
-  )
-
-  const handleGenerate = (customCount?: number, isUpper?: boolean, withHyphens?: boolean) => {
-    const c = customCount ?? count
-    const u = isUpper ?? uppercase
-    const h = withHyphens ?? hyphens
-    const generated = generateUuids(c, { uppercase: u, hyphens: h })
-    setUuids(generated)
-  }
-
-  const allUuidsText = uuids.join('\n')
+  const ug = useUuidGenerator()
 
   return (
     <div className="tool-container">
@@ -52,16 +21,8 @@ export const UuidTool: React.FC = () => {
           </Text>
         </div>
         <Space wrap>
-          <CopyButton
-            text={allUuidsText}
-            label="Copy All UUIDs"
-            type="primary"
-            size="middle"
-          />
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => handleGenerate()}
-          >
+          <CopyButton text={ug.allUuidsText} label="Copy All UUIDs" type="primary" size="middle" />
+          <Button icon={<ReloadOutlined />} onClick={() => ug.handleGenerate()}>
             Regenerate
           </Button>
         </Space>
@@ -72,53 +33,22 @@ export const UuidTool: React.FC = () => {
           <Col xs={24} sm={12} md={8}>
             <Text strong>Quantity (1 - 100):</Text>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
-              <Slider
-                min={1}
-                max={100}
-                value={count}
-                onChange={(val) => {
-                  setCount(val)
-                  handleGenerate(val)
-                }}
-                style={{ flex: 1 }}
-              />
-              <InputNumber
-                min={1}
-                max={100}
-                value={count}
-                onChange={(val) => {
-                  if (val) {
-                    setCount(val)
-                    handleGenerate(val)
-                  }
-                }}
-              />
+              <Slider min={1} max={100} value={ug.count} onChange={ug.handleCountChange} style={{ flex: 1 }} />
+              <InputNumber min={1} max={100} value={ug.count} onChange={ug.handleCountChange} />
             </div>
           </Col>
 
           <Col xs={12} sm={6} md={4}>
             <Space direction="vertical" size="small">
               <Text strong>Uppercase:</Text>
-              <Switch
-                checked={uppercase}
-                onChange={(checked) => {
-                  setUppercase(checked)
-                  handleGenerate(count, checked, hyphens)
-                }}
-              />
+              <Switch checked={ug.uppercase} onChange={ug.handleUppercaseChange} />
             </Space>
           </Col>
 
           <Col xs={12} sm={6} md={4}>
             <Space direction="vertical" size="small">
               <Text strong>Include Hyphens:</Text>
-              <Switch
-                checked={hyphens}
-                onChange={(checked) => {
-                  setHyphens(checked)
-                  handleGenerate(count, uppercase, checked)
-                }}
-              />
+              <Switch checked={ug.hyphens} onChange={ug.handleHyphensChange} />
             </Space>
           </Col>
 
@@ -135,21 +65,16 @@ export const UuidTool: React.FC = () => {
           <Space>
             <KeyOutlined />
             <span>Generated UUIDs</span>
-            <Tag color="blue">{uuids.length} generated</Tag>
+            <Tag color="blue">{ug.uuids.length} generated</Tag>
           </Space>
         }
-        extra={<CopyButton text={allUuidsText} label="Copy All" size="small" />}
+        extra={<CopyButton text={ug.allUuidsText} label="Copy All" size="small" />}
       >
         <List
           bordered
-          dataSource={uuids}
+          dataSource={ug.uuids}
           renderItem={(uuid, index) => (
-            <List.Item
-              actions={[
-                <CopyButton key="copy" text={uuid} size="small" type="text" />,
-              ]}
-              style={{ padding: '10px 16px' }}
-            >
+            <List.Item actions={[<CopyButton key="copy" text={uuid} size="small" type="text" />]} style={{ padding: '10px 16px' }}>
               <Space>
                 <Tag color="default" style={{ width: 36, textAlign: 'center' }}>
                   #{index + 1}

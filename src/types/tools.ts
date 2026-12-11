@@ -1,3 +1,6 @@
+import type React from 'react'
+import type { HttpRequest } from './http'
+
 export type ToolId =
   | 'json-formatter'
   | 'base64'
@@ -21,3 +24,11 @@ export interface ToolMetadata {
   badge?: string
   tags: string[]
 }
+
+export interface ToolRenderContext {
+  pendingApiRequest?: HttpRequest
+  onSelectTool: (id: ToolId) => void
+  onLoadIntoClient: (req: HttpRequest) => void
+}
+
+export type ToolRenderer = (toolId: ToolId, context: ToolRenderContext) => React.ReactNode
