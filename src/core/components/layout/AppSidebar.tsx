@@ -57,7 +57,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     ...buildSidebarGroupItems('REST & APIS', apiTools, 'purple', hideBadges),
   ]
 
-  const openSubMenuKeys = tools.filter((t) => t.children?.length).map((t) => t.id)
   const activeTool = tools.find((t) => t.id === selectedToolId)
   const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)
     ? activePath
@@ -69,7 +68,6 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         mode="inline"
         theme={isDarkMode ? 'dark' : 'light'}
         selectedKeys={[selectedKey]}
-        defaultOpenKeys={openSubMenuKeys}
         onClick={({ key }) => {
           if (key.startsWith('/')) {
             onSelectPath(key)
