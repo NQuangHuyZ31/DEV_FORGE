@@ -1,69 +1,15 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input } from 'antd'
 import { ClearOutlined, LinkOutlined } from '@ant-design/icons'
-import { encodeUrl, decodeUrl, type UrlEncodeMode } from '@/utils/url'
+import type { UrlEncodeMode } from '@/utils/url'
 import { CopyButton } from '@/components/common/CopyButton'
+import { useUrlEncoder, type UrlActionType } from './hooks/useUrlEncoder'
 
 const { TextArea } = Input
 const { Text, Title } = Typography
 
-type ActionType = 'encode' | 'decode'
-
-const DEFAULT_INPUT =
-  'https://api.devforge.dev/search?q=lập trình viên&category=công cụ&lang=vi 🇻🇳'
-
 export const UrlEncoderTool: React.FC = () => {
-  const [action, setAction] = useState<ActionType>('encode')
-  const [mode, setMode] = useState<UrlEncodeMode>('component')
-  const [input, setInput] = useState<string>(DEFAULT_INPUT)
-  const [output, setOutput] = useState<string>(() => encodeUrl(DEFAULT_INPUT, 'component').result)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleProcess = (
-    currentAction: ActionType = action,
-    currentMode: UrlEncodeMode = mode,
-    currentText: string = input
-  ) => {
-    if (!currentText) {
-      setOutput('')
-      setError(null)
-      return
-    }
-
-    if (currentAction === 'encode') {
-      const res = encodeUrl(currentText, currentMode)
-      if (res.success) {
-        setOutput(res.result)
-        setError(null)
-      } else {
-        setError(res.error || 'Failed to encode URL')
-      }
-    } else {
-      const res = decodeUrl(currentText, currentMode)
-      if (res.success) {
-        setOutput(res.result)
-        setError(null)
-      } else {
-        setError(res.error || 'Failed to decode URL')
-      }
-    }
-  }
-
-  const handleActionChange = (newAction: ActionType) => {
-    setAction(newAction)
-    if (output && !error) {
-      setInput(output)
-      handleProcess(newAction, mode, output)
-    } else {
-      handleProcess(newAction, mode, input)
-    }
-  }
-
-  const handleClear = () => {
-    setInput('')
-    setOutput('')
-    setError(null)
-  }
+  const ue = useUrlEncoder()
 
   return (
     <div className="tool-container">
@@ -77,7 +23,7 @@ export const UrlEncoderTool: React.FC = () => {
           </Text>
         </div>
         <Space wrap>
-          <Button icon={<ClearOutlined />} onClick={handleClear} danger>
+          <Button icon={<ClearOutlined />} onClick={ue.handleClear} danger>
             Clear
           </Button>
         </Space>
@@ -87,8 +33,8 @@ export const UrlEncoderTool: React.FC = () => {
         <Space size="middle" wrap>
           <Text strong>Operation:</Text>
           <Radio.Group
-            value={action}
-            onChange={(e) => handleActionChange(e.target.value as ActionType)}
+            value={ue.action}
+            onChange={(e) => ue.handleActionChange(e.target.value as UrlActionType)}
             buttonStyle="solid"
           >
             <Radio.Button value="encode">Encode URL</Radio.Button>
@@ -99,29 +45,21 @@ export const UrlEncoderTool: React.FC = () => {
             Encoding Scope:
           </Text>
           <Radio.Group
-            value={mode}
-            onChange={(e) => {
-              const newMode = e.target.value as UrlEncodeMode
-              setMode(newMode)
-              handleProcess(action, newMode, input)
-            }}
+            value={ue.mode}
+            onChange={(e) => ue.handleModeChange(e.target.value as UrlEncodeMode)}
           >
-            <Radio.Button value="component">
-              Component (encodeURIComponent)
-            </Radio.Button>
-            <Radio.Button value="full">
-              Full URL (encodeURI)
-            </Radio.Button>
+            <Radio.Button value="component">Component (encodeURIComponent)</Radio.Button>
+            <Radio.Button value="full">Full URL (encodeURI)</Radio.Button>
           </Radio.Group>
         </Space>
       </div>
 
-      {error && (
+      {ue.error && (
         <Alert
           type="error"
           showIcon
           message="URL Processing Error"
-          description={error}
+          description={ue.error}
           style={{ marginBottom: 16 }}
         />
       )}
@@ -132,20 +70,16 @@ export const UrlEncoderTool: React.FC = () => {
             title={
               <Space>
                 <LinkOutlined />
-                <Text strong>{action === 'encode' ? 'Raw URL / Text' : 'Encoded String'}</Text>
+                <Text strong>{ue.action === 'encode' ? 'Raw URL / Text' : 'Encoded String'}</Text>
               </Space>
             }
             className="editor-card"
           >
             <TextArea
-              value={input}
-              onChange={(e) => {
-                const val = e.target.value
-                setInput(val)
-                handleProcess(action, mode, val)
-              }}
+              value={ue.input}
+              onChange={(e) => ue.handleInputChange(e.target.value)}
               placeholder={
-                action === 'encode'
+                ue.action === 'encode'
                   ? 'Paste raw URL or query text...'
                   : 'Paste percent-encoded URL (e.g. %20, %E1%BA%A1)...'
               }
@@ -159,19 +93,19 @@ export const UrlEncoderTool: React.FC = () => {
           <Card
             title={
               <Space>
-                <Text strong>{action === 'encode' ? 'Encoded Output' : 'Decoded Output'}</Text>
-                {output && (
+                <Text strong>{ue.action === 'encode' ? 'Encoded Output' : 'Decoded Output'}</Text>
+                {ue.output && (
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    ({output.length} characters)
+                    ({ue.output.length} characters)
                   </Text>
                 )}
               </Space>
             }
-            extra={<CopyButton text={output} size="small" />}
+            extra={<CopyButton text={ue.output} size="small" />}
             className="editor-card"
           >
             <TextArea
-              value={output}
+              value={ue.output}
               readOnly
               placeholder="Result will appear automatically here..."
               rows={12}

@@ -86,7 +86,6 @@ export class HttpClient {
               statusText: proxyRes.data.statusText || 'OK',
               headers: proxyRes.data.headers,
               data: proxyRes.data.data,
-              config: {} as any,
             },
             durationMs
           )

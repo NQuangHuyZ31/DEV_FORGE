@@ -7,7 +7,7 @@ const MAX_SAFE_BODY_LENGTH = 5 * 1024 * 1024 // 5 MB limit to avoid freezing the
  * Parses an AxiosResponse into the normalized DevForge HttpResponse object.
  */
 export function parseAxiosResponse(
-  axiosRes: AxiosResponse,
+  axiosRes: Pick<AxiosResponse, 'status' | 'statusText' | 'headers' | 'data'>,
   durationMs: number
 ): HttpResponse {
   const headersRecord: Record<string, string> = {}

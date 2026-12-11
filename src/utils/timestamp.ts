@@ -1,3 +1,10 @@
+import dayjs from 'dayjs'
+import relativeTime from 'dayjs/plugin/relativeTime'
+import utc from 'dayjs/plugin/utc'
+
+dayjs.extend(relativeTime)
+dayjs.extend(utc)
+
 export type TimestampUnit = 's' | 'ms' | 'auto'
 
 export interface TimestampConvertResult {
@@ -18,13 +25,9 @@ export function getCurrentTimezoneInfo(): {
   offsetMinutes: number
   offsetString: string
 } {
-  const now = new Date()
-  const offsetMinutes = -now.getTimezoneOffset()
-  const sign = offsetMinutes >= 0 ? '+' : '-'
-  const absMinutes = Math.abs(offsetMinutes)
-  const hours = Math.floor(absMinutes / 60)
-  const mins = absMinutes % 60
-  const offsetString = `UTC${sign}${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`
+  const now = dayjs()
+  const offsetMinutes = now.utcOffset()
+  const offsetString = `UTC${now.format('Z')}`
 
   let timezone = 'Local Time'
   try {
@@ -41,36 +44,7 @@ export function getCurrentTimezoneInfo(): {
 }
 
 export function getRelativeTimeString(date: Date): string {
-  const now = Date.now()
-  const diffMs = date.getTime() - now
-  const diffSeconds = Math.round(diffMs / 1000)
-
-  try {
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-    if (Math.abs(diffSeconds) < 60) {
-      return rtf.format(diffSeconds, 'second')
-    }
-    const diffMinutes = Math.round(diffSeconds / 60)
-    if (Math.abs(diffMinutes) < 60) {
-      return rtf.format(diffMinutes, 'minute')
-    }
-    const diffHours = Math.round(diffMinutes / 60)
-    if (Math.abs(diffHours) < 24) {
-      return rtf.format(diffHours, 'hour')
-    }
-    const diffDays = Math.round(diffHours / 24)
-    if (Math.abs(diffDays) < 30) {
-      return rtf.format(diffDays, 'day')
-    }
-    const diffMonths = Math.round(diffDays / 30)
-    if (Math.abs(diffMonths) < 12) {
-      return rtf.format(diffMonths, 'month')
-    }
-    const diffYears = Math.round(diffDays / 365)
-    return rtf.format(diffYears, 'year')
-  } catch {
-    return date.toISOString()
-  }
+  return dayjs(date).fromNow()
 }
 
 /**
@@ -90,7 +64,7 @@ export function convertTimestampToDate(
   }
 
   const rawNum = parseFloat(clean)
-  if (isNaN(rawNum)) {
+  if (Number.isNaN(rawNum)) {
     return { isValid: false, error: 'Failed to parse timestamp number' }
   }
 
@@ -98,8 +72,6 @@ export function convertTimestampToDate(
   let detectedUnit: 's' | 'ms'
 
   if (unit === 'auto') {
-    // Rule of thumb: If timestamp is greater than 30000000000 (after year 2920 in seconds),
-    // it's almost certainly milliseconds. Typically current seconds ~ 1.7e9, ms ~ 1.7e12.
     if (Math.abs(rawNum) > 99999999999) {
       detectedUnit = 'ms'
       finalMs = rawNum
@@ -115,7 +87,6 @@ export function convertTimestampToDate(
     finalMs = rawNum
   }
 
-  // Bounds check (reasonable range between year 1970 and year 3000)
   if (finalMs < -62135596800000 || finalMs > 32503680000000) {
     return {
       isValid: false,
@@ -123,24 +94,22 @@ export function convertTimestampToDate(
     }
   }
 
-  const date = new Date(finalMs)
-  if (isNaN(date.getTime())) {
+  const parsed = dayjs(finalMs)
+  if (!parsed.isValid()) {
     return { isValid: false, error: 'Invalid date resulting from timestamp' }
   }
 
-  const seconds = Math.floor(finalMs / 1000)
-  const milliseconds = Math.floor(finalMs)
-
+  const date = parsed.toDate()
   return {
     isValid: true,
     date,
-    seconds,
-    milliseconds,
-    utcIso: date.toISOString(),
+    seconds: Math.floor(finalMs / 1000),
+    milliseconds: Math.floor(finalMs),
+    utcIso: parsed.utc().toISOString(),
     utcString: date.toUTCString(),
     localString: date.toLocaleString(),
     unitDetected: detectedUnit,
-    relative: getRelativeTimeString(date),
+    relative: parsed.fromNow(),
   }
 }
 
@@ -148,7 +117,7 @@ export function convertTimestampToDate(
  * Convert Date instance to timestamps
  */
 export function convertDateToTimestamp(date: Date): { seconds: number; milliseconds: number } {
-  const ms = date.getTime()
+  const ms = dayjs(date).valueOf()
   return {
     seconds: Math.floor(ms / 1000),
     milliseconds: ms,

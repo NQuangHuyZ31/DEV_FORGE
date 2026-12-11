@@ -1,13 +1,11 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
-import { hexToBase64, base64ToHex, type Base64Variant } from '@/utils/base64'
 import { CopyButton } from '@/components/common/CopyButton'
+import { useBase64Hex, type HexDirectionMode } from '../hooks/useBase64Hex'
 
 const { TextArea } = Input
 const { Text } = Typography
-
-type DirectionMode = 'encode' | 'decode'
 
 interface Base64HexTabProps {
   defaultHex?: string
@@ -16,52 +14,7 @@ interface Base64HexTabProps {
 export const Base64HexTab: React.FC<Base64HexTabProps> = ({
   defaultHex = '48656c6c6f20446576466f726765',
 }) => {
-  const [mode, setMode] = useState<DirectionMode>('encode')
-  const [input, setInput] = useState<string>(defaultHex)
-  const [output, setOutput] = useState<string>(() => hexToBase64(defaultHex).result)
-  const [variant] = useState<Base64Variant>('standard')
-  const [padding] = useState<boolean>(true)
-  const [spaceDelimited, setSpaceDelimited] = useState<boolean>(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleProcess = (
-    currentMode = mode,
-    currentInput = input,
-    currentSpaces = spaceDelimited
-  ) => {
-    if (!currentInput) {
-      setOutput('')
-      setError(null)
-      return
-    }
-
-    if (currentMode === 'encode') {
-      const res = hexToBase64(currentInput, { variant, padding })
-      if (res.success) {
-        setOutput(res.result)
-        setError(null)
-      } else {
-        setError(res.error || 'Failed to convert Hex to Base64')
-      }
-    } else {
-      const res = base64ToHex(currentInput, currentSpaces)
-      if (res.success) {
-        setOutput(res.result)
-        setError(null)
-      } else {
-        setError(res.error || 'Failed to convert Base64 to Hex')
-      }
-    }
-  }
-
-  const handleSwap = () => {
-    if (output && !error) {
-      const newMode = mode === 'encode' ? 'decode' : 'encode'
-      setMode(newMode)
-      setInput(output)
-      handleProcess(newMode, output, spaceDelimited)
-    }
-  }
+  const state = useBase64Hex(defaultHex)
 
   return (
     <div>
@@ -71,12 +24,8 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
             <Space size="middle" align="center">
               <Text strong>Conversion Direction:</Text>
               <Radio.Group
-                value={mode}
-                onChange={(e) => {
-                  const m = e.target.value as DirectionMode
-                  setMode(m)
-                  handleProcess(m, input, spaceDelimited)
-                }}
+                value={state.mode}
+                onChange={(e) => state.handleModeChange(e.target.value as HexDirectionMode)}
                 buttonStyle="solid"
               >
                 <Radio.Button value="encode">Hex ➔ Base64</Radio.Button>
@@ -86,17 +35,13 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
           </Col>
 
           <Col xs={24} sm={12}>
-            {mode === 'decode' && (
+            {state.mode === 'decode' && (
               <Space align="center">
                 <Text strong>Hex Format:</Text>
                 <Radio.Group
-                  value={spaceDelimited}
+                  value={state.spaceDelimited}
                   size="small"
-                  onChange={(e) => {
-                    const sp = e.target.value
-                    setSpaceDelimited(sp)
-                    handleProcess(mode, input, sp)
-                  }}
+                  onChange={(e) => state.handleSpaceDelimitedChange(e.target.value)}
                 >
                   <Radio.Button value={true}>Space-separated (48 65 6c)</Radio.Button>
                   <Radio.Button value={false}>Continuous (48656c)</Radio.Button>
@@ -107,12 +52,12 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
         </Row>
       </Card>
 
-      {error && (
+      {state.error && (
         <Alert
           type="error"
           showIcon
           message="Hex Conversion Error"
-          description={error}
+          description={state.error}
           style={{ marginBottom: 16 }}
         />
       )}
@@ -122,28 +67,24 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
           <Card
             title={
               <Space>
-                <Text strong>{mode === 'encode' ? 'Hex Input' : 'Base64 Input'}</Text>
-                <Tag color={mode === 'encode' ? 'orange' : 'purple'}>
-                  {input.replace(/\s/g, '').length} chars
+                <Text strong>{state.mode === 'encode' ? 'Hex Input' : 'Base64 Input'}</Text>
+                <Tag color={state.mode === 'encode' ? 'orange' : 'purple'}>
+                  {state.input.replace(/\s/g, '').length} chars
                 </Tag>
               </Space>
             }
             extra={
-              <Button size="small" icon={<SwapOutlined />} onClick={handleSwap}>
+              <Button size="small" icon={<SwapOutlined />} onClick={state.handleSwap}>
                 Swap
               </Button>
             }
             className="editor-card"
           >
             <TextArea
-              value={input}
-              onChange={(e) => {
-                const val = e.target.value
-                setInput(val)
-                handleProcess(mode, val, spaceDelimited)
-              }}
+              value={state.input}
+              onChange={(e) => state.handleInputChange(e.target.value)}
               placeholder={
-                mode === 'encode'
+                state.mode === 'encode'
                   ? 'Enter Hex string (e.g. 48 65 6c 6c 6f or 48656c6c6f)...'
                   : 'Paste Base64 string to convert to Hex...'
               }
@@ -157,19 +98,17 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
           <Card
             title={
               <Space>
-                <Text strong>{mode === 'encode' ? 'Base64 Output' : 'Hex Output'}</Text>
-                {output && (
-                  <Tag color="cyan">
-                    {output.replace(/\s/g, '').length} chars
-                  </Tag>
+                <Text strong>{state.mode === 'encode' ? 'Base64 Output' : 'Hex Output'}</Text>
+                {state.output && (
+                  <Tag color="cyan">{state.output.replace(/\s/g, '').length} chars</Tag>
                 )}
               </Space>
             }
-            extra={<CopyButton text={output} size="small" />}
+            extra={<CopyButton text={state.output} size="small" />}
             className="editor-card"
           >
             <TextArea
-              value={output}
+              value={state.output}
               readOnly
               placeholder="Result will appear automatically here..."
               rows={12}
