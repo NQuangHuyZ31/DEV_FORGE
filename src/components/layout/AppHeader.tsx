@@ -45,7 +45,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   }, [])
 
   return (
-    <Header className="!sticky top-0 z-100 !flex items-center justify-between gap-3 !h-16 !px-3 md:!px-6 !leading-normal border-b border-slate-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md">
+    <Header className="!sticky top-0 z-100 !flex items-center justify-between gap-3 !h-16 !px-3 md:!px-6 !leading-normal border-b border-slate-200 dark:border-gray-800 !bg-white/95 dark:!bg-[#111827]/90 backdrop-blur-md">
       <div className="flex items-center gap-2.5 leading-normal min-w-0">
         {isMobile && (
           <Button
@@ -61,7 +61,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </div>
           <div className="flex flex-col justify-center leading-normal min-w-0">
             <div className="flex items-center gap-2 leading-none">
-              <span className="text-lg font-bold tracking-tight leading-tight">DevForge</span>
+              <span className="text-lg font-bold tracking-tight leading-tight text-slate-900 dark:text-slate-50">
+                DevForge
+              </span>
               <Tag
                 color="blue"
                 bordered={false}
