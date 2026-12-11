@@ -106,4 +106,26 @@ describe('JsonFormatterTool', () => {
       expect(screen.getAllByText(/importedKey/).length).toBeGreaterThan(0)
     })
   })
+
+  it('preserves Modified JSON when importing, swapping sides, and importing a second file', async () => {
+    renderAt('/json-formatter/diff')
+
+    const fileInput = screen.getByLabelText('Import file') as HTMLInputElement
+    const firstFile = new File(['{"firstFile": "alpha"}'], 'first.json', { type: 'application/json' })
+    fireEvent.change(fileInput, { target: { files: [firstFile] } })
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/firstFile/).length).toBeGreaterThan(0)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Swap Sides/i }))
+
+    const secondFile = new File(['{"secondFile": "beta"}'], 'second.json', { type: 'application/json' })
+    fireEvent.change(fileInput, { target: { files: [secondFile] } })
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/secondFile/).length).toBeGreaterThan(0)
+      expect(screen.getAllByText(/firstFile/).length).toBeGreaterThan(0)
+    })
+  })
 })

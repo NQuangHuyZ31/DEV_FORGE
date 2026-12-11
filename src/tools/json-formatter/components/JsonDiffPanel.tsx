@@ -18,10 +18,18 @@ const DEFAULT_RIGHT = '{\n  "version": "1.3.0",\n  "name": "DevForge",\n  "featu
 
 export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({ currentInput, importSeq = 0, onRegisterExport }) => {
   const { token } = theme.useToken()
+  const [prevImportSeq, setPrevImportSeq] = useState(importSeq)
   const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_LEFT)
   const [rightJson, setRightJson] = useState(DEFAULT_RIGHT)
   const [ignoreKeyOrder, setIgnoreKeyOrder] = useState(true)
   const [layout, setLayout] = useState<DiffLayout>('inline')
+
+  if (importSeq !== prevImportSeq) {
+    setPrevImportSeq(importSeq)
+    if (importSeq > 0) {
+      setLeftJson(currentInput)
+    }
+  }
 
   const diffResult = useMemo(
     () => compareJson(leftJson, rightJson, { ignoreKeyOrder }),
