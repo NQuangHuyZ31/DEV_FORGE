@@ -11,16 +11,21 @@ Rules: `.agents/rules/git-workflow.md` | `.agents/rules/agents.md`
 
 ---
 
-## 1. Standard Branch Workflow
+## 1. Pre-Work Sync & Branch Setup (Mandatory Before Explore/Edit)
 
 ```powershell
-# 1. Inspect state (Read-only during Explore)
+# 1. Inspect state and fetch latest remote refs
 git status --short
 git branch --show-current
 git fetch origin
 
-# 2. Switch to category branch (feature, fix, refactor, hotfix, test, chore)
-git checkout feature          # or: git checkout -b feature origin/main
+# 2. If working tree is clean and branch is behind origin/main, sync immediately
+git rev-list --count HEAD..origin/main
+git merge origin/main
+# If uncommitted changes exist OR merge conflicts occur -> STOP and ask the user
+
+# 3. Switch to category branch if needed (feature, fix, refactor, hotfix, test, chore)
+git checkout fix              # or: git checkout -b fix origin/main
 # NEVER use git checkout -B, reset --hard, clean -fd, or force-push
 ```
 
