@@ -1,0 +1,37 @@
+# Frontend Engineering Rules (React 19 + TypeScript + Ant Design 6)
+
+Scope: `src/`. Read when creating or editing frontend code.
+
+## 1. Modular Architecture (`Core` + Tool Modules)
+- **Module `Core` (Shared System Layer):**
+  - Currently spans `src/components/common/`, `src/components/layout/`, `src/services/http/`, `src/types/`, `src/utils/` (and `src/core/` for new shared abstractions).
+  - Contains only system-level UI, layout, HTTP client, and generic helpers used by 2+ tool modules.
+  - **Invariant:** `Core` MUST NOT import from `src/tools/*` or contain tool-specific business logic.
+- **Tool Modules (`src/tools/<tool-name>/`):**
+  - Each tool is an independent module owning its entry component (`<Name>Tool.tsx`), sub-components (`components/`), local hooks (`hooks/`), tool-specific types/configs/utils (`types/`, `configs/`, `utils/`), and tests (`__tests__/`).
+  - Register every tool in `src/tools/registry.ts` and `src/types/tools.ts`.
+  - **Invariant:** Tool modules MUST NOT cross-import each other's internals; share reusable pieces via `Core`.
+- **Strict 150-Line Limit (Hard Invariant):** TSX files MUST NOT exceed 150 lines. Decompose approaching ~120–130 lines into:
+  1. Static configs/presets/columns → `configs/*.ts`
+  2. Complex state & side effects → `hooks/use*.ts`
+  3. Sub-sections/modals/tabs → `components/*.tsx`
+  4. Pure data transformations → `utils/*.ts`
+
+## 2. Library-First Principle
+- Before writing custom parsers, formatters, editors, validators, or UI widgets from scratch:
+  1. Check installed libraries (`antd`, `@ant-design/icons`, `axios`) and standard Web APIs (`crypto`, `URL`, `Intl`, `TextEncoder`).
+  2. For non-trivial problems (code/JSON editor, diff viewer, YAML/XML/JWT/Cron parser, QR code, Markdown), evaluate and propose a reputable, well-typed npm package in the **Plan** step before `npm install`.
+
+## 3. TypeScript Invariants
+- **No `any`:** New or modified code MUST NOT introduce `any`. Use explicit interfaces, generics, or `unknown` with narrowing.
+- **Type Placement:** Shared types go in `src/types/`; tool-local types stay inside `src/tools/<tool-name>/types/`.
+- **Component Props:** Declare an explicit typed interface for every component's props.
+
+## 4. UI, Language & Ant Design Standards
+- **Strict English:** 100% of user-facing web UI text (titles, buttons, labels, placeholders, toasts, errors, empty states) MUST be in English.
+- **Design System:** Use Ant Design v6 components and theme tokens (`theme.useToken()`); avoid hardcoded light/dark colors that break theme switching.
+- **Reuse `Core` Components:** Always check `src/components/common/` (`CopyButton`, `StatusBadge`, `CorsInfoModal`) and `src/services/http/` before creating new shared UI or HTTP helpers.
+
+## 5. Imports & Linting
+- **Path Alias:** Always use `@/` (mapped to `./src/`) for cross-directory imports (e.g., `@/components/common/CopyButton`, `@/services/http/http-client`). Sibling relative imports (`./`) are allowed within the same module. Avoid `../../` or deeper.
+- **Hooks & Exports:** Satisfy `oxlint` rules (`react/rules-of-hooks`, `react/only-export-components`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`).
