@@ -22,6 +22,7 @@ interface AppHeaderProps {
   isMobile: boolean
   onOpenMobileMenu: () => void
   user: AuthUser | null
+  authLoading?: boolean
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
   onLogout: () => void
@@ -36,6 +37,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   isMobile,
   onOpenMobileMenu,
   user,
+  authLoading = false,
   onOpenLogin,
   onOpenTwoFactor,
   onLogout,
@@ -132,6 +134,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
           <HeaderAuthControl
             user={user}
+            loading={authLoading}
             compact={isMobile}
             onOpenLogin={onOpenLogin}
             onOpenTwoFactor={onOpenTwoFactor}

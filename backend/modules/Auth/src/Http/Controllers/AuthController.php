@@ -80,8 +80,10 @@ class AuthController extends BaseController
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function me(Request $request): JsonResponse
     {
-        /** @var User $user */
-        $user = $request->user();
+        $user = $request->user('api');
+        if (! $user instanceof User) {
+            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        }
 
         return $this->respondSuccess(new UserResource($user), 'Authenticated user');
     }
@@ -89,8 +91,11 @@ class AuthController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function refresh(Request $request): JsonResponse
     {
-        /** @var User $user */
-        $user = $request->user();
+        $user = $request->user('api');
+        if (! $user instanceof User) {
+            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
+        }
+
         $result = $this->authService->refresh($user, $request->bearerToken());
 
         return $this->respondSuccess([
