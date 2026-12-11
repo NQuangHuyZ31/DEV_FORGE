@@ -99,12 +99,18 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
               <Text code>{setupData.secret}</Text>
               <CopyButton text={setupData.secret} size="small" />
             </Space>
-            <Input
-              placeholder="Enter 6-digit code to confirm"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <Button type="primary" loading={loading} onClick={handleConfirm}>Verify &amp; Enable 2FA</Button>
+            <div className="flex justify-center">
+              <Input.OTP
+                length={6}
+                size="large"
+                value={code}
+                onChange={setCode}
+                formatter={(str) => str.replace(/\D/g, '')}
+              />
+            </div>
+            <Button type="primary" loading={loading} disabled={code.length < 6} onClick={handleConfirm}>
+              Verify &amp; Enable 2FA
+            </Button>
           </>
         ) : (
           <>

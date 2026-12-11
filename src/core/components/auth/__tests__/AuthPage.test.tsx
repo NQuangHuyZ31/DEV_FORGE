@@ -88,7 +88,11 @@ describe('AuthPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Two-Factor Authentication Required')).toBeInTheDocument()
+      expect(screen.getAllByRole('textbox')).toHaveLength(6)
     })
+
+    fireEvent.click(screen.getByRole('button', { name: /Use a recovery code instead/i }))
+    expect(screen.getByPlaceholderText('XXXX-XXXX recovery code')).toBeInTheDocument()
   })
 
   it('redirects unauthenticated users from RequireAuth to /login', () => {
