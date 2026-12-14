@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
-import type { WebsiteThemeId } from '@/core/types/theme'
+import type { ThemeIntensity, WebsiteThemeId } from '@/core/types/theme'
 import { ThemeAmbientLayer } from './ThemeAmbientLayer'
 import { THEME_PRESETS } from './themePresets'
 
@@ -18,6 +18,13 @@ export interface ThemeOverlayProps {
   cursorTrail: boolean
   cardSpotlight: boolean
   ambientParticles: boolean
+  intensity?: ThemeIntensity
+}
+
+const BURST_COUNTS: Record<ThemeIntensity, number> = {
+  low: 10,
+  medium: 16,
+  high: 26,
 }
 
 export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
@@ -27,6 +34,7 @@ export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
   cursorTrail,
   cardSpotlight,
   ambientParticles,
+  intensity = 'medium',
 }) => {
   const preset = THEME_PRESETS[activeTheme] ?? THEME_PRESETS.default
   const [ripples, setRipples] = useState<ClickRipple[]>([])
@@ -65,7 +73,7 @@ export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
 
       try {
         void confetti({
-          particleCount: 16,
+          particleCount: BURST_COUNTS[intensity],
           spread: 70,
           startVelocity: 18,
           scalar: 0.65,
@@ -85,7 +93,7 @@ export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true })
     return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [preset.burstColors, showClickBurst])
+  }, [intensity, preset.burstColors, showClickBurst])
 
   useEffect(() => {
     if (!showCursorTrail && !showSpotlight) return
@@ -116,7 +124,7 @@ export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
       aria-hidden="true"
       style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 9999, overflow: 'hidden' }}
     >
-      {showAmbient && <ThemeAmbientLayer preset={preset} />}
+      {showAmbient && <ThemeAmbientLayer preset={preset} intensity={intensity} />}
 
       {showCursorTrail && (
         <>

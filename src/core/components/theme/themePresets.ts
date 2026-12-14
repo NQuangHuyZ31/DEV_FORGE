@@ -5,6 +5,7 @@ export interface ThemePresetConfig {
   label: string
   badge: string
   description: string
+  primaryColor: string
   burstColors: string[]
   trailColor: string
   auraColor: string
@@ -20,6 +21,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Default Tech',
     badge: 'Core',
     description: 'Clean blue & violet interactive sparks',
+    primaryColor: '#1677ff',
     burstColors: ['#1677ff', '#722ed1', '#13c2c2', '#faad14'],
     trailColor: '#722ed166',
     auraColor: '#1677ff55',
@@ -33,6 +35,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Winter Snowfall',
     badge: 'Season',
     description: 'Gentle falling snowflakes & icy frost sparks',
+    primaryColor: '#0284c7',
     burstColors: ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff'],
     trailColor: '#7dd3fc66',
     auraColor: '#38bdf855',
@@ -46,6 +49,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Summer Sunshine',
     badge: 'Season',
     description: 'Warm floating fireflies & tropical sunset sparks',
+    primaryColor: '#d97706',
     burstColors: ['#facc15', '#fb923c', '#2dd4bf', '#fde047'],
     trailColor: '#fb923c66',
     auraColor: '#facc1555',
@@ -59,6 +63,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Lunar New Year (Tết)',
     badge: 'Festival',
     description: 'Drifting apricot/peach blossoms & lucky red-gold bursts',
+    primaryColor: '#dc2626',
     burstColors: ['#ef4444', '#facc15', '#f97316', '#fde047'],
     trailColor: '#ef444466',
     auraColor: '#facc1566',
@@ -72,6 +77,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Christmas',
     badge: 'Festival',
     description: 'Festive snow & red-green-gold holiday sparkles',
+    primaryColor: '#15803d',
     burstColors: ['#ef4444', '#22c55e', '#facc15', '#ffffff'],
     trailColor: '#22c55e66',
     auraColor: '#ef444455',
@@ -85,6 +91,7 @@ export const THEME_PRESETS: Record<WebsiteThemeId, ThemePresetConfig> = {
     label: 'Halloween',
     badge: 'Festival',
     description: 'Floating twilight embers & purple-amber sparks',
+    primaryColor: '#ea580c',
     burstColors: ['#f97316', '#9333ea', '#facc15', '#c084fc'],
     trailColor: '#9333ea66',
     auraColor: '#f9731655',

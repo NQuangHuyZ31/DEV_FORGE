@@ -83,17 +83,22 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         effectsControl={
           <ThemeControl
             globalTheme={themeFx.globalTheme}
+            activeTheme={themeFx.effective.activeTheme}
             enabled={themeFx.effective.enabled}
             clickBurst={themeFx.effective.clickBurst}
             cursorTrail={themeFx.effective.cursorTrail}
             cardSpotlight={themeFx.effective.cardSpotlight}
             ambientParticles={themeFx.effective.ambientParticles}
+            intensity={themeFx.effective.intensity}
+            isPreviewing={themeFx.effective.isPreviewing}
             hasLocalOverride={themeFx.hasLocalOverride}
             isAdmin={user?.role === 'admin'}
             savingGlobal={themeFx.savingGlobal}
             compact={isMobile}
             onSetEnabled={themeFx.setEnabled}
             onToggleEffect={themeFx.toggleEffect}
+            onSetIntensity={themeFx.setIntensity}
+            onSetPreviewTheme={themeFx.setPreviewTheme}
             onResetLocal={themeFx.resetLocalPrefs}
             onSaveGlobalTheme={themeFx.updateGlobalTheme}
           />
@@ -106,6 +111,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         cursorTrail={themeFx.effective.cursorTrail}
         cardSpotlight={themeFx.effective.cardSpotlight}
         ambientParticles={themeFx.effective.ambientParticles}
+        intensity={themeFx.effective.intensity}
       />
 
       <Layout>
