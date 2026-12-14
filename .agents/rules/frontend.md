@@ -16,6 +16,10 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
   2. Complex state & side effects → `hooks/use*.ts`
   3. Sub-sections/modals/tabs → `components/*.tsx`
   4. Pure data transformations → `utils/*.ts`
+- **Static Configs & Constants Placement:**
+  - Place tool-specific static arrays, presets, select options, lookup maps, and table column definitions (e.g., `WORLD_TIMEZONES`, `REGEX_PRESETS`, `SAMPLE_JSON`) in `src/tools/<tool-name>/configs/*.ts` — NOT inside `.tsx` components or `utils/*.ts` logic files.
+  - Place system-wide or cross-module (2+ tools) static configs/constants in `src/core/configs/*.ts`.
+  - Keep `utils/*.ts` strictly for pure functions/transformations and `*.tsx` for UI rendering.
 
 ## 2. Library-First Principle
 - Before writing custom parsers, formatters, editors, validators, or UI widgets from scratch:
