@@ -29,13 +29,13 @@ export const ThemeAmbientLayer: React.FC<ThemeAmbientLayerProps> = ({ preset }) 
           <motion.span
             key={`${preset.id}-${p.id}`}
             initial={{
-              y: isDown ? -30 : '95vh',
+              y: isDown ? '-5vh' : '105vh',
               x: 0,
               opacity: 0,
               rotate: 0,
             }}
             animate={{
-              y: isDown ? '105vh' : -30,
+              y: isDown ? ['-5vh', '105vh'] : ['105vh', '-5vh'],
               x: [0, p.drift, -p.drift * 0.6, 0],
               opacity: [0, 0.85, 0.85, 0],
               rotate: isDown ? 360 : 120,
