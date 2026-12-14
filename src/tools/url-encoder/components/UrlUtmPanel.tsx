@@ -3,7 +3,7 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography } from 'antd'
 import { QRCodeSVG } from 'qrcode.react'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { DEFAULT_UTM_BASE_URL, UTM_PRESETS } from '../configs/urlPresets'
-import { buildUtmUrl } from '../utils/url'
+import { buildUtmUrl } from '../utils/urlParser'
 
 const { Text } = Typography
 

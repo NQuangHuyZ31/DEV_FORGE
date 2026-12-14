@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import {
-  encodeUrl,
-  decodeUrl,
-  processUrlBatch,
-  parseUrlDetails,
-  buildUrlFromParts,
-  buildUtmUrl,
-} from '../utils/url'
+import { encodeUrl, decodeUrl, processUrlBatch } from '../utils/url'
+import { parseUrlDetails, buildUrlFromParts, buildUtmUrl } from '../utils/urlParser'
 
 describe('URL Utilities', () => {
   it('encodes component preserving Unicode (T-07)', () => {
