@@ -190,3 +190,29 @@
 .auth-oauth-btn:hover:not(:disabled) {
   transform: translateY(-1px);
 }
+
+body.effects-spotlight-on .ant-card,
+body.effects-spotlight-on .editor-card {
+  position: relative;
+}
+
+body.effects-spotlight-on .ant-card::after,
+body.effects-spotlight-on .editor-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    280px circle at var(--spotlight-x, -999px) var(--spotlight-y, -999px),
+    rgba(22, 119, 255, 0.12),
+    transparent 70%
+  );
+}
+
+body.effects-spotlight-on .ant-card:hover::after,
+body.effects-spotlight-on .editor-card:hover::after {
+  opacity: 1;
+}

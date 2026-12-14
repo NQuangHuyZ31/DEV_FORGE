@@ -5,8 +5,11 @@ import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools
 import type { HttpRequest } from '@/core/types/http'
 import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
+import { useUiEffects } from '@/core/hooks/useUiEffects'
 import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
+import { EffectsControl } from '@/core/components/effects/EffectsControl'
+import { InteractiveEffectsOverlay } from '@/core/components/effects/InteractiveEffectsOverlay'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
 
@@ -25,6 +28,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const isMobile = screens.md === false
   const { isDarkMode, toggleTheme } = useTheme()
   const { user, loading: authLoading, logout } = useAuth()
+  const effects = useUiEffects()
 
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)
@@ -76,7 +80,17 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenLogin={() => void navigate('/login')}
         onOpenTwoFactor={() => setTwoFactorOpen(true)}
         onLogout={() => void logout()}
+        effectsControl={
+          <EffectsControl
+            settings={effects.settings}
+            compact={isMobile}
+            onSetEnabled={effects.setEnabled}
+            onToggleEffect={effects.toggleEffect}
+            onApplyPreset={effects.applyPreset}
+          />
+        }
       />
+      <InteractiveEffectsOverlay settings={effects.settings} />
 
       <Layout>
         <AppSidebar
