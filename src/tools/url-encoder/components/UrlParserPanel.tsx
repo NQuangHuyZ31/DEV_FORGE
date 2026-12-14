@@ -3,7 +3,8 @@ import { Alert, Button, Card, Descriptions, Input, Space, Table, Tag, Typography
 import { DeleteOutlined, PlusOutlined, SortAscendingOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { SAMPLE_PARSER_URL } from '../configs/urlPresets'
-import { buildUrlFromParts, parseUrlDetails, type UrlQueryParam } from '../utils/url'
+import type { UrlQueryParam } from '../types/url'
+import { buildUrlFromParts, parseUrlDetails } from '../utils/urlParser'
 
 const { Text } = Typography
 
