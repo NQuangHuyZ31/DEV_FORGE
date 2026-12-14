@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Theme\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Modules\Core\Providers\ModuleServiceProvider;
 use Modules\Theme\Repositories\Interfaces\ThemeRepositoryInterface;
 use Modules\Theme\Repositories\ThemeRepository;
 
-class ThemeServiceProvider extends ServiceProvider
+class ThemeServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {

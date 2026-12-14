@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Card, Col, Row, Segmented, Space, Switch, Tag, Typography, theme } from 'antd'
+import { Alert, Button, Card, Col, Row, Segmented, Space, Switch, Typography } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { compareJson } from '../utils/jsonDiff'
 import { JsonCodeEditor } from './JsonCodeEditor'
+import { JsonDiffResultCard, type DiffLayout } from './JsonDiffResultCard'
 
 const { Text } = Typography
-type DiffLayout = 'inline' | 'side-by-side'
 
 export interface JsonDiffPanelProps {
   currentInput: string
@@ -23,7 +23,6 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
   clearSeq = 0,
   onRegisterExport,
 }) => {
-  const { token } = theme.useToken()
   const [prevImportSeq, setPrevImportSeq] = useState(importSeq)
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_LEFT)
@@ -33,9 +32,7 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
 
   if (importSeq !== prevImportSeq) {
     setPrevImportSeq(importSeq)
-    if (importSeq > 0) {
-      setLeftJson(currentInput)
-    }
+    if (importSeq > 0) setLeftJson(currentInput)
   }
 
   if (clearSeq !== prevClearSeq) {
@@ -101,60 +98,7 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
         <Alert type="error" showIcon message="Cannot Compare JSON" description={diffResult.error} />
       )}
 
-      {diffResult.valid && (
-        <Card
-          title={
-            <Space wrap>
-              <Text strong>Structural Diff</Text>
-              <Tag color="success">+{diffResult.stats.addedLines} added</Tag>
-              <Tag color="error">-{diffResult.stats.removedLines} removed</Tag>
-              {diffResult.stats.addedLines === 0 && diffResult.stats.removedLines === 0 && (
-                <Tag color="blue">Identical</Tag>
-              )}
-            </Space>
-          }
-          className="editor-card"
-        >
-          {layout === 'inline' ? (
-            <pre
-              style={{
-                margin: 0,
-                padding: 12,
-                maxHeight: 320,
-                overflow: 'auto',
-                borderRadius: token.borderRadiusSM,
-                border: `1px solid ${token.colorBorderSecondary}`,
-                backgroundColor: token.colorBgContainer,
-                fontFamily: token.fontFamilyCode,
-                fontSize: 13,
-                lineHeight: 1.5,
-              }}
-            >
-              {diffResult.changes.map((part, idx) => {
-                const prefix = part.added ? '+ ' : part.removed ? '- ' : '  '
-                const backgroundColor = part.added ? token.colorSuccessBg : part.removed ? token.colorErrorBg : 'transparent'
-                const color = part.added ? token.colorSuccessText : part.removed ? token.colorErrorText : token.colorText
-                return part.value.replace(/\n$/, '').split('\n').map((line, lineIdx) => (
-                  <div key={`${idx}-${lineIdx}`} style={{ backgroundColor, color, padding: '0 6px' }}>
-                    {prefix}{line}
-                  </div>
-                ))
-              })}
-            </pre>
-          ) : (
-            <Row gutter={[12, 12]}>
-              <Col xs={24} lg={12}>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Original (Normalized)</Text>
-                <JsonCodeEditor value={diffResult.leftFormatted} readOnly enableJsonLint={false} height="280px" />
-              </Col>
-              <Col xs={24} lg={12}>
-                <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Modified (Normalized)</Text>
-                <JsonCodeEditor value={diffResult.rightFormatted} readOnly enableJsonLint={false} height="280px" />
-              </Col>
-            </Row>
-          )}
-        </Card>
-      )}
+      {diffResult.valid && <JsonDiffResultCard diffResult={diffResult} layout={layout} />}
     </Space>
   )
 }
