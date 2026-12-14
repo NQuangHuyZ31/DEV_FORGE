@@ -1,11 +1,11 @@
 import React from 'react'
-import { Space, Typography, Radio, Button, Alert, Empty, Input } from 'antd'
+import { Space, Typography, Radio, Button, Alert, Empty } from 'antd'
 import { CodeOutlined, WarningOutlined } from '@ant-design/icons'
 import type { BodyType, HttpMethod } from '@/core/types/http'
 import { formatJson } from '@/core/utils/json'
+import { CodeEditor } from '@/core/components/common/CodeEditor'
 
 const { Text } = Typography
-const { TextArea } = Input
 
 interface BodyTabProps {
   method: HttpMethod
@@ -31,8 +31,8 @@ export const BodyTab: React.FC<BodyTabProps> = ({
 
   return (
     <div>
-      <div style={{ marginBottom: 12 }}>
-        <Space size="middle">
+      <div className="mb-3">
+        <Space size="middle" wrap>
           <Text strong>Body Type:</Text>
           <Radio.Group
             value={bodyType}
@@ -44,11 +44,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           </Radio.Group>
 
           {bodyType === 'json' && (
-            <Button
-              size="small"
-              icon={<CodeOutlined />}
-              onClick={handleFormatBody}
-            >
+            <Button size="small" icon={<CodeOutlined />} onClick={handleFormatBody}>
               Beautify JSON
             </Button>
           )}
@@ -62,26 +58,24 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           icon={<WarningOutlined />}
           message="HTTP GET with Body"
           description="Standard HTTP GET requests do not convey body payloads. DevForge will omit the body for GET requests according to standard fetch specifications."
-          style={{ marginBottom: 12 }}
+          className="!mb-3"
         />
       )}
 
       {bodyType === 'none' ? (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="This request does not have a body"
-        />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="This request does not have a body" />
       ) : (
-        <TextArea
+        <CodeEditor
           value={bodyContent}
-          onChange={(e) => onBodyContentChange(e.target.value)}
+          onChange={onBodyContentChange}
+          language={bodyType === 'json' ? 'json' : 'text'}
+          enableJsonLint={bodyType === 'json'}
+          height="260px"
           placeholder={
             bodyType === 'json'
               ? '{\n  "title": "foo",\n  "body": "bar",\n  "userId": 1\n}'
               : 'Enter raw request body payload...'
           }
-          rows={10}
-          className="monospace-editor"
         />
       )}
     </div>

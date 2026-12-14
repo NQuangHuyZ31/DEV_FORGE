@@ -42,7 +42,7 @@ export const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
 
   return (
     <div>
-      <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="mb-2.5 flex flex-wrap justify-between items-center gap-2">
         <Text type="secondary">{description}</Text>
         <Button size="small" icon={<PlusOutlined />} onClick={addItem}>
           {addLabel}
@@ -55,12 +55,16 @@ export const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
           </Button>
         </Empty>
       ) : (
-        <div className="kv-table">
+        <div className="flex flex-col gap-2">
           {items.map((item) => (
-            <div key={item.id} className="kv-row">
+            <div
+              key={item.id}
+              className="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2"
+            >
               <Checkbox
                 checked={item.enabled}
                 onChange={(e) => updateItem(item.id, 'enabled', e.target.checked)}
+                aria-label="Enable row"
               />
               <Input
                 placeholder={keyPlaceholder}
@@ -79,6 +83,7 @@ export const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
                 danger
                 icon={<DeleteOutlined />}
                 onClick={() => deleteItem(item.id)}
+                aria-label="Delete row"
               />
             </div>
           ))}
