@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
+import { describe, it, expect, beforeAll, afterEach } from 'vitest'
+import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { RegexTesterTool } from '../RegexTesterTool'
+
+beforeAll(() => {
+  if (typeof window.ResizeObserver === 'undefined') {
+    window.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  }
+  if (typeof window.matchMedia !== 'function') {
+    window.matchMedia = (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })
+  }
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+const renderWithRoute = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <RegexTesterTool />
+    </MemoryRouter>,
+  )
+
+describe('RegexTesterTool', () => {
+  it('renders Tester & Replace view with Split and Batch Test tabs', () => {
+    renderWithRoute('/regex-tester')
+    expect(screen.getByText('Regex Tester & Builder')).toBeInTheDocument()
+    expect(screen.getByText('Tester & Replace')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText(/Split \(/))
+    expect(screen.getByText(/Split segments/)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('Batch Test'))
+    expect(screen.getByText('One test case per line:')).toBeInTheDocument()
+  })
+
+  it('renders Explain & Codegen view on /regex-tester/explain', () => {
+    renderWithRoute('/regex-tester/explain')
+    expect(screen.getByText('Token-by-Token Explanation')).toBeInTheDocument()
+    expect(screen.getByText('Code Snippet Generator')).toBeInTheDocument()
+    expect(screen.getByText('PHP (Laravel)')).toBeInTheDocument()
+  })
+
+  it('renders Presets & Builder view on /regex-tester/presets', () => {
+    renderWithRoute('/regex-tester/presets')
+    expect(screen.getByText('Email Address')).toBeInTheDocument()
+    expect(screen.getByText('Vietnamese Phone Number')).toBeInTheDocument()
+  })
+})
