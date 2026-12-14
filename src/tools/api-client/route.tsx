@@ -27,6 +27,5 @@ export const apiClientRoute: ToolRouteModule = {
   render: (context) =>
     renderApiClient({
       initialRequest: context.pendingApiRequest,
-      onSwitchToExplorer: () => context.onSelectTool('api-explorer'),
     }),
 }

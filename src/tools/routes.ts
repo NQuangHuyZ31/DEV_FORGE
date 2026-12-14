@@ -10,7 +10,6 @@ import { timestampRoute } from './timestamp/route'
 import { urlEncoderRoute } from './url-encoder/route'
 import { regexTesterRoute } from './regex-tester/route'
 import { apiClientRoute } from './api-client/route'
-import { apiExplorerRoute } from './api-explorer/route'
 
 export const DEFAULT_TOOL_PATH = jsonFormatterRoute.metadata.path
 
@@ -22,7 +21,6 @@ export const toolRouteModules: ToolRouteModule[] = [
   urlEncoderRoute,
   regexTesterRoute,
   apiClientRoute,
-  apiExplorerRoute,
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
