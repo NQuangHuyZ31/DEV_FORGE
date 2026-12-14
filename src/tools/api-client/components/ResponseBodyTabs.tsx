@@ -1,9 +1,8 @@
 import React from 'react'
-import { Tabs, Input } from 'antd'
+import { Tabs, theme } from 'antd'
 import type { HttpResponse } from '@/core/types/http'
 import { formatHttpResponseBody } from '@/core/services/http/response-parser'
-
-const { TextArea } = Input
+import { CodeEditor } from '@/core/components/common/CodeEditor'
 
 interface ResponseBodyTabsProps {
   response: HttpResponse
@@ -11,7 +10,9 @@ interface ResponseBodyTabsProps {
 }
 
 export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, rawView }) => {
+  const { token } = theme.useToken()
   const formattedBody = formatHttpResponseBody(response, rawView)
+  const isJsonLike = !rawView && (formattedBody.trim().startsWith('{') || formattedBody.trim().startsWith('['))
 
   return (
     <Tabs
@@ -21,11 +22,12 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, ra
           key: 'body',
           label: 'Response Body',
           children: (
-            <TextArea
+            <CodeEditor
               value={formattedBody}
               readOnly
-              rows={16}
-              className="monospace-editor"
+              language={isJsonLike ? 'json' : 'text'}
+              enableJsonLint={false}
+              height="340px"
             />
           ),
         },
@@ -33,19 +35,22 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, ra
           key: 'headers',
           label: `Headers (${Object.keys(response.headers).length})`,
           children: (
-            <div style={{ maxHeight: 350, overflowY: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: 'monospace' }}>
+            <div className="max-h-[350px] overflow-y-auto overflow-x-auto">
+              <table
+                className="w-full border-collapse text-[13px]"
+                style={{ fontFamily: token.fontFamilyCode }}
+              >
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
-                    <th style={{ padding: '8px 12px', width: '35%' }}>Header Name</th>
-                    <th style={{ padding: '8px 12px' }}>Value</th>
+                  <tr className="text-left" style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
+                    <th className="px-3 py-2 w-[35%]">Header Name</th>
+                    <th className="px-3 py-2">Value</th>
                   </tr>
                 </thead>
                 <tbody>
                   {Object.entries(response.headers).map(([k, v]) => (
-                    <tr key={k} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                      <td style={{ padding: '6px 12px', color: '#1677ff', fontWeight: 600 }}>{k}</td>
-                      <td style={{ padding: '6px 12px', wordBreak: 'break-all' }}>{v}</td>
+                    <tr key={k} style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
+                      <td className="px-3 py-1.5 font-semibold" style={{ color: token.colorPrimary }}>{k}</td>
+                      <td className="px-3 py-1.5 break-all">{v}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -13,6 +13,10 @@ beforeAll(() => {
       disconnect() {}
     }
   }
+  if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+    Range.prototype.getClientRects = () =>
+      ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList
+  }
   if (typeof window.matchMedia !== 'function') {
     window.matchMedia = (query: string) => ({
       matches: false,
@@ -64,5 +68,12 @@ describe('ApiClientTool', () => {
     cleanup()
     renderWithRoute('/api-client/environments')
     expect(screen.getByText(/Environment Variables/)).toBeInTheDocument()
+  })
+
+  it('renders Body CodeEditor when switching to Body tab and selecting JSON', () => {
+    renderWithRoute('/api-client')
+    fireEvent.click(screen.getByRole('tab', { name: 'Body' }))
+    fireEvent.click(screen.getByText('JSON (application/json)'))
+    expect(screen.getByText('Beautify JSON')).toBeInTheDocument()
   })
 })
