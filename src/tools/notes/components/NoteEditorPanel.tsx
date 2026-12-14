@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Select, Space, Switch, Typography } from 'antd'
 import { DeleteOutlined, DownloadOutlined, PushpinOutlined, SaveOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
+import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { downloadBlob } from '@/core/utils/file'
 import type { NoteEditorMode, NoteFolder } from '../types/notes'
 import { renderSafeMarkdown } from '../utils/notesStorage'
@@ -85,12 +86,13 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
         <Row gutter={[12, 12]}>
           {mode !== 'preview' && (
             <Col xs={24} md={mode === 'split' ? 12 : 24}>
-              <Input.TextArea
-                rows={15}
+              <CodeEditor
                 value={props.content}
-                onChange={(e) => props.onContentChange(e.target.value)}
+                onChange={props.onContentChange}
+                language="markdown"
+                enableJsonLint={false}
+                height="340px"
                 placeholder="Write Markdown notes, snippets, or checklists..."
-                className="monospace-editor"
               />
             </Col>
           )}

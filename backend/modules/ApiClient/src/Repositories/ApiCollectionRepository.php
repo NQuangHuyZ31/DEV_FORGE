@@ -12,14 +12,16 @@ use Modules\Core\Repositories\BaseRepository;
 
 class ApiCollectionRepository extends BaseRepository implements ApiCollectionRepositoryInterface
 {
-    public function __construct(ApiFolder $model)
-    {
+    public function __construct(
+        ApiFolder $model,
+        private readonly ApiSavedRequest $savedRequestModel,
+    ) {
         parent::__construct($model);
     }
 
     public function getFoldersForUser(int $userId): Collection
     {
-        return ApiFolder::query()
+        return $this->query()
             ->where('user_id', $userId)
             ->orderBy('id')
             ->get();
@@ -27,7 +29,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function getRequestsForUser(int $userId): Collection
     {
-        return ApiSavedRequest::query()
+        return $this->savedRequestModel->newQuery()
             ->where('user_id', $userId)
             ->orderByDesc('updated_at')
             ->get();
@@ -35,18 +37,24 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function findFolderForUser(int $userId, int $folderId): ?ApiFolder
     {
-        return ApiFolder::query()
+        /** @var ApiFolder|null $folder */
+        $folder = $this->query()
             ->where('user_id', $userId)
             ->where('id', $folderId)
             ->first();
+
+        return $folder;
     }
 
     public function createFolder(int $userId, string $name): ApiFolder
     {
-        return ApiFolder::query()->create([
+        /** @var ApiFolder $folder */
+        $folder = $this->create([
             'user_id' => $userId,
             'name' => $name,
         ]);
+
+        return $folder;
     }
 
     public function renameFolder(ApiFolder $folder, string $name): ApiFolder
@@ -58,7 +66,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function reassignRequests(int $userId, int $fromFolderId, int $toFolderId): void
     {
-        ApiSavedRequest::query()
+        $this->savedRequestModel->newQuery()
             ->where('user_id', $userId)
             ->where('folder_id', $fromFolderId)
             ->update(['folder_id' => $toFolderId]);
@@ -71,10 +79,13 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function findRequestForUser(int $userId, int $requestId): ?ApiSavedRequest
     {
-        return ApiSavedRequest::query()
+        /** @var ApiSavedRequest|null $savedRequest */
+        $savedRequest = $this->savedRequestModel->newQuery()
             ->where('user_id', $userId)
             ->where('id', $requestId)
             ->first();
+
+        return $savedRequest;
     }
 
     public function saveRequest(int $userId, array $attributes, ?int $requestId = null): ApiSavedRequest
@@ -88,10 +99,13 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
             }
         }
 
-        return ApiSavedRequest::query()->create([
+        /** @var ApiSavedRequest $created */
+        $created = $this->savedRequestModel->newQuery()->create([
             ...$attributes,
             'user_id' => $userId,
         ]);
+
+        return $created;
     }
 
     public function deleteRequest(ApiSavedRequest $savedRequest): void

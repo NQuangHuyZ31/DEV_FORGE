@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { markdown } from '@codemirror/lang-markdown'
 import { linter, lintGutter } from '@codemirror/lint'
 import { EditorView } from '@codemirror/view'
 import { theme } from 'antd'
@@ -9,7 +10,7 @@ export interface CodeEditorProps {
   value: string
   onChange?: (value: string) => void
   readOnly?: boolean
-  language?: 'json' | 'text'
+  language?: 'json' | 'markdown' | 'text'
   enableJsonLint?: boolean
   height?: string
   placeholder?: string
@@ -72,6 +73,8 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       if (enableJsonLint && !readOnly) {
         base.push(lintGutter(), linter(jsonParseLinter()))
       }
+    } else if (language === 'markdown') {
+      base.unshift(markdown())
     }
     return base
   }, [enableJsonLint, isDark, language, readOnly, token])
