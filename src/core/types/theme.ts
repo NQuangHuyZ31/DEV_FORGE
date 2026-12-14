@@ -2,6 +2,8 @@ export type WebsiteThemeId = 'default' | 'winter' | 'summer' | 'tet' | 'christma
 
 export type ThemeEffectKey = 'clickBurst' | 'cursorTrail' | 'cardSpotlight' | 'ambientParticles'
 
+export type ThemeIntensity = 'low' | 'medium' | 'high'
+
 export interface GlobalThemeSettings {
   active_theme: WebsiteThemeId
   effects_enabled: boolean
@@ -17,6 +19,8 @@ export interface LocalThemePreferences {
   cursorTrail: boolean
   cardSpotlight: boolean
   ambientParticles: boolean
+  intensity: ThemeIntensity
+  previewTheme: WebsiteThemeId | null
 }
 
 export const DEFAULT_GLOBAL_THEME: GlobalThemeSettings = {

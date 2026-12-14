@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { ConfigProvider, theme as antdTheme } from 'antd'
+import { THEME_PRESETS } from '@/core/components/theme/themePresets'
+import { useThemeEffectsState } from '@/core/hooks/useThemeEffects'
 import { getStorageItem, setStorageItem } from '@/core/utils/storage'
 import { ThemeContext } from './themeContextDef'
 
@@ -8,6 +10,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = getStorageItem('devforge_theme')
     return saved !== null ? saved === 'dark' : true
   })
+
+  const themeEffects = useThemeEffectsState()
+  const activePreset = THEME_PRESETS[themeEffects.effective.activeTheme] ?? THEME_PRESETS.default
 
   const toggleTheme = () => {
     setIsDarkMode((prev) => {
@@ -18,12 +23,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }
 
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
+    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, themeEffects }}>
       <ConfigProvider
         theme={{
           algorithm: isDarkMode ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {
-            colorPrimary: '#1677ff',
+            colorPrimary: activePreset.primaryColor,
             borderRadius: 8,
             fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
             fontFamilyCode: "'JetBrains Mono', Consolas, Monaco, monospace",

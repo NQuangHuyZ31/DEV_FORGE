@@ -23,23 +23,29 @@ afterEach(() => {
 })
 
 describe('ThemeControl & ThemeOverlay', () => {
-  it('allows regular users to toggle personal effects without showing admin controls', () => {
+  it('allows regular users to preview themes, change intensity, and toggle effects without admin apply', () => {
     const onSetEnabled = vi.fn()
     const onToggleEffect = vi.fn()
+    const onSetIntensity = vi.fn()
 
     render(
       <ThemeControl
         globalTheme={DEFAULT_GLOBAL_THEME}
+        activeTheme="default"
         enabled
         clickBurst
         cursorTrail
         cardSpotlight
         ambientParticles
+        intensity="medium"
+        isPreviewing={false}
         hasLocalOverride={false}
         isAdmin={false}
         savingGlobal={false}
         onSetEnabled={onSetEnabled}
         onToggleEffect={onToggleEffect}
+        onSetIntensity={onSetIntensity}
+        onSetPreviewTheme={vi.fn()}
         onResetLocal={vi.fn()}
         onSaveGlobalTheme={vi.fn()}
       />,
@@ -47,7 +53,10 @@ describe('ThemeControl & ThemeOverlay', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Theme Settings' }))
     expect(screen.getByText('Default Tech')).toBeInTheDocument()
-    expect(screen.queryByText('Admin: Global Website Theme')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Apply for All Users' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('High'))
+    expect(onSetIntensity).toHaveBeenCalledWith('high')
 
     fireEvent.click(screen.getByRole('switch', { name: 'Enable Effects' }))
     expect(onSetEnabled).toHaveBeenCalledWith(false, expect.anything())
@@ -56,33 +65,45 @@ describe('ThemeControl & ThemeOverlay', () => {
     expect(onToggleEffect).toHaveBeenCalledWith('ambientParticles', false)
   })
 
-  it('allows admin users to save global website theme', async () => {
+  it('allows admin users to save global website theme and effect defaults', async () => {
     const onSaveGlobalTheme = vi.fn().mockResolvedValue({ ...DEFAULT_GLOBAL_THEME, active_theme: 'winter' })
 
     render(
       <ThemeControl
         globalTheme={DEFAULT_GLOBAL_THEME}
+        activeTheme="winter"
         enabled
         clickBurst
-        cursorTrail
+        cursorTrail={false}
         cardSpotlight
         ambientParticles
-        hasLocalOverride={false}
+        intensity="medium"
+        isPreviewing
+        hasLocalOverride
         isAdmin
         savingGlobal={false}
         onSetEnabled={vi.fn()}
         onToggleEffect={vi.fn()}
+        onSetIntensity={vi.fn()}
+        onSetPreviewTheme={vi.fn()}
         onResetLocal={vi.fn()}
         onSaveGlobalTheme={onSaveGlobalTheme}
       />,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Theme Settings' }))
-    expect(screen.getByText('Admin: Global Website Theme')).toBeInTheDocument()
+    expect(screen.getByText('Theme Preset (Preview)')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Apply for All Users' }))
     await waitFor(() => {
-      expect(onSaveGlobalTheme).toHaveBeenCalledTimes(1)
+      expect(onSaveGlobalTheme).toHaveBeenCalledWith({
+        active_theme: 'winter',
+        effects_enabled: true,
+        click_burst: true,
+        cursor_trail: false,
+        card_spotlight: true,
+        ambient_particles: true,
+      })
     })
   })
 
@@ -95,6 +116,7 @@ describe('ThemeControl & ThemeOverlay', () => {
         cursorTrail
         cardSpotlight
         ambientParticles
+        intensity="high"
       />,
     )
     expect(document.body.classList.contains('effects-spotlight-on')).toBe(true)
@@ -107,6 +129,7 @@ describe('ThemeControl & ThemeOverlay', () => {
         cursorTrail
         cardSpotlight
         ambientParticles
+        intensity="low"
       />,
     )
     expect(document.body.classList.contains('effects-spotlight-on')).toBe(false)
