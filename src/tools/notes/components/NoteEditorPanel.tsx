@@ -1,0 +1,112 @@
+import React, { useMemo, useState } from 'react'
+import { Button, Card, Col, Input, Row, Segmented, Select, Space, Switch, Typography } from 'antd'
+import { DeleteOutlined, DownloadOutlined, PushpinOutlined, SaveOutlined } from '@ant-design/icons'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { downloadBlob } from '@/core/utils/file'
+import type { NoteEditorMode, NoteFolder } from '../types/notes'
+import { renderSafeMarkdown } from '../utils/notesStorage'
+
+const { Text } = Typography
+
+export interface NoteEditorPanelProps {
+  noteId?: string
+  title: string
+  content: string
+  folderId: string
+  tagsText: string
+  isPinned: boolean
+  folders: NoteFolder[]
+  onTitleChange: (val: string) => void
+  onContentChange: (val: string) => void
+  onFolderChange: (val: string) => void
+  onTagsTextChange: (val: string) => void
+  onPinnedChange: (val: boolean) => void
+  onSave: () => void
+  onDelete?: () => void
+}
+
+export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
+  const [mode, setMode] = useState<NoteEditorMode>('split')
+  const previewHtml = useMemo(() => renderSafeMarkdown(props.content), [props.content])
+
+  return (
+    <Card
+      title={
+        <Space wrap>
+          <Segmented
+            size="small"
+            value={mode}
+            onChange={(v) => setMode(v as NoteEditorMode)}
+            options={[
+              { label: 'Edit', value: 'edit' },
+              { label: 'Split', value: 'split' },
+              { label: 'Preview', value: 'preview' },
+            ]}
+          />
+          <Space size="small">
+            <PushpinOutlined />
+            <Switch size="small" checked={props.isPinned} onChange={props.onPinnedChange} aria-label="Pin Note" />
+          </Space>
+        </Space>
+      }
+      extra={
+        <Space size="small" wrap>
+          <CopyButton text={props.content} size="small" />
+          <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(props.content, `${props.title || 'note'}.md`, 'text/markdown')}>
+            Export .md
+          </Button>
+          {props.noteId && props.onDelete && (
+            <Button size="small" danger icon={<DeleteOutlined />} onClick={props.onDelete} />
+          )}
+          <Button size="small" type="primary" icon={<SaveOutlined />} onClick={props.onSave}>
+            Save Note
+          </Button>
+        </Space>
+      }
+    >
+      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Row gutter={[12, 12]}>
+          <Col xs={24} md={12}>
+            <Input value={props.title} onChange={(e) => props.onTitleChange(e.target.value)} placeholder="Note title..." />
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Select
+              value={props.folderId}
+              onChange={props.onFolderChange}
+              style={{ width: '100%' }}
+              options={props.folders.map((f) => ({ value: f.id, label: f.name }))}
+            />
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Input value={props.tagsText} onChange={(e) => props.onTagsTextChange(e.target.value)} placeholder="Tags (comma separated)" />
+          </Col>
+        </Row>
+
+        <Row gutter={[12, 12]}>
+          {mode !== 'preview' && (
+            <Col xs={24} md={mode === 'split' ? 12 : 24}>
+              <Input.TextArea
+                rows={15}
+                value={props.content}
+                onChange={(e) => props.onContentChange(e.target.value)}
+                placeholder="Write Markdown notes, snippets, or checklists..."
+                className="monospace-editor"
+              />
+            </Col>
+          )}
+          {mode !== 'edit' && (
+            <Col xs={24} md={mode === 'split' ? 12 : 24}>
+              <div
+                className="p-3 rounded border border-black/10 dark:border-white/10 min-h-[330px] max-h-[380px] overflow-y-auto prose dark:prose-invert max-w-none text-sm"
+                dangerouslySetInnerHTML={{ __html: previewHtml || '<p><em>Nothing to preview</em></p>' }}
+              />
+            </Col>
+          )}
+        </Row>
+        <Text type="secondary" className="text-xs">
+          Supports GitHub-flavored Markdown with live sanitized preview.
+        </Text>
+      </Space>
+    </Card>
+  )
+}

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Notes\Repositories;
+
+use Illuminate\Database\Eloquent\Collection;
+use Modules\Core\Repositories\BaseRepository;
+use Modules\Notes\Models\Note;
+use Modules\Notes\Models\NoteFolder;
+use Modules\Notes\Repositories\Interfaces\NotesRepositoryInterface;
+
+class NotesRepository extends BaseRepository implements NotesRepositoryInterface
+{
+    public function __construct(NoteFolder $model)
+    {
+        parent::__construct($model);
+    }
+
+    public function getFoldersForUser(int $userId): Collection
+    {
+        return NoteFolder::query()->where('user_id', $userId)->orderBy('id')->get();
+    }
+
+    public function getNotesForUser(int $userId): Collection
+    {
+        return Note::query()
+            ->where('user_id', $userId)
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('updated_at')
+            ->get();
+    }
+
+    public function findFolderForUser(int $userId, int $folderId): ?NoteFolder
+    {
+        return NoteFolder::query()->where('user_id', $userId)->where('id', $folderId)->first();
+    }
+
+    public function createFolder(int $userId, string $name): NoteFolder
+    {
+        return NoteFolder::query()->create(['user_id' => $userId, 'name' => $name]);
+    }
+
+    public function renameFolder(NoteFolder $folder, string $name): NoteFolder
+    {
+        $folder->update(['name' => $name]);
+
+        return $folder->refresh();
+    }
+
+    public function reassignNotes(int $userId, int $fromFolderId, int $toFolderId): void
+    {
+        Note::query()->where('user_id', $userId)->where('folder_id', $fromFolderId)->update(['folder_id' => $toFolderId]);
+    }
+
+    public function deleteFolder(NoteFolder $folder): void
+    {
+        $folder->delete();
+    }
+
+    public function findNoteForUser(int $userId, int $noteId): ?Note
+    {
+        return Note::query()->where('user_id', $userId)->where('id', $noteId)->first();
+    }
+
+    public function saveNote(int $userId, array $attributes, ?int $noteId = null): Note
+    {
+        if ($noteId !== null) {
+            $existing = $this->findNoteForUser($userId, $noteId);
+            if ($existing instanceof Note) {
+                $existing->update($attributes);
+
+                return $existing->refresh();
+            }
+        }
+
+        return Note::query()->create([...$attributes, 'user_id' => $userId]);
+    }
+
+    public function deleteNote(Note $note): void
+    {
+        $note->delete();
+    }
+}

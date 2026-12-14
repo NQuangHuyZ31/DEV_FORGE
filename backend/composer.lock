@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "01fc294382ff48df1f526ca0cfd7d28b",
+    "content-hash": "c3abcd856af17e7d35daf64bcb6f8625",
     "packages": [
         {
             "name": "brick/math",
@@ -247,6 +247,41 @@
                 "MIT"
             ],
             "description": "DevForge Core module providing shared base classes, API response traits, and repository contracts.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "devforge/notes",
+            "version": "dev-feature",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Notes",
+                "reference": "945c51c25f139d6819d98bdb8bfe4b17673549cf"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Notes\\Providers\\NotesServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Notes\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Notes module for persisting user note folders and markdown notes.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -9322,6 +9357,7 @@
         "devforge/api-client": 20,
         "devforge/auth": 20,
         "devforge/core": 20,
+        "devforge/notes": 20,
         "devforge/theme": 20
     },
     "prefer-stable": true,
