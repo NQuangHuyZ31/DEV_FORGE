@@ -1,6 +1,7 @@
 import React from 'react'
 import { Navigate, type RouteObject } from 'react-router-dom'
 import { RequireAuth } from '@/core/components/auth/RequireAuth'
+import { NotFoundPage } from '@/core/components/common/NotFoundPage'
 import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
@@ -50,7 +51,7 @@ export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
     }),
     {
       path: '*',
-      element: defaultRedirect,
+      element: React.createElement(NotFoundPage),
     },
   ]
 }

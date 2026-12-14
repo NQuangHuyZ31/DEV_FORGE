@@ -71,6 +71,11 @@ namespace Modules\Demo\Http\Controllers {
         {
             return 'hidden';
         }
+
+        public function unannotatedHelper(): string
+        {
+            return 'should-not-be-exposed';
+        }
     }
 }
 PHP);
@@ -131,6 +136,7 @@ PHP);
     public function test_dynamic_route_blocks_non_public_and_framework_methods(): void
     {
         $this->getJson('/api/demo/sample-item/internal-helper')->assertStatus(404);
+        $this->getJson('/api/demo/sample-item/unannotated-helper')->assertStatus(404);
         $this->getJson('/api/demo/sample-item/call-action')->assertStatus(404);
         $this->getJson('/api/core/dynamic-route')->assertStatus(404);
         $this->getJson('/api/unknown/missing/action')->assertStatus(404);
