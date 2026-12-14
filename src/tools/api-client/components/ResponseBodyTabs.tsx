@@ -1,15 +1,19 @@
 import React from 'react'
-import { Tabs, theme } from 'antd'
+import { Space, Tabs, Tag, Typography, theme } from 'antd'
 import type { HttpResponse } from '@/core/types/http'
 import { formatHttpResponseBody } from '@/core/services/http/response-parser'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
+import type { ApiAssertionResult } from '../types/apiClient'
+
+const { Text } = Typography
 
 interface ResponseBodyTabsProps {
   response: HttpResponse
   rawView: boolean
+  assertionResults?: ApiAssertionResult[]
 }
 
-export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, rawView }) => {
+export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, rawView, assertionResults = [] }) => {
   const { token } = theme.useToken()
   const formattedBody = formatHttpResponseBody(response, rawView)
   const isJsonLike = !rawView && (formattedBody.trim().startsWith('{') || formattedBody.trim().startsWith('['))
@@ -58,6 +62,27 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, ra
             </div>
           ),
         },
+        ...(assertionResults.length > 0
+          ? [
+              {
+                key: 'assertions',
+                label: `Tests (${assertionResults.filter((r) => r.passed).length}/${assertionResults.length})`,
+                children: (
+                  <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto">
+                    {assertionResults.map((res) => (
+                      <div key={res.id} className="flex items-center justify-between gap-2 p-2 rounded border border-black/10 dark:border-white/10">
+                        <Space size="small">
+                          <Tag color={res.passed ? 'success' : 'error'}>{res.passed ? 'PASS' : 'FAIL'}</Tag>
+                          <Text strong>{res.label}</Text>
+                        </Space>
+                        <Text type="secondary" className="text-xs">Actual: {res.actual}</Text>
+                      </div>
+                    ))}
+                  </div>
+                ),
+              },
+            ]
+          : []),
       ]}
     />
   )

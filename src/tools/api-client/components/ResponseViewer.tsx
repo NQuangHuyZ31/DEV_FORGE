@@ -6,6 +6,7 @@ import { downloadBlob } from '@/core/utils/file'
 import { StatusBadge } from '@/core/components/common/StatusBadge'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { ResponseBodyTabs } from './ResponseBodyTabs'
+import type { ApiAssertionResult } from '../types/apiClient'
 
 const { Text, Paragraph } = Typography
 
@@ -13,6 +14,7 @@ interface ResponseViewerProps {
   loading: boolean
   response: HttpResponse | null
   errorInfo: HttpErrorInfo | null
+  assertionResults?: ApiAssertionResult[]
   onOpenCorsGuide: () => void
   onRetryWithProxy?: () => void
 }
@@ -21,6 +23,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
   loading,
   response,
   errorInfo,
+  assertionResults,
   onOpenCorsGuide,
   onRetryWithProxy,
 }) => {
@@ -126,7 +129,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
         />
       )}
 
-      {!loading && response && <ResponseBodyTabs response={response} rawView={rawView} />}
+      {!loading && response && <ResponseBodyTabs response={response} rawView={rawView} assertionResults={assertionResults} />}
 
       {!loading && !response && !errorInfo && (
         <Empty

@@ -45,3 +45,19 @@ export interface ParsedCurlRequest {
   bodyType: HttpRequest['bodyType']
   bodyContent: string
 }
+
+export type ApiAssertionTarget = 'status' | 'durationMs' | 'bodyContains' | 'jsonPathExists'
+
+export interface ApiAssertionRule {
+  id: string
+  enabled: boolean
+  target: ApiAssertionTarget
+  expected: string
+}
+
+export interface ApiAssertionResult {
+  id: string
+  label: string
+  passed: boolean
+  actual: string
+}

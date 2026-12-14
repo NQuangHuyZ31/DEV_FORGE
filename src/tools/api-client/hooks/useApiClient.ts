@@ -1,12 +1,17 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useHttpExecution } from '@/core/hooks/useHttpExecution'
 import type { ApiKeyLocation, AuthType, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
-import type { ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
+import type { ApiAssertionRule, ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
+import { evaluateAssertions } from '../utils/assertionEvaluator'
 import { parseCurlCommand } from '../utils/curlParser'
 import { resolveRequestWithEnv } from '../utils/envResolver'
 
 const DEFAULT_URL = 'https://jsonplaceholder.typicode.com/posts/1'
 const DEFAULT_HEADERS: KeyValuePair[] = [{ id: '1', key: 'Accept', value: 'application/json', enabled: true }]
+const DEFAULT_ASSERTIONS: ApiAssertionRule[] = [
+  { id: 'tst-1', enabled: true, target: 'status', expected: '200' },
+  { id: 'tst-2', enabled: true, target: 'durationMs', expected: '2000' },
+]
 
 export function useApiClient(
   initialRequest?: Partial<HttpRequest>,
@@ -30,6 +35,8 @@ export function useApiClient(
   const { loading, response, errorInfo, execute, cancel } = useHttpExecution()
   const [corsModalOpen, setCorsModalOpen] = useState<boolean>(false)
   const [useProxy, setUseProxy] = useState<boolean>(false)
+  const [assertions, setAssertions] = useState<ApiAssertionRule[]>(DEFAULT_ASSERTIONS)
+  const assertionResults = useMemo(() => evaluateAssertions(assertions, response), [assertions, response])
 
   const loadHttpRequest = (req: Partial<HttpRequest>, meta?: { id?: string; name?: string; folderId?: string }) => {
     if (req.method) setMethod(req.method)
@@ -96,6 +103,7 @@ export function useApiClient(
     activeSavedMeta, setActiveSavedMeta,
     loading, response, errorInfo, corsModalOpen, setCorsModalOpen,
     useProxy, setUseProxy,
+    assertions, setAssertions, assertionResults,
     currentRequest: buildRequest(),
     loadHttpRequest,
     importCurl,
