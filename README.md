@@ -115,8 +115,7 @@ DevForge/
 │   │   ├── timestamp/          # Timestamp Converter (route.tsx, components/, hooks/, utils/)
 │   │   ├── url-encoder/        # URL Encoder / Decoder (route.tsx, hooks/, utils/)
 │   │   ├── regex-tester/       # Regex Tester & Builder (route.tsx, components/, hooks/, utils/)
-│   │   ├── api-client/         # REST API Client Cockpit (route.tsx, components/, hooks/)
-│   │   └── api-explorer/       # Predefined APIs Explorer (route.tsx, components/, configs/, hooks/)
+│   │   └── api-client/         # REST API Client Cockpit (route.tsx, components/, hooks/)
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css               # Theme tokens, font JetBrains Mono & Inter

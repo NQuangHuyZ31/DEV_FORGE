@@ -35,10 +35,9 @@ const VIEW_LABELS: Record<ApiSubView, string> = {
 
 interface ApiClientToolProps {
   initialRequest?: Partial<HttpRequest>
-  onSwitchToExplorer?: () => void
 }
 
-export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest, onSwitchToExplorer }) => {
+export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const activeView = resolveSubView(pathname)
@@ -57,7 +56,6 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest, on
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>
-            {onSwitchToExplorer && <Button onClick={onSwitchToExplorer}>API Presets</Button>}
             <Button icon={<InfoCircleOutlined />} onClick={() => client.setCorsModalOpen(true)}>CORS Guide</Button>
           </>
         }

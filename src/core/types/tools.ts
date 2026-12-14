@@ -10,7 +10,6 @@ export type ToolId =
   | 'url-encoder'
   | 'regex-tester'
   | 'api-client'
-  | 'api-explorer'
 
 export type ToolCategory = 'data' | 'api'
 
