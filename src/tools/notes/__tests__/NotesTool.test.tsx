@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest'
+import { describe, it, expect, beforeAll, afterEach } from 'vitest'
+import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { NotesTool } from '../NotesTool'
+
+beforeAll(() => {
+  if (typeof window.ResizeObserver === 'undefined') {
+    window.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  }
+  if (typeof window.matchMedia !== 'function') {
+    window.matchMedia = (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })
+  }
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('NotesTool', () => {
+  it('renders Notes workspace, creates a folder, and saves a new note', () => {
+    render(
+      <MemoryRouter initialEntries={['/notes']}>
+        <NotesTool />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Developer Notes & Folders')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('New folder...'), { target: { value: 'Snippets' } })
+    fireEvent.click(screen.getByText('Add'))
+    expect(screen.getAllByText('Snippets').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByText('New Note'))
+    fireEvent.change(screen.getByPlaceholderText('Note title...'), { target: { value: 'Postgres Commands' } })
+    fireEvent.click(screen.getByText('Save Note'))
+    expect(screen.getByText('Postgres Commands')).toBeInTheDocument()
+  })
+})

@@ -11,6 +11,7 @@ export type ToolId =
   | 'regex-tester'
   | 'api-client'
   | 'docker-infra'
+  | 'notes'
 
 export type ToolCategory = 'data' | 'api' | 'devops'
 
