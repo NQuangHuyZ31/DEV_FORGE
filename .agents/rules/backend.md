@@ -19,6 +19,8 @@ Scope: `backend/` (`backend/modules/Core/` and `backend/modules/<ModuleName>/src
 3. **Repository Layer (`src/Repositories/`):**
    - Encapsulates all Eloquent queries, eager loading (`with`), filtering, and pagination.
    - Extends `Modules\Core\Repositories\BaseRepository` and implements `<Model>RepositoryInterface` in `src/Repositories/Interfaces/`.
+   - **Query via `BaseRepository` (`MUST`):** Always start queries using `$this->query($with)` or `$this->model->newQuery()` inherited from `BaseRepository`. NEVER call static `Model::query()`, `Model::where()`, or `Model::create()` directly inside a Repository.
+   - **Multiple Models:** When a module manages multiple models (e.g., `Note` and `NoteFolder`), give each model its own Repository extending `BaseRepository`, or inject the secondary `Model` via constructor instead of calling `OtherModel::query()`.
    - Bind interfaces in `<ModuleName>ServiceProvider`.
 
 ## 3. Library-First Principle (Mandatory: Composer & Laravel Built-ins)
