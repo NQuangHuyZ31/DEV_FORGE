@@ -1,6 +1,6 @@
 import React from 'react'
-import { Card, Space, Select, Input, Button, Tag, Tooltip, Typography } from 'antd'
-import { SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { Button, Card, Input, Select, Space, Tag, Tooltip, Typography } from 'antd'
+import { CodeOutlined, SaveOutlined, SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpMethod } from '@/core/types/http'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 
@@ -16,6 +16,8 @@ interface RequestUrlBarProps {
   onCancel: () => void
   useProxy: boolean
   onUseProxyChange: (useProxy: boolean) => void
+  onOpenImportCurl: () => void
+  onOpenSaveModal: () => void
 }
 
 export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
@@ -28,6 +30,8 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
   onCancel,
   useProxy,
   onUseProxyChange,
+  onOpenImportCurl,
+  onOpenSaveModal,
 }) => {
   return (
     <Card style={{ margin: '16px 0' }} className="url-bar-card">
@@ -44,17 +48,12 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
         <Input
           value={url}
           onChange={(e) => onUrlChange(e.target.value)}
-          placeholder="Enter request URL (e.g. https://jsonplaceholder.typicode.com/posts)"
+          placeholder="Enter request URL (e.g. {{baseUrl}}/posts/1)"
           onPressEnter={onSend}
-          style={{ fontFamily: 'monospace' }}
+          className="monospace-editor"
         />
         {loading ? (
-          <Button
-            type="primary"
-            danger
-            icon={<StopOutlined />}
-            onClick={onCancel}
-          >
+          <Button type="primary" danger icon={<StopOutlined />} onClick={onCancel}>
             Cancel
           </Button>
         ) : (
@@ -69,8 +68,8 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
         )}
       </Space.Compact>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 8 }}>
-        <Space size="small">
+      <div className="flex justify-between items-center mt-2.5 flex-wrap gap-2">
+        <Space size="small" wrap>
           <Tooltip title="Enable CORS Proxy to bypass browser CORS restrictions for public or local APIs.">
             <Tag.CheckableTag
               checked={useProxy}
@@ -78,22 +77,30 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
               style={{
                 borderRadius: 4,
                 padding: '2px 10px',
-                border: useProxy ? '1px solid #722ed1' : '1px solid rgba(255, 255, 255, 0.15)',
-                background: useProxy ? 'rgba(114, 46, 209, 0.25)' : 'transparent',
+                border: useProxy ? '1px solid #722ed1' : '1px solid rgba(140, 140, 140, 0.35)',
+                background: useProxy ? 'rgba(114, 46, 209, 0.2)' : 'transparent',
                 cursor: 'pointer',
                 fontWeight: 500,
               }}
             >
               <ThunderboltOutlined style={{ color: useProxy ? '#722ed1' : '#8c8c8c', marginRight: 5 }} />
-              {useProxy ? 'CORS Proxy: ĐANG BẬT (Bypass CORS)' : 'CORS Proxy: TẮT (Direct Browser)'}
+              {useProxy ? 'CORS Proxy: ON (Bypass CORS)' : 'CORS Proxy: OFF (Direct Browser)'}
             </Tag.CheckableTag>
           </Tooltip>
+          {useProxy && (
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              Requests are routed through the proxy to bypass browser Same-Origin checks.
+            </Text>
+          )}
         </Space>
-        {useProxy && (
-          <Text type="secondary" style={{ fontSize: 12 }}>
-            ⚡ Request được định tuyến qua Proxy để bỏ qua kiểm tra Same-Origin của trình duyệt.
-          </Text>
-        )}
+        <Space size="small">
+          <Button size="small" icon={<CodeOutlined />} onClick={onOpenImportCurl}>
+            Import cURL
+          </Button>
+          <Button size="small" icon={<SaveOutlined />} onClick={onOpenSaveModal}>
+            Save
+          </Button>
+        </Space>
       </div>
     </Card>
   )
