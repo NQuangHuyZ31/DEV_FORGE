@@ -26,6 +26,7 @@ interface AppHeaderProps {
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
   onLogout: () => void
+  effectsControl?: React.ReactNode
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -41,6 +42,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenLogin,
   onOpenTwoFactor,
   onLogout,
+  effectsControl,
 }) => {
   const { token } = theme.useToken()
   const searchInputRef = useRef<InputRef>(null)
@@ -131,6 +133,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             />
           </Tooltip>
+
+          {effectsControl}
 
           <HeaderAuthControl
             user={user}
