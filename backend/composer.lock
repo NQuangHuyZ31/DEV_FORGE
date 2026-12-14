@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a6c68a67b113b4871d06df837c581d5c",
+    "content-hash": "01fc294382ff48df1f526ca0cfd7d28b",
     "packages": [
         {
             "name": "brick/math",
@@ -139,6 +139,41 @@
                 }
             ],
             "time": "2026-09-06T14:11:38+00:00"
+        },
+        {
+            "name": "devforge/api-client",
+            "version": "dev-feature",
+            "dist": {
+                "type": "path",
+                "url": "./modules/ApiClient",
+                "reference": "368fd448e890e007e0a6b6bf3456314b423f2601"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\ApiClient\\Providers\\ApiClientServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\ApiClient\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge API Client module for persisting user API folders and saved requests.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "devforge/auth",
@@ -9284,6 +9319,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "devforge/api-client": 20,
         "devforge/auth": 20,
         "devforge/core": 20,
         "devforge/theme": 20

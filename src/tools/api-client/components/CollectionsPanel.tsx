@@ -15,6 +15,7 @@ const { Text } = Typography
 
 export interface CollectionsPanelProps {
   store: ApiCollectionStore
+  syncMode?: 'cloud' | 'local'
   onCreateFolder: (name: string) => void
   onDeleteFolder: (folderId: string) => void
   onLoadRequest: (saved: SavedApiRequest) => void
@@ -90,7 +91,14 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
 
       <Col xs={24} md={16}>
         <Card
-          title={<Text strong>Saved Requests ({folderRequests.length})</Text>}
+          title={
+            <Space>
+              <Text strong>Saved Requests ({folderRequests.length})</Text>
+              <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
+                {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+              </Tag>
+            </Space>
+          }
           extra={
             <Button size="small" type="primary" onClick={props.onOpenSaveModal}>
               Save Current Request

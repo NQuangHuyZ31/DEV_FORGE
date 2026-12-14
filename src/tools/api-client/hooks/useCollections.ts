@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { AuthContext } from '@/core/context/authContextDef'
 import type { HttpRequest } from '@/core/types/http'
+import { collectionApi } from '../services/collectionApi'
 import type { ApiCollectionStore, ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
 import {
   createFolderInStore,
@@ -13,6 +15,8 @@ import {
 } from '../utils/collectionsStorage'
 
 export function useCollections() {
+  const auth = useContext(AuthContext)
+  const isAuthenticated = Boolean(auth?.user)
   const [collectionStore, setCollectionStore] = useState<ApiCollectionStore>(() => loadCollections())
   const [history, setHistory] = useState<ApiHistoryItem[]>(() => loadHistory())
   const [envVars, setEnvVars] = useState<ApiEnvVar[]>(() => loadEnvVars())
@@ -22,11 +26,42 @@ export function useCollections() {
     saveCollections(next)
   }
 
-  const createFolder = (name: string) => updateStore(createFolderInStore(collectionStore, name))
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let active = true
+    void collectionApi
+      .getStore()
+      .then((remote) => {
+        if (active) updateStore(remote)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated])
+
+  const createFolder = (name: string) => {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    if (isAuthenticated) {
+      void collectionApi.createFolder(trimmed).then((folder) => {
+        setCollectionStore((prev) => {
+          const next = { ...prev, folders: [...prev.folders, folder] }
+          saveCollections(next)
+          return next
+        })
+      })
+      return
+    }
+    updateStore(createFolderInStore(collectionStore, trimmed))
+  }
 
   const renameFolder = (folderId: string, name: string) => {
     const trimmed = name.trim()
     if (!trimmed) return
+    if (isAuthenticated && /^\d+$/.test(folderId)) {
+      void collectionApi.renameFolder(Number(folderId), trimmed)
+    }
     updateStore({
       ...collectionStore,
       folders: collectionStore.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)),
@@ -35,6 +70,9 @@ export function useCollections() {
 
   const deleteFolder = (folderId: string) => {
     if (collectionStore.folders.length <= 1) return
+    if (isAuthenticated && /^\d+$/.test(folderId)) {
+      void collectionApi.deleteFolder(Number(folderId))
+    }
     const fallbackId = collectionStore.folders.find((f) => f.id !== folderId)?.id ?? 'default'
     updateStore({
       folders: collectionStore.folders.filter((f) => f.id !== folderId),
@@ -43,6 +81,21 @@ export function useCollections() {
   }
 
   const saveRequest = (payload: { id?: string; name: string; folderId: string; request: HttpRequest }) => {
+    if (isAuthenticated && /^\d+$/.test(payload.folderId)) {
+      const numericId = payload.id && /^\d+$/.test(payload.id) ? Number(payload.id) : undefined
+      void collectionApi
+        .saveRequest({ id: numericId, folderId: Number(payload.folderId), name: payload.name, request: payload.request })
+        .then((saved) => {
+          setCollectionStore((prev) => {
+            const exists = prev.requests.some((r) => r.id === saved.id)
+            const nextReqs = exists ? prev.requests.map((r) => (r.id === saved.id ? saved : r)) : [saved, ...prev.requests]
+            const next = { ...prev, requests: nextReqs }
+            saveCollections(next)
+            return next
+          })
+        })
+      return payload.id ?? `pending-${Date.now()}`
+    }
     const { store, savedId } = upsertRequestInStore(collectionStore, payload)
     updateStore(store)
     return savedId
@@ -54,18 +107,11 @@ export function useCollections() {
     saveRequest({ name: `${target.name} (Copy)`, folderId: target.folderId, request: target.request })
   }
 
-  const deleteRequest = (requestId: string) =>
-    updateStore({ ...collectionStore, requests: collectionStore.requests.filter((r) => r.id !== requestId) })
-
-  const importCollectionsJson = (rawJson: string): boolean => {
-    try {
-      const parsed = JSON.parse(rawJson) as Partial<ApiCollectionStore>
-      if (!Array.isArray(parsed.folders) || !Array.isArray(parsed.requests)) return false
-      updateStore({ folders: parsed.folders, requests: parsed.requests })
-      return true
-    } catch {
-      return false
+  const deleteRequest = (requestId: string) => {
+    if (isAuthenticated && /^\d+$/.test(requestId)) {
+      void collectionApi.deleteRequest(Number(requestId))
     }
+    updateStore({ ...collectionStore, requests: collectionStore.requests.filter((r) => r.id !== requestId) })
   }
 
   const addHistoryItem = (item: ApiHistoryItem) => {
@@ -88,13 +134,13 @@ export function useCollections() {
     collectionStore,
     history,
     envVars,
+    syncMode: isAuthenticated ? ('cloud' as const) : ('local' as const),
     createFolder,
     renameFolder,
     deleteFolder,
     saveRequest,
     duplicateRequest,
     deleteRequest,
-    importCollectionsJson,
     addHistoryItem,
     clearHistory,
     updateEnvVars,
