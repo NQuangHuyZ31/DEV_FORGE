@@ -25,22 +25,22 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ items, onLoadHistory
     <Card
       title={<Text strong>Request History ({items.length})</Text>}
       extra={
-        <Space size="small">
-          <Input
-            size="small"
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="Filter by URL or method..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ width: 220 }}
-          />
-          <Button size="small" danger icon={<ClearOutlined />} onClick={onClearHistory} disabled={items.length === 0}>
-            Clear All
-          </Button>
-        </Space>
+        <Button size="small" danger icon={<ClearOutlined />} onClick={onClearHistory} disabled={items.length === 0}>
+          Clear All
+        </Button>
       }
     >
+      <div className="mb-3">
+        <Input
+          size="small"
+          allowClear
+          prefix={<SearchOutlined />}
+          placeholder="Filter by URL or method..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full sm:w-[260px]"
+        />
+      </div>
       {filtered.length === 0 ? (
         <Empty description="No request history recorded yet" />
       ) : (

@@ -35,38 +35,41 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
 }) => {
   return (
     <Card style={{ margin: '16px 0' }} className="url-bar-card">
-      <Space.Compact style={{ width: '100%' }}>
-        <Select
-          value={method}
-          onChange={(val) => onMethodChange(val as HttpMethod)}
-          style={{ width: 120, fontWeight: 700 }}
-          options={(Object.keys(HTTP_METHOD_COLORS) as HttpMethod[]).map((m) => ({
-            value: m,
-            label: <span style={{ color: HTTP_METHOD_COLORS[m] }}>{m}</span>,
-          }))}
-        />
+      <div className="flex flex-col sm:flex-row gap-2">
         <Input
           value={url}
           onChange={(e) => onUrlChange(e.target.value)}
           placeholder="Enter request URL (e.g. {{baseUrl}}/posts/1)"
           onPressEnter={onSend}
-          className="monospace-editor"
+          className="monospace-editor sm:order-2 sm:flex-1"
         />
-        {loading ? (
-          <Button type="primary" danger icon={<StopOutlined />} onClick={onCancel}>
-            Cancel
-          </Button>
-        ) : (
-          <Button
-            type="primary"
-            icon={<SendOutlined />}
-            onClick={onSend}
-            style={{ background: HTTP_METHOD_COLORS[method], borderColor: HTTP_METHOD_COLORS[method] }}
-          >
-            Send
-          </Button>
-        )}
-      </Space.Compact>
+        <div className="flex gap-2 sm:contents">
+          <Select
+            value={method}
+            onChange={(val) => onMethodChange(val as HttpMethod)}
+            className="flex-1 sm:flex-none sm:w-[120px] sm:order-1 font-bold"
+            options={(Object.keys(HTTP_METHOD_COLORS) as HttpMethod[]).map((m) => ({
+              value: m,
+              label: <span style={{ color: HTTP_METHOD_COLORS[m] }}>{m}</span>,
+            }))}
+          />
+          {loading ? (
+            <Button type="primary" danger icon={<StopOutlined />} onClick={onCancel} className="sm:order-3">
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              onClick={onSend}
+              className="sm:order-3"
+              style={{ background: HTTP_METHOD_COLORS[method], borderColor: HTTP_METHOD_COLORS[method] }}
+            >
+              Send
+            </Button>
+          )}
+        </div>
+      </div>
 
       <div className="flex justify-between items-center mt-2.5 flex-wrap gap-2">
         <Space size="small" wrap>
@@ -93,7 +96,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
             </Text>
           )}
         </Space>
-        <Space size="small">
+        <Space size="small" wrap>
           <Button size="small" icon={<CodeOutlined />} onClick={onOpenImportCurl}>
             Import cURL
           </Button>

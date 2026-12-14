@@ -37,6 +37,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           <Radio.Group
             value={bodyType}
             onChange={(e) => onBodyTypeChange(e.target.value as BodyType)}
+            className="flex flex-wrap gap-y-2"
           >
             <Radio.Button value="none">none</Radio.Button>
             <Radio.Button value="json">JSON (application/json)</Radio.Button>

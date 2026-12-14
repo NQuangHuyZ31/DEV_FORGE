@@ -49,6 +49,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               value={authType}
               onChange={(e) => onAuthTypeChange(e.target.value as AuthType)}
               buttonStyle="solid"
+              className="flex flex-wrap gap-y-2"
             >
               <Radio.Button value="none">No Auth (Public)</Radio.Button>
               <Radio.Button value="bearer">Bearer Token</Radio.Button>
@@ -75,8 +76,8 @@ export const AuthTab: React.FC<AuthTabProps> = ({
 
         {authType === 'apikey' && (
           <Space direction="vertical" style={{ width: '100%' }} size="small">
-            <Row gutter={12}>
-              <Col span={10}>
+            <Row gutter={[12, 12]}>
+              <Col xs={24} sm={10}>
                 <Text strong>Key Name:</Text>
                 <Input
                   value={apiKeyName}
@@ -85,7 +86,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
                   style={{ marginTop: 4 }}
                 />
               </Col>
-              <Col span={14}>
+              <Col xs={24} sm={14}>
                 <Text strong>Key Value:</Text>
                 <Input.Password
                   value={apiKeyValue}
