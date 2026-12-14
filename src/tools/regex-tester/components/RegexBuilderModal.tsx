@@ -1,124 +1,98 @@
-import React, { useState } from 'react'
-import { Modal, Space, Typography, Select, Input } from 'antd'
-import { BuildOutlined } from '@ant-design/icons'
+import React, { useMemo, useState } from 'react'
+import { Button, Modal, Radio, Select, Space, Typography } from 'antd'
+import { BuildOutlined, PlusOutlined } from '@ant-design/icons'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { BUILDER_ANCHOR_OPTIONS } from '../configs/builderOptions'
+import type { BuilderAnchor, RegexBuilderBlock } from '../types/regex'
+import { buildPatternFromBlocks } from '../utils/regexBuilder'
+import { RegexBuilderBlockRow } from './RegexBuilderBlockRow'
 
 const { Paragraph, Text } = Typography
 
-interface RegexBuilderModalProps {
+export interface RegexBuilderModalProps {
   open: boolean
   onCancel: () => void
-  onApply: (generatedPattern: string) => void
+  onApply: (generatedPattern: string, mode: 'replace' | 'append') => void
 }
 
-export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({
-  open,
-  onCancel,
-  onApply,
-}) => {
-  const [builderType, setBuilderType] = useState<string>('digits')
-  const [builderAnchor, setBuilderAnchor] = useState<string>('anywhere')
-  const [builderQuantifier, setBuilderQuantifier] = useState<string>('plus')
-  const [builderCustomValue, setBuilderCustomValue] = useState<string>('')
+const createBlock = (kind: RegexBuilderBlock['kind'] = 'digits'): RegexBuilderBlock => ({
+  id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+  kind,
+  quantifier: 'plus',
+  group: 'none',
+})
 
-  const handleGenerate = () => {
-    let core = ''
-    if (builderType === 'digits') core = '\\d'
-    else if (builderType === 'letters') core = '[a-zA-Z]'
-    else if (builderType === 'alphanumeric') core = '[a-zA-Z0-9]'
-    else if (builderType === 'custom' && builderCustomValue) {
-      core = builderCustomValue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    } else {
-      core = '\\w'
-    }
+export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCancel, onApply }) => {
+  const [blocks, setBlocks] = useState<RegexBuilderBlock[]>([createBlock('digits')])
+  const [anchor, setAnchor] = useState<BuilderAnchor>('anywhere')
+  const [applyMode, setApplyMode] = useState<'replace' | 'append'>('replace')
 
-    // Apply quantifier
-    if (builderQuantifier === 'plus') core += '+'
-    else if (builderQuantifier === 'star') core += '*'
-    else if (builderQuantifier === 'optional') core += '?'
-    else if (builderQuantifier === 'range') core += '{1,10}'
+  const previewPattern = useMemo(() => buildPatternFromBlocks(blocks, anchor), [blocks, anchor])
 
-    // Apply anchor
-    let generated = core
-    if (builderAnchor === 'start') generated = `^${core}`
-    else if (builderAnchor === 'end') generated = `${core}$`
-    else if (builderAnchor === 'exact') generated = `^${core}$`
-
-    onApply(generated)
+  const handleMove = (index: number, delta: -1 | 1) => {
+    const target = index + delta
+    if (target < 0 || target >= blocks.length) return
+    const next = [...blocks]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    setBlocks(next)
   }
 
   return (
     <Modal
       open={open}
       onCancel={onCancel}
-      onOk={handleGenerate}
-      okText="Tạo & Sử dụng Regex"
-      cancelText="Đóng"
+      onOk={() => previewPattern && onApply(previewPattern, applyMode)}
+      okText={applyMode === 'replace' ? 'Replace Pattern' : 'Append to Pattern'}
+      cancelText="Close"
+      okButtonProps={{ disabled: !previewPattern }}
+      width={680}
       title={
         <Space>
           <BuildOutlined style={{ color: '#1677ff' }} />
-          <span>Trình Tạo Biểu Thức Chính Quy Nhanh</span>
+          <span>Visual Regex Builder</span>
         </Space>
       }
-      width={560}
     >
       <Paragraph type="secondary">
-        Tạo nhanh pattern regex cơ bản mà không cần phải nhớ toàn bộ ký hiệu thoát.
+        Chain multiple character blocks, quantifiers, groups, and anchors with live regex preview.
       </Paragraph>
 
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
-        <div>
-          <Text strong>1. Loại Ký Tự Cần Khớp:</Text>
-          <Select
-            value={builderType}
-            onChange={setBuilderType}
-            style={{ width: '100%', marginTop: 6 }}
-            options={[
-              { value: 'digits', label: 'Chỉ chữ số (0-9) — \\d' },
-              { value: 'letters', label: 'Chỉ chữ cái (a-z, A-Z) — [a-zA-Z]' },
-              { value: 'alphanumeric', label: 'Chữ cái và số — [a-zA-Z0-9]' },
-              { value: 'words', label: 'Từ ngữ / ký tự định danh — \\w' },
-              { value: 'custom', label: 'Chuỗi ký tự cụ thể...' },
-            ]}
-          />
-          {builderType === 'custom' && (
-            <Input
-              placeholder="Nhập ký tự cụ thể cần tìm..."
-              value={builderCustomValue}
-              onChange={(e) => setBuilderCustomValue(e.target.value)}
-              style={{ marginTop: 6 }}
+        <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto pr-1">
+          {blocks.map((block, index) => (
+            <RegexBuilderBlockRow
+              key={block.id}
+              block={block}
+              index={index}
+              total={blocks.length}
+              onChange={(updated) => setBlocks((prev) => prev.map((b, i) => (i === index ? updated : b)))}
+              onMove={handleMove}
+              onRemove={(idx) => setBlocks((prev) => prev.filter((_, i) => i !== idx))}
             />
-          )}
+          ))}
         </div>
 
-        <div>
-          <Text strong>2. Số Lượng Ký Tự (Quantifier):</Text>
-          <Select
-            value={builderQuantifier}
-            onChange={setBuilderQuantifier}
-            style={{ width: '100%', marginTop: 6 }}
-            options={[
-              { value: 'plus', label: '1 hoặc nhiều lần — +' },
-              { value: 'star', label: '0 hoặc nhiều lần — *' },
-              { value: 'optional', label: 'Không có hoặc 1 lần — ?' },
-              { value: 'range', label: 'Từ 1 đến 10 lần — {1,10}' },
-            ]}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button size="small" icon={<PlusOutlined />} onClick={() => setBlocks((prev) => [...prev, createBlock('letters')])}>
+            Add Block
+          </Button>
+          <Space size="small">
+            <Text strong>Anchor:</Text>
+            <Select size="small" value={anchor} onChange={setAnchor} style={{ width: 200 }} options={BUILDER_ANCHOR_OPTIONS} />
+          </Space>
         </div>
 
-        <div>
-          <Text strong>3. Vị Trí Trong Chuỗi (Anchor):</Text>
-          <Select
-            value={builderAnchor}
-            onChange={setBuilderAnchor}
-            style={{ width: '100%', marginTop: 6 }}
-            options={[
-              { value: 'anywhere', label: 'Bất kỳ đâu trong chuỗi' },
-              { value: 'start', label: 'Bắt đầu ở đầu chuỗi (^) ' },
-              { value: 'end', label: 'Kết thúc ở cuối chuỗi ($)' },
-              { value: 'exact', label: 'Khớp toàn bộ chuỗi (^...$)' },
-            ]}
-          />
+        <div className="p-2.5 rounded border border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
+          <Text code className="break-all">
+            {previewPattern || '(empty pattern)'}
+          </Text>
+          <CopyButton text={previewPattern} size="small" />
         </div>
+
+        <Radio.Group value={applyMode} onChange={(e) => setApplyMode(e.target.value as 'replace' | 'append')} size="small">
+          <Radio value="replace">Replace current pattern</Radio>
+          <Radio value="append">Append to current pattern</Radio>
+        </Radio.Group>
       </Space>
     </Modal>
   )

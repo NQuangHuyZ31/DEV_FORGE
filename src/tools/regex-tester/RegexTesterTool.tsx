@@ -106,8 +106,8 @@ export const RegexTesterTool: React.FC = () => {
       <RegexBuilderModal
         open={rx.builderModalOpen}
         onCancel={() => rx.setBuilderModalOpen(false)}
-        onApply={(generated) => {
-          rx.setPattern(generated)
+        onApply={(generated, mode) => {
+          rx.setPattern(mode === 'append' ? `${rx.pattern}${generated}` : generated)
           rx.setBuilderModalOpen(false)
         }}
       />
