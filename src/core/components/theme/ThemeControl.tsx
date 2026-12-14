@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Button, Popover, Tooltip } from 'antd'
 import { SkinOutlined } from '@ant-design/icons'
 import type { GlobalThemeSettings, ThemeEffectKey, ThemeIntensity, WebsiteThemeId } from '@/core/types/theme'
-import { THEME_PRESETS } from './themePresets'
+import { THEME_PRESETS } from '@/core/configs/themePresets'
 import { ThemePopoverContent } from './ThemePopoverContent'
 
 export interface ThemeControlProps {

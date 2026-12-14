@@ -1,33 +1,19 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import type { ThemeIntensity } from '@/core/types/theme'
-import type { ThemePresetConfig } from './themePresets'
+import type { ThemePresetConfig } from '@/core/configs/themePresets'
+import { AMBIENT_INTENSITY_COUNTS, AMBIENT_PARTICLE_SEEDS } from '@/core/configs/themeEffects'
 
 export interface ThemeAmbientLayerProps {
   preset: ThemePresetConfig
   intensity?: ThemeIntensity
 }
 
-const INTENSITY_COUNTS: Record<ThemeIntensity, number> = {
-  low: 8,
-  medium: 18,
-  high: 30,
-}
-
-const PARTICLE_SEEDS = Array.from({ length: 30 }, (_, i) => ({
-  id: i,
-  leftPercent: ((i * 19 + 7) % 96) + 2,
-  size: 11 + (i % 4) * 3,
-  duration: 7 + (i % 5) * 2.2,
-  delay: (i % 6) * 0.9,
-  drift: (i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 8),
-}))
-
 export const ThemeAmbientLayer: React.FC<ThemeAmbientLayerProps> = ({ preset, intensity = 'medium' }) => {
   if (preset.ambientGlyphs.length === 0) return null
 
   const isDown = preset.ambientDirection === 'down'
-  const visibleParticles = PARTICLE_SEEDS.slice(0, INTENSITY_COUNTS[intensity])
+  const visibleParticles = AMBIENT_PARTICLE_SEEDS.slice(0, AMBIENT_INTENSITY_COUNTS[intensity])
 
   return (
     <>

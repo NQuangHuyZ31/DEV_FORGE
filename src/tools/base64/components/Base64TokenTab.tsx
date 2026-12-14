@@ -3,11 +3,9 @@ import { Button, Segmented, Space } from 'antd'
 import { encodeBasicAuth, inspectBasicAuth, inspectJwt } from '../utils/tokenInspector'
 import { Base64BasicAuthPanel } from './Base64BasicAuthPanel'
 import { Base64JwtPanel } from './Base64JwtPanel'
+import { SAMPLE_BASIC_AUTH, SAMPLE_JWT } from '../configs/tokenSamples'
 
 type TokenMode = 'jwt' | 'basic'
-const SAMPLE_JWT =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkRldkZvcmdlIFVzZXIiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTk5OTk5OTk5OX0.signature'
-const SAMPLE_BASIC = 'Authorization: Basic ZGV2Zm9yZ2U6c3VwZXItc2VjcmV0'
 
 export interface Base64TokenTabProps {
   defaultToken?: string
@@ -19,7 +17,7 @@ export const Base64TokenTab: React.FC<Base64TokenTabProps> = ({ defaultToken, on
     defaultToken?.trim().toLowerCase().includes('basic ') ? 'basic' : 'jwt',
   )
   const [jwtInput, setJwtInput] = useState<string>(defaultToken ?? SAMPLE_JWT)
-  const [basicInput, setBasicInput] = useState<string>(defaultToken ?? SAMPLE_BASIC)
+  const [basicInput, setBasicInput] = useState<string>(defaultToken ?? SAMPLE_BASIC_AUTH)
   const [username, setUsername] = useState<string>('devforge')
   const [password, setPassword] = useState<string>('super-secret')
 
@@ -59,7 +57,7 @@ export const Base64TokenTab: React.FC<Base64TokenTabProps> = ({ defaultToken, on
         {mode === 'jwt' ? (
           <Button size="small" onClick={() => setJwtInput(SAMPLE_JWT)}>Load Sample JWT</Button>
         ) : (
-          <Button size="small" onClick={() => setBasicInput(SAMPLE_BASIC)}>Load Sample Basic Auth</Button>
+          <Button size="small" onClick={() => setBasicInput(SAMPLE_BASIC_AUTH)}>Load Sample Basic Auth</Button>
         )}
       </Space>
 

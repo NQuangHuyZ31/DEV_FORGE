@@ -3,21 +3,13 @@ import { Alert, Button, Card, Col, Descriptions, Input, InputNumber, Row, Segmen
 import { SwapOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { addSubtractDate, calculateDateDiff, type DateMathUnit } from '../utils/timestamp'
+import { DATE_MATH_UNITS } from '../configs/dateUnits'
 
 const { Text } = Typography
 
 export interface DateCalculatorPanelProps {
   defaultBase: string
 }
-
-const MATH_UNITS: Array<{ label: string; value: DateMathUnit }> = [
-  { label: 'Minutes', value: 'minutes' },
-  { label: 'Hours', value: 'hours' },
-  { label: 'Days', value: 'days' },
-  { label: 'Weeks', value: 'weeks' },
-  { label: 'Months', value: 'months' },
-  { label: 'Years', value: 'years' },
-]
 
 export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaultBase }) => {
   const [startInput, setStartInput] = useState<string>(defaultBase)
@@ -108,7 +100,7 @@ export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaul
                 ]}
               />
               <InputNumber min={0} max={100000} value={amount} onChange={(v) => setAmount(v ?? 0)} />
-              <Select value={mathUnit} onChange={setMathUnit} options={MATH_UNITS} style={{ width: 120 }} />
+              <Select value={mathUnit} onChange={setMathUnit} options={DATE_MATH_UNITS} style={{ width: 120 }} />
             </Space>
 
             {!mathResult.isValid ? (

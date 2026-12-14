@@ -8,17 +8,12 @@ import { UuidGeneratorPanel } from './components/UuidGeneratorPanel'
 import { UuidInspectorPanel } from './components/UuidInspectorPanel'
 import { UuidNamespacePanel } from './components/UuidNamespacePanel'
 import { useUuidGenerator } from './hooks/useUuidGenerator'
-
-const SECTION_LABELS: Record<string, string> = {
-  '/uuid': 'ID Generator',
-  '/uuid/inspect': 'Validator & Inspector',
-  '/uuid/namespace': 'Namespace v3 / v5',
-}
+import { UUID_SECTION_LABELS } from './configs/sectionLabels'
 
 export const UuidTool: React.FC = () => {
   const ug = useUuidGenerator()
   const { pathname } = useLocation()
-  const sectionLabel = SECTION_LABELS[pathname] ?? 'ID Generator'
+  const sectionLabel = UUID_SECTION_LABELS[pathname] ?? 'ID Generator'
   const isGenerator = pathname !== '/uuid/inspect' && pathname !== '/uuid/namespace'
 
   return (

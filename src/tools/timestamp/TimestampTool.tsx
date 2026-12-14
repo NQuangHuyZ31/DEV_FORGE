@@ -8,19 +8,14 @@ import { DateCalculatorPanel } from './components/DateCalculatorPanel'
 import { TimestampConverterPanel } from './components/TimestampConverterPanel'
 import { WorldTimezonesPanel } from './components/WorldTimezonesPanel'
 import { useTimestampConverter } from './hooks/useTimestampConverter'
+import { TIMESTAMP_SECTION_LABELS } from './configs/sectionLabels'
 
 const { Text } = Typography
-
-const SECTION_LABELS: Record<string, string> = {
-  '/timestamp': 'Epoch Converter',
-  '/timestamp/timezones': 'World Timezones',
-  '/timestamp/calculator': 'Date Calculator',
-}
 
 export const TimestampTool: React.FC = () => {
   const ts = useTimestampConverter()
   const { pathname } = useLocation()
-  const sectionLabel = SECTION_LABELS[pathname] ?? 'Epoch Converter'
+  const sectionLabel = TIMESTAMP_SECTION_LABELS[pathname] ?? 'Epoch Converter'
 
   return (
     <div className="tool-container">

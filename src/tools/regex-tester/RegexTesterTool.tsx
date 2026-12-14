@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, Button, Space, Typography, Tag, Row, Col, Tabs, Select } from 'antd'
 import { ClearOutlined, BookOutlined, BuildOutlined, ThunderboltOutlined } from '@ant-design/icons'
-import { REGEX_PRESETS } from '@/tools/regex-tester/utils/regex'
+import { REGEX_PRESETS } from './configs/regexPresets'
 import { RegexPatternBar } from './components/RegexPatternBar'
 import { RegexHighlightPreview } from './components/RegexHighlightPreview'
 import { RegexMatchesList } from './components/RegexMatchesList'

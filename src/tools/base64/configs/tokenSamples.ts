@@ -1,0 +1,4 @@
+export const SAMPLE_JWT =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkRldkZvcmdlIFVzZXIiLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MTk5OTk5OTk5OX0.signature'
+
+export const SAMPLE_BASIC_AUTH = 'Authorization: Basic ZGV2Zm9yZ2U6c3VwZXItc2VjcmV0'

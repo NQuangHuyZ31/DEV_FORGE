@@ -3,6 +3,7 @@ import { Card, Col, InputNumber, List, Row, Segmented, Slider, Space, Switch, Ta
 import { KeyOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { IdType } from '../utils/uuid'
+import { UUID_ID_OPTIONS } from '../configs/generatorOptions'
 
 const { Text } = Typography
 
@@ -21,16 +22,6 @@ export interface UuidGeneratorPanelProps {
   onNanoLengthChange: (val: number | null) => void
 }
 
-const ID_OPTIONS: Array<{ label: string; value: IdType }> = [
-  { label: 'UUID v4', value: 'v4' },
-  { label: 'UUID v7', value: 'v7' },
-  { label: 'UUID v1', value: 'v1' },
-  { label: 'ULID', value: 'ulid' },
-  { label: 'NanoID', value: 'nanoid' },
-  { label: 'NIL', value: 'nil' },
-  { label: 'MAX', value: 'max' },
-]
-
 export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => {
   const isUuid = !['ulid', 'nanoid'].includes(props.idType)
 
@@ -42,7 +33,7 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
             <Segmented
               value={props.idType}
               onChange={(val) => props.onTypeChange(val as IdType)}
-              options={ID_OPTIONS}
+              options={UUID_ID_OPTIONS}
             />
           </div>
 
