@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import type { HttpRequest } from '@/core/types/http'
+import type { HttpRequest, HttpResponse } from '@/core/types/http'
 import { generateRequestSnippet, parseCurlCommand } from '../utils/curlParser'
 import { resolveRequestWithEnv } from '../utils/envResolver'
 import { createFolderInStore, upsertRequestInStore } from '../utils/collectionsStorage'
+import { evaluateAssertions } from '../utils/assertionEvaluator'
 
 describe('API Client Utilities', () => {
   it('parses cURL command with method, headers, and JSON body', () => {
@@ -65,5 +66,31 @@ describe('API Client Utilities', () => {
     })
     expect(store.requests).toHaveLength(1)
     expect(store.requests[0].id).toBe(savedId)
+  })
+
+  it('evaluates response assertions for status, duration, bodyContains, and jsonPathExists', () => {
+    const res: HttpResponse = {
+      ok: true,
+      status: 201,
+      statusText: 'Created',
+      headers: {},
+      body: '{"data":{"id":42,"name":"DevForge"}}',
+      contentType: 'application/json',
+      isJson: true,
+      durationMs: 120,
+      sizeBytes: 36,
+      timestamp: 1700000000000,
+    }
+    const results = evaluateAssertions(
+      [
+        { id: '1', enabled: true, target: 'status', expected: '201' },
+        { id: '2', enabled: true, target: 'durationMs', expected: '500' },
+        { id: '3', enabled: true, target: 'bodyContains', expected: 'DevForge' },
+        { id: '4', enabled: true, target: 'jsonPathExists', expected: '$.data.id' },
+        { id: '5', enabled: true, target: 'jsonPathExists', expected: '$.missing' },
+      ],
+      res,
+    )
+    expect(results.map((r) => r.passed)).toEqual([true, true, true, true, false])
   })
 })

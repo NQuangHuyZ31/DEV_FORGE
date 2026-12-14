@@ -17,6 +17,7 @@ import { ParamsTab } from './components/ParamsTab'
 import { RequestUrlBar } from './components/RequestUrlBar'
 import { ResponseViewer } from './components/ResponseViewer'
 import { SaveRequestModal } from './components/SaveRequestModal'
+import { TestsTab } from './components/TestsTab'
 import { useApiClient } from './hooks/useApiClient'
 import { useCollections } from './hooks/useCollections'
 
@@ -79,16 +80,19 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
                 { key: 'body', label: 'Body', children: <BodyTab method={client.method} bodyType={client.bodyType} onBodyTypeChange={client.setBodyType} bodyContent={client.bodyContent} onBodyContentChange={client.setBodyContent} /> },
                 { key: 'auth', label: `Auth ${client.authType !== 'none' ? '(Active)' : ''}`, children: <AuthTab authType={client.authType} onAuthTypeChange={client.setAuthType} bearerToken={client.bearerToken} onBearerTokenChange={client.setBearerToken} apiKeyName={client.apiKeyName} onApiKeyNameChange={client.setApiKeyName} apiKeyValue={client.apiKeyValue} onApiKeyValueChange={client.setApiKeyValue} apiKeyLocation={client.apiKeyLocation} onApiKeyLocationChange={client.setApiKeyLocation} /> },
                 { key: 'codegen', label: 'Codegen', children: <CodegenTab request={client.currentRequest} /> },
+                { key: 'tests', label: `Tests (${client.assertions.filter((a) => a.enabled).length})`, children: <TestsTab rules={client.assertions} onChange={client.setAssertions} /> },
               ]}
             />
           </Card>
-          <ResponseViewer loading={client.loading} response={client.response} errorInfo={client.errorInfo} onOpenCorsGuide={() => client.setCorsModalOpen(true)} onRetryWithProxy={client.handleRetryWithProxy} />
+          <ResponseViewer loading={client.loading} response={client.response} errorInfo={client.errorInfo} assertionResults={client.assertionResults} onOpenCorsGuide={() => client.setCorsModalOpen(true)} onRetryWithProxy={client.handleRetryWithProxy} />
         </>
       )}
 
       {activeView === 'collections' && (
         <CollectionsPanel
-          store={cols.collectionStore} syncMode={cols.syncMode} onCreateFolder={cols.createFolder} onDeleteFolder={cols.deleteFolder}
+          store={cols.collectionStore} syncMode={cols.syncMode}
+          onCreateFolder={cols.createFolder} onRenameFolder={cols.renameFolder} onDeleteFolder={cols.deleteFolder}
+          onMoveRequest={(saved, targetFolderId) => cols.saveRequest({ id: saved.id, name: saved.name, folderId: targetFolderId, request: saved.request })}
           onDuplicateRequest={cols.duplicateRequest} onDeleteRequest={cols.deleteRequest}
           onOpenSaveModal={() => setSaveModalOpen(true)}
           onLoadRequest={(saved) => { client.loadHttpRequest(saved.request, { id: saved.id, name: saved.name, folderId: saved.folderId }); navigate('/api-client') }}

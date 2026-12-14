@@ -76,4 +76,14 @@ describe('ApiClientTool', () => {
     fireEvent.click(screen.getByText('JSON (application/json)'))
     expect(screen.getByText('Beautify JSON')).toBeInTheDocument()
   })
+
+  it('renders Tests assertions tab and allows renaming a folder', () => {
+    renderWithRoute('/api-client')
+    fireEvent.click(screen.getByRole('tab', { name: /Tests/ }))
+    expect(screen.getByText('Add Assertion')).toBeInTheDocument()
+
+    cleanup()
+    renderWithRoute('/api-client/collections')
+    expect(screen.getByRole('button', { name: 'Rename General' })).toBeInTheDocument()
+  })
 })
