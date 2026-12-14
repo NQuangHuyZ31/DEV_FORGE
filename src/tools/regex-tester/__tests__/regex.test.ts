@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { executeRegex } from '../utils/regex'
+import { executeRegex, splitWithRegex, runRegexBatch } from '../utils/regex'
 import { REGEX_PRESETS } from '../configs/regexPresets'
 
 describe('Regex Utilities', () => {
@@ -54,5 +54,19 @@ describe('Regex Utilities', () => {
 
     const invalidRes = executeRegex(emailPreset.pattern, '', 'not-an-email')
     expect(invalidRes.matchCount).toBe(0)
+  })
+
+  it('splits strings using regex pattern', () => {
+    const parts = splitWithRegex(',\\s*', 'g', 'alpha, beta,  gamma')
+    expect(parts).toEqual(['alpha', 'beta', 'gamma'])
+  })
+
+  it('evaluates batch test cases line by line', () => {
+    const results = runRegexBatch('^\\d+$', '', '123\nabc\n456')
+    expect(results).toEqual([
+      { lineNumber: 1, text: '123', matched: true, matchCount: 1 },
+      { lineNumber: 2, text: 'abc', matched: false, matchCount: 0 },
+      { lineNumber: 3, text: '456', matched: true, matchCount: 1 },
+    ])
   })
 })

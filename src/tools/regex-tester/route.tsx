@@ -12,11 +12,16 @@ export const regexTesterRoute: ToolRouteModule = {
     code: 'F-15',
     name: 'Regex Tester & Builder',
     shortName: 'Regex Tester',
-    description: 'Real-time regular expression tester, match highlighting, groups capture, substitution, and cheat sheet.',
+    description: 'Real-time regular expression tester, match highlighting, groups capture, explain, codegen, and presets.',
     category: 'data',
     icon: 'SearchOutlined',
-    tags: ['regex', 'regexp', 'regular expression', 'pattern', 'test', 'replace', 'match'],
+    tags: ['regex', 'regexp', 'regular expression', 'pattern', 'test', 'replace', 'explain', 'codegen'],
     badge: 'Pro',
+    children: [
+      { key: 'tester', path: '/regex-tester', label: 'Tester & Replace' },
+      { key: 'explain', path: '/regex-tester/explain', label: 'Explain & Codegen' },
+      { key: 'presets', path: '/regex-tester/presets', label: 'Presets & Builder' },
+    ],
   },
   render: () => renderRegexTester(),
 }
