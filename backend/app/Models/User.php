@@ -12,6 +12,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable([
     'name',
     'email',
+    'role',
     'password',
     'google_id',
     'avatar',

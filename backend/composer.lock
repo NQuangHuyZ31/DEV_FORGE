@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4e8c5b1a50abd3d9ea35046e4c7aa4a0",
+    "content-hash": "a6c68a67b113b4871d06df837c581d5c",
     "packages": [
         {
             "name": "brick/math",
@@ -212,6 +212,41 @@
                 "MIT"
             ],
             "description": "DevForge Core module providing shared base classes, API response traits, and repository contracts.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "devforge/theme",
+            "version": "dev-feature",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Theme",
+                "reference": "79e99446ee01b408bb15a68ffd101a87f122fe40"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Theme\\Providers\\ThemeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Theme\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Theme module providing admin-configurable seasonal and festival UI themes.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -9250,7 +9285,8 @@
     "minimum-stability": "stable",
     "stability-flags": {
         "devforge/auth": 20,
-        "devforge/core": 20
+        "devforge/core": 20,
+        "devforge/theme": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

@@ -207,7 +207,7 @@ body.effects-spotlight-on .editor-card::after {
   transition: opacity 0.25s ease;
   background: radial-gradient(
     280px circle at var(--spotlight-x, -999px) var(--spotlight-y, -999px),
-    rgba(22, 119, 255, 0.12),
+    var(--spotlight-color, rgba(22, 119, 255, 0.12)),
     transparent 70%
   );
 }

@@ -5,11 +5,11 @@ import type { ToolId, ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools
 import type { HttpRequest } from '@/core/types/http'
 import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
-import { useUiEffects } from '@/core/hooks/useUiEffects'
+import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
-import { EffectsControl } from '@/core/components/effects/EffectsControl'
-import { InteractiveEffectsOverlay } from '@/core/components/effects/InteractiveEffectsOverlay'
+import { ThemeControl } from '@/core/components/theme/ThemeControl'
+import { ThemeOverlay } from '@/core/components/theme/ThemeOverlay'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
 
@@ -28,7 +28,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const isMobile = screens.md === false
   const { isDarkMode, toggleTheme } = useTheme()
   const { user, loading: authLoading, logout } = useAuth()
-  const effects = useUiEffects()
+  const themeFx = useThemeEffects()
 
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)
@@ -81,16 +81,32 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenTwoFactor={() => setTwoFactorOpen(true)}
         onLogout={() => void logout()}
         effectsControl={
-          <EffectsControl
-            settings={effects.settings}
+          <ThemeControl
+            globalTheme={themeFx.globalTheme}
+            enabled={themeFx.effective.enabled}
+            clickBurst={themeFx.effective.clickBurst}
+            cursorTrail={themeFx.effective.cursorTrail}
+            cardSpotlight={themeFx.effective.cardSpotlight}
+            ambientParticles={themeFx.effective.ambientParticles}
+            hasLocalOverride={themeFx.hasLocalOverride}
+            isAdmin={user?.role === 'admin'}
+            savingGlobal={themeFx.savingGlobal}
             compact={isMobile}
-            onSetEnabled={effects.setEnabled}
-            onToggleEffect={effects.toggleEffect}
-            onApplyPreset={effects.applyPreset}
+            onSetEnabled={themeFx.setEnabled}
+            onToggleEffect={themeFx.toggleEffect}
+            onResetLocal={themeFx.resetLocalPrefs}
+            onSaveGlobalTheme={themeFx.updateGlobalTheme}
           />
         }
       />
-      <InteractiveEffectsOverlay settings={effects.settings} />
+      <ThemeOverlay
+        activeTheme={themeFx.effective.activeTheme}
+        enabled={themeFx.effective.enabled}
+        clickBurst={themeFx.effective.clickBurst}
+        cursorTrail={themeFx.effective.cursorTrail}
+        cardSpotlight={themeFx.effective.cardSpotlight}
+        ambientParticles={themeFx.effective.ambientParticles}
+      />
 
       <Layout>
         <AppSidebar

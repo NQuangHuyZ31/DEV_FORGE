@@ -2,6 +2,7 @@ export interface AuthUser {
   id: number
   name: string
   email: string
+  role?: 'admin' | 'user' | string
   avatar: string | null
   two_factor_enabled: boolean
   two_factor_feature_enabled: boolean
