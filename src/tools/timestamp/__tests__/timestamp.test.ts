@@ -41,3 +41,36 @@ describe('Timestamp Utilities', () => {
     expect(res.milliseconds).toBe(1735689600000)
   })
 })
+
+import { addSubtractDate, calculateDateDiff, formatWorldTimezones } from '../utils/timestamp'
+
+describe('World Timezones & Date Calculator', () => {
+  it('formats a Date across all configured world timezones', () => {
+    const rows = formatWorldTimezones(new Date('2026-01-01T00:00:00.000Z'))
+    expect(rows.length).toBeGreaterThanOrEqual(9)
+    expect(rows.some((r) => r.zone === 'Asia/Ho_Chi_Minh')).toBe(true)
+    expect(rows.some((r) => r.zone === 'UTC')).toBe(true)
+  })
+
+  it('calculates exact date difference between two epochs or ISO strings', () => {
+    const diff = calculateDateDiff('2026-01-01T00:00:00.000Z', '2026-01-03T12:30:00.000Z')
+    expect(diff.isValid).toBe(true)
+    expect(diff.direction).toBe('after')
+    expect(diff.breakdown?.days).toBe(2)
+    expect(diff.breakdown?.hours).toBe(12)
+    expect(diff.breakdown?.minutes).toBe(30)
+    expect(diff.totals?.hours).toBe(60.5)
+  })
+
+  it('adds and subtracts durations from a base timestamp', () => {
+    const added = addSubtractDate('1700000000', 'add', 2, 'days')
+    expect(added.isValid).toBe(true)
+    expect(added.seconds).toBe(1700000000 + 2 * 86400)
+
+    const subtracted = addSubtractDate('1700000000', 'subtract', 1, 'hours')
+    expect(subtracted.isValid).toBe(true)
+    expect(subtracted.seconds).toBe(1700000000 - 3600)
+
+    expect(addSubtractDate('invalid-date', 'add', 1, 'days').isValid).toBe(false)
+  })
+})
