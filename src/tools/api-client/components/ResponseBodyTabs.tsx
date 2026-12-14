@@ -1,5 +1,5 @@
 import React from 'react'
-import { Space, Tabs, Tag, Typography, theme } from 'antd'
+import { List, Tabs, Tag, Typography, theme } from 'antd'
 import type { HttpResponse } from '@/core/types/http'
 import { formatHttpResponseBody } from '@/core/services/http/response-parser'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
@@ -13,10 +13,15 @@ interface ResponseBodyTabsProps {
   assertionResults?: ApiAssertionResult[]
 }
 
-export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, rawView, assertionResults = [] }) => {
+export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
+  response,
+  rawView,
+  assertionResults = [],
+}) => {
   const { token } = theme.useToken()
   const formattedBody = formatHttpResponseBody(response, rawView)
   const isJsonLike = !rawView && (formattedBody.trim().startsWith('{') || formattedBody.trim().startsWith('['))
+  const passedCount = assertionResults.filter((r) => r.passed).length
 
   return (
     <Tabs
@@ -40,10 +45,7 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, ra
           label: `Headers (${Object.keys(response.headers).length})`,
           children: (
             <div className="max-h-[350px] overflow-y-auto overflow-x-auto">
-              <table
-                className="w-full border-collapse text-[13px]"
-                style={{ fontFamily: token.fontFamilyCode }}
-              >
+              <table className="w-full border-collapse text-[13px]" style={{ fontFamily: token.fontFamilyCode }}>
                 <thead>
                   <tr className="text-left" style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
                     <th className="px-3 py-2 w-[35%]">Header Name</th>
@@ -66,19 +68,21 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({ response, ra
           ? [
               {
                 key: 'assertions',
-                label: `Tests (${assertionResults.filter((r) => r.passed).length}/${assertionResults.length})`,
+                label: `Assertions (${passedCount}/${assertionResults.length})`,
                 children: (
-                  <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto">
-                    {assertionResults.map((res) => (
-                      <div key={res.id} className="flex items-center justify-between gap-2 p-2 rounded border border-black/10 dark:border-white/10">
-                        <Space size="small">
-                          <Tag color={res.passed ? 'success' : 'error'}>{res.passed ? 'PASS' : 'FAIL'}</Tag>
-                          <Text strong>{res.label}</Text>
-                        </Space>
-                        <Text type="secondary" className="text-xs">Actual: {res.actual}</Text>
-                      </div>
-                    ))}
-                  </div>
+                  <List
+                    size="small"
+                    dataSource={assertionResults}
+                    renderItem={(item) => (
+                      <List.Item>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Tag color={item.passed ? 'success' : 'error'}>{item.passed ? 'PASS' : 'FAIL'}</Tag>
+                          <Text strong>{item.label}</Text>
+                          <Text type="secondary">Actual: {item.actual}</Text>
+                        </div>
+                      </List.Item>
+                    )}
+                  />
                 ),
               },
             ]

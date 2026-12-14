@@ -6,7 +6,6 @@ import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
-import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
 import { ThemeControl } from '@/core/components/theme/ThemeControl'
 import { ThemeOverlay } from '@/core/components/theme/ThemeOverlay'
@@ -42,7 +41,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onSearchChange={ws.setSearchQuery}
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
-        onOpenCorsGuide={() => ws.setCorsModalOpen(true)}
         isMobile={ws.isMobile}
         onOpenMobileMenu={() => ws.setMobileDrawerOpen(true)}
         user={user}
@@ -122,7 +120,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         </Layout>
       </Layout>
 
-      <CorsInfoModal open={ws.corsModalOpen} onClose={() => ws.setCorsModalOpen(false)} />
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
     </Layout>
   )

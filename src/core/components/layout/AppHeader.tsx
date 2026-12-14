@@ -4,7 +4,6 @@ import {
   SearchOutlined,
   BulbOutlined,
   BulbFilled,
-  SafetyCertificateOutlined,
   MenuOutlined,
 } from '@ant-design/icons'
 import { HeaderAuthControl } from '@/core/components/auth/HeaderAuthControl'
@@ -18,7 +17,6 @@ interface AppHeaderProps {
   onSearchChange: (q: string) => void
   isDarkMode: boolean
   onToggleTheme: () => void
-  onOpenCorsGuide: () => void
   isMobile: boolean
   onOpenMobileMenu: () => void
   user: AuthUser | null
@@ -34,7 +32,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onSearchChange,
   isDarkMode,
   onToggleTheme,
-  onOpenCorsGuide,
   isMobile,
   onOpenMobileMenu,
   user,
@@ -93,17 +90,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
       <div className="flex items-center leading-normal shrink-0">
         <Space size={isMobile ? 'small' : 'middle'}>
-          <Tooltip title="CORS & Network Guide">
-            <Button
-              type="text"
-              icon={<SafetyCertificateOutlined />}
-              onClick={onOpenCorsGuide}
-              aria-label="CORS Guide"
-            >
-              {!isMobile && 'CORS Guide'}
-            </Button>
-          </Tooltip>
-
           <Tooltip title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
             <Button
               type="text"

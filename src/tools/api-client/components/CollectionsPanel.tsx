@@ -45,7 +45,7 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
       <Col xs={24} md={16}>
         <Card
           title={
-            <Space>
+            <Space wrap>
               <Text strong>Saved Requests ({folderRequests.length})</Text>
               <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
                 {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
@@ -79,7 +79,7 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
                       size="small"
                       aria-label={`Move ${item.name} to folder`}
                       value={item.folderId}
-                      style={{ width: 130 }}
+                      className="w-full sm:w-[130px]"
                       onChange={(targetId) => targetId !== item.folderId && props.onMoveRequest(item, targetId)}
                       options={props.store.folders.map((f) => ({ value: f.id, label: f.name }))}
                     />

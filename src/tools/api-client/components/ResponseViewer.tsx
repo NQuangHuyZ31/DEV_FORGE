@@ -68,7 +68,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
             )}
           </Space>
           {response && (
-            <Space>
+            <Space wrap>
               <Radio.Group size="small" value={rawView} onChange={(e) => setRawView(e.target.value)}>
                 <Radio.Button value={false}>Formatted</Radio.Button>
                 <Radio.Button value={true}>Raw</Radio.Button>
