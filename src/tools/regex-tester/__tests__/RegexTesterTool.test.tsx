@@ -63,4 +63,14 @@ describe('RegexTesterTool', () => {
     expect(screen.getByText('Email Address')).toBeInTheDocument()
     expect(screen.getByText('Vietnamese Phone Number')).toBeInTheDocument()
   })
+
+  it('opens Visual Regex Builder modal and adds a block', () => {
+    renderWithRoute('/regex-tester')
+    fireEvent.click(screen.getByText('Quick Builder'))
+    expect(screen.getByText('Visual Regex Builder')).toBeInTheDocument()
+    expect(screen.getByText('Block #1')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('Add Block'))
+    expect(screen.getByText('Block #2')).toBeInTheDocument()
+  })
 })
