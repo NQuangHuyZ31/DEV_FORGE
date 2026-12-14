@@ -1,20 +1,18 @@
 import { useState } from 'react'
 import { useHttpExecution } from '@/core/hooks/useHttpExecution'
-import type {
-  HttpMethod,
-  KeyValuePair,
-  BodyType,
-  AuthType,
-  ApiKeyLocation,
-  HttpRequest,
-} from '@/core/types/http'
+import type { ApiKeyLocation, AuthType, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
+import type { ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
+import { parseCurlCommand } from '../utils/curlParser'
+import { resolveRequestWithEnv } from '../utils/envResolver'
 
 const DEFAULT_URL = 'https://jsonplaceholder.typicode.com/posts/1'
-const DEFAULT_HEADERS: KeyValuePair[] = [
-  { id: '1', key: 'Accept', value: 'application/json', enabled: true },
-]
+const DEFAULT_HEADERS: KeyValuePair[] = [{ id: '1', key: 'Accept', value: 'application/json', enabled: true }]
 
-export function useApiClient(initialRequest?: Partial<HttpRequest>) {
+export function useApiClient(
+  initialRequest?: Partial<HttpRequest>,
+  envVars: ApiEnvVar[] = [],
+  onRecordHistory?: (item: ApiHistoryItem) => void,
+) {
   const [prevInitialRequest, setPrevInitialRequest] = useState(initialRequest)
   const [method, setMethod] = useState<HttpMethod>(initialRequest?.method || 'GET')
   const [url, setUrl] = useState<string>(initialRequest?.url || DEFAULT_URL)
@@ -22,98 +20,87 @@ export function useApiClient(initialRequest?: Partial<HttpRequest>) {
   const [headers, setHeaders] = useState<KeyValuePair[]>(initialRequest?.headers || DEFAULT_HEADERS)
   const [bodyType, setBodyType] = useState<BodyType>(initialRequest?.bodyType || 'none')
   const [bodyContent, setBodyContent] = useState<string>(initialRequest?.bodyContent || '')
-
   const [authType, setAuthType] = useState<AuthType>(initialRequest?.auth?.type || 'none')
   const [bearerToken, setBearerToken] = useState<string>(initialRequest?.auth?.token || '')
   const [apiKeyName, setApiKeyName] = useState<string>(initialRequest?.auth?.apiKeyName || 'X-API-Key')
   const [apiKeyValue, setApiKeyValue] = useState<string>(initialRequest?.auth?.apiKeyValue || '')
-  const [apiKeyLocation, setApiKeyLocation] = useState<ApiKeyLocation>(
-    initialRequest?.auth?.apiKeyLocation || 'header'
-  )
+  const [apiKeyLocation, setApiKeyLocation] = useState<ApiKeyLocation>(initialRequest?.auth?.apiKeyLocation || 'header')
+  const [activeSavedMeta, setActiveSavedMeta] = useState<{ id?: string; name?: string; folderId?: string }>({})
 
   const { loading, response, errorInfo, execute, cancel } = useHttpExecution()
   const [corsModalOpen, setCorsModalOpen] = useState<boolean>(false)
   const [useProxy, setUseProxy] = useState<boolean>(false)
 
-  // Sync when initialRequest prop changes (e.g. loaded from API Explorer)
+  const loadHttpRequest = (req: Partial<HttpRequest>, meta?: { id?: string; name?: string; folderId?: string }) => {
+    if (req.method) setMethod(req.method)
+    if (req.url !== undefined) setUrl(req.url)
+    if (req.params) setParams(req.params)
+    if (req.headers) setHeaders(req.headers)
+    if (req.bodyType) setBodyType(req.bodyType)
+    if (req.bodyContent !== undefined) setBodyContent(req.bodyContent)
+    if (req.auth) {
+      setAuthType(req.auth.type)
+      setBearerToken(req.auth.token || '')
+      setApiKeyName(req.auth.apiKeyName || 'X-API-Key')
+      setApiKeyValue(req.auth.apiKeyValue || '')
+      setApiKeyLocation(req.auth.apiKeyLocation || 'header')
+    }
+    if (meta) setActiveSavedMeta(meta)
+  }
+
   if (initialRequest !== prevInitialRequest) {
     setPrevInitialRequest(initialRequest)
-    if (initialRequest) {
-      if (initialRequest.method) setMethod(initialRequest.method)
-      if (initialRequest.url) setUrl(initialRequest.url)
-      if (initialRequest.params) setParams(initialRequest.params)
-      if (initialRequest.headers) setHeaders(initialRequest.headers)
-      if (initialRequest.bodyType) setBodyType(initialRequest.bodyType)
-      if (initialRequest.bodyContent !== undefined) setBodyContent(initialRequest.bodyContent)
-    }
+    if (initialRequest) loadHttpRequest(initialRequest)
   }
+
+  const buildRequest = (shouldProxy = useProxy): HttpRequest => ({
+    url,
+    method,
+    params,
+    headers,
+    bodyType,
+    bodyContent,
+    auth: { type: authType, token: bearerToken, apiKeyName, apiKeyValue, apiKeyLocation },
+    timeoutMs: 30000,
+    useProxy: shouldProxy,
+  })
 
   const handleSend = async (overrideProxy?: boolean) => {
     if (loading) return
-
-    const shouldProxy = overrideProxy !== undefined ? overrideProxy : useProxy
-    const req: HttpRequest = {
-      url,
-      method,
-      params,
-      headers,
-      bodyType,
-      bodyContent,
-      auth: {
-        type: authType,
-        token: bearerToken,
-        apiKeyName,
-        apiKeyValue,
-        apiKeyLocation,
-      },
-      timeoutMs: 30000,
-      useProxy: shouldProxy,
-    }
-
-    await execute(req)
+    const rawReq = buildRequest(overrideProxy !== undefined ? overrideProxy : useProxy)
+    const resolvedReq = resolveRequestWithEnv(rawReq, envVars)
+    const startedAt = Date.now()
+    const res = await execute(resolvedReq)
+    onRecordHistory?.({
+      id: `hist-${Date.now()}`,
+      method: rawReq.method,
+      url: resolvedReq.url,
+      status: res.success ? res.response?.status : res.error?.status,
+      durationMs: res.success ? res.response?.durationMs : Date.now() - startedAt,
+      timestamp: new Date().toISOString(),
+      request: rawReq,
+    })
   }
 
-  const handleRetryWithProxy = () => {
-    setUseProxy(true)
-    void handleSend(true)
-  }
-
-  const handleCancel = () => {
-    cancel()
+  const importCurl = (curlCommand: string) => {
+    const parsed = parseCurlCommand(curlCommand)
+    loadHttpRequest(parsed, {})
   }
 
   return {
-    method,
-    setMethod,
-    url,
-    setUrl,
-    params,
-    setParams,
-    headers,
-    setHeaders,
-    bodyType,
-    setBodyType,
-    bodyContent,
-    setBodyContent,
-    authType,
-    setAuthType,
-    bearerToken,
-    setBearerToken,
-    apiKeyName,
-    setApiKeyName,
-    apiKeyValue,
-    setApiKeyValue,
-    apiKeyLocation,
-    setApiKeyLocation,
-    loading,
-    response,
-    errorInfo,
-    corsModalOpen,
-    setCorsModalOpen,
-    useProxy,
-    setUseProxy,
+    method, setMethod, url, setUrl, params, setParams, headers, setHeaders,
+    bodyType, setBodyType, bodyContent, setBodyContent,
+    authType, setAuthType, bearerToken, setBearerToken,
+    apiKeyName, setApiKeyName, apiKeyValue, setApiKeyValue,
+    apiKeyLocation, setApiKeyLocation,
+    activeSavedMeta, setActiveSavedMeta,
+    loading, response, errorInfo, corsModalOpen, setCorsModalOpen,
+    useProxy, setUseProxy,
+    currentRequest: buildRequest(),
+    loadHttpRequest,
+    importCurl,
     handleSend,
-    handleRetryWithProxy,
-    handleCancel,
+    handleRetryWithProxy: () => { setUseProxy(true); void handleSend(true) },
+    handleCancel: cancel,
   }
 }

@@ -1,0 +1,42 @@
+import React, { useMemo, useState } from 'react'
+import { Segmented, Space, Typography } from 'antd'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import type { HttpRequest } from '@/core/types/http'
+import type { RequestCodeLang } from '../types/apiClient'
+import { generateRequestSnippet } from '../utils/curlParser'
+
+const { Text } = Typography
+
+export interface CodegenTabProps {
+  request: HttpRequest
+}
+
+export const CodegenTab: React.FC<CodegenTabProps> = ({ request }) => {
+  const [lang, setLang] = useState<RequestCodeLang>('curl')
+  const snippet = useMemo(() => generateRequestSnippet(lang, request), [lang, request])
+
+  return (
+    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <Segmented
+          value={lang}
+          onChange={(val) => setLang(val as RequestCodeLang)}
+          options={[
+            { label: 'cURL', value: 'curl' },
+            { label: 'Fetch', value: 'fetch' },
+            { label: 'Axios', value: 'axios' },
+            { label: 'PHP (Laravel)', value: 'php' },
+          ]}
+        />
+        <CopyButton text={snippet} size="small" label="Copy Snippet" />
+      </div>
+      {!request.url.trim() ? (
+        <Text type="secondary">Enter a request URL to generate code.</Text>
+      ) : (
+        <pre className="monospace-editor p-3 rounded border border-black/10 dark:border-white/10 overflow-x-auto text-xs m-0">
+          {snippet}
+        </pre>
+      )}
+    </Space>
+  )
+}
