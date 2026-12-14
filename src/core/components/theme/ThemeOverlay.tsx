@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import type { ThemeIntensity, WebsiteThemeId } from '@/core/types/theme'
 import { useThemeOverlayEffects } from '@/core/hooks/useThemeOverlayEffects'
 import { ThemeAmbientLayer } from './ThemeAmbientLayer'
-import { THEME_PRESETS } from './themePresets'
+import { THEME_PRESETS } from '@/core/configs/themePresets'
 
 export interface ThemeOverlayProps {
   activeTheme: WebsiteThemeId

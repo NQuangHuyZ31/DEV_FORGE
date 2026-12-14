@@ -4,6 +4,7 @@ import { SwapOutlined } from '@ant-design/icons'
 import { compareJson } from '../utils/jsonDiff'
 import { JsonCodeEditor } from './JsonCodeEditor'
 import { JsonDiffResultCard, type DiffLayout } from './JsonDiffResultCard'
+import { DEFAULT_DIFF_LEFT, DEFAULT_DIFF_RIGHT } from '../configs/diffDefaults'
 
 const { Text } = Typography
 
@@ -14,9 +15,6 @@ export interface JsonDiffPanelProps {
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
-const DEFAULT_LEFT = '{\n  "name": "DevForge",\n  "version": "1.2.0",\n  "features": ["json", "base64"]\n}'
-const DEFAULT_RIGHT = '{\n  "version": "1.3.0",\n  "name": "DevForge",\n  "features": ["json", "base64", "diff"],\n  "active": true\n}'
-
 export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
   currentInput,
   importSeq = 0,
@@ -25,8 +23,8 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
 }) => {
   const [prevImportSeq, setPrevImportSeq] = useState(importSeq)
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
-  const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_LEFT)
-  const [rightJson, setRightJson] = useState(DEFAULT_RIGHT)
+  const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_DIFF_LEFT)
+  const [rightJson, setRightJson] = useState(DEFAULT_DIFF_RIGHT)
   const [ignoreKeyOrder, setIgnoreKeyOrder] = useState(true)
   const [layout, setLayout] = useState<DiffLayout>('inline')
 

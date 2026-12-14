@@ -1,16 +1,10 @@
 import React from 'react'
 import { Alert, Button, Divider, Segmented, Select, Space, Switch, Tag, Typography } from 'antd'
 import type { GlobalThemeSettings, ThemeEffectKey, ThemeIntensity, WebsiteThemeId } from '@/core/types/theme'
-import { THEME_PRESETS } from './themePresets'
+import { THEME_PRESETS } from '@/core/configs/themePresets'
+import { THEME_EFFECT_ITEMS } from '@/core/configs/themeEffects'
 
 const { Text } = Typography
-
-const EFFECT_ITEMS: Array<{ key: ThemeEffectKey; label: string }> = [
-  { key: 'clickBurst', label: 'Click Spark & Ripple' },
-  { key: 'cursorTrail', label: 'Cursor Glow Trail' },
-  { key: 'cardSpotlight', label: 'Card Spotlight Hover' },
-  { key: 'ambientParticles', label: 'Seasonal Ambient Particles' },
-]
 
 interface ThemePopoverContentProps {
   globalTheme: GlobalThemeSettings
@@ -87,7 +81,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
       </div>
 
       <Space direction="vertical" style={{ width: '100%', marginTop: 10 }} size="small">
-        {EFFECT_ITEMS.map((item) => (
+        {THEME_EFFECT_ITEMS.map((item) => (
           <div key={item.key} className="flex items-center justify-between gap-2">
             <Text style={{ fontSize: 13 }}>{item.label}</Text>
             <Switch

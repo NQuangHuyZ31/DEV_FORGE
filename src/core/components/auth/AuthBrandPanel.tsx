@@ -2,26 +2,15 @@ import React from 'react'
 import { Space, Tag, Typography, theme } from 'antd'
 import { CodeOutlined, GoogleOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
+import { AUTH_HIGHLIGHTS, type AuthHighlightConfig } from '@/core/configs/authHighlights'
 
 const { Title, Text } = Typography
 
-const HIGHLIGHTS = [
-  {
-    icon: <SafetyCertificateOutlined />,
-    title: 'Two-Step Account Protection',
-    desc: 'Extra verification and recovery codes to keep your account safe.',
-  },
-  {
-    icon: <GoogleOutlined />,
-    title: 'Fast Google Sign-In',
-    desc: 'Sign in quickly using your existing Google account.',
-  },
-  {
-    icon: <LockOutlined />,
-    title: 'Privacy-First Utilities',
-    desc: 'Core utilities run locally without sending your payloads.',
-  },
-]
+const ICON_MAP: Record<AuthHighlightConfig['iconName'], React.ReactNode> = {
+  safety: <SafetyCertificateOutlined />,
+  google: <GoogleOutlined />,
+  lock: <LockOutlined />,
+}
 
 export const AuthBrandPanel: React.FC = () => {
   const { token } = theme.useToken()
@@ -71,7 +60,7 @@ export const AuthBrandPanel: React.FC = () => {
       </div>
 
       <div className="relative z-10 flex flex-col gap-3 mt-8">
-        {HIGHLIGHTS.map((item, index) => (
+        {AUTH_HIGHLIGHTS.map((item, index) => (
           <motion.div
             key={item.title}
             initial={{ opacity: 0, x: -16 }}
@@ -91,7 +80,7 @@ export const AuthBrandPanel: React.FC = () => {
                 color: token.colorPrimary,
               }}
             >
-              {item.icon}
+              {ICON_MAP[item.iconName]}
             </div>
             <div>
               <Text strong className="block text-[13px]">

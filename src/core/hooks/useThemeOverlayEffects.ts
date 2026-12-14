@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { useMotionValue, useSpring } from 'framer-motion'
 import type { ThemeIntensity } from '@/core/types/theme'
-import type { ThemePresetConfig } from '@/core/components/theme/themePresets'
+import type { ThemePresetConfig } from '@/core/configs/themePresets'
 
 export interface ClickRipple {
   id: number

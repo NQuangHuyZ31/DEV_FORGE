@@ -8,13 +8,7 @@ import { Base64FileTab } from './components/Base64FileTab'
 import { Base64HexTab } from './components/Base64HexTab'
 import { Base64TextTab } from './components/Base64TextTab'
 import { Base64TokenTab } from './components/Base64TokenTab'
-
-const SECTION_LABELS: Record<string, string> = {
-  '/base64': 'Text / String',
-  '/base64/file': 'File & Image',
-  '/base64/hex': 'Hex Bytes',
-  '/base64/token': 'JWT & Basic Auth',
-}
+import { BASE64_SECTION_LABELS } from './configs/sectionLabels'
 
 export const Base64Tool: React.FC = () => {
   const { pathname } = useLocation()
@@ -23,7 +17,7 @@ export const Base64Tool: React.FC = () => {
   const [importedText, setImportedText] = useState<string | undefined>(undefined)
   const [importSeq, setImportSeq] = useState<number>(0)
 
-  const sectionLabel = SECTION_LABELS[pathname] ?? 'Text / String'
+  const sectionLabel = BASE64_SECTION_LABELS[pathname] ?? 'Text / String'
 
   const handleRegisterExport = useCallback((getter: () => { content: string; filename: string }) => {
     exportGetterRef.current = getter

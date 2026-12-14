@@ -9,21 +9,14 @@ import { JsonDiffPanel } from './components/JsonDiffPanel'
 import { JsonQueryPanel } from './components/JsonQueryPanel'
 import { JsonSchemaPanel } from './components/JsonSchemaPanel'
 import { useJsonFormatter } from './hooks/useJsonFormatter'
-
-const SECTION_LABELS: Record<string, string> = {
-  '/json-formatter': 'Format & Tree',
-  '/json-formatter/query': 'JSONPath Query',
-  '/json-formatter/convert': 'Convert & Codegen',
-  '/json-formatter/schema': 'Schema Validator',
-  '/json-formatter/diff': 'Compare / Diff',
-}
+import { JSON_SECTION_LABELS } from './configs/sectionLabels'
 
 export const JsonFormatterTool: React.FC = () => {
   const jf = useJsonFormatter()
   const { pathname } = useLocation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const exportGetterRef = useRef<(() => { content: string; filename: string }) | null>(null)
-  const sectionLabel = SECTION_LABELS[pathname] ?? 'Format & Tree'
+  const sectionLabel = JSON_SECTION_LABELS[pathname] ?? 'Format & Tree'
   const isDefaultView = !['/json-formatter/query', '/json-formatter/convert', '/json-formatter/schema', '/json-formatter/diff'].includes(pathname)
 
   const handleRegisterExport = useCallback((getter: () => { content: string; filename: string }) => {

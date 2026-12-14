@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react'
 import { Alert, Button, Card, Input, Segmented, Space, Switch, Typography } from 'antd'
 import { CopyButton } from '@/core/components/common/CopyButton'
-import { generateNamespaceUuid, UUID_NAMESPACES } from '../utils/uuid'
+import { generateNamespaceUuid } from '../utils/uuid'
+import { UUID_NAMESPACES } from '../configs/uuidConstants'
 
 const { Text } = Typography
 

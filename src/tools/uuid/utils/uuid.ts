@@ -33,13 +33,6 @@ export interface IdInspectResult {
   error?: string
 }
 
-export const UUID_NAMESPACES: Record<'DNS' | 'URL' | 'OID' | 'X500', string> = {
-  DNS: uuidV5.DNS,
-  URL: uuidV5.URL,
-  OID: '6ba7b812-9dad-11d1-80b4-00c04fd430c8',
-  X500: '6ba7b814-9dad-11d1-80b4-00c04fd430c8',
-}
-
 function formatUuidOutput(raw: string, { uppercase = false, hyphens = true }: UuidOptions): string {
   let out = hyphens ? raw : raw.replace(/-/g, '')
   if (uppercase) out = out.toUpperCase()

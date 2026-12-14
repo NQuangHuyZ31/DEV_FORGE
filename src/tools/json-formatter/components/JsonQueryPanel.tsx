@@ -4,6 +4,7 @@ import { SearchOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { runJsonPathQuery } from '../utils/jsonQuery'
 import { JsonCodeEditor } from './JsonCodeEditor'
+import { JSON_QUERY_PRESETS } from '../configs/queryExamples'
 
 const { Text } = Typography
 
@@ -12,8 +13,6 @@ export interface JsonQueryPanelProps {
   clearSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
-
-const PRESET_QUERIES = ['$.*', '$..*', '$[0]', '$.items[*]', '$.users[*].email']
 
 export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
@@ -54,7 +53,7 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
 
       <Space wrap size="small">
         <Text type="secondary">Presets:</Text>
-        {PRESET_QUERIES.map((preset) => (
+        {JSON_QUERY_PRESETS.map((preset) => (
           <Tag
             key={preset}
             color={expression === preset ? 'blue' : 'default'}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, List, Row, Space, Tag, Typography } from 'antd'
 import { validateWithSchema } from '../utils/jsonSchema'
 import { JsonCodeEditor } from './JsonCodeEditor'
+import { DEFAULT_JSON_SCHEMA } from '../configs/defaultSchema'
 
 const { Text } = Typography
 
@@ -11,23 +12,10 @@ export interface JsonSchemaPanelProps {
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
 
-const DEFAULT_SCHEMA = JSON.stringify(
-  {
-    $schema: 'http://json-schema.org/draft-07/schema#',
-    type: 'object',
-    required: ['name'],
-    properties: {
-      name: { type: 'string', minLength: 1 },
-    },
-  },
-  null,
-  2,
-)
-
 export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [payloadJson, setPayloadJson] = useState<string>(currentInput)
-  const [schemaJson, setSchemaJson] = useState<string>(DEFAULT_SCHEMA)
+  const [schemaJson, setSchemaJson] = useState<string>(DEFAULT_JSON_SCHEMA)
 
   if (clearSeq !== prevClearSeq) {
     setPrevClearSeq(clearSeq)
@@ -52,7 +40,7 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, 
         <Button onClick={() => setPayloadJson(currentInput)} disabled={!currentInput.trim()}>
           Use Current Input as Payload
         </Button>
-        <Button onClick={() => setSchemaJson(DEFAULT_SCHEMA)}>Reset Sample Schema</Button>
+        <Button onClick={() => setSchemaJson(DEFAULT_JSON_SCHEMA)}>Reset Sample Schema</Button>
       </Space>
 
       {result.error ? (

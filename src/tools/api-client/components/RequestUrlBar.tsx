@@ -2,16 +2,9 @@ import React from 'react'
 import { Card, Space, Select, Input, Button, Tag, Tooltip, Typography } from 'antd'
 import { SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpMethod } from '@/core/types/http'
+import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 
 const { Text } = Typography
-
-const METHOD_COLORS: Record<HttpMethod, string> = {
-  GET: '#1677ff',
-  POST: '#52c41a',
-  PUT: '#fa8c16',
-  PATCH: '#722ed1',
-  DELETE: '#f5222d',
-}
 
 interface RequestUrlBarProps {
   method: HttpMethod
@@ -43,13 +36,10 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
           value={method}
           onChange={(val) => onMethodChange(val as HttpMethod)}
           style={{ width: 120, fontWeight: 700 }}
-          options={[
-            { value: 'GET', label: <span style={{ color: METHOD_COLORS.GET }}>GET</span> },
-            { value: 'POST', label: <span style={{ color: METHOD_COLORS.POST }}>POST</span> },
-            { value: 'PUT', label: <span style={{ color: METHOD_COLORS.PUT }}>PUT</span> },
-            { value: 'PATCH', label: <span style={{ color: METHOD_COLORS.PATCH }}>PATCH</span> },
-            { value: 'DELETE', label: <span style={{ color: METHOD_COLORS.DELETE }}>DELETE</span> },
-          ]}
+          options={(Object.keys(HTTP_METHOD_COLORS) as HttpMethod[]).map((m) => ({
+            value: m,
+            label: <span style={{ color: HTTP_METHOD_COLORS[m] }}>{m}</span>,
+          }))}
         />
         <Input
           value={url}
@@ -72,7 +62,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
             type="primary"
             icon={<SendOutlined />}
             onClick={onSend}
-            style={{ background: METHOD_COLORS[method], borderColor: METHOD_COLORS[method] }}
+            style={{ background: HTTP_METHOD_COLORS[method], borderColor: HTTP_METHOD_COLORS[method] }}
           >
             Send
           </Button>
@@ -81,7 +71,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 8 }}>
         <Space size="small">
-          <Tooltip title="Bật CORS Proxy để vượt qua chính sách bảo mật CORS của trình duyệt, hỗ trợ gọi thành công mọi API public hoặc local backend.">
+          <Tooltip title="Enable CORS Proxy to bypass browser CORS restrictions for public or local APIs.">
             <Tag.CheckableTag
               checked={useProxy}
               onChange={onUseProxyChange}

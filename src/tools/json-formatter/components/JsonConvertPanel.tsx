@@ -5,6 +5,7 @@ import { CopyButton } from '@/core/components/common/CopyButton'
 import { generateCodeFromJson, type CodegenTarget } from '../utils/jsonCodegen'
 import { convertDataFormat, type DataFormat } from '../utils/jsonConvert'
 import { JsonCodeEditor } from './JsonCodeEditor'
+import { JSON_FORMAT_OPTIONS } from '../configs/convertOptions'
 
 const { Text } = Typography
 type ConvertMode = 'format' | 'codegen'
@@ -14,13 +15,6 @@ export interface JsonConvertPanelProps {
   clearSeq?: number
   onRegisterExport?: (getter: () => { content: string; filename: string }) => void
 }
-
-const FORMAT_OPTIONS: Array<{ label: string; value: DataFormat }> = [
-  { label: 'JSON', value: 'json' },
-  { label: 'YAML', value: 'yaml' },
-  { label: 'XML', value: 'xml' },
-  { label: 'CSV', value: 'csv' },
-]
 
 export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
@@ -85,10 +79,10 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
       {mode === 'format' ? (
         <Space wrap size="small">
           <Text strong>From:</Text>
-          <Select value={fromFormat} onChange={setFromFormat} options={FORMAT_OPTIONS} style={{ width: 110 }} />
+          <Select value={fromFormat} onChange={setFromFormat} options={JSON_FORMAT_OPTIONS} style={{ width: 110 }} />
           <Button icon={<SwapOutlined />} onClick={handleSwapFormats} aria-label="Swap formats" />
           <Text strong>To:</Text>
-          <Select value={toFormat} onChange={setToFormat} options={FORMAT_OPTIONS} style={{ width: 110 }} />
+          <Select value={toFormat} onChange={setToFormat} options={JSON_FORMAT_OPTIONS} style={{ width: 110 }} />
         </Space>
       ) : (
         <Space wrap size="small">

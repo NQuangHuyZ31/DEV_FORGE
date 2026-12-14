@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ConfigProvider, theme as antdTheme } from 'antd'
-import { THEME_PRESETS } from '@/core/components/theme/themePresets'
+import { THEME_PRESETS } from '@/core/configs/themePresets'
 import { useThemeEffectsState } from '@/core/hooks/useThemeEffects'
 import { getStorageItem, setStorageItem } from '@/core/utils/storage'
 import { ThemeContext } from './themeContextDef'
