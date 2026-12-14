@@ -105,76 +105,29 @@ export class HttpClient {
             response,
           }
         }
-      } catch (proxyErr: unknown) {
-        if (controller.signal.aborted) {
-          this.activeAbortController = null
-          return {
-            success: false,
-            error: mapHttpError(proxyErr, Math.round(performance.now() - startTime)),
-          }
-        }
-        // If local dev proxy is not responding or in production build, fallback to public CORS proxy
-      }
 
-      // Step B: Public CORS proxy fallback (skip for localhost/loopback targets)
-      let targetHostname = ''
-      try {
-        targetHostname = new URL(built.fullUrl).hostname.toLowerCase()
-      } catch {
-        // ignore URL parse failure; already validated by buildRequest
-      }
-      if (targetHostname === 'localhost' || targetHostname === '127.0.0.1' || targetHostname === '::1') {
         this.activeAbortController = null
         return {
           success: false,
           error: {
             group: 'cors',
-            title: 'Localhost CORS / Connection Error',
-            message:
-              'Public CORS proxy cannot reach localhost targets on your machine. Enable CORS headers (Access-Control-Allow-Origin) on your local server for this origin.',
-            hint: 'In Laravel backend, ensure https://dev-forge-pied.vercel.app is allowed in config/cors.php and clear config cache.',
+            title: 'Local Proxy Error',
+            message: proxyRes.data?.message || 'The local dev proxy (/api/proxy) failed to forward the request.',
+            hint: 'Ensure the target server is reachable or configure CORS headers on the target server.',
           },
         }
-      }
-
-      try {
-        const publicProxyUrl = `https://corsproxy.io/?url=${encodeURIComponent(built.fullUrl)}`
-        const publicRes = await axios.request({
-          url: publicProxyUrl,
-          method: req.method,
-          headers: built.headers,
-          data: built.body,
-          signal: controller.signal,
-          timeout: timeoutMs,
-          validateStatus: () => true,
-          responseType: 'text',
-          transformResponse: [(d) => d],
-        })
-
-        const durationMs = Math.round(performance.now() - startTime)
+      } catch (proxyErr: unknown) {
         this.activeAbortController = null
-
-        const response = parseAxiosResponse(publicRes, durationMs)
-        response.isProxied = true
-
-        if (!response.ok) {
-          return {
-            success: false,
-            response,
-            error: mapHttpError(null, durationMs, response),
-          }
-        }
-
-        return {
-          success: true,
-          response,
-        }
-      } catch (fallbackErr: unknown) {
-        this.activeAbortController = null
-        const durationMs = Math.round(performance.now() - startTime)
         return {
           success: false,
-          error: mapHttpError(fallbackErr, durationMs),
+          error: controller.signal.aborted
+            ? mapHttpError(proxyErr, Math.round(performance.now() - startTime))
+            : {
+                group: 'cors',
+                title: 'Local Proxy Unavailable',
+                message: 'Local CORS proxy (/api/proxy) is not available in this environment.',
+                hint: 'Run DevForge locally with Vite dev server or configure CORS headers on the target API.',
+              },
         }
       }
     }

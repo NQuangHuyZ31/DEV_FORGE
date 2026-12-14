@@ -9,6 +9,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -20,7 +21,11 @@ class JwtTokenService
 
     private function secret(): string
     {
-        $raw = (string) config('auth_module.jwt_secret', config('app.key'));
+        $raw = trim((string) config('auth_module.jwt_secret', ''));
+        if ($raw === '') {
+            throw new RuntimeException('JWT_SECRET must be configured.');
+        }
+
         if (str_starts_with($raw, 'base64:')) {
             $decoded = base64_decode(substr($raw, 7), true);
             if ($decoded !== false) {

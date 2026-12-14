@@ -142,7 +142,16 @@ class DynamicModuleRouter
             return false;
         }
 
-        return $method->getDeclaringClass()->isSubclassOf(BaseController::class);
+        if (! $method->getDeclaringClass()->isSubclassOf(BaseController::class)) {
+            return false;
+        }
+
+        if ($name === 'index' || $name === '__invoke') {
+            return true;
+        }
+
+        return $method->getAttributes(RoutePolicy::class) !== []
+            || $method->getDeclaringClass()->getAttributes(RoutePolicy::class) !== [];
     }
 
     /**
