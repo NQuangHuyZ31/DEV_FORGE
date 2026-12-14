@@ -1,114 +1,62 @@
 import React from 'react'
-import { Card, Button, Space, Typography, Alert, Radio, Row, Col, Input } from 'antd'
-import { ClearOutlined, LinkOutlined } from '@ant-design/icons'
-import type { UrlEncodeMode } from '@/tools/url-encoder/utils/url'
-import { CopyButton } from '@/core/components/common/CopyButton'
+import { useLocation } from 'react-router-dom'
+import { Button, Tag } from 'antd'
+import { ClearOutlined } from '@ant-design/icons'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
-import { useUrlEncoder, type UrlActionType } from './hooks/useUrlEncoder'
+import { UrlEncoderPanel } from './components/UrlEncoderPanel'
+import { UrlParserPanel } from './components/UrlParserPanel'
+import { UrlUtmPanel } from './components/UrlUtmPanel'
+import { useUrlEncoder } from './hooks/useUrlEncoder'
 
-const { TextArea } = Input
-const { Text } = Typography
+const SECTION_LABELS: Record<string, string> = {
+  '/url-encoder': 'Encoder / Decoder',
+  '/url-encoder/parser': 'URL Parser & Query',
+  '/url-encoder/utm': 'UTM & QR Builder',
+}
 
 export const UrlEncoderTool: React.FC = () => {
   const ue = useUrlEncoder()
+  const { pathname } = useLocation()
+  const sectionLabel = SECTION_LABELS[pathname] ?? 'Encoder / Decoder'
+  const isEncoder = pathname !== '/url-encoder/parser' && pathname !== '/url-encoder/utm'
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="URL Encoder & Decoder"
-        description="Safely percent-encode and decode URL components and complete URLs with full Unicode support."
+        title="URL & Query Suite"
+        description="Encode/decode URLs (with Form + & Batch mode), inspect/edit query parameters, and build UTM links with QR codes."
         extra={
-          <Button icon={<ClearOutlined />} onClick={ue.handleClear} danger>
-            Clear
-          </Button>
+          <>
+            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
+            {isEncoder && (
+              <Button icon={<ClearOutlined />} onClick={ue.handleClear} danger>
+                Clear
+              </Button>
+            )}
+          </>
         }
       />
 
-      <div style={{ margin: '16px 0' }}>
-        <Space size="middle" wrap>
-          <Text strong>Operation:</Text>
-          <Radio.Group
-            value={ue.action}
-            onChange={(e) => ue.handleActionChange(e.target.value as UrlActionType)}
-            buttonStyle="solid"
-          >
-            <Radio.Button value="encode">Encode URL</Radio.Button>
-            <Radio.Button value="decode">Decode URL</Radio.Button>
-          </Radio.Group>
-
-          <Text strong>
-            Encoding Scope:
-          </Text>
-          <Radio.Group
-            value={ue.mode}
-            onChange={(e) => ue.handleModeChange(e.target.value as UrlEncodeMode)}
-          >
-            <Radio.Button value="component">Component (encodeURIComponent)</Radio.Button>
-            <Radio.Button value="full">Full URL (encodeURI)</Radio.Button>
-          </Radio.Group>
-        </Space>
-      </div>
-
-      {ue.error && (
-        <Alert
-          type="error"
-          showIcon
-          message="URL Processing Error"
-          description={ue.error}
-          style={{ marginBottom: 16 }}
+      {pathname === '/url-encoder/parser' ? (
+        <UrlParserPanel />
+      ) : pathname === '/url-encoder/utm' ? (
+        <UrlUtmPanel />
+      ) : (
+        <UrlEncoderPanel
+          action={ue.action}
+          mode={ue.mode}
+          spaceAsPlus={ue.spaceAsPlus}
+          batchMode={ue.batchMode}
+          input={ue.input}
+          output={ue.output}
+          error={ue.error}
+          onActionChange={ue.handleActionChange}
+          onModeChange={ue.handleModeChange}
+          onSpaceAsPlusChange={ue.handleSpaceAsPlusChange}
+          onBatchModeChange={ue.handleBatchModeChange}
+          onInputChange={ue.handleInputChange}
         />
       )}
-
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card
-            title={
-              <Space>
-                <LinkOutlined />
-                <Text strong>{ue.action === 'encode' ? 'Raw URL / Text' : 'Encoded String'}</Text>
-              </Space>
-            }
-            className="editor-card"
-          >
-            <TextArea
-              value={ue.input}
-              onChange={(e) => ue.handleInputChange(e.target.value)}
-              placeholder={
-                ue.action === 'encode'
-                  ? 'Paste raw URL or query text...'
-                  : 'Paste percent-encoded URL (e.g. %20, %E1%BA%A1)...'
-              }
-              rows={12}
-              className="monospace-editor"
-            />
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={12}>
-          <Card
-            title={
-              <Space>
-                <Text strong>{ue.action === 'encode' ? 'Encoded Output' : 'Decoded Output'}</Text>
-                {ue.output && (
-                  <Text type="secondary" style={{ fontSize: 12 }}>
-                    ({ue.output.length} characters)
-                  </Text>
-                )}
-              </Space>
-            }
-            extra={<CopyButton text={ue.output} size="small" />}
-            className="editor-card"
-          >
-            <TextArea
-              value={ue.output}
-              readOnly
-              placeholder="Result will appear automatically here..."
-              rows={12}
-              className="monospace-editor"
-            />
-          </Card>
-        </Col>
-      </Row>
     </div>
   )
 }
