@@ -13,6 +13,10 @@ beforeAll(() => {
       disconnect() {}
     }
   }
+  if (typeof Range !== 'undefined' && !Range.prototype.getClientRects) {
+    Range.prototype.getClientRects = () =>
+      ({ length: 0, item: () => null, [Symbol.iterator]: function* () {} }) as unknown as DOMRectList
+  }
   if (typeof window.matchMedia !== 'function') {
     window.matchMedia = (query: string) => ({
       matches: false,
