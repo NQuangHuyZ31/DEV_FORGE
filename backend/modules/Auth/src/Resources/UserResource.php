@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+            'role' => $this->role ?? 'user',
             'avatar' => $this->avatar,
             'two_factor_enabled' => $this->two_factor_confirmed_at !== null,
             'two_factor_feature_enabled' => (bool) config('auth_module.two_factor_enabled', true),

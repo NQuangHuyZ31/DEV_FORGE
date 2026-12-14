@@ -9,6 +9,7 @@
         "php": "^8.3",
         "devforge/auth": "@dev",
         "devforge/core": "@dev",
+        "devforge/theme": "@dev",
         "firebase/php-jwt": "^7.3",
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.33",

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion'
-import { theme } from 'antd'
-import type { UiEffectsSettings } from '@/core/types/effects'
+import type { WebsiteThemeId } from '@/core/types/theme'
+import { ThemeAmbientLayer } from './ThemeAmbientLayer'
+import { THEME_PRESETS } from './themePresets'
 
 interface ClickRipple {
   id: number
@@ -10,12 +11,24 @@ interface ClickRipple {
   y: number
 }
 
-export interface InteractiveEffectsOverlayProps {
-  settings: UiEffectsSettings
+export interface ThemeOverlayProps {
+  activeTheme: WebsiteThemeId
+  enabled: boolean
+  clickBurst: boolean
+  cursorTrail: boolean
+  cardSpotlight: boolean
+  ambientParticles: boolean
 }
 
-export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps> = ({ settings }) => {
-  const { token } = theme.useToken()
+export const ThemeOverlay: React.FC<ThemeOverlayProps> = ({
+  activeTheme,
+  enabled,
+  clickBurst,
+  cursorTrail,
+  cardSpotlight,
+  ambientParticles,
+}) => {
+  const preset = THEME_PRESETS[activeTheme] ?? THEME_PRESETS.default
   const [ripples, setRipples] = useState<ClickRipple[]>([])
   const rippleIdRef = useRef(0)
 
@@ -26,14 +39,19 @@ export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps>
   const trailX = useSpring(mouseX, { stiffness: 140, damping: 24, mass: 0.8 })
   const trailY = useSpring(mouseY, { stiffness: 140, damping: 24, mass: 0.8 })
 
-  const showClickBurst = settings.enabled && settings.clickBurst
-  const showCursorTrail = settings.enabled && settings.cursorTrail
-  const showSpotlight = settings.enabled && settings.cardSpotlight
+  const showClickBurst = enabled && clickBurst
+  const showCursorTrail = enabled && cursorTrail
+  const showSpotlight = enabled && cardSpotlight
+  const showAmbient = enabled && ambientParticles
 
   useEffect(() => {
     document.body.classList.toggle('effects-spotlight-on', showSpotlight)
-    return () => document.body.classList.remove('effects-spotlight-on')
-  }, [showSpotlight])
+    document.body.style.setProperty('--spotlight-color', preset.spotlightColor)
+    return () => {
+      document.body.classList.remove('effects-spotlight-on')
+      document.body.style.removeProperty('--spotlight-color')
+    }
+  }, [preset.spotlightColor, showSpotlight])
 
   useEffect(() => {
     if (!showClickBurst) return
@@ -57,7 +75,7 @@ export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps>
             x: Math.min(1, Math.max(0, e.clientX / Math.max(1, window.innerWidth))),
             y: Math.min(1, Math.max(0, e.clientY / Math.max(1, window.innerHeight))),
           },
-          colors: [token.colorPrimary, '#722ed1', '#13c2c2', '#faad14'],
+          colors: preset.burstColors,
           disableForReducedMotion: true,
         })
       } catch {
@@ -67,7 +85,7 @@ export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps>
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true })
     return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [showClickBurst, token.colorPrimary])
+  }, [preset.burstColors, showClickBurst])
 
   useEffect(() => {
     if (!showCursorTrail && !showSpotlight) return
@@ -91,43 +109,29 @@ export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps>
     return () => window.removeEventListener('pointermove', handlePointerMove)
   }, [mouseX, mouseY, showCursorTrail, showSpotlight])
 
-  if (!settings.enabled) return null
+  if (!enabled) return null
 
   return (
     <div
       aria-hidden="true"
       style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 9999, overflow: 'hidden' }}
     >
+      {showAmbient && <ThemeAmbientLayer preset={preset} />}
+
       {showCursorTrail && (
         <>
           <motion.div
             style={{
-              position: 'fixed',
-              left: 0,
-              top: 0,
-              width: 32,
-              height: 32,
-              marginLeft: -16,
-              marginTop: -16,
+              position: 'fixed', left: 0, top: 0, width: 32, height: 32, marginLeft: -16, marginTop: -16,
               borderRadius: '50%',
-              background: `radial-gradient(circle, ${token.colorPrimary}55 0%, transparent 72%)`,
-              x: auraX,
-              y: auraY,
+              background: `radial-gradient(circle, ${preset.auraColor} 0%, transparent 72%)`,
+              x: auraX, y: auraY,
             }}
           />
           <motion.div
             style={{
-              position: 'fixed',
-              left: 0,
-              top: 0,
-              width: 14,
-              height: 14,
-              marginLeft: -7,
-              marginTop: -7,
-              borderRadius: '50%',
-              background: '#722ed166',
-              x: trailX,
-              y: trailY,
+              position: 'fixed', left: 0, top: 0, width: 14, height: 14, marginLeft: -7, marginTop: -7,
+              borderRadius: '50%', background: preset.trailColor, x: trailX, y: trailY,
             }}
           />
         </>
@@ -142,13 +146,8 @@ export const InteractiveEffectsOverlay: React.FC<InteractiveEffectsOverlayProps>
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
             style={{
-              position: 'fixed',
-              left: r.x - 16,
-              top: r.y - 16,
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              border: `2px solid ${token.colorPrimary}`,
+              position: 'fixed', left: r.x - 16, top: r.y - 16, width: 32, height: 32,
+              borderRadius: '50%', border: `2px solid ${preset.burstColors[0]}`,
             }}
           />
         ))}
