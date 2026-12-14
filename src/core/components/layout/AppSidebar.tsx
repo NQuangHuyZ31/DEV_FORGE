@@ -51,10 +51,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   const dataTools = filteredTools.filter((t) => t.category === 'data')
   const apiTools = filteredTools.filter((t) => t.category === 'api')
+  const devopsTools = filteredTools.filter((t) => t.category === 'devops')
   const hideBadges = isMobile ? false : collapsed
   const menuItems = [
     ...buildSidebarGroupItems('DATA UTILITIES', dataTools, 'blue', hideBadges),
     ...buildSidebarGroupItems('REST & APIS', apiTools, 'purple', hideBadges),
+    ...buildSidebarGroupItems('DEVOPS & CLI', devopsTools, 'cyan', hideBadges),
   ]
 
   const activeTool = tools.find((t) => t.id === selectedToolId)

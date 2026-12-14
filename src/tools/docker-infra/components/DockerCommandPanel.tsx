@@ -1,0 +1,94 @@
+import React, { useMemo, useState } from 'react'
+import { Card, Checkbox, Col, Input, Row, Segmented, Space, Typography } from 'antd'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import type { DockerCliAction, DockerCommandConfig } from '../types/infra'
+import { generateDockerCommand } from '../utils/dockerGenerators'
+
+const { Text } = Typography
+
+export const DockerCommandPanel: React.FC = () => {
+  const [cfg, setCfg] = useState<DockerCommandConfig>({
+    action: 'run',
+    imageOrContainer: 'nginx',
+    tag: '1.27-alpine',
+    containerName: 'web-proxy',
+    hostPort: '8080',
+    containerPort: '80',
+    volume: './html:/usr/share/nginx/html:ro',
+    envPair: 'NODE_ENV=production',
+    detached: true,
+    removeOnExit: false,
+    interactive: false,
+  })
+
+  const command = useMemo(() => generateDockerCommand(cfg), [cfg])
+
+  return (
+    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Card title={<Text strong>Docker CLI Builder</Text>}>
+        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Segmented
+            value={cfg.action}
+            onChange={(val) => setCfg({ ...cfg, action: val as DockerCliAction })}
+            options={[
+              { label: 'docker run', value: 'run' },
+              { label: 'docker build', value: 'build' },
+              { label: 'docker exec', value: 'exec' },
+              { label: 'docker logs', value: 'logs' },
+              { label: 'system prune', value: 'prune' },
+            ]}
+          />
+
+          {cfg.action !== 'prune' && (
+            <Row gutter={[12, 12]}>
+              <Col xs={24} sm={8}>
+                <Text strong>Image / Target:</Text>
+                <Input value={cfg.imageOrContainer} onChange={(e) => setCfg({ ...cfg, imageOrContainer: e.target.value })} className="mt-1" />
+              </Col>
+              <Col xs={24} sm={8}>
+                <Text strong>Tag:</Text>
+                <Input value={cfg.tag} onChange={(e) => setCfg({ ...cfg, tag: e.target.value })} className="mt-1" />
+              </Col>
+              <Col xs={24} sm={8}>
+                <Text strong>Container Name:</Text>
+                <Input value={cfg.containerName} onChange={(e) => setCfg({ ...cfg, containerName: e.target.value })} className="mt-1" />
+              </Col>
+              {cfg.action === 'run' && (
+                <>
+                  <Col xs={12} sm={6}>
+                    <Text strong>Host Port:</Text>
+                    <Input value={cfg.hostPort} onChange={(e) => setCfg({ ...cfg, hostPort: e.target.value })} className="mt-1" />
+                  </Col>
+                  <Col xs={12} sm={6}>
+                    <Text strong>Container Port:</Text>
+                    <Input value={cfg.containerPort} onChange={(e) => setCfg({ ...cfg, containerPort: e.target.value })} className="mt-1" />
+                  </Col>
+                  <Col xs={24} sm={6}>
+                    <Text strong>Volume (-v):</Text>
+                    <Input value={cfg.volume} onChange={(e) => setCfg({ ...cfg, volume: e.target.value })} className="mt-1" />
+                  </Col>
+                  <Col xs={24} sm={6}>
+                    <Text strong>Env (-e):</Text>
+                    <Input value={cfg.envPair} onChange={(e) => setCfg({ ...cfg, envPair: e.target.value })} className="mt-1" />
+                  </Col>
+                </>
+              )}
+            </Row>
+          )}
+
+          <Space wrap>
+            <Checkbox checked={cfg.detached} onChange={(e) => setCfg({ ...cfg, detached: e.target.checked })}>Detached (-d)</Checkbox>
+            <Checkbox checked={cfg.removeOnExit} onChange={(e) => setCfg({ ...cfg, removeOnExit: e.target.checked })}>Auto-remove (--rm)</Checkbox>
+            <Checkbox checked={cfg.interactive} onChange={(e) => setCfg({ ...cfg, interactive: e.target.checked })}>Interactive (-it)</Checkbox>
+          </Space>
+        </Space>
+      </Card>
+
+      <Card title={<Text strong>Generated Command</Text>} extra={<CopyButton text={command} size="small" label="Copy Command" />}>
+        <pre className="monospace-editor p-3 rounded border border-black/10 dark:border-white/10 overflow-x-auto text-sm m-0">
+          {command}
+        </pre>
+      </Card>
+    </Space>
+  )
+}

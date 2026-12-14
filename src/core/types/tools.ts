@@ -10,8 +10,9 @@ export type ToolId =
   | 'url-encoder'
   | 'regex-tester'
   | 'api-client'
+  | 'docker-infra'
 
-export type ToolCategory = 'data' | 'api'
+export type ToolCategory = 'data' | 'api' | 'devops'
 
 export interface ToolSubMenuItem {
   key: string

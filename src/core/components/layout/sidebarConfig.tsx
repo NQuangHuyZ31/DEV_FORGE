@@ -9,6 +9,7 @@ import {
   SendOutlined,
   ApartmentOutlined,
   SearchOutlined,
+  CloudServerOutlined,
 } from '@ant-design/icons'
 import type { ToolMetadata } from '@/core/types/tools'
 
@@ -21,6 +22,7 @@ export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   SendOutlined: <SendOutlined />,
   ApartmentOutlined: <ApartmentOutlined />,
   SearchOutlined: <SearchOutlined />,
+  CloudServerOutlined: <CloudServerOutlined />,
 }
 
 export const buildSidebarGroupItems = (
