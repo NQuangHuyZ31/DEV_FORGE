@@ -1,47 +1,69 @@
 import { useState } from 'react'
-import { generateUuids } from '@/tools/uuid/utils/uuid'
+import { generateIdBatch, type IdType } from '@/tools/uuid/utils/uuid'
 
 export function useUuidGenerator() {
+  const [idType, setIdType] = useState<IdType>('v4')
   const [count, setCount] = useState<number>(5)
   const [uppercase, setUppercase] = useState<boolean>(false)
   const [hyphens, setHyphens] = useState<boolean>(true)
+  const [nanoLength, setNanoLength] = useState<number>(21)
   const [uuids, setUuids] = useState<string[]>(() =>
-    generateUuids(5, { uppercase: false, hyphens: true })
+    generateIdBatch(5, 'v4', { uppercase: false, hyphens: true, nanoLength: 21 }),
   )
 
-  const handleGenerate = (customCount?: number, isUpper?: boolean, withHyphens?: boolean) => {
-    const c = customCount ?? count
-    const u = isUpper ?? uppercase
-    const h = withHyphens ?? hyphens
-    setUuids(generateUuids(c, { uppercase: u, hyphens: h }))
+  const handleGenerate = (
+    override?: Partial<{ type: IdType; count: number; uppercase: boolean; hyphens: boolean; nanoLength: number }>,
+  ) => {
+    const nextType = override?.type ?? idType
+    const nextCount = override?.count ?? count
+    const nextUpper = override?.uppercase ?? uppercase
+    const nextHyphens = override?.hyphens ?? hyphens
+    const nextNanoLen = override?.nanoLength ?? nanoLength
+    setUuids(generateIdBatch(nextCount, nextType, { uppercase: nextUpper, hyphens: nextHyphens, nanoLength: nextNanoLen }))
+  }
+
+  const handleTypeChange = (nextType: IdType) => {
+    setIdType(nextType)
+    handleGenerate({ type: nextType })
   }
 
   const handleCountChange = (val: number | null) => {
     if (val) {
       setCount(val)
-      handleGenerate(val)
+      handleGenerate({ count: val })
     }
   }
 
   const handleUppercaseChange = (checked: boolean) => {
     setUppercase(checked)
-    handleGenerate(count, checked, hyphens)
+    handleGenerate({ uppercase: checked })
   }
 
   const handleHyphensChange = (checked: boolean) => {
     setHyphens(checked)
-    handleGenerate(count, uppercase, checked)
+    handleGenerate({ hyphens: checked })
+  }
+
+  const handleNanoLengthChange = (val: number | null) => {
+    if (val) {
+      setNanoLength(val)
+      handleGenerate({ nanoLength: val })
+    }
   }
 
   return {
+    idType,
     count,
     uppercase,
     hyphens,
+    nanoLength,
     uuids,
     allUuidsText: uuids.join('\n'),
     handleGenerate,
+    handleTypeChange,
     handleCountChange,
     handleUppercaseChange,
     handleHyphensChange,
+    handleNanoLengthChange,
   }
 }
