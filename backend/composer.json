@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "devforge/api-client": "@dev",
         "devforge/auth": "@dev",
         "devforge/core": "@dev",
         "devforge/theme": "@dev",

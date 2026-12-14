@@ -90,7 +90,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest, on
 
       {activeView === 'collections' && (
         <CollectionsPanel
-          store={cols.collectionStore} onCreateFolder={cols.createFolder} onDeleteFolder={cols.deleteFolder}
+          store={cols.collectionStore} syncMode={cols.syncMode} onCreateFolder={cols.createFolder} onDeleteFolder={cols.deleteFolder}
           onDuplicateRequest={cols.duplicateRequest} onDeleteRequest={cols.deleteRequest}
           onOpenSaveModal={() => setSaveModalOpen(true)}
           onLoadRequest={(saved) => { client.loadHttpRequest(saved.request, { id: saved.id, name: saved.name, folderId: saved.folderId }); navigate('/api-client') }}

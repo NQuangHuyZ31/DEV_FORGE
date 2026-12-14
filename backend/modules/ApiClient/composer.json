@@ -1,0 +1,25 @@
+{
+    "name": "devforge/api-client",
+    "description": "DevForge API Client module for persisting user API folders and saved requests.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "devforge/core": "@dev",
+        "laravel/framework": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\ApiClient\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\ApiClient\\Providers\\ApiClientServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
