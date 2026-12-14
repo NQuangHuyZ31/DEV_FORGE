@@ -2,7 +2,7 @@ import React from 'react'
 import { Space, Typography, Radio, Button, Alert, Empty, Input } from 'antd'
 import { CodeOutlined, WarningOutlined } from '@ant-design/icons'
 import type { BodyType, HttpMethod } from '@/core/types/http'
-import { formatJson } from '@/tools/json-formatter/utils/json'
+import { formatJson } from '@/core/utils/json'
 
 const { Text } = Typography
 const { TextArea } = Input

@@ -1,5 +1,5 @@
 import { jsonrepair } from 'jsonrepair'
-import type { IndentOption } from '@/tools/json-formatter/utils/json'
+import type { IndentOption } from '@/core/utils/json'
 
 export interface TransformResult {
   success: boolean
