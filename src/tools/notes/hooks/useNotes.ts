@@ -4,13 +4,18 @@ import { notesApi } from '../services/notesApi'
 import type { NoteItem, NotesStore } from '../types/notes'
 import { createNoteFolderInStore, loadNotesStore, saveNotesStore, upsertNoteInStore } from '../utils/notesStorage'
 
+const EMPTY_CLOUD_STORE: NotesStore = { folders: [], notes: [] }
+
 export function useNotes() {
   const auth = useContext(AuthContext)
   const isAuthenticated = Boolean(auth?.user)
-  const [store, setStore] = useState<NotesStore>(() => loadNotesStore())
+  const [guestStore, setGuestStore] = useState<NotesStore>(() => loadNotesStore())
+  const [cloudStore, setCloudStore] = useState<NotesStore | null>(null)
 
-  const updateStore = (next: NotesStore) => {
-    setStore(next)
+  const store = isAuthenticated ? (cloudStore ?? EMPTY_CLOUD_STORE) : guestStore
+
+  const updateGuestStore = (next: NotesStore) => {
+    setGuestStore(next)
     saveNotesStore(next)
   }
 
@@ -20,7 +25,7 @@ export function useNotes() {
     void notesApi
       .getStore()
       .then((remote) => {
-        if (active) updateStore(remote)
+        if (active) setCloudStore(remote)
       })
       .catch(() => {})
     return () => {
@@ -33,31 +38,47 @@ export function useNotes() {
     if (!trimmed) return
     if (isAuthenticated) {
       void notesApi.createFolder(trimmed).then((folder) => {
-        setStore((prev) => {
-          const next = { ...prev, folders: [...prev.folders, folder] }
-          saveNotesStore(next)
-          return next
+        setCloudStore((prev) => {
+          const base = prev ?? EMPTY_CLOUD_STORE
+          return { ...base, folders: [...base.folders, folder] }
         })
       })
       return
     }
-    updateStore(createNoteFolderInStore(store, trimmed))
+    updateGuestStore(createNoteFolderInStore(guestStore, trimmed))
   }
 
   const renameFolder = (folderId: string, name: string) => {
     const trimmed = name.trim()
     if (!trimmed) return
-    if (isAuthenticated && /^\d+$/.test(folderId)) void notesApi.renameFolder(Number(folderId), trimmed)
-    updateStore({ ...store, folders: store.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) })
+    if (isAuthenticated && /^\d+$/.test(folderId)) {
+      void notesApi.renameFolder(Number(folderId), trimmed)
+      setCloudStore((prev) => {
+        const base = prev ?? EMPTY_CLOUD_STORE
+        return { ...base, folders: base.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) }
+      })
+      return
+    }
+    updateGuestStore({ ...guestStore, folders: guestStore.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) })
   }
 
   const deleteFolder = (folderId: string) => {
     if (store.folders.length <= 1) return
-    if (isAuthenticated && /^\d+$/.test(folderId)) void notesApi.deleteFolder(Number(folderId))
     const fallbackId = store.folders.find((f) => f.id !== folderId)?.id ?? 'default'
-    updateStore({
-      folders: store.folders.filter((f) => f.id !== folderId),
-      notes: store.notes.map((n) => (n.folderId === folderId ? { ...n, folderId: fallbackId } : n)),
+    if (isAuthenticated && /^\d+$/.test(folderId)) {
+      void notesApi.deleteFolder(Number(folderId))
+      setCloudStore((prev) => {
+        const base = prev ?? EMPTY_CLOUD_STORE
+        return {
+          folders: base.folders.filter((f) => f.id !== folderId),
+          notes: base.notes.map((n) => (n.folderId === folderId ? { ...n, folderId: fallbackId } : n)),
+        }
+      })
+      return
+    }
+    updateGuestStore({
+      folders: guestStore.folders.filter((f) => f.id !== folderId),
+      notes: guestStore.notes.map((n) => (n.folderId === folderId ? { ...n, folderId: fallbackId } : n)),
     })
   }
 
@@ -67,25 +88,31 @@ export function useNotes() {
       void notesApi
         .saveNote({ id: numericId, folderId: Number(payload.folderId), title: payload.title, content: payload.content, tags: payload.tags, isPinned: payload.isPinned })
         .then((saved) => {
-          setStore((prev) => {
-            const exists = prev.notes.some((n) => n.id === saved.id)
-            const nextNotes = exists ? prev.notes.map((n) => (n.id === saved.id ? saved : n)) : [saved, ...prev.notes]
-            const next = { ...prev, notes: nextNotes }
-            saveNotesStore(next)
-            return next
+          setCloudStore((prev) => {
+            const base = prev ?? EMPTY_CLOUD_STORE
+            const exists = base.notes.some((n) => n.id === saved.id)
+            const nextNotes = exists ? base.notes.map((n) => (n.id === saved.id ? saved : n)) : [saved, ...base.notes]
+            return { ...base, notes: nextNotes }
           })
           onSaved?.(saved)
         })
       return
     }
-    const { store: next, saved } = upsertNoteInStore(store, payload)
-    updateStore(next)
+    const { store: next, saved } = upsertNoteInStore(guestStore, payload)
+    updateGuestStore(next)
     onSaved?.(saved)
   }
 
   const deleteNote = (noteId: string) => {
-    if (isAuthenticated && /^\d+$/.test(noteId)) void notesApi.deleteNote(Number(noteId))
-    updateStore({ ...store, notes: store.notes.filter((n) => n.id !== noteId) })
+    if (isAuthenticated && /^\d+$/.test(noteId)) {
+      void notesApi.deleteNote(Number(noteId))
+      setCloudStore((prev) => {
+        const base = prev ?? EMPTY_CLOUD_STORE
+        return { ...base, notes: base.notes.filter((n) => n.id !== noteId) }
+      })
+      return
+    }
+    updateGuestStore({ ...guestStore, notes: guestStore.notes.filter((n) => n.id !== noteId) })
   }
 
   return {

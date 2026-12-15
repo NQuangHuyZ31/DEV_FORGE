@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { describe, it, expect, beforeAll, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
+import { collectionApi } from '../services/collectionApi'
 import { ApiClientTool } from '../ApiClientTool'
 
 beforeAll(() => {
@@ -85,5 +87,38 @@ describe('ApiClientTool', () => {
     cleanup()
     renderWithRoute('/api-client/collections')
     expect(screen.getByRole('button', { name: 'Rename General' })).toBeInTheDocument()
+  })
+
+  it('hides cloud folders immediately upon logout without leaking into guest localStorage', async () => {
+    vi.spyOn(collectionApi, 'getStore').mockResolvedValueOnce({
+      folders: [{ id: '99', name: 'Secret Cloud Folder', createdAt: '' }],
+      requests: [],
+    })
+
+    const authedCtx = { user: { id: 1, name: 'Huy', email: 'huy@dev.local', role: 'user' } } as unknown as AuthContextValue
+    const guestCtx = { user: null } as unknown as AuthContextValue
+
+    const { rerender } = render(
+      <AuthContext.Provider value={authedCtx}>
+        <MemoryRouter initialEntries={['/api-client/collections']}>
+          <ApiClientTool />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText('Secret Cloud Folder')).toBeInTheDocument()
+    })
+
+    rerender(
+      <AuthContext.Provider value={guestCtx}>
+        <MemoryRouter initialEntries={['/api-client/collections']}>
+          <ApiClientTool />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.queryByText('Secret Cloud Folder')).not.toBeInTheDocument()
+    expect(screen.getByText('Local Storage')).toBeInTheDocument()
   })
 })
