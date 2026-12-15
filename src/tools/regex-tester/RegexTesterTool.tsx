@@ -1,18 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Button, Tag } from 'antd'
-import { BookOutlined, BuildOutlined, ClearOutlined } from '@ant-design/icons'
+import { BookOutlined, BuildOutlined, ClearOutlined, SaveOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { RegexBuilderModal } from './components/RegexBuilderModal'
 import { RegexCheatSheetModal } from './components/RegexCheatSheetModal'
 import { RegexExplainPanel } from './components/RegexExplainPanel'
 import { RegexPatternBar } from './components/RegexPatternBar'
+import { RegexPresetModal } from './components/RegexPresetModal'
 import { RegexPresetsPanel } from './components/RegexPresetsPanel'
 import { RegexTesterPanel } from './components/RegexTesterPanel'
+import type { RegexPreset } from './configs/regexPresets'
 import { useRegexTester } from './hooks/useRegexTester'
 
 type RegexSubView = 'tester' | 'explain' | 'presets'
-
 function resolveSubView(pathname: string): RegexSubView {
   if (pathname.endsWith('/explain')) return 'explain'
   if (pathname.endsWith('/presets')) return 'presets'
@@ -30,62 +31,46 @@ export const RegexTesterTool: React.FC = () => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const activeView = resolveSubView(pathname)
+  const [presetModalOpen, setPresetModalOpen] = useState(false)
+  const [editingPreset, setEditingPreset] = useState<Partial<RegexPreset> | undefined>(undefined)
+
+  const openSaveCurrentModal = () => {
+    setEditingPreset({ pattern: rx.pattern, flags: rx.activeFlags, sampleText: rx.testString, category: 'custom' })
+    setPresetModalOpen(true)
+  }
 
   return (
     <div className="tool-container">
       <ToolHeader
         title="Regex Tester & Builder"
-        description="Test regular expressions in real time, inspect tokens, generate language snippets, and validate batch cases."
+        description="Test regular expressions in real time, inspect tokens, generate language snippets, and save custom presets."
         extra={
           <>
-            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>
-              {VIEW_LABELS[activeView]}
-            </Tag>
-            <Button icon={<BookOutlined />} onClick={() => rx.setCheatSheetOpen(true)}>
-              Cheat Sheet
-            </Button>
-            <Button icon={<BuildOutlined />} type="dashed" onClick={() => rx.setBuilderModalOpen(true)}>
-              Quick Builder
-            </Button>
-            <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>
-              Clear
-            </Button>
+            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>
+            <Button icon={<SaveOutlined />} onClick={openSaveCurrentModal}>Save Preset</Button>
+            <Button icon={<BookOutlined />} onClick={() => rx.setCheatSheetOpen(true)}>Cheat Sheet</Button>
+            <Button icon={<BuildOutlined />} type="dashed" onClick={() => rx.setBuilderModalOpen(true)}>Quick Builder</Button>
+            <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>Clear</Button>
           </>
         }
       />
 
       {activeView !== 'presets' && (
         <RegexPatternBar
-          pattern={rx.pattern}
-          onPatternChange={rx.setPattern}
-          flagG={rx.flagG}
-          onFlagGChange={rx.setFlagG}
-          flagI={rx.flagI}
-          onFlagIChange={rx.setFlagI}
-          flagM={rx.flagM}
-          onFlagMChange={rx.setFlagM}
-          flagS={rx.flagS}
-          onFlagSChange={rx.setFlagS}
-          flagU={rx.flagU}
-          onFlagUChange={rx.setFlagU}
-          activeFlags={rx.activeFlags}
-          isValid={rx.executionResult.isValid}
-          error={rx.executionResult.error}
+          pattern={rx.pattern} onPatternChange={rx.setPattern}
+          flagG={rx.flagG} onFlagGChange={rx.setFlagG} flagI={rx.flagI} onFlagIChange={rx.setFlagI}
+          flagM={rx.flagM} onFlagMChange={rx.setFlagM} flagS={rx.flagS} onFlagSChange={rx.setFlagS}
+          flagU={rx.flagU} onFlagUChange={rx.setFlagU} activeFlags={rx.activeFlags}
+          isValid={rx.executionResult.isValid} error={rx.executionResult.error}
         />
       )}
 
       {activeView === 'tester' && (
         <RegexTesterPanel
-          pattern={rx.pattern}
-          testString={rx.testString}
-          onTestStringChange={rx.setTestString}
-          replacePattern={rx.replacePattern}
-          onReplacePatternChange={rx.setReplacePattern}
-          batchInput={rx.batchInput}
-          onBatchInputChange={rx.setBatchInput}
-          executionResult={rx.executionResult}
-          splitParts={rx.splitParts}
-          batchResults={rx.batchResults}
+          pattern={rx.pattern} testString={rx.testString} onTestStringChange={rx.setTestString}
+          replacePattern={rx.replacePattern} onReplacePatternChange={rx.setReplacePattern}
+          batchInput={rx.batchInput} onBatchInputChange={rx.setBatchInput}
+          executionResult={rx.executionResult} splitParts={rx.splitParts} batchResults={rx.batchResults}
         />
       )}
 
@@ -95,23 +80,28 @@ export const RegexTesterTool: React.FC = () => {
 
       {activeView === 'presets' && (
         <RegexPresetsPanel
-          onApplyPreset={(presetId) => {
-            rx.handleSelectPreset(presetId)
-            navigate('/regex-tester')
-          }}
+          presets={rx.allPresets}
+          syncMode={rx.syncMode}
+          onApplyPreset={(presetId) => { rx.handleSelectPreset(presetId); navigate('/regex-tester') }}
           onOpenBuilder={() => rx.setBuilderModalOpen(true)}
+          onCreatePreset={openSaveCurrentModal}
+          onEditPreset={(preset) => { setEditingPreset(preset); setPresetModalOpen(true) }}
+          onDeletePreset={rx.deleteCustomPreset}
         />
       )}
 
       <RegexBuilderModal
         open={rx.builderModalOpen}
         onCancel={() => rx.setBuilderModalOpen(false)}
-        onApply={(generated, mode) => {
-          rx.setPattern(mode === 'append' ? `${rx.pattern}${generated}` : generated)
-          rx.setBuilderModalOpen(false)
-        }}
+        onApply={(generated, mode) => { rx.setPattern(mode === 'append' ? `${rx.pattern}${generated}` : generated); rx.setBuilderModalOpen(false) }}
       />
-
+      <RegexPresetModal
+        key={editingPreset?.id ?? (presetModalOpen ? 'new' : 'closed')}
+        open={presetModalOpen}
+        initialPreset={editingPreset}
+        onCancel={() => setPresetModalOpen(false)}
+        onSave={(payload) => { rx.saveCustomPreset(payload); setPresetModalOpen(false) }}
+      />
       <RegexCheatSheetModal open={rx.cheatSheetOpen} onCancel={() => rx.setCheatSheetOpen(false)} />
     </div>
   )

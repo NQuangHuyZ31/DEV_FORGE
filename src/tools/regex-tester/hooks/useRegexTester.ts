@@ -1,9 +1,14 @@
-import { useMemo, useState } from 'react'
-import { REGEX_PRESETS } from '../configs/regexPresets'
+import { useContext, useEffect, useMemo, useState } from 'react'
+import { AuthContext } from '@/core/context/authContextDef'
+import { REGEX_PRESETS, type RegexPreset } from '../configs/regexPresets'
+import { regexPresetApi } from '../services/regexPresetApi'
 import type { RegexExecutionResult } from '../types/regex'
+import { loadCustomPresets, saveCustomPresets, upsertCustomPreset } from '../utils/customPresetsStorage'
 import { executeRegex, runRegexBatch, splitWithRegex } from '../utils/regex'
 
 export function useRegexTester() {
+  const auth = useContext(AuthContext)
+  const isAuthenticated = Boolean(auth?.user)
   const [pattern, setPattern] = useState<string>('\\b([A-Z][a-z]+)\\s+(\\d{4})\\b')
   const [flagG, setFlagG] = useState<boolean>(true)
   const [flagI, setFlagI] = useState<boolean>(false)
@@ -17,6 +22,26 @@ export function useRegexTester() {
   const [batchInput, setBatchInput] = useState<string>('October 2026\nJanuary 2024\nno match here')
   const [cheatSheetOpen, setCheatSheetOpen] = useState<boolean>(false)
   const [builderModalOpen, setBuilderModalOpen] = useState<boolean>(false)
+  const [customPresets, setCustomPresets] = useState<RegexPreset[]>(() => loadCustomPresets())
+
+  useEffect(() => {
+    if (!isAuthenticated) return
+    let active = true
+    void regexPresetApi
+      .list()
+      .then((remote) => {
+        if (active) {
+          setCustomPresets(remote)
+          saveCustomPresets(remote)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [isAuthenticated])
+
+  const allPresets = useMemo(() => [...customPresets, ...REGEX_PRESETS], [customPresets])
 
   const activeFlags = useMemo(() => {
     let f = ''
@@ -32,19 +57,11 @@ export function useRegexTester() {
     () => executeRegex(pattern, activeFlags, testString, replacePattern),
     [pattern, activeFlags, testString, replacePattern],
   )
-
-  const splitParts = useMemo(
-    () => splitWithRegex(pattern, activeFlags, testString),
-    [pattern, activeFlags, testString],
-  )
-
-  const batchResults = useMemo(
-    () => runRegexBatch(pattern, activeFlags, batchInput),
-    [pattern, activeFlags, batchInput],
-  )
+  const splitParts = useMemo(() => splitWithRegex(pattern, activeFlags, testString), [pattern, activeFlags, testString])
+  const batchResults = useMemo(() => runRegexBatch(pattern, activeFlags, batchInput), [pattern, activeFlags, batchInput])
 
   const handleSelectPreset = (presetId: string) => {
-    const preset = REGEX_PRESETS.find((p) => p.id === presetId)
+    const preset = allPresets.find((p) => p.id === presetId)
     if (!preset) return
     setPattern(preset.pattern)
     setFlagG(preset.flags.includes('g'))
@@ -55,40 +72,38 @@ export function useRegexTester() {
     setTestString(preset.sampleText)
   }
 
-  const handleClear = () => {
-    setPattern('')
-    setTestString('')
-    setBatchInput('')
+  const saveCustomPreset = (payload: Omit<RegexPreset, 'id' | 'isCustom'> & { id?: string }) => {
+    if (isAuthenticated) {
+      const numericId = payload.id && /^\d+$/.test(payload.id) ? Number(payload.id) : undefined
+      void regexPresetApi.save({ ...payload, id: numericId }).then((saved) => {
+        setCustomPresets((prev) => {
+          const exists = prev.some((p) => p.id === saved.id)
+          const next = exists ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
+          saveCustomPresets(next)
+          return next
+        })
+      })
+      return
+    }
+    const { presets } = upsertCustomPreset(customPresets, payload)
+    setCustomPresets(presets)
+    saveCustomPresets(presets)
+  }
+
+  const deleteCustomPreset = (presetId: string) => {
+    if (isAuthenticated && /^\d+$/.test(presetId)) void regexPresetApi.remove(Number(presetId))
+    const next = customPresets.filter((p) => p.id !== presetId)
+    setCustomPresets(next)
+    saveCustomPresets(next)
   }
 
   return {
-    pattern,
-    setPattern,
-    flagG,
-    setFlagG,
-    flagI,
-    setFlagI,
-    flagM,
-    setFlagM,
-    flagS,
-    setFlagS,
-    flagU,
-    setFlagU,
-    testString,
-    setTestString,
-    replacePattern,
-    setReplacePattern,
-    batchInput,
-    setBatchInput,
-    cheatSheetOpen,
-    setCheatSheetOpen,
-    builderModalOpen,
-    setBuilderModalOpen,
-    activeFlags,
-    executionResult,
-    splitParts,
-    batchResults,
-    handleSelectPreset,
-    handleClear,
+    pattern, setPattern, flagG, setFlagG, flagI, setFlagI, flagM, setFlagM, flagS, setFlagS, flagU, setFlagU,
+    testString, setTestString, replacePattern, setReplacePattern, batchInput, setBatchInput,
+    cheatSheetOpen, setCheatSheetOpen, builderModalOpen, setBuilderModalOpen,
+    activeFlags, executionResult, splitParts, batchResults,
+    allPresets, syncMode: isAuthenticated ? ('cloud' as const) : ('local' as const),
+    handleSelectPreset, saveCustomPreset, deleteCustomPreset,
+    handleClear: () => { setPattern(''); setTestString(''); setBatchInput('') },
   }
 }

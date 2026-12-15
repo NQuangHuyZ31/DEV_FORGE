@@ -73,4 +73,14 @@ describe('RegexTesterTool', () => {
     fireEvent.click(screen.getByText('Add Block'))
     expect(screen.getByText('Block #2')).toBeInTheDocument()
   })
+
+  it('creates and saves a custom preset from Presets & Builder view', () => {
+    renderWithRoute('/regex-tester/presets')
+    fireEvent.click(screen.getByText('New Preset'))
+    expect(screen.getByText('Save Regex Preset')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('e.g. Order Code'), { target: { value: 'Ticket ID' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save Preset' }))
+    expect(screen.getByText('Ticket ID')).toBeInTheDocument()
+  })
 })

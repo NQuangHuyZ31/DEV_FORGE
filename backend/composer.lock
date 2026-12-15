@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c3abcd856af17e7d35daf64bcb6f8625",
+    "content-hash": "68e5a85be16fc88c5d6d7f177c3249ba",
     "packages": [
         {
             "name": "brick/math",
@@ -282,6 +282,41 @@
                 "MIT"
             ],
             "description": "DevForge Notes module for persisting user note folders and markdown notes.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "devforge/regex",
+            "version": "dev-feature",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Regex",
+                "reference": "f90ca3cda2474d471bcd116a38e708645a18718a"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Regex\\Providers\\RegexServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Regex\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Regex module for persisting custom user regex presets.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -9358,6 +9393,7 @@
         "devforge/auth": 20,
         "devforge/core": 20,
         "devforge/notes": 20,
+        "devforge/regex": 20,
         "devforge/theme": 20
     },
     "prefer-stable": true,

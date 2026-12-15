@@ -1,26 +1,30 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Space, Tag, Typography } from 'antd'
-import { BuildOutlined, CheckOutlined, SearchOutlined } from '@ant-design/icons'
-import { REGEX_PRESETS, type RegexPreset } from '../configs/regexPresets'
+import { BuildOutlined, CheckOutlined, DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import type { RegexPreset } from '../configs/regexPresets'
 
 const { Text } = Typography
 
 export interface RegexPresetsPanelProps {
+  presets: RegexPreset[]
+  syncMode: 'cloud' | 'local'
   onApplyPreset: (presetId: string) => void
   onOpenBuilder: () => void
+  onCreatePreset: () => void
+  onEditPreset: (preset: RegexPreset) => void
+  onDeletePreset: (presetId: string) => void
 }
 
-export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = ({
-  onApplyPreset,
-  onOpenBuilder,
-}) => {
+export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<string>('all')
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return REGEX_PRESETS.filter((p) => {
-      const catOk = category === 'all' || p.category === category
+    return props.presets.filter((p) => {
+      const catOk =
+        category === 'all' ||
+        (category === 'saved' ? Boolean(p.isCustom) : p.category === category)
       const textOk =
         !q ||
         p.name.toLowerCase().includes(q) ||
@@ -28,33 +32,42 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = ({
         p.pattern.toLowerCase().includes(q)
       return catOk && textOk
     })
-  }, [search, category])
+  }, [props.presets, search, category])
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Card size="small" className="config-card">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <Input
-            allowClear
-            prefix={<SearchOutlined />}
-            placeholder="Search presets (email, phone, ipv4, url...)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="md:max-w-xs"
-          />
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <Space wrap>
+            <Input
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder="Search presets..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="md:w-60"
+            />
+            <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
+              {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+            </Tag>
+          </Space>
           <Space wrap>
             <Segmented
               value={category}
               onChange={(val) => setCategory(String(val))}
               options={[
                 { label: 'All', value: 'all' },
+                { label: 'Saved', value: 'saved' },
                 { label: 'Web', value: 'web' },
                 { label: 'Format', value: 'format' },
                 { label: 'Validation', value: 'validation' },
                 { label: 'Vietnam', value: 'vietnam' },
               ]}
             />
-            <Button type="dashed" icon={<BuildOutlined />} onClick={onOpenBuilder}>
+            <Button type="primary" icon={<PlusOutlined />} onClick={props.onCreatePreset}>
+              New Preset
+            </Button>
+            <Button type="dashed" icon={<BuildOutlined />} onClick={props.onOpenBuilder}>
               Quick Builder
             </Button>
           </Space>
@@ -62,24 +75,34 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = ({
       </Card>
 
       <Row gutter={[16, 16]}>
-        {filtered.map((preset: RegexPreset) => (
+        {filtered.map((preset) => (
           <Col xs={24} md={12} key={preset.id}>
             <Card
               size="small"
               title={
                 <Space>
-                  <Tag color="blue">{preset.category.toUpperCase()}</Tag>
+                  <Tag color={preset.isCustom ? 'purple' : 'blue'}>
+                    {preset.isCustom ? 'CUSTOM' : preset.category.toUpperCase()}
+                  </Tag>
                   <Text strong>{preset.name}</Text>
                 </Space>
               }
               extra={
-                <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => onApplyPreset(preset.id)}>
-                  Use Preset
-                </Button>
+                <Space size="small">
+                  {preset.isCustom && (
+                    <>
+                      <Button size="small" icon={<EditOutlined />} aria-label={`Edit ${preset.name}`} onClick={() => props.onEditPreset(preset)} />
+                      <Button size="small" danger icon={<DeleteOutlined />} aria-label={`Delete ${preset.name}`} onClick={() => props.onDeletePreset(preset.id)} />
+                    </>
+                  )}
+                  <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => props.onApplyPreset(preset.id)}>
+                    Use Preset
+                  </Button>
+                </Space>
               }
             >
               <Space direction="vertical" style={{ width: '100%' }} size="small">
-                <Text type="secondary">{preset.description}</Text>
+                <Text type="secondary">{preset.description || 'Custom user preset'}</Text>
                 <Text code className="block break-all">
                   /{preset.pattern}/{preset.flags}
                 </Text>
