@@ -73,16 +73,21 @@ Every task MUST follow this sequence:
 
 ## 4. Quality Gates
 
-**Frontend (from repo root):**
+**During development (filtered tests only — avoid repeated full-suite runs):**
 ```powershell
+npx vitest run <test-file-or-dir>       # Frontend
+php artisan test --filter <TestName>    # Backend (from backend/)
+```
+
+**Final gate (run once before merging into `main`, only for affected side):**
+```powershell
+# Frontend (from repo root)
 npm run lint
 npm run build
 npm test
+
+# Backend (from backend/)
+php artisan test
 ```
 
-**Backend (from Laravel backend root, when integrated):**
-```powershell
-php artisan test --filter <TestName>
-```
-
-Run only applicable checks. Report actual observed results, never assumptions.
+Run only applicable checks (skip build/test for docs/rules-only edits). Report actual observed results, never assumptions.
