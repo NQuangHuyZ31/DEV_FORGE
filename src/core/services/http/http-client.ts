@@ -1,4 +1,5 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse, isAxiosError } from 'axios'
+import { authHttp } from '@/core/services/auth/authApi'
 import type { HttpRequest, HttpResponse, HttpErrorInfo } from '@/core/types/http'
 import { buildRequest } from './request-builder'
 import { parseAxiosResponse } from './response-parser'
@@ -58,25 +59,39 @@ export class HttpClient {
 
     // 2. Handle Proxy Mode (Bypass CORS)
     if (req.useProxy) {
-      // Step A: Attempt local dev server proxy (/api/proxy)
-      try {
-        const proxyRes = await axios.post(
-          '/api/proxy',
-          {
-            url: built.fullUrl,
-            method: req.method,
-            headers: built.headers,
-            data: built.body,
-            timeoutMs,
-          },
-          {
-            signal: controller.signal,
-            timeout: timeoutMs + 2000,
-            validateStatus: () => true,
-          }
-        )
+      const isProd = import.meta.env.PROD
+      const proxyPayload = {
+        url: built.fullUrl,
+        method: req.method,
+        headers: built.headers,
+        data: built.body,
+        timeoutMs,
+      }
+      const proxyConfig: AxiosRequestConfig = {
+        signal: controller.signal,
+        timeout: timeoutMs + 2000,
+        validateStatus: () => true,
+      }
 
-        if (proxyRes.data && !proxyRes.data.proxyError) {
+      try {
+        const proxyRes = isProd
+          ? await authHttp.post('/api-client/proxy/forward', proxyPayload, proxyConfig)
+          : await axios.post('/api/proxy', proxyPayload, proxyConfig)
+
+        if (isProd && proxyRes.status === 401) {
+          this.activeAbortController = null
+          return {
+            success: false,
+            error: {
+              group: 'cors',
+              title: 'Sign In Required for Cloud Proxy',
+              message: 'Please sign in to your DevForge account to use the Backend CORS Proxy.',
+              hint: 'Sign in via the top bar or disable CORS Proxy if the target API supports browser CORS.',
+            },
+          }
+        }
+
+        if (proxyRes.data && !proxyRes.data.proxyError && typeof proxyRes.data.status === 'number') {
           const durationMs = proxyRes.data.durationMs || Math.round(performance.now() - startTime)
           this.activeAbortController = null
 
@@ -111,9 +126,9 @@ export class HttpClient {
           success: false,
           error: {
             group: 'cors',
-            title: 'Local Proxy Error',
-            message: proxyRes.data?.message || 'The local dev proxy (/api/proxy) failed to forward the request.',
-            hint: 'Ensure the target server is reachable or configure CORS headers on the target server.',
+            title: isProd ? 'Backend Proxy Error' : 'Local Proxy Error',
+            message: proxyRes.data?.message || 'The CORS proxy failed to forward the request.',
+            hint: 'Ensure the target server is a public URL and reachable.',
           },
         }
       } catch (proxyErr: unknown) {
@@ -124,9 +139,13 @@ export class HttpClient {
             ? mapHttpError(proxyErr, Math.round(performance.now() - startTime))
             : {
                 group: 'cors',
-                title: 'Local Proxy Unavailable',
-                message: 'Local CORS proxy (/api/proxy) is not available in this environment.',
-                hint: 'Run DevForge locally with Vite dev server or configure CORS headers on the target API.',
+                title: isProd ? 'Backend Proxy Unavailable' : 'Local Proxy Unavailable',
+                message: isProd
+                  ? 'Backend CORS proxy (/api/api-client/proxy/forward) is unreachable.'
+                  : 'Local CORS proxy (/api/proxy) is not available in this environment.',
+                hint: isProd
+                  ? 'Verify your backend API connection or configure CORS headers on the target API.'
+                  : 'Run DevForge locally with Vite dev server or configure CORS headers on the target API.',
               },
         }
       }
