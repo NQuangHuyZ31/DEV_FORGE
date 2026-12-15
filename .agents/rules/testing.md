@@ -15,9 +15,10 @@ Scope: Frontend (`src/**/*.test.{ts,tsx}`) and Backend (`tests/**/*.php` when in
 - Write **Unit tests** for isolated Service business logic (mocking Repository Interfaces).
 - Run against isolated test DB (`:memory:` SQLite or dedicated test DB); never touch real data.
 
-## 3. Quality Gate Enforcement
-Before moving to **Review** / **Ship**, run and observe all applicable commands passing:
-- `npm run lint` (`oxlint`)
-- `npm run build` (`tsc -b && vite build`)
-- `npm test` (`vitest run`)
-- `php artisan test` (when backend is present)
+## 3. Quality Gate Enforcement (Filtered During Dev, Full Once Before Merge)
+- **During Development / Iteration (Filtered Only):** Avoid running the full test suite repeatedly while coding or debugging (keeps logs concise and saves time/tokens). Run only targeted tests for affected files/modules:
+  - Frontend: `npx vitest run <path-to-test-file-or-dir>`
+  - Backend: `php artisan test --filter <TestName>`
+- **Final Gate Before Merge / Ship (Run Once):** Run the full applicable Quality Gates **once** after implementation is complete (skip test runs for docs/rules-only changes):
+  - Frontend (when frontend files changed): `npm run lint`, `npm run build`, `npm test`
+  - Backend (when backend files changed): `php artisan test`
