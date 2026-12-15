@@ -21,16 +21,14 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function getFoldersForUser(int $userId): Collection
     {
-        return $this->query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->orderBy('id')
             ->get();
     }
 
     public function getRequestsForUser(int $userId): Collection
     {
-        return $this->savedRequestModel->newQuery()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->savedRequestModel, $userId)
             ->orderByDesc('updated_at')
             ->get();
     }
@@ -38,10 +36,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
     public function findFolderForUser(int $userId, int $folderId): ?ApiFolder
     {
         /** @var ApiFolder|null $folder */
-        $folder = $this->query()
-            ->where('user_id', $userId)
-            ->where('id', $folderId)
-            ->first();
+        $folder = $this->findOwnedByUser($this->model, $userId, $folderId);
 
         return $folder;
     }
@@ -66,8 +61,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function reassignRequests(int $userId, int $fromFolderId, int $toFolderId): void
     {
-        $this->savedRequestModel->newQuery()
-            ->where('user_id', $userId)
+        $this->queryOwnedByUser($this->savedRequestModel, $userId)
             ->where('folder_id', $fromFolderId)
             ->update(['folder_id' => $toFolderId]);
     }
@@ -80,10 +74,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
     public function findRequestForUser(int $userId, int $requestId): ?ApiSavedRequest
     {
         /** @var ApiSavedRequest|null $savedRequest */
-        $savedRequest = $this->savedRequestModel->newQuery()
-            ->where('user_id', $userId)
-            ->where('id', $requestId)
-            ->first();
+        $savedRequest = $this->findOwnedByUser($this->savedRequestModel, $userId, $requestId);
 
         return $savedRequest;
     }

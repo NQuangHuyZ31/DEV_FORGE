@@ -21,16 +21,14 @@ class NotesRepository extends BaseRepository implements NotesRepositoryInterface
 
     public function getFoldersForUser(int $userId): Collection
     {
-        return $this->query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->orderBy('id')
             ->get();
     }
 
     public function getNotesForUser(int $userId): Collection
     {
-        return $this->noteModel->newQuery()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->noteModel, $userId)
             ->orderByDesc('is_pinned')
             ->orderByDesc('updated_at')
             ->get();
@@ -39,10 +37,7 @@ class NotesRepository extends BaseRepository implements NotesRepositoryInterface
     public function findFolderForUser(int $userId, int $folderId): ?NoteFolder
     {
         /** @var NoteFolder|null $folder */
-        $folder = $this->query()
-            ->where('user_id', $userId)
-            ->where('id', $folderId)
-            ->first();
+        $folder = $this->findOwnedByUser($this->model, $userId, $folderId);
 
         return $folder;
     }
@@ -64,8 +59,7 @@ class NotesRepository extends BaseRepository implements NotesRepositoryInterface
 
     public function reassignNotes(int $userId, int $fromFolderId, int $toFolderId): void
     {
-        $this->noteModel->newQuery()
-            ->where('user_id', $userId)
+        $this->queryOwnedByUser($this->noteModel, $userId)
             ->where('folder_id', $fromFolderId)
             ->update(['folder_id' => $toFolderId]);
     }
@@ -78,10 +72,7 @@ class NotesRepository extends BaseRepository implements NotesRepositoryInterface
     public function findNoteForUser(int $userId, int $noteId): ?Note
     {
         /** @var Note|null $note */
-        $note = $this->noteModel->newQuery()
-            ->where('user_id', $userId)
-            ->where('id', $noteId)
-            ->first();
+        $note = $this->findOwnedByUser($this->noteModel, $userId, $noteId);
 
         return $note;
     }

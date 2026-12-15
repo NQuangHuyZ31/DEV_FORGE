@@ -72,4 +72,20 @@ abstract class BaseRepository implements BaseRepositoryInterface
 
         return (bool) $record->delete();
     }
+
+    /**
+     * Build a query scoped to records owned by the given user ID.
+     */
+    protected function queryOwnedByUser(Model $model, int $userId, string $column = 'user_id'): Builder
+    {
+        return $model->newQuery()->where($column, $userId);
+    }
+
+    /**
+     * Find a single record by primary key scoped to the given user ID.
+     */
+    protected function findOwnedByUser(Model $model, int $userId, int|string $id, string $column = 'user_id'): ?Model
+    {
+        return $this->queryOwnedByUser($model, $userId, $column)->find($id);
+    }
 }

@@ -18,18 +18,17 @@ class RegexPresetRepository extends BaseRepository implements RegexPresetReposit
 
     public function getForUser(int $userId): Collection
     {
-        return RegexPreset::query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->orderByDesc('updated_at')
             ->get();
     }
 
     public function findForUser(int $userId, int $presetId): ?RegexPreset
     {
-        return RegexPreset::query()
-            ->where('user_id', $userId)
-            ->where('id', $presetId)
-            ->first();
+        /** @var RegexPreset|null $preset */
+        $preset = $this->findOwnedByUser($this->model, $userId, $presetId);
+
+        return $preset;
     }
 
     public function savePreset(int $userId, array $attributes, ?int $presetId = null): RegexPreset
@@ -43,7 +42,10 @@ class RegexPresetRepository extends BaseRepository implements RegexPresetReposit
             }
         }
 
-        return RegexPreset::query()->create([...$attributes, 'user_id' => $userId]);
+        /** @var RegexPreset $created */
+        $created = $this->create([...$attributes, 'user_id' => $userId]);
+
+        return $created;
     }
 
     public function deletePreset(RegexPreset $preset): void
