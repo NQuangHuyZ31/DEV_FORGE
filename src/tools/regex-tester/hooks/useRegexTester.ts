@@ -22,7 +22,8 @@ export function useRegexTester() {
   const [batchInput, setBatchInput] = useState<string>('October 2026\nJanuary 2024\nno match here')
   const [cheatSheetOpen, setCheatSheetOpen] = useState<boolean>(false)
   const [builderModalOpen, setBuilderModalOpen] = useState<boolean>(false)
-  const [customPresets, setCustomPresets] = useState<RegexPreset[]>(() => loadCustomPresets())
+  const [guestPresets, setGuestPresets] = useState<RegexPreset[]>(() => loadCustomPresets())
+  const [cloudPresets, setCloudPresets] = useState<RegexPreset[]>([])
 
   useEffect(() => {
     if (!isAuthenticated) return
@@ -30,10 +31,7 @@ export function useRegexTester() {
     void regexPresetApi
       .list()
       .then((remote) => {
-        if (active) {
-          setCustomPresets(remote)
-          saveCustomPresets(remote)
-        }
+        if (active) setCloudPresets(remote)
       })
       .catch(() => {})
     return () => {
@@ -41,6 +39,7 @@ export function useRegexTester() {
     }
   }, [isAuthenticated])
 
+  const customPresets = isAuthenticated ? cloudPresets : guestPresets
   const allPresets = useMemo(() => [...customPresets, ...REGEX_PRESETS], [customPresets])
 
   const activeFlags = useMemo(() => {
@@ -76,24 +75,26 @@ export function useRegexTester() {
     if (isAuthenticated) {
       const numericId = payload.id && /^\d+$/.test(payload.id) ? Number(payload.id) : undefined
       void regexPresetApi.save({ ...payload, id: numericId }).then((saved) => {
-        setCustomPresets((prev) => {
+        setCloudPresets((prev) => {
           const exists = prev.some((p) => p.id === saved.id)
-          const next = exists ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
-          saveCustomPresets(next)
-          return next
+          return exists ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
         })
       })
       return
     }
-    const { presets } = upsertCustomPreset(customPresets, payload)
-    setCustomPresets(presets)
+    const { presets } = upsertCustomPreset(guestPresets, payload)
+    setGuestPresets(presets)
     saveCustomPresets(presets)
   }
 
   const deleteCustomPreset = (presetId: string) => {
-    if (isAuthenticated && /^\d+$/.test(presetId)) void regexPresetApi.remove(Number(presetId))
-    const next = customPresets.filter((p) => p.id !== presetId)
-    setCustomPresets(next)
+    if (isAuthenticated && /^\d+$/.test(presetId)) {
+      void regexPresetApi.remove(Number(presetId))
+      setCloudPresets((prev) => prev.filter((p) => p.id !== presetId))
+      return
+    }
+    const next = guestPresets.filter((p) => p.id !== presetId)
+    setGuestPresets(next)
     saveCustomPresets(next)
   }
 
