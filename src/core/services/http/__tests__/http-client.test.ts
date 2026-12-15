@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
+import { authHttp } from '@/core/services/auth/authApi'
 import { HttpClient } from '../http-client'
 import type { HttpRequest } from '@/core/types/http'
 
@@ -17,6 +18,7 @@ describe('HttpClient proxy behavior', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks()
+    vi.unstubAllEnvs()
   })
 
   it('never falls back to a public third-party CORS proxy when /api/proxy fails', async () => {
@@ -46,5 +48,21 @@ describe('HttpClient proxy behavior', () => {
     expect(result.success).toBe(false)
     expect(result.error?.title).toBe('Local Proxy Error')
     expect(result.error?.message).toBe('Connection refused')
+  })
+
+  it('uses authHttp backend proxy in production and prompts sign-in on 401', async () => {
+    vi.stubEnv('PROD', true)
+    const authSpy = vi.spyOn(authHttp, 'post').mockResolvedValueOnce({ status: 401, data: {} })
+
+    const client = new HttpClient()
+    const result = await client.execute(baseRequest)
+
+    expect(authSpy).toHaveBeenCalledWith(
+      '/api-client/proxy/forward',
+      expect.objectContaining({ url: 'https://api.example.com/data', method: 'GET' }),
+      expect.any(Object),
+    )
+    expect(result.success).toBe(false)
+    expect(result.error?.title).toBe('Sign In Required for Cloud Proxy')
   })
 })
