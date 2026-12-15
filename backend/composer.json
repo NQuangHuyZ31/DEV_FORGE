@@ -11,6 +11,7 @@
         "devforge/auth": "@dev",
         "devforge/core": "@dev",
         "devforge/notes": "@dev",
+        "devforge/regex": "@dev",
         "devforge/theme": "@dev",
         "firebase/php-jwt": "^7.3",
         "laravel/framework": "^13.17",

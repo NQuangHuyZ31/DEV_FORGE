@@ -1,11 +1,12 @@
 export interface RegexPreset {
   id: string
   name: string
-  category: 'web' | 'format' | 'validation' | 'vietnam'
+  category: 'web' | 'format' | 'validation' | 'vietnam' | 'custom'
   pattern: string
   flags: string
   description: string
   sampleText: string
+  isCustom?: boolean
 }
 
 export const REGEX_PRESETS: RegexPreset[] = [
