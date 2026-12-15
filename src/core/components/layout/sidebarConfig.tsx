@@ -40,13 +40,13 @@ export const buildSidebarGroupItems = (
       label,
       children: tools.map((tool) => {
         const labelNode = (
-          <div className="flex justify-between items-center gap-2">
-            <span>{tool.shortName}</span>
+          <div className="flex justify-between items-center gap-2 pr-6 min-w-0">
+            <span className="truncate">{tool.shortName}</span>
             {tool.badge && !collapsed && (
               <Tag
                 color={color}
-                bordered={false}
-                className="!m-0 !text-[10px] !px-1.5 !leading-4 !rounded"
+                variant="filled"
+                className="!m-0 shrink-0 !text-[10px] !px-1.5 !leading-4 !rounded"
               >
                 {tool.code}
               </Tag>
