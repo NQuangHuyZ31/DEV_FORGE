@@ -1,5 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
-import { AuthContext } from '@/core/context/authContextDef'
+import { useCloudSyncStore } from '@/core/hooks/useCloudSyncStore'
 import type { HttpRequest } from '@/core/types/http'
 import { collectionApi } from '../services/collectionApi'
 import type { ApiCollectionStore } from '../types/apiClient'
@@ -15,32 +14,15 @@ import { useRequestHistory } from './useRequestHistory'
 const EMPTY_CLOUD_STORE: ApiCollectionStore = { folders: [], requests: [] }
 
 export function useCollections() {
-  const auth = useContext(AuthContext)
-  const isAuthenticated = Boolean(auth?.user)
-  const [guestStore, setGuestStore] = useState<ApiCollectionStore>(() => loadCollections())
-  const [cloudStore, setCloudStore] = useState<ApiCollectionStore | null>(null)
+  const { isAuthenticated, store: collectionStore, guestStore, updateGuestStore, updateCloudStore } =
+    useCloudSyncStore<ApiCollectionStore>({
+      emptyCloudStore: EMPTY_CLOUD_STORE,
+      loadGuestStore: loadCollections,
+      saveGuestStore: saveCollections,
+      fetchCloudStore: () => collectionApi.getStore(),
+    })
+
   const { history, addHistoryItem, clearHistory } = useRequestHistory()
-
-  const collectionStore = isAuthenticated ? (cloudStore ?? EMPTY_CLOUD_STORE) : guestStore
-
-  const updateGuestStore = (next: ApiCollectionStore) => {
-    setGuestStore(next)
-    saveCollections(next)
-  }
-
-  useEffect(() => {
-    if (!isAuthenticated) return
-    let active = true
-    void collectionApi
-      .getStore()
-      .then((remote) => {
-        if (active) setCloudStore(remote)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [isAuthenticated])
 
   const createFolder = (name: string, parentId?: string | null) => {
     const trimmed = name.trim()
@@ -48,10 +30,7 @@ export function useCollections() {
     if (isAuthenticated) {
       const numericParent = parentId && /^\d+$/.test(parentId) ? Number(parentId) : null
       void collectionApi.createFolder(trimmed, numericParent).then((folder) => {
-        setCloudStore((prev) => {
-          const base = prev ?? EMPTY_CLOUD_STORE
-          return { ...base, folders: [...base.folders, folder] }
-        })
+        updateCloudStore((base) => ({ ...base, folders: [...base.folders, folder] }))
       })
       return
     }
@@ -61,18 +40,15 @@ export function useCollections() {
   const renameFolder = (folderId: string, name: string) => {
     const trimmed = name.trim()
     if (!trimmed) return
+    const mapFolders = (folders: ApiCollectionStore['folders']) =>
+      folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f))
+
     if (isAuthenticated && /^\d+$/.test(folderId)) {
       void collectionApi.renameFolder(Number(folderId), trimmed)
-      setCloudStore((prev) => {
-        const base = prev ?? EMPTY_CLOUD_STORE
-        return { ...base, folders: base.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)) }
-      })
+      updateCloudStore((base) => ({ ...base, folders: mapFolders(base.folders) }))
       return
     }
-    updateGuestStore({
-      ...guestStore,
-      folders: guestStore.folders.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)),
-    })
+    updateGuestStore({ ...guestStore, folders: mapFolders(guestStore.folders) })
   }
 
   const deleteFolder = (folderId: string) => {
@@ -80,25 +56,19 @@ export function useCollections() {
     const target = collectionStore.folders.find((f) => f.id === folderId)
     const fallbackId = collectionStore.folders.find((f) => f.id !== folderId)?.id ?? 'default'
     const nextParentId = target?.parentId ?? null
-    if (isAuthenticated && /^\d+$/.test(folderId)) {
-      void collectionApi.deleteFolder(Number(folderId))
-      setCloudStore((prev) => {
-        const base = prev ?? EMPTY_CLOUD_STORE
-        return {
-          folders: base.folders
-            .filter((f) => f.id !== folderId)
-            .map((f) => (f.parentId === folderId ? { ...f, parentId: nextParentId } : f)),
-          requests: base.requests.map((r) => (r.folderId === folderId ? { ...r, folderId: fallbackId } : r)),
-        }
-      })
-      return
-    }
-    updateGuestStore({
-      folders: guestStore.folders
+    const removeFolder = (current: ApiCollectionStore): ApiCollectionStore => ({
+      folders: current.folders
         .filter((f) => f.id !== folderId)
         .map((f) => (f.parentId === folderId ? { ...f, parentId: nextParentId } : f)),
-      requests: guestStore.requests.map((r) => (r.folderId === folderId ? { ...r, folderId: fallbackId } : r)),
+      requests: current.requests.map((r) => (r.folderId === folderId ? { ...r, folderId: fallbackId } : r)),
     })
+
+    if (isAuthenticated && /^\d+$/.test(folderId)) {
+      void collectionApi.deleteFolder(Number(folderId))
+      updateCloudStore(removeFolder)
+      return
+    }
+    updateGuestStore(removeFolder(guestStore))
   }
 
   const saveRequest = (payload: { id?: string; name: string; folderId: string; request: HttpRequest }) => {
@@ -107,8 +77,7 @@ export function useCollections() {
       void collectionApi
         .saveRequest({ id: numericId, folderId: Number(payload.folderId), name: payload.name, request: payload.request })
         .then((saved) => {
-          setCloudStore((prev) => {
-            const base = prev ?? EMPTY_CLOUD_STORE
+          updateCloudStore((base) => {
             const exists = base.requests.some((r) => r.id === saved.id)
             const nextReqs = exists ? base.requests.map((r) => (r.id === saved.id ? saved : r)) : [saved, ...base.requests]
             return { ...base, requests: nextReqs }
@@ -130,10 +99,7 @@ export function useCollections() {
   const deleteRequest = (requestId: string) => {
     if (isAuthenticated && /^\d+$/.test(requestId)) {
       void collectionApi.deleteRequest(Number(requestId))
-      setCloudStore((prev) => {
-        const base = prev ?? EMPTY_CLOUD_STORE
-        return { ...base, requests: base.requests.filter((r) => r.id !== requestId) }
-      })
+      updateCloudStore((base) => ({ ...base, requests: base.requests.filter((r) => r.id !== requestId) }))
       return
     }
     updateGuestStore({ ...guestStore, requests: guestStore.requests.filter((r) => r.id !== requestId) })
@@ -162,7 +128,7 @@ export function useCollections() {
       }
     }
     const fresh = await collectionApi.getStore()
-    setCloudStore(fresh)
+    updateCloudStore(() => fresh)
     return true
   }
 

@@ -30,17 +30,14 @@ class ThemeController extends BaseController
     #[RoutePolicy(methods: ['POST', 'PUT'], middleware: ['auth:api'])]
     public function update(UpdateThemeRequest $request): JsonResponse
     {
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
-        }
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            if ($user->role !== 'admin') {
+                return $this->respondError('Only administrators can update the global website theme.', Response::HTTP_FORBIDDEN);
+            }
 
-        if ($user->role !== 'admin') {
-            return $this->respondError('Only administrators can update the global website theme.', Response::HTTP_FORBIDDEN);
-        }
+            $updated = $this->themeService->updateSettings($user, $request->validated());
 
-        $updated = $this->themeService->updateSettings($user, $request->validated());
-
-        return $this->respondSuccess($updated, 'Website theme updated');
+            return $this->respondSuccess($updated, 'Website theme updated');
+        });
     }
 }
