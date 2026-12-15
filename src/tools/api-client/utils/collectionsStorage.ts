@@ -1,13 +1,14 @@
 import type { HttpRequest } from '@/core/types/http'
 import { getStorageItem, setStorageItem } from '@/core/utils/storage'
-import type { ApiCollectionStore, ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
+import type { ApiCollectionStore, ApiEnvVar, ApiEnvironmentProfile, ApiHistoryItem } from '../types/apiClient'
 
 const COLLECTIONS_KEY = 'devforge:api-client:collections:v1'
 const HISTORY_KEY = 'devforge:api-client:history:v1'
 const ENV_KEY = 'devforge:api-client:env:v1'
+const ENV_PROFILES_KEY = 'devforge:api-client:env-profiles:v1'
 
 const DEFAULT_STORE: ApiCollectionStore = {
-  folders: [{ id: 'default', name: 'General', createdAt: new Date(0).toISOString() }],
+  folders: [{ id: 'default', name: 'General', parentId: null, createdAt: new Date(0).toISOString() }],
   requests: [],
 }
 
@@ -29,12 +30,15 @@ export function saveCollections(store: ApiCollectionStore): void {
   setStorageItem(COLLECTIONS_KEY, JSON.stringify(store))
 }
 
-export function createFolderInStore(store: ApiCollectionStore, name: string): ApiCollectionStore {
+export function createFolderInStore(store: ApiCollectionStore, name: string, parentId?: string | null): ApiCollectionStore {
   const trimmed = name.trim()
   if (!trimmed) return store
   return {
     ...store,
-    folders: [...store.folders, { id: `fld-${Date.now()}`, name: trimmed, createdAt: new Date().toISOString() }],
+    folders: [
+      ...store.folders,
+      { id: `fld-${Date.now()}`, name: trimmed, parentId: parentId ?? null, createdAt: new Date().toISOString() },
+    ],
   }
 }
 
@@ -83,4 +87,23 @@ export function loadEnvVars(): ApiEnvVar[] {
 
 export function saveEnvVars(vars: ApiEnvVar[]): void {
   setStorageItem(ENV_KEY, JSON.stringify(vars))
+}
+
+export function loadEnvProfiles(): ApiEnvironmentProfile[] {
+  const raw = getStorageItem(ENV_PROFILES_KEY)
+  if (!raw) {
+    return [{ id: 'env-default', name: 'Default', variables: loadEnvVars(), isActive: true }]
+  }
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as ApiEnvironmentProfile[])
+      : [{ id: 'env-default', name: 'Default', variables: [], isActive: true }]
+  } catch {
+    return [{ id: 'env-default', name: 'Default', variables: [], isActive: true }]
+  }
+}
+
+export function saveEnvProfiles(profiles: ApiEnvironmentProfile[]): void {
+  setStorageItem(ENV_PROFILES_KEY, JSON.stringify(profiles))
 }

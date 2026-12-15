@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\ApiClient\Repositories;
 
 use Illuminate\Database\Eloquent\Collection;
+use Modules\ApiClient\Models\ApiEnvironment;
 use Modules\ApiClient\Models\ApiFolder;
 use Modules\ApiClient\Models\ApiSavedRequest;
 use Modules\ApiClient\Repositories\Interfaces\ApiCollectionRepositoryInterface;
@@ -46,11 +47,12 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
         return $folder;
     }
 
-    public function createFolder(int $userId, string $name): ApiFolder
+    public function createFolder(int $userId, string $name, ?int $parentId = null): ApiFolder
     {
         /** @var ApiFolder $folder */
         $folder = $this->create([
             'user_id' => $userId,
+            'parent_id' => $parentId,
             'name' => $name,
         ]);
 
@@ -62,6 +64,14 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
         $folder->update(['name' => $name]);
 
         return $folder->refresh();
+    }
+
+    public function reassignChildFolders(int $userId, int $fromFolderId, ?int $toParentId): void
+    {
+        ApiFolder::query()
+            ->where('user_id', $userId)
+            ->where('parent_id', $fromFolderId)
+            ->update(['parent_id' => $toParentId]);
     }
 
     public function reassignRequests(int $userId, int $fromFolderId, int $toFolderId): void
@@ -111,5 +121,54 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
     public function deleteRequest(ApiSavedRequest $savedRequest): void
     {
         $savedRequest->delete();
+    }
+
+    public function getEnvironmentsForUser(int $userId): Collection
+    {
+        return ApiEnvironment::query()->where('user_id', $userId)->orderBy('id')->get();
+    }
+
+    public function saveEnvironment(int $userId, array $attributes, ?int $envId = null): ApiEnvironment
+    {
+        if ($envId !== null) {
+            $existing = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+            if ($existing instanceof ApiEnvironment) {
+                $existing->update($attributes);
+
+                return $existing->refresh();
+            }
+        }
+
+        return ApiEnvironment::query()->create([...$attributes, 'user_id' => $userId]);
+    }
+
+    public function activateEnvironment(int $userId, int $envId): ?ApiEnvironment
+    {
+        $target = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+        if (! $target instanceof ApiEnvironment) {
+            return null;
+        }
+
+        ApiEnvironment::query()
+            ->where('user_id', $userId)
+            ->where('id', '!=', $envId)
+            ->update(['is_active' => false]);
+        if (! $target->is_active) {
+            $target->update(['is_active' => true]);
+        }
+
+        return $target->refresh();
+    }
+
+    public function deleteEnvironment(int $userId, int $envId): bool
+    {
+        $target = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+        if (! $target instanceof ApiEnvironment) {
+            return false;
+        }
+
+        $target->delete();
+
+        return true;
     }
 }

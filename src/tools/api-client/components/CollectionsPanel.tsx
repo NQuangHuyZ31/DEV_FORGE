@@ -1,8 +1,9 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Empty, Row, Select, Space, Tag, Typography } from 'antd'
-import { CopyOutlined, DeleteOutlined, PlayCircleOutlined } from '@ant-design/icons'
+import { CopyOutlined, DeleteOutlined, PlayCircleOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 import type { ApiCollectionStore, SavedApiRequest } from '../types/apiClient'
+import { collectDescendantFolderIds, formatFolderOptions } from '../utils/folderTree'
 import { FolderSidebarCard } from './FolderSidebarCard'
 
 const { Text } = Typography
@@ -10,9 +11,11 @@ const { Text } = Typography
 export interface CollectionsPanelProps {
   store: ApiCollectionStore
   syncMode?: 'cloud' | 'local'
-  onCreateFolder: (name: string) => void
+  onCreateFolder: (name: string, parentId?: string | null) => void
   onRenameFolder: (folderId: string, name: string) => void
   onDeleteFolder: (folderId: string) => void
+  onImportCollection: (rawJson: string) => Promise<boolean>
+  onRunFolder: (folderName: string, requests: SavedApiRequest[]) => void
   onLoadRequest: (saved: SavedApiRequest) => void
   onMoveRequest: (saved: SavedApiRequest, targetFolderId: string) => void
   onDuplicateRequest: (requestId: string) => void
@@ -27,11 +30,14 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
     ? selectedFolderId
     : (props.store.folders[0]?.id ?? 'default')
 
-  const folderRequests = props.store.requests.filter((r) => r.folderId === activeFolderId)
+  const activeFolder = props.store.folders.find((f) => f.id === activeFolderId)
+  const folderOptions = useMemo(() => formatFolderOptions(props.store.folders), [props.store.folders])
+  const scopedIds = useMemo(() => new Set(collectDescendantFolderIds(props.store.folders, activeFolderId)), [props.store.folders, activeFolderId])
+  const folderRequests = props.store.requests.filter((r) => scopedIds.has(r.folderId))
 
   return (
     <Row gutter={[16, 16]}>
-      <Col xs={24} md={8}>
+      <Col xs={24} md={9}>
         <FolderSidebarCard
           store={props.store}
           activeFolderId={activeFolderId}
@@ -39,10 +45,11 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
           onCreateFolder={props.onCreateFolder}
           onRenameFolder={props.onRenameFolder}
           onDeleteFolder={props.onDeleteFolder}
+          onImportCollection={props.onImportCollection}
         />
       </Col>
 
-      <Col xs={24} md={16}>
+      <Col xs={24} md={15}>
         <Card
           title={
             <Space wrap>
@@ -53,13 +60,23 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
             </Space>
           }
           extra={
-            <Button size="small" type="primary" onClick={props.onOpenSaveModal}>
-              Save Current Request
-            </Button>
+            <Space size="small">
+              <Button
+                size="small"
+                icon={<ThunderboltOutlined />}
+                disabled={folderRequests.length === 0}
+                onClick={() => props.onRunFolder(activeFolder?.name ?? 'Folder', folderRequests)}
+              >
+                Run Folder
+              </Button>
+              <Button size="small" type="primary" onClick={props.onOpenSaveModal}>
+                Save Current Request
+              </Button>
+            </Space>
           }
         >
           {folderRequests.length === 0 ? (
-            <Empty description="No requests saved in this folder yet" />
+            <Empty description="No requests saved in this folder (or subfolders) yet" />
           ) : (
             <div className="flex flex-col gap-2">
               {folderRequests.map((item) => (
@@ -79,9 +96,9 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
                       size="small"
                       aria-label={`Move ${item.name} to folder`}
                       value={item.folderId}
-                      className="w-full sm:w-[130px]"
+                      style={{ width: 150 }}
                       onChange={(targetId) => targetId !== item.folderId && props.onMoveRequest(item, targetId)}
-                      options={props.store.folders.map((f) => ({ value: f.id, label: f.name }))}
+                      options={folderOptions}
                     />
                     <Button size="small" type="primary" icon={<PlayCircleOutlined />} onClick={() => props.onLoadRequest(item)}>
                       Open

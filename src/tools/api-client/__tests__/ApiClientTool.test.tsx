@@ -69,7 +69,7 @@ describe('ApiClientTool', () => {
 
     cleanup()
     renderWithRoute('/api-client/environments')
-    expect(screen.getByText(/Environment Variables/)).toBeInTheDocument()
+    expect(screen.getByText(/Environments \(/)).toBeInTheDocument()
   })
 
   it('renders Body CodeEditor when switching to Body tab and selecting JSON', () => {
@@ -120,5 +120,19 @@ describe('ApiClientTool', () => {
 
     expect(screen.queryByText('Secret Cloud Folder')).not.toBeInTheDocument()
     expect(screen.getByText('Local Storage')).toBeInTheDocument()
+  })
+
+  it('creates a nested subfolder and a new environment profile', () => {
+    renderWithRoute('/api-client/collections')
+    fireEvent.click(screen.getByRole('button', { name: 'Add subfolder to General' }))
+    fireEvent.change(screen.getByPlaceholderText('New subfolder name...'), { target: { value: 'Auth v2' } })
+    fireEvent.click(screen.getByText('Add'))
+    expect(screen.getByText('Auth v2')).toBeInTheDocument()
+
+    cleanup()
+    renderWithRoute('/api-client/environments')
+    fireEvent.change(screen.getByPlaceholderText('New profile (e.g. Staging)...'), { target: { value: 'Staging' } })
+    fireEvent.click(screen.getByText('Create'))
+    expect(screen.getAllByText('Staging').length).toBeGreaterThan(0)
   })
 })

@@ -10,6 +10,7 @@ import { BodyTab } from './components/BodyTab'
 import { CodegenTab } from './components/CodegenTab'
 import { CollectionsPanel } from './components/CollectionsPanel'
 import { EnvironmentsPanel } from './components/EnvironmentsPanel'
+import { FolderRunnerModal } from './components/FolderRunnerModal'
 import { HeadersTab } from './components/HeadersTab'
 import { HistoryPanel } from './components/HistoryPanel'
 import { ImportCurlModal } from './components/ImportCurlModal'
@@ -20,6 +21,9 @@ import { SaveRequestModal } from './components/SaveRequestModal'
 import { TestsTab } from './components/TestsTab'
 import { useApiClient } from './hooks/useApiClient'
 import { useCollections } from './hooks/useCollections'
+import { useEnvironments } from './hooks/useEnvironments'
+import type { FolderRunItemResult, SavedApiRequest } from './types/apiClient'
+import { runSavedRequestsFolder } from './utils/folderRunner'
 
 type ApiSubView = 'workbench' | 'collections' | 'history' | 'environments'
 function resolveSubView(pathname: string): ApiSubView {
@@ -43,9 +47,22 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
   const navigate = useNavigate()
   const activeView = resolveSubView(pathname)
   const cols = useCollections()
-  const client = useApiClient(initialRequest, cols.envVars, cols.addHistoryItem)
+  const envs = useEnvironments()
+  const client = useApiClient(initialRequest, envs.envVars, cols.addHistoryItem)
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [runnerState, setRunnerState] = useState<{ open: boolean; name: string; running: boolean; results: FolderRunItemResult[] }>({
+    open: false, name: '', running: false, results: [],
+  })
+
+  const handleRunFolder = async (folderName: string, requests: SavedApiRequest[]) => {
+    setRunnerState({ open: true, name: folderName, running: true, results: [] })
+    await runSavedRequestsFolder(requests, envs.envVars, client.assertions, (item) => {
+      setRunnerState((prev) => ({ ...prev, results: [...prev.results, item] }))
+    })
+    setRunnerState((prev) => ({ ...prev, running: false }))
+  }
+
   const activeParamsCount = client.params.filter((p) => p.enabled && p.key).length
   const activeHeadersCount = client.headers.filter((h) => h.enabled && h.key).length
 
@@ -53,7 +70,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
     <div className="tool-container">
       <ToolHeader
         title="REST API Client"
-        description="Postman-style HTTP workbench with folders, saved requests, cURL import, history, and environments."
+        description="Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy."
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>
@@ -69,6 +86,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
             url={client.url} onUrlChange={client.setUrl}
             loading={client.loading} onSend={() => client.handleSend()} onCancel={client.handleCancel}
             useProxy={client.useProxy} onUseProxyChange={client.setUseProxy}
+            envProfiles={envs.profiles} activeEnvId={envs.activeProfile.id} onSelectEnv={envs.activateProfile}
             onOpenImportCurl={() => setImportModalOpen(true)} onOpenSaveModal={() => setSaveModalOpen(true)}
           />
           <Card style={{ marginBottom: 16 }}>
@@ -92,6 +110,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
         <CollectionsPanel
           store={cols.collectionStore} syncMode={cols.syncMode}
           onCreateFolder={cols.createFolder} onRenameFolder={cols.renameFolder} onDeleteFolder={cols.deleteFolder}
+          onImportCollection={cols.importCollection} onRunFolder={(name, reqs) => void handleRunFolder(name, reqs)}
           onMoveRequest={(saved, targetFolderId) => cols.saveRequest({ id: saved.id, name: saved.name, folderId: targetFolderId, request: saved.request })}
           onDuplicateRequest={cols.duplicateRequest} onDeleteRequest={cols.deleteRequest}
           onOpenSaveModal={() => setSaveModalOpen(true)}
@@ -103,7 +122,13 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
         <HistoryPanel items={cols.history} onClearHistory={cols.clearHistory} onLoadHistory={(item) => { client.loadHttpRequest(item.request, {}); navigate('/api-client') }} />
       )}
 
-      {activeView === 'environments' && <EnvironmentsPanel vars={cols.envVars} onChange={cols.updateEnvVars} />}
+      {activeView === 'environments' && (
+        <EnvironmentsPanel
+          profiles={envs.profiles} activeProfile={envs.activeProfile} syncMode={envs.syncMode}
+          onSelectProfile={envs.activateProfile} onCreateProfile={envs.createProfile}
+          onDeleteProfile={envs.deleteProfile} onChangeVariables={envs.updateActiveVariables}
+        />
+      )}
 
       <ImportCurlModal open={importModalOpen} onCancel={() => setImportModalOpen(false)} onImport={(cmd) => { client.importCurl(cmd); setImportModalOpen(false) }} />
       <SaveRequestModal
@@ -112,6 +137,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
         onCancel={() => setSaveModalOpen(false)} onCreateFolder={cols.createFolder}
         onSave={(name, folderId) => { const id = cols.saveRequest({ id: client.activeSavedMeta.id, name, folderId, request: client.currentRequest }); client.setActiveSavedMeta({ id, name, folderId }); setSaveModalOpen(false) }}
       />
+      <FolderRunnerModal open={runnerState.open} folderName={runnerState.name} running={runnerState.running} results={runnerState.results} onClose={() => setRunnerState((prev) => ({ ...prev, open: false }))} />
       <CorsInfoModal open={client.corsModalOpen} onClose={() => client.setCorsModalOpen(false)} />
     </div>
   )

@@ -95,4 +95,30 @@ class ApiClientCollectionTest extends TestCase
             ->postJson('/api/api-client/collection/rename-folder', ['id' => $folder->id, 'name' => 'Hacked'])
             ->assertNotFound();
     }
+
+    public function test_user_can_create_nested_multi_level_folders_and_reparent_on_delete(): void
+    {
+        $user = User::factory()->create();
+        $headers = $this->authHeader($user);
+
+        $rootRes = $this->withHeaders($headers)
+            ->postJson('/api/api-client/collection/create-folder', ['name' => 'Auth'])
+            ->assertCreated();
+        $rootId = (int) $rootRes->json('data.id');
+
+        $subRes = $this->withHeaders($headers)
+            ->postJson('/api/api-client/collection/create-folder', ['name' => 'OAuth', 'parent_id' => $rootId])
+            ->assertCreated()
+            ->assertJsonPath('data.parentId', (string) $rootId);
+        $subId = (int) $subRes->json('data.id');
+
+        $this->withHeaders($headers)
+            ->postJson('/api/api-client/collection/delete-folder', ['id' => $rootId])
+            ->assertOk();
+
+        $indexRes = $this->withHeaders($headers)->getJson('/api/api-client/collection/index')->assertOk();
+        $sub = collect($indexRes->json('data.folders'))->firstWhere('id', (string) $subId);
+        $this->assertNotNull($sub);
+        $this->assertNull($sub['parentId']);
+    }
 }

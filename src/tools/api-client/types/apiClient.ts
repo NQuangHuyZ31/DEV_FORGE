@@ -13,6 +13,7 @@ export interface SavedApiRequest {
 export interface ApiFolder {
   id: string
   name: string
+  parentId?: string | null
   createdAt: string
 }
 
@@ -60,4 +61,22 @@ export interface ApiAssertionResult {
   label: string
   passed: boolean
   actual: string
+}
+
+export interface ApiEnvironmentProfile {
+  id: string
+  name: string
+  variables: ApiEnvVar[]
+  isActive: boolean
+}
+
+export interface FolderRunItemResult {
+  requestId: string
+  name: string
+  method: HttpMethod
+  url: string
+  status?: number
+  durationMs: number
+  passed: boolean
+  error?: string
 }
