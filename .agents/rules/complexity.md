@@ -20,6 +20,16 @@ Implement the simplest correct solution that satisfies current requirements, lev
 - Split simple logic across multiple files without a concrete benefit.
 - Build hypothetical future functionality or refactor unrelated code.
 
+## Strict DRY & No Code Duplication (Frontend & Backend)
+
+- **Rule of Two:** NEVER copy-paste or duplicate logic across 2+ places (within the same file, across tabs/handlers, or across modules). Extract a shared helper, data-driven config/loop, component, hook, or trait instead.
+- **Frontend (`src/`):**
+  - Deduplicate repeated JSX blocks (forms, cards, toolbars, table columns) into parameterized components or `configs/*.ts` + `.map()`.
+  - Deduplicate repeated state/API/effect logic into `hooks/use*.ts` (or `src/core/` when shared by 2+ tools).
+- **Backend (`backend/modules/`):**
+  - Deduplicate repeated HTTP responses, query scoping, ownership checks, or validation rules via `BaseController`, `BaseRepository`, `ApiResponseTrait`, FormRequests, or shared `Core` traits/services.
+  - Keep `Core` free of domain-specific business logic; promote only truly generic, cross-module code.
+
 ## Before Creating a New Component or Utility
 
 Ask:
