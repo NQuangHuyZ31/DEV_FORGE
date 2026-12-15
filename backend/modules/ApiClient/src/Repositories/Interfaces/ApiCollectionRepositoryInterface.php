@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\ApiClient\Repositories\Interfaces;
 
 use Illuminate\Database\Eloquent\Collection;
+use Modules\ApiClient\Models\ApiEnvironment;
 use Modules\ApiClient\Models\ApiFolder;
 use Modules\ApiClient\Models\ApiSavedRequest;
 
@@ -22,9 +23,11 @@ interface ApiCollectionRepositoryInterface
 
     public function findFolderForUser(int $userId, int $folderId): ?ApiFolder;
 
-    public function createFolder(int $userId, string $name): ApiFolder;
+    public function createFolder(int $userId, string $name, ?int $parentId = null): ApiFolder;
 
     public function renameFolder(ApiFolder $folder, string $name): ApiFolder;
+
+    public function reassignChildFolders(int $userId, int $fromFolderId, ?int $toParentId): void;
 
     public function reassignRequests(int $userId, int $fromFolderId, int $toFolderId): void;
 
@@ -38,4 +41,18 @@ interface ApiCollectionRepositoryInterface
     public function saveRequest(int $userId, array $attributes, ?int $requestId = null): ApiSavedRequest;
 
     public function deleteRequest(ApiSavedRequest $savedRequest): void;
+
+    /**
+     * @return Collection<int, ApiEnvironment>
+     */
+    public function getEnvironmentsForUser(int $userId): Collection;
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    public function saveEnvironment(int $userId, array $attributes, ?int $envId = null): ApiEnvironment;
+
+    public function activateEnvironment(int $userId, int $envId): ?ApiEnvironment;
+
+    public function deleteEnvironment(int $userId, int $envId): bool;
 }

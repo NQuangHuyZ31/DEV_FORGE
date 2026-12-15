@@ -1,17 +1,28 @@
 import type { HttpRequest } from '@/core/types/http'
 import type { ApiEnvVar } from '../types/apiClient'
 
+function resolveDynamicToken(key: string): string | null {
+  if (key === '$uuid') return typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `uuid-${Date.now()}`
+  if (key === '$timestamp') return String(Math.floor(Date.now() / 1000))
+  if (key === '$isoDate') return new Date().toISOString()
+  if (key === '$randomInt') return String(Math.floor(Math.random() * 10000))
+  return null
+}
+
 export function interpolateEnvString(text: string, vars: ApiEnvVar[]): string {
-  if (!text || vars.length === 0) return text
+  if (!text) return text
   const map = new Map<string, string>()
   for (const v of vars) {
     if (v.enabled && v.key.trim()) {
       map.set(v.key.trim(), v.value)
     }
   }
-  return text.replace(/\{\{([a-zA-Z0-9_.-]+)\}\}/g, (full, key: string) =>
-    map.has(key) ? (map.get(key) ?? '') : full,
-  )
+  return text.replace(/\{\{(\$?[a-zA-Z0-9_.-]+)\}\}/g, (full, key: string) => {
+    if (key.startsWith('$')) {
+      return resolveDynamicToken(key) ?? full
+    }
+    return map.has(key) ? (map.get(key) ?? '') : full
+  })
 }
 
 export function resolveRequestWithEnv(req: HttpRequest, vars: ApiEnvVar[]): HttpRequest {

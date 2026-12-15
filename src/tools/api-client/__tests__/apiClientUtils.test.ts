@@ -4,6 +4,9 @@ import { generateRequestSnippet, parseCurlCommand } from '../utils/curlParser'
 import { resolveRequestWithEnv } from '../utils/envResolver'
 import { createFolderInStore, upsertRequestInStore } from '../utils/collectionsStorage'
 import { evaluateAssertions } from '../utils/assertionEvaluator'
+import { formatFolderOptions, collectDescendantFolderIds } from '../utils/folderTree'
+import { parseCollectionImport } from '../utils/collectionImporter'
+import { interpolateEnvString } from '../utils/envResolver'
 
 describe('API Client Utilities', () => {
   it('parses cURL command with method, headers, and JSON body', () => {
@@ -92,5 +95,35 @@ describe('API Client Utilities', () => {
       res,
     )
     expect(results.map((r) => r.passed)).toEqual([true, true, true, true, false])
+  })
+
+  it('builds hierarchical folder paths and collects descendants', () => {
+    const folders = [
+      { id: '1', name: 'Auth', parentId: null, createdAt: '' },
+      { id: '2', name: 'v1', parentId: '1', createdAt: '' },
+      { id: '3', name: 'OAuth', parentId: '2', createdAt: '' },
+    ]
+    expect(formatFolderOptions(folders).map((o) => o.label)).toEqual(['Auth', 'Auth / v1', 'Auth / v1 / OAuth'])
+    expect(collectDescendantFolderIds(folders, '1')).toEqual(['1', '2', '3'])
+  })
+
+  it('imports Postman v2.1 nested collections and resolves dynamic variables', () => {
+    const postmanJson = JSON.stringify({
+      info: { name: 'My API' },
+      item: [
+        {
+          name: 'Users',
+          item: [{ name: 'List Users', request: { method: 'GET', url: 'https://api.test/users' } }],
+        },
+      ],
+    })
+    const imported = parseCollectionImport(postmanJson)
+    expect(imported?.folders).toHaveLength(2)
+    expect(imported?.folders[1].parentId).toBe(imported?.folders[0].id)
+    expect(imported?.requests[0].name).toBe('List Users')
+
+    const interpolated = interpolateEnvString('id={{$uuid}}&ts={{$timestamp}}', [])
+    expect(interpolated).not.toContain('{{$uuid}}')
+    expect(interpolated).not.toContain('{{$timestamp}}')
   })
 })

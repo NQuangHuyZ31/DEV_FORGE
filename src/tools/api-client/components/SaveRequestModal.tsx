@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Button, Input, Modal, Select, Space, Typography } from 'antd'
 import { FolderAddOutlined, SaveOutlined } from '@ant-design/icons'
 import type { ApiFolder } from '../types/apiClient'
+import { formatFolderOptions } from '../utils/folderTree'
 
 const { Text } = Typography
 
@@ -11,7 +12,7 @@ export interface SaveRequestModalProps {
   initialName?: string
   initialFolderId?: string
   onCancel: () => void
-  onCreateFolder: (name: string) => void
+  onCreateFolder: (name: string, parentId?: string | null) => void
   onSave: (name: string, folderId: string) => void
 }
 
@@ -29,6 +30,7 @@ export const SaveRequestModal: React.FC<SaveRequestModalProps> = ({
   const [newFolder, setNewFolder] = useState('')
 
   const activeFolderId = folders.some((f) => f.id === folderId) ? folderId : (folders[0]?.id ?? 'default')
+  const folderOptions = useMemo(() => formatFolderOptions(folders), [folders])
 
   return (
     <Modal
@@ -53,24 +55,19 @@ export const SaveRequestModal: React.FC<SaveRequestModalProps> = ({
 
         <div>
           <Text strong>Select Folder:</Text>
-          <Select
-            value={activeFolderId}
-            onChange={setFolderId}
-            style={{ width: '100%', marginTop: 6 }}
-            options={folders.map((f) => ({ value: f.id, label: f.name }))}
-          />
+          <Select value={activeFolderId} onChange={setFolderId} style={{ width: '100%', marginTop: 6 }} options={folderOptions} />
         </div>
 
         <div>
-          <Text type="secondary" className="text-xs">Or create a new folder:</Text>
+          <Text type="secondary" className="text-xs">Or create a subfolder inside selected folder:</Text>
           <Space.Compact style={{ width: '100%', marginTop: 4 }}>
-            <Input size="small" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} placeholder="New folder name..." />
+            <Input size="small" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} placeholder="New subfolder name..." />
             <Button
               size="small"
               icon={<FolderAddOutlined />}
               onClick={() => {
                 if (!newFolder.trim()) return
-                onCreateFolder(newFolder)
+                onCreateFolder(newFolder, activeFolderId)
                 setNewFolder('')
               }}
             >

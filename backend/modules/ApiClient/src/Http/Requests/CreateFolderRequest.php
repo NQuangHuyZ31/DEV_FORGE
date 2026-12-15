@@ -20,6 +20,7 @@ class CreateFolderRequest extends ApiFormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
+            'parent_id' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

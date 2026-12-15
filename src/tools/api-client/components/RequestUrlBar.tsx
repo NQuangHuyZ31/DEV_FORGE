@@ -3,6 +3,7 @@ import { Button, Card, Input, Select, Space, Tag, Tooltip, Typography } from 'an
 import { CodeOutlined, SaveOutlined, SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpMethod } from '@/core/types/http'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
+import type { ApiEnvironmentProfile } from '../types/apiClient'
 
 const { Text } = Typography
 
@@ -16,6 +17,9 @@ interface RequestUrlBarProps {
   onCancel: () => void
   useProxy: boolean
   onUseProxyChange: (useProxy: boolean) => void
+  envProfiles?: ApiEnvironmentProfile[]
+  activeEnvId?: string
+  onSelectEnv?: (id: string) => void
   onOpenImportCurl: () => void
   onOpenSaveModal: () => void
 }
@@ -30,6 +34,9 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
   onCancel,
   useProxy,
   onUseProxyChange,
+  envProfiles = [],
+  activeEnvId,
+  onSelectEnv,
   onOpenImportCurl,
   onOpenSaveModal,
 }) => {
@@ -97,6 +104,16 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
           )}
         </Space>
         <Space size="small" wrap>
+          {envProfiles.length > 0 && onSelectEnv && (
+            <Select
+              size="small"
+              aria-label="Active Environment"
+              value={activeEnvId}
+              onChange={onSelectEnv}
+              style={{ width: 130 }}
+              options={envProfiles.map((p) => ({ value: p.id, label: `Env: ${p.name}` }))}
+            />
+          )}
           <Button size="small" icon={<CodeOutlined />} onClick={onOpenImportCurl}>
             Import cURL
           </Button>

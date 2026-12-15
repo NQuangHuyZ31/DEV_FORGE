@@ -36,11 +36,15 @@ class ApiCollectionService
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, mixed>|null
      */
-    public function createFolder(User $user, string $name): array
+    public function createFolder(User $user, string $name, ?int $parentId = null): ?array
     {
-        $folder = $this->repository->createFolder($user->id, trim($name));
+        if ($parentId !== null && ! $this->repository->findFolderForUser($user->id, $parentId) instanceof ApiFolder) {
+            return null;
+        }
+
+        $folder = $this->repository->createFolder($user->id, trim($name), $parentId);
 
         return $this->formatFolder($folder);
     }
@@ -72,6 +76,7 @@ class ApiCollectionService
         }
 
         DB::transaction(function () use ($user, $target, $fallback): void {
+            $this->repository->reassignChildFolders($user->id, $target->id, $target->parent_id);
             $this->repository->reassignRequests($user->id, $target->id, $fallback->id);
             $this->repository->deleteFolder($target);
         });
@@ -126,6 +131,7 @@ class ApiCollectionService
         return [
             'id' => (string) $folder->id,
             'name' => $folder->name,
+            'parentId' => $folder->parent_id !== null ? (string) $folder->parent_id : null,
             'createdAt' => $folder->created_at?->toISOString() ?? now()->toISOString(),
         ];
     }

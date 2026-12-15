@@ -14,8 +14,11 @@ export const collectionApi = {
     return res.data.data
   },
 
-  async createFolder(name: string): Promise<ApiFolder> {
-    const res = await authHttp.post<ApiEnvelope<ApiFolder>>('/api-client/collection/create-folder', { name })
+  async createFolder(name: string, parentId?: number | null): Promise<ApiFolder> {
+    const res = await authHttp.post<ApiEnvelope<ApiFolder>>('/api-client/collection/create-folder', {
+      name,
+      parent_id: parentId ?? null,
+    })
     return res.data.data
   },
 

@@ -41,7 +41,15 @@ class CollectionController extends BaseController
             return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
         }
 
-        $folder = $this->service->createFolder($user, (string) $request->validated('name'));
+        $parentId = $request->validated('parent_id');
+        $folder = $this->service->createFolder(
+            $user,
+            (string) $request->validated('name'),
+            $parentId !== null ? (int) $parentId : null,
+        );
+        if ($folder === null) {
+            return $this->respondError('Parent folder not found.', Response::HTTP_NOT_FOUND);
+        }
 
         return $this->respondSuccess($folder, 'Folder created', Response::HTTP_CREATED);
     }
