@@ -67,7 +67,7 @@ Every task MUST follow this sequence:
 - **KISS, YAGNI, DRY, Pragmatic SOLID, Minimal Change.**
 - Do not create unnecessary classes, interfaces, DTOs, factories, or abstraction layers.
 - Do not refactor unrelated code.
-- **UI Language:** All user-facing web UI text MUST be in English.
+- **UI Language (Bilingual i18n):** All user-facing web UI text MUST support both English (`en`, default) and Vietnamese (`vi`) via `src/core/i18n/` keys (no hardcoded single-language UI strings in new/modified code).
 
 ---
 

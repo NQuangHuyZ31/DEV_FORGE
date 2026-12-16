@@ -17,8 +17,8 @@ Rules: `.agents/rules/frontend.md` | `.agents/rules/backend.md` | `.agents/rules
    - Check `package.json` (`antd`, `@ant-design/icons`, `axios`) or `composer.json` (Laravel built-ins / installed packages) and standard Web/PHP APIs.
    - If a non-trivial capability is needed, evaluate a reputable package instead of writing custom logic from scratch.
 2. **Search `Core` & Existing Modules:**
-   - Frontend `Core`: `src/components/common/`, `src/components/layout/`, `src/services/http/`, `src/types/`, `src/utils/` (and `src/core/`).
-   - Backend `Core`: `modules/Core/`.
+   - Frontend `Core`: `src/core/components/common/`, `src/core/components/layout/`, `src/core/services/http/`, `src/core/types/`, `src/core/utils/`, `src/core/i18n/`.
+   - Backend `Core`: `backend/modules/Core/`.
    - Search existing tools (`src/tools/*`) or backend modules (`modules/*`) for similar patterns.
 3. **Select Strategy:**
    - **REUSE:** Existing library or `Core` component satisfies requirements as-is.
@@ -34,7 +34,8 @@ Rules: `.agents/rules/frontend.md` | `.agents/rules/backend.md` | `.agents/rules
 
 - Single responsibility, configurable via props/options, zero tool-specific business logic.
 - Strict TypeScript types (no `any`) on Frontend; strict interface contracts on Backend.
-- English UI text only.
+- Bilingual `en` + `vi` i18n keys via `src/core/i18n/`.
+- All non-test `.ts`/`.tsx` files `<= 150` lines.
 
 ---
 
