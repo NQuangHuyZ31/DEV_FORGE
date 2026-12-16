@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button, Card, Col, Empty, Row, Select, Space, Tag, Typography } from 'antd'
 import { CopyOutlined, DeleteOutlined, PlayCircleOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
@@ -24,6 +25,7 @@ export interface CollectionsPanelProps {
 }
 
 export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
+  const { t } = useTranslation()
   const [selectedFolderId, setSelectedFolderId] = useState<string>(props.store.folders[0]?.id ?? 'default')
 
   const activeFolderId = props.store.folders.some((f) => f.id === selectedFolderId)
@@ -53,9 +55,9 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
         <Card
           title={
             <Space wrap>
-              <Text strong>Saved Requests ({folderRequests.length})</Text>
+              <Text strong>{t('apiClient.savedReqTitle', { count: folderRequests.length })}</Text>
               <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
-                {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+                {props.syncMode === 'cloud' ? t('notes.cloudSynced') : t('notes.localStorage')}
               </Tag>
             </Space>
           }
@@ -67,16 +69,16 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
                 disabled={folderRequests.length === 0}
                 onClick={() => props.onRunFolder(activeFolder?.name ?? 'Folder', folderRequests)}
               >
-                Run Folder
+                {t('apiClient.runFolder')}
               </Button>
               <Button size="small" type="primary" onClick={() => props.onOpenSaveModal(activeFolderId)}>
-                Save Current Request
+                {t('apiClient.saveCurrentReq')}
               </Button>
             </Space>
           }
         >
           {folderRequests.length === 0 ? (
-            <Empty description="No requests saved in this folder (or subfolders) yet" />
+            <Empty description={t('apiClient.noRequests')} />
           ) : (
             <div className="flex flex-col gap-2">
               {folderRequests.map((item) => (
@@ -101,7 +103,7 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
                       options={folderOptions}
                     />
                     <Button size="small" type="primary" icon={<PlayCircleOutlined />} onClick={() => props.onLoadRequest(item)}>
-                      Open
+                      {t('apiClient.open')}
                     </Button>
                     <Button size="small" icon={<CopyOutlined />} onClick={() => props.onDuplicateRequest(item.id)} />
                     <Button size="small" danger icon={<DeleteOutlined />} onClick={() => props.onDeleteRequest(item.id)} />

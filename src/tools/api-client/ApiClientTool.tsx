@@ -77,7 +77,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{t(`submenus.api-client.${activeView}`, { defaultValue: VIEW_LABELS[activeView] })}</Tag>
-            <Button icon={<InfoCircleOutlined />} onClick={() => client.setCorsModalOpen(true)}>CORS Guide</Button>
+            <Button icon={<InfoCircleOutlined />} onClick={() => client.setCorsModalOpen(true)}>{t('apiClient.corsGuide')}</Button>
           </>
         }
       />
@@ -96,12 +96,12 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
             <Tabs
               defaultActiveKey="params"
               items={[
-                { key: 'params', label: `Params ${activeParamsCount ? `(${activeParamsCount})` : ''}`, children: <ParamsTab params={client.params} onParamsChange={client.setParams} /> },
-                { key: 'headers', label: `Headers ${activeHeadersCount ? `(${activeHeadersCount})` : ''}`, children: <HeadersTab headers={client.headers} onHeadersChange={client.setHeaders} /> },
-                { key: 'body', label: 'Body', children: <BodyTab method={client.method} bodyType={client.bodyType} onBodyTypeChange={client.setBodyType} bodyContent={client.bodyContent} onBodyContentChange={client.setBodyContent} /> },
-                { key: 'auth', label: `Auth ${client.authType !== 'none' ? '(Active)' : ''}`, children: <AuthTab authType={client.authType} onAuthTypeChange={client.setAuthType} bearerToken={client.bearerToken} onBearerTokenChange={client.setBearerToken} apiKeyName={client.apiKeyName} onApiKeyNameChange={client.setApiKeyName} apiKeyValue={client.apiKeyValue} onApiKeyValueChange={client.setApiKeyValue} apiKeyLocation={client.apiKeyLocation} onApiKeyLocationChange={client.setApiKeyLocation} /> },
-                { key: 'codegen', label: 'Codegen', children: <CodegenTab request={client.currentRequest} /> },
-                { key: 'tests', label: `Tests (${client.assertions.filter((a) => a.enabled).length})`, children: <TestsTab rules={client.assertions} onChange={client.setAssertions} /> },
+                { key: 'params', label: `${t('apiClient.tabParams')} ${activeParamsCount ? `(${activeParamsCount})` : ''}`, children: <ParamsTab params={client.params} onParamsChange={client.setParams} /> },
+                { key: 'headers', label: `${t('apiClient.tabHeaders')} ${activeHeadersCount ? `(${activeHeadersCount})` : ''}`, children: <HeadersTab headers={client.headers} onHeadersChange={client.setHeaders} /> },
+                { key: 'body', label: t('apiClient.tabBody'), children: <BodyTab method={client.method} bodyType={client.bodyType} onBodyTypeChange={client.setBodyType} bodyContent={client.bodyContent} onBodyContentChange={client.setBodyContent} /> },
+                { key: 'auth', label: `${t('apiClient.tabAuth')} ${client.authType !== 'none' ? '(Active)' : ''}`, children: <AuthTab authType={client.authType} onAuthTypeChange={client.setAuthType} bearerToken={client.bearerToken} onBearerTokenChange={client.setBearerToken} apiKeyName={client.apiKeyName} onApiKeyNameChange={client.setApiKeyName} apiKeyValue={client.apiKeyValue} onApiKeyValueChange={client.setApiKeyValue} apiKeyLocation={client.apiKeyLocation} onApiKeyLocationChange={client.setApiKeyLocation} /> },
+                { key: 'codegen', label: t('apiClient.tabCodegen'), children: <CodegenTab request={client.currentRequest} /> },
+                { key: 'tests', label: `${t('apiClient.tabTests')} (${client.assertions.filter((a) => a.enabled).length})`, children: <TestsTab rules={client.assertions} onChange={client.setAssertions} /> },
               ]}
             />
           </Card>

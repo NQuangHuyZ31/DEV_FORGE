@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Card, Checkbox, Input, Select, Space, Table, Tag, Typography } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { ApiEnvVar, ApiEnvironmentProfile } from '../types/apiClient'
 
 const { Paragraph, Text } = Typography
@@ -16,6 +17,7 @@ export interface EnvironmentsPanelProps {
 }
 
 export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
+  const { t } = useTranslation()
   const [newProfileName, setNewProfileName] = useState('')
   const vars = props.activeProfile.variables
 
@@ -31,22 +33,22 @@ export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
     <Card
       title={
         <Space wrap>
-          <Text strong>Environments ({props.profiles.length})</Text>
+          <Text strong>{t('apiClient.envsTitle', { count: props.profiles.length })}</Text>
           <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
-            {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+            {props.syncMode === 'cloud' ? t('notes.cloudSynced') : t('notes.localStorage')}
           </Tag>
         </Space>
       }
       extra={
         <Button size="small" type="primary" icon={<PlusOutlined />} onClick={handleAddVar}>
-          Add Variable
+          {t('apiClient.addVar')}
         </Button>
       }
     >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Space wrap>
-            <Text strong>Active Profile:</Text>
+            <Text strong>{t('apiClient.activeProfile')}</Text>
             <Select
               size="small"
               value={props.activeProfile.id}
@@ -56,19 +58,19 @@ export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
             />
             {props.profiles.length > 1 && (
               <Button size="small" danger icon={<DeleteOutlined />} onClick={() => props.onDeleteProfile(props.activeProfile.id)}>
-                Delete Profile
+                {t('apiClient.deleteProfile')}
               </Button>
             )}
           </Space>
           <Space.Compact size="small">
             <Input
-              placeholder="New profile (e.g. Staging)..."
+              placeholder={t('apiClient.newProfilePlaceholder')}
               value={newProfileName}
               onChange={(e) => setNewProfileName(e.target.value)}
               onPressEnter={() => { props.onCreateProfile(newProfileName); setNewProfileName('') }}
             />
             <Button type="primary" onClick={() => { props.onCreateProfile(newProfileName); setNewProfileName('') }}>
-              Create
+              {t('apiClient.create')}
             </Button>
           </Space.Compact>
         </div>
@@ -85,7 +87,7 @@ export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
           scroll={{ x: true }}
           columns={[
             {
-              title: 'On',
+              title: t('apiClient.varOnCol'),
               dataIndex: 'enabled',
               width: 56,
               render: (enabled: boolean, row) => (
@@ -93,21 +95,21 @@ export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
               ),
             },
             {
-              title: 'Variable Key',
+              title: t('apiClient.varKeyCol'),
               dataIndex: 'key',
               render: (val: string, row) => (
                 <Input size="small" value={val} placeholder="baseUrl" onChange={(e) => handleUpdateVar(row.id, { key: e.target.value })} />
               ),
             },
             {
-              title: 'Value',
+              title: t('apiClient.varValueCol'),
               dataIndex: 'value',
               render: (val: string, row) => (
                 <Input size="small" value={val} placeholder="https://api.example.com" onChange={(e) => handleUpdateVar(row.id, { value: e.target.value })} />
               ),
             },
             {
-              title: 'Action',
+              title: t('apiClient.varActionCol'),
               width: 72,
               render: (_val, row) => (
                 <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => props.onChangeVariables(vars.filter((v) => v.id !== row.id))} />
