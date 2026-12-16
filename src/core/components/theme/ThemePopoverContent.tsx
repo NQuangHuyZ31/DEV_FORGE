@@ -39,26 +39,30 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
 
   return (
     <div style={{ width: 290 }}>
-      <Space direction="vertical" style={{ width: '100%' }} size="small">
-        <div className="flex items-center justify-between gap-2">
-          <Text strong style={{ fontSize: 12 }}>Theme Preset {props.isPreviewing ? '(Preview)' : ''}</Text>
-          <Tag color={currentPreset.primaryColor} style={{ marginInlineEnd: 0 }}>{currentPreset.label}</Tag>
-        </div>
-        <Select
-          value={props.activeTheme}
-          onChange={(val) => props.onSetPreviewTheme(val === props.globalTheme.active_theme ? null : val)}
-          style={{ width: '100%' }}
-          aria-label="Select Theme Preset"
-          options={Object.values(THEME_PRESETS).map((p) => ({ value: p.id, label: `${p.label} (${p.badge})` }))}
-        />
-        {props.isPreviewing && (
-          <Button size="small" type="link" onClick={() => props.onSetPreviewTheme(null)} style={{ paddingInline: 0 }}>
-            Exit Preview (Back to Site Default)
-          </Button>
-        )}
-      </Space>
+      {props.isAdmin && (
+        <>
+          <Space direction="vertical" style={{ width: '100%' }} size="small">
+            <div className="flex items-center justify-between gap-2">
+              <Text strong style={{ fontSize: 12 }}>Theme Preset {props.isPreviewing ? '(Preview)' : ''}</Text>
+              <Tag color={currentPreset.primaryColor} style={{ marginInlineEnd: 0 }}>{currentPreset.label}</Tag>
+            </div>
+            <Select
+              value={props.activeTheme}
+              onChange={(val) => props.onSetPreviewTheme(val === props.globalTheme.active_theme ? null : val)}
+              style={{ width: '100%' }}
+              aria-label="Select Theme Preset"
+              options={Object.values(THEME_PRESETS).map((p) => ({ value: p.id, label: `${p.label} (${p.badge})` }))}
+            />
+            {props.isPreviewing && (
+              <Button size="small" type="link" onClick={() => props.onSetPreviewTheme(null)} style={{ paddingInline: 0 }}>
+                Exit Preview (Back to Site Default)
+              </Button>
+            )}
+          </Space>
 
-      <Divider style={{ margin: '10px 0' }} />
+          <Divider style={{ margin: '10px 0' }} />
+        </>
+      )}
 
       <div className="flex items-center justify-between gap-3">
         <Text strong>Enable Effects</Text>
