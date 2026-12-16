@@ -21,6 +21,7 @@ export const urlEncoderRoute: ToolRouteModule = {
       { key: 'encoder', path: '/url-encoder', label: 'Encoder / Decoder' },
       { key: 'parser', path: '/url-encoder/parser', label: 'URL Parser & Query' },
       { key: 'utm', path: '/url-encoder/utm', label: 'UTM & QR Builder' },
+      { key: 'qr', path: '/url-encoder/qr', label: 'QR Code Generator' },
     ],
   },
   render: () => renderUrlEncoder(),

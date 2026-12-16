@@ -5,6 +5,7 @@ import { ClearOutlined } from '@ant-design/icons'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { UrlEncoderPanel } from './components/UrlEncoderPanel'
 import { UrlParserPanel } from './components/UrlParserPanel'
+import { UrlQrPanel } from './components/UrlQrPanel'
 import { UrlUtmPanel } from './components/UrlUtmPanel'
 import { useUrlEncoder } from './hooks/useUrlEncoder'
 
@@ -12,13 +13,14 @@ const SECTION_LABELS: Record<string, string> = {
   '/url-encoder': 'Encoder / Decoder',
   '/url-encoder/parser': 'URL Parser & Query',
   '/url-encoder/utm': 'UTM & QR Builder',
+  '/url-encoder/qr': 'QR Code Generator',
 }
 
 export const UrlEncoderTool: React.FC = () => {
   const ue = useUrlEncoder()
   const { pathname } = useLocation()
   const sectionLabel = SECTION_LABELS[pathname] ?? 'Encoder / Decoder'
-  const isEncoder = pathname !== '/url-encoder/parser' && pathname !== '/url-encoder/utm'
+  const isEncoder = pathname !== '/url-encoder/parser' && pathname !== '/url-encoder/utm' && pathname !== '/url-encoder/qr'
 
   return (
     <div className="tool-container">
@@ -41,6 +43,8 @@ export const UrlEncoderTool: React.FC = () => {
         <UrlParserPanel />
       ) : pathname === '/url-encoder/utm' ? (
         <UrlUtmPanel />
+      ) : pathname === '/url-encoder/qr' ? (
+        <UrlQrPanel />
       ) : (
         <UrlEncoderPanel
           action={ue.action}

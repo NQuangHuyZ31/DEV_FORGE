@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Typography } from 'antd'
-import { QRCodeSVG } from 'qrcode.react'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { DEFAULT_UTM_BASE_URL, UTM_PRESETS } from '../configs/urlPresets'
 import { buildUtmUrl } from '../utils/urlParser'
+import { QrPreviewCard } from './QrPreviewCard'
 
 const { Text } = Typography
 
@@ -81,9 +81,7 @@ export const UrlUtmPanel: React.FC = () => {
           ) : (
             <Space direction="vertical" style={{ width: '100%' }} size="middle" align="center">
               <Input.TextArea value={result.result} readOnly rows={3} className="monospace-editor" />
-              <div className="p-3 bg-white rounded-lg inline-flex">
-                <QRCodeSVG value={result.result} size={172} />
-              </div>
+              <QrPreviewCard value={result.result} size={172} filenameBase="devforge-utm-qr" />
             </Space>
           )}
         </Card>
