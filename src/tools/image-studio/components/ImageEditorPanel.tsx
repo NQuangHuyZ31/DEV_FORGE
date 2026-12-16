@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Space, Switch, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SendOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
 import { CROP_RATIOS, FORMAT_OPTIONS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
+import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, ImageStudioTargetTab, WatermarkPosition } from '../types/imageStudio'
 import { renderEditedImage } from '../utils/canvasProcessor'
 import { extractImagePalette } from '../utils/colorPalette'
+import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
@@ -28,35 +30,65 @@ export interface ImageEditorPanelProps {
 }
 
 export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile, onSendToTab }) => {
-  const [localSrcUrl, setLocalSrcUrl] = useState('')
+  const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [localFileName, setLocalFileName] = useState('')
   const [opts, setOpts] = useState<EditorFilterOptions>(INITIAL_OPTS)
+  const debouncedOpts = useDebouncedValue(opts, 120)
   const [format, setFormat] = useState<ImageOutputFormat>('image/png')
   const [compareMode, setCompareMode] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [palette, setPalette] = useState<string[]>([])
-  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob; width: number; height: number } | null>(null)
+  const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob; width: number; height: number } | null>(null)
 
-  const initialUrl = useMemo(() => (initialFile ? URL.createObjectURL(initialFile) : ''), [initialFile])
-  const srcUrl = localSrcUrl || initialUrl
   const fileName = localFileName || initialFile?.name.replace(/\.[^.]+$/, '') || 'edited-image'
 
   useEffect(() => {
     if (!srcUrl) return
     let active = true
     void extractImagePalette(srcUrl).then((colors) => { if (active) setPalette(colors) })
-    void renderEditedImage(srcUrl, opts, format).then((res) => { if (active) setPreview(res) }).catch(() => { if (active) setPreview(null) })
     return () => { active = false }
-  }, [srcUrl, opts, format])
+  }, [srcUrl])
+
+  useEffect(() => {
+    if (!srcUrl) return
+    const controller = new AbortController()
+    void renderEditedImage(srcUrl, debouncedOpts, format, 92, { previewMaxDim: 960, signal: controller.signal })
+      .then((res) => {
+        if (controller.signal.aborted) {
+          revokeObjectUrl(res.previewUrl)
+          return
+        }
+        setPreview(res)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setPreview(null)
+      })
+    return () => { controller.abort() }
+  }, [srcUrl, debouncedOpts, format])
+
+  useEffect(() => () => revokeObjectUrl(preview?.previewUrl), [preview])
 
   const patchOpts = (patch: Partial<EditorFilterOptions>) => setOpts((p) => ({ ...p, ...patch }))
   const ext = format.split('/')[1] || 'png'
+
+  const runFullResExport = async (onReady: (blob: Blob) => void) => {
+    if (!srcUrl || exporting) return
+    setExporting(true)
+    try {
+      const full = await renderEditedImage(srcUrl, opts, format)
+      revokeObjectUrl(full.previewUrl)
+      onReady(full.blob)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Crop, Transform &amp; Effects</Text>} extra={<Button size="small" onClick={() => setOpts(INITIAL_OPTS)}>Reset</Button>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
-            <ImageDropzone onFilesSelected={([file]) => { setLocalFileName(file.name.replace(/\.[^.]+$/, '')); setLocalSrcUrl(URL.createObjectURL(file)) }} />
+            <ImageDropzone onFilesSelected={([file]) => { setLocalFileName(file.name.replace(/\.[^.]+$/, '')); setFromFile(file) }} />
             <Space wrap>
               <Button size="small" icon={<RotateLeftOutlined />} onClick={() => patchOpts({ rotate: (opts.rotate - 90) % 360 })}>-90°</Button>
               <Button size="small" icon={<RotateRightOutlined />} onClick={() => patchOpts({ rotate: (opts.rotate + 90) % 360 })}>+90°</Button>
@@ -85,15 +117,15 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
             <Space size="small" wrap>
               <Space size={4}><Text className="text-xs">Compare</Text><Switch size="small" checked={compareMode} onChange={setCompareMode} aria-label="Compare Before After" /></Space>
               <Select size="small" value={format} onChange={setFormat} options={FORMAT_OPTIONS} />
-              {preview && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', preview.blob, `${fileName}.${ext}`)}>Frame</Button>}
-              {preview && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('compress', preview.blob, `${fileName}.${ext}`)}>Compress</Button>}
-              <Button size="small" type="primary" disabled={!preview} icon={<DownloadOutlined />} onClick={() => preview && downloadBlob(preview.blob, `${fileName}.${ext}`, format)}>Export</Button>
+              {preview && onSendToTab && <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('frame', blob, `${fileName}.${ext}`))}>Frame</Button>}
+              {preview && onSendToTab && <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, `${fileName}.${ext}`))}>Compress</Button>}
+              <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, `${fileName}.${ext}`, format))}>Export</Button>
             </Space>
           }
         >
           {preview ? (
             compareMode && srcUrl ? (
-              <BeforeAfterSlider beforeUrl={srcUrl} afterUrl={preview.dataUrl} beforeLabel="Original" afterLabel="Edited" />
+              <BeforeAfterSlider beforeUrl={srcUrl} afterUrl={preview.previewUrl} beforeLabel="Original" afterLabel="Edited" />
             ) : (
               <div
                 className="inline-flex rounded border border-black/10 dark:border-white/10 overflow-hidden"
@@ -103,7 +135,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
                   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
                 }}
               >
-                <img src={preview.dataUrl} alt="Edited preview" className="max-w-full block" style={{ maxHeight: 420 }} />
+                <img src={preview.previewUrl} alt="Edited preview" className="max-w-full block" style={{ maxHeight: 420 }} />
               </div>
             )
           ) : (

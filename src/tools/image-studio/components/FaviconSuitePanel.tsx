@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Slider, Space, Tag, Typography } from 'antd'
 import { DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
 import { FAVICON_SIZES } from '../configs/imagePresets'
+import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import { FAVICON_HTML_SNIPPET, generateFaviconSuite, type FaviconVariant } from '../utils/icoEncoder'
+import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
@@ -14,35 +16,39 @@ export interface FaviconSuitePanelProps {
 }
 
 export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFile }) => {
-  const [localSrcUrl, setLocalSrcUrl] = useState('')
+  const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [bgColor, setBgColor] = useState('transparent')
   const [paddingPct, setPaddingPct] = useState(8)
   const [radiusPct, setRadiusPct] = useState(20)
+  const debouncedPadding = useDebouncedValue(paddingPct, 180)
+  const debouncedRadius = useDebouncedValue(radiusPct, 180)
   const [variants, setVariants] = useState<FaviconVariant[]>([])
   const [icoBlob, setIcoBlob] = useState<Blob | null>(null)
   const [zipBlob, setZipBlob] = useState<Blob | null>(null)
 
-  const initialUrl = useMemo(() => (initialFile ? URL.createObjectURL(initialFile) : ''), [initialFile])
-  const srcUrl = localSrcUrl || initialUrl
-
   useEffect(() => {
     if (!srcUrl) return
     let active = true
-    void generateFaviconSuite(srcUrl, FAVICON_SIZES, bgColor, paddingPct, radiusPct).then((res) => {
-      if (!active) return
+    void generateFaviconSuite(srcUrl, FAVICON_SIZES, bgColor, debouncedPadding, debouncedRadius).then((res) => {
+      if (!active) {
+        res.variants.forEach((v) => revokeObjectUrl(v.previewUrl))
+        return
+      }
       setVariants(res.variants)
       setIcoBlob(res.icoBlob)
       setZipBlob(res.zipBlob)
     }).catch(() => {})
     return () => { active = false }
-  }, [srcUrl, bgColor, paddingPct, radiusPct])
+  }, [srcUrl, bgColor, debouncedPadding, debouncedRadius])
+
+  useEffect(() => () => variants.forEach((v) => revokeObjectUrl(v.previewUrl)), [variants])
 
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Favicon &amp; ICO Generator</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setLocalSrcUrl(URL.createObjectURL(file))} />
+            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setFromFile(file)} />
             <div className="flex items-center justify-between gap-2">
               <Text>Background:</Text>
               <Space>

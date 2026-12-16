@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Slider, Space, Switch, Typography } from 'antd'
 import { DownloadOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
 import { FRAME_STYLE_OPTIONS, GRADIENT_PRESETS } from '../configs/imagePresets'
+import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { FrameRenderOptions, FrameStyle, ImageStudioTargetTab } from '../types/imageStudio'
 import { renderFramedImage } from '../utils/frameRenderer'
+import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 
@@ -16,29 +18,53 @@ export interface FrameCreatorPanelProps {
 }
 
 export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFile, onSendToTab }) => {
-  const [localSrcUrl, setLocalSrcUrl] = useState('')
+  const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [frameOpts, setFrameOpts] = useState<FrameRenderOptions>({
     style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value,
     title: 'devforge.app', caption: 'DevForge Snapshot', removeCenterWhite: true, whiteTolerance: 35, zoom: 100, offsetX: 0, offsetY: 0,
   })
-  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null)
-
-  const initialUrl = useMemo(() => (initialFile ? URL.createObjectURL(initialFile) : ''), [initialFile])
-  const srcUrl = localSrcUrl || initialUrl
+  const debouncedOpts = useDebouncedValue(frameOpts, 150)
+  const [exporting, setExporting] = useState(false)
+  const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob } | null>(null)
 
   useEffect(() => {
     if (!srcUrl) return
-    let active = true
-    void renderFramedImage(srcUrl, frameOpts).then((res) => { if (active) setPreview(res) }).catch(() => { if (active) setPreview(null) })
-    return () => { active = false }
-  }, [srcUrl, frameOpts])
+    const controller = new AbortController()
+    void renderFramedImage(srcUrl, debouncedOpts, 'image/png', { previewMaxDim: 1080, signal: controller.signal })
+      .then((res) => {
+        if (controller.signal.aborted) {
+          revokeObjectUrl(res.previewUrl)
+          return
+        }
+        setPreview(res)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setPreview(null)
+      })
+    return () => { controller.abort() }
+  }, [srcUrl, debouncedOpts])
+
+  useEffect(() => () => revokeObjectUrl(preview?.previewUrl), [preview])
+  useEffect(() => () => revokeObjectUrl(frameOpts.customFrameUrl), [frameOpts.customFrameUrl])
+
+  const runFullResExport = async (onReady: (blob: Blob) => void) => {
+    if (!srcUrl || exporting) return
+    setExporting(true)
+    try {
+      const full = await renderFramedImage(srcUrl, frameOpts, 'image/png')
+      revokeObjectUrl(full.previewUrl)
+      onReady(full.blob)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Add Frame to Image</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone onFilesSelected={([file]) => setLocalSrcUrl(URL.createObjectURL(file))} />
+            <ImageDropzone onFilesSelected={([file]) => setFromFile(file)} />
             <Select value={frameOpts.style} onChange={(v: FrameStyle) => setFrameOpts((p) => ({ ...p, style: v }))} style={{ width: '100%' }} options={FRAME_STYLE_OPTIONS} />
             {frameOpts.style === 'custom' && (
               <>
@@ -67,14 +93,14 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
           extra={
             <Space size="small" wrap>
               {preview && onSendToTab && (
-                <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('compress', preview.blob, 'framed.png')}>Compress</Button>
+                <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>Compress</Button>
               )}
-              <Button size="small" type="primary" disabled={!preview} icon={<DownloadOutlined />} onClick={() => preview && downloadBlob(preview.blob, 'devforge-framed.png', 'image/png')}>Download PNG</Button>
+              <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, 'devforge-framed.png', 'image/png'))}>Download PNG</Button>
             </Space>
           }
         >
           {preview ? (
-            <img src={preview.dataUrl} alt="Framed preview" className="max-w-full rounded border border-black/10 dark:border-white/10" style={{ maxHeight: 440 }} />
+            <img src={preview.previewUrl} alt="Framed preview" className="max-w-full rounded border border-black/10 dark:border-white/10" style={{ maxHeight: 440 }} />
           ) : (
             <div className="py-16 text-center opacity-60">Upload an image to wrap it in a macOS, Browser, Phone, Polaroid, or custom frame</div>
           )}

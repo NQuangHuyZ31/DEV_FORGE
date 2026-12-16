@@ -1,7 +1,8 @@
 import type { CompressOptions, EditorFilterOptions } from '../types/imageStudio'
 import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
-import { applyVignette, buildCanvasFilterString } from './imageEffects'
+import { applyVignette, buildCanvasFilterString, drawWatermark } from './imageEffects'
 import { clipCanvasByShape, drawAlignedImage } from './imageShapeMask'
+import { assertNotAborted, releaseCanvas } from './memoryHelpers'
 import { resizeCanvasWithPica } from './picaProcessor'
 
 export function formatBytes(bytes: number): string {
@@ -39,16 +40,23 @@ export function replaceFileExt(filename: string, format: CompressOptions['format
 export async function compressAndResizeImage(
   src: string,
   opts: CompressOptions,
+  signal?: AbortSignal,
 ): Promise<{ blob: Blob; width: number; height: number }> {
   const img = await loadImageElement(src)
+  assertNotAborted(signal)
   const targetW = opts.width && opts.width > 0 ? opts.width : img.naturalWidth
   const targetH = opts.height && opts.height > 0 ? opts.height : img.naturalHeight
   const canvas = document.createElement('canvas')
   canvas.width = targetW
   canvas.height = targetH
-  await resizeCanvasWithPica(img, canvas, { sharpenPct: targetW !== img.naturalWidth ? 15 : 0 })
-  const blob = await canvasToBlobAsync(canvas, opts.format, opts.quality)
-  return { blob, width: targetW, height: targetH }
+  try {
+    await resizeCanvasWithPica(img, canvas, { sharpenPct: targetW !== img.naturalWidth ? 15 : 0, signal })
+    assertNotAborted(signal)
+    const blob = await canvasToBlobAsync(canvas, opts.format, opts.quality)
+    return { blob, width: targetW, height: targetH }
+  } finally {
+    releaseCanvas(canvas)
+  }
 }
 
 export async function renderEditedImage(
@@ -56,8 +64,10 @@ export async function renderEditedImage(
   opts: EditorFilterOptions,
   format: CompressOptions['format'] = 'image/png',
   quality = 92,
-): Promise<{ blob: Blob; width: number; height: number; dataUrl: string }> {
+  options?: { previewMaxDim?: number; signal?: AbortSignal },
+): Promise<{ blob: Blob; width: number; height: number; previewUrl: string }> {
   const img = await loadImageElement(src)
+  assertNotAborted(options?.signal)
   const isSquareShape = opts.shape === 'circle' || opts.shape === 'square' || opts.shape === 'diamond'
   const ratioDef = isSquareShape ? 1 : (CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio ?? null)
   let sx = 0
@@ -74,54 +84,60 @@ export async function renderEditedImage(
     }
   }
   const rotated = Math.abs(opts.rotate) % 180 === 90
-  const baseW = rotated ? sh : sw
-  const baseH = rotated ? sw : sh
-  const baseCanvas = document.createElement('canvas')
-  baseCanvas.width = baseW
-  baseCanvas.height = baseH
-  const bCtx = baseCanvas.getContext('2d')
-  if (!bCtx) throw new Error('Canvas 2D context unavailable')
-  bCtx.filter = buildCanvasFilterString(opts)
-  bCtx.translate(baseW / 2, baseH / 2)
-  bCtx.rotate((opts.rotate * Math.PI) / 180)
-  bCtx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
-  drawAlignedImage(bCtx, img, sx, sy, sw, sh, sw, sh, opts.zoom, opts.offsetX, opts.offsetY)
+  const fullBaseW = rotated ? sh : sw
+  const fullBaseH = rotated ? sw : sh
+  const scale = opts.targetWidth > 0 ? Math.min(4096, opts.targetWidth) / Math.max(1, fullBaseW) : 1
+  const fullW = Math.max(1, Math.min(4096, Math.round(fullBaseW * scale)))
+  const fullH = Math.max(1, Math.min(4096, Math.round(fullBaseH * scale)))
+  const maxDim = options?.previewMaxDim
+  const previewRatio = maxDim && Math.max(fullW, fullH) > maxDim ? maxDim / Math.max(fullW, fullH) : 1
+  const baseRatio = maxDim && Math.max(fullBaseW, fullBaseH) > maxDim ? maxDim / Math.max(fullBaseW, fullBaseH) : 1
+  const baseW = Math.max(1, Math.round(fullBaseW * baseRatio))
+  const baseH = Math.max(1, Math.round(fullBaseH * baseRatio))
+  const outW = Math.max(1, Math.round(fullW * previewRatio))
+  const outH = Math.max(1, Math.round(fullH * previewRatio))
 
-  const scale = opts.targetWidth > 0 ? Math.min(4096, opts.targetWidth) / Math.max(1, baseW) : 1
-  const outW = Math.max(1, Math.min(4096, Math.round(baseW * scale)))
-  const outH = Math.max(1, Math.min(4096, Math.round(baseH * scale)))
-  const resized = document.createElement('canvas')
-  resized.width = outW
-  resized.height = outH
-  if (outW !== baseW || outH !== baseH || opts.sharpen > 0) {
-    await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen })
-  } else {
-    resized.getContext('2d')?.drawImage(baseCanvas, 0, 0)
-  }
+  let baseCanvas: HTMLCanvasElement | null = null
+  let resized: HTMLCanvasElement | null = null
+  let outCanvas: HTMLCanvasElement | null = null
+  try {
+    baseCanvas = document.createElement('canvas')
+    baseCanvas.width = baseW
+    baseCanvas.height = baseH
+    const bCtx = baseCanvas.getContext('2d')
+    if (!bCtx) throw new Error('Canvas 2D context unavailable')
+    bCtx.filter = buildCanvasFilterString(opts)
+    bCtx.translate(baseW / 2, baseH / 2)
+    bCtx.rotate((opts.rotate * Math.PI) / 180)
+    bCtx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
+    const drawW = rotated ? baseH : baseW
+    const drawH = rotated ? baseW : baseH
+    drawAlignedImage(bCtx, img, sx, sy, sw, sh, drawW, drawH, opts.zoom, opts.offsetX, opts.offsetY)
 
-  const outCanvas = document.createElement('canvas')
-  outCanvas.width = outW
-  outCanvas.height = outH
-  const ctx = outCanvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context unavailable')
-  ctx.save()
-  clipCanvasByShape(ctx, outW, outH, opts.shape)
-  ctx.drawImage(resized, 0, 0)
-  applyVignette(ctx, outW, outH, opts.vignette)
-  if (opts.watermarkText.trim()) {
-    const fontSize = Math.max(16, Math.round(outW / 24))
-    ctx.font = `600 ${fontSize}px sans-serif`
-    ctx.globalAlpha = opts.watermarkOpacity / 100
-    ctx.fillStyle = opts.watermarkColor
-    const pad = Math.round(fontSize * 0.8)
-    const isRight = opts.watermarkPosition.includes('right')
-    const isBottom = opts.watermarkPosition.includes('bottom')
-    const isCenter = opts.watermarkPosition === 'center'
-    ctx.textAlign = isCenter ? 'center' : isRight ? 'right' : 'left'
-    ctx.textBaseline = isCenter ? 'middle' : isBottom ? 'bottom' : 'top'
-    ctx.fillText(opts.watermarkText, isCenter ? outW / 2 : isRight ? outW - pad : pad, isCenter ? outH / 2 : isBottom ? outH - pad : pad)
+    resized = document.createElement('canvas')
+    resized.width = outW
+    resized.height = outH
+    if (outW !== baseW || outH !== baseH || opts.sharpen > 0) {
+      await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen, signal: options?.signal })
+    } else {
+      resized.getContext('2d')?.drawImage(baseCanvas, 0, 0)
+    }
+    assertNotAborted(options?.signal)
+
+    outCanvas = document.createElement('canvas')
+    outCanvas.width = outW
+    outCanvas.height = outH
+    const ctx = outCanvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas 2D context unavailable')
+    ctx.save()
+    clipCanvasByShape(ctx, outW, outH, opts.shape)
+    ctx.drawImage(resized, 0, 0)
+    applyVignette(ctx, outW, outH, opts.vignette)
+    drawWatermark(ctx, outW, outH, opts)
+    ctx.restore()
+    const blob = await canvasToBlobAsync(outCanvas, format, quality)
+    return { blob, width: fullW, height: fullH, previewUrl: URL.createObjectURL(blob) }
+  } finally {
+    releaseCanvas(baseCanvas, resized, outCanvas)
   }
-  ctx.restore()
-  const blob = await canvasToBlobAsync(outCanvas, format, quality)
-  return { blob, width: outW, height: outH, dataUrl: outCanvas.toDataURL(format) }
 }
