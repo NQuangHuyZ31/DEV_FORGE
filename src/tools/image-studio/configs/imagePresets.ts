@@ -65,17 +65,10 @@ export const IMAGE_EFFECT_PRESETS: Array<{
   patch: Partial<EditorFilterOptions>
 }> = [
   { id: 'none', label: 'Original', patch: { brightness: 100, contrast: 100, saturate: 100, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0, sharpen: 0, vignette: 0 } },
-  { id: 'vivid', label: 'Vivid Pop', patch: { brightness: 105, contrast: 118, saturate: 135, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0, sharpen: 25, vignette: 10 } },
-  { id: 'warm', label: 'Warm Film', patch: { brightness: 104, contrast: 108, saturate: 112, grayscale: 0, sepia: 28, hueRotate: 0, blur: 0, sharpen: 10, vignette: 25 } },
-  { id: 'cyber', label: 'Cool Cyber', patch: { brightness: 102, contrast: 125, saturate: 130, grayscale: 0, sepia: 0, hueRotate: 195, blur: 0, sharpen: 30, vignette: 30 } },
-  { id: 'noir', label: 'B&W Noir', patch: { brightness: 98, contrast: 135, saturate: 100, grayscale: 100, sepia: 0, hueRotate: 0, blur: 0, sharpen: 20, vignette: 45 } },
+  { id: 'vivid', label: 'Vivid Pop', patch: { brightness: 105, contrast: 118, saturate: 135, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0, sharpen: 30, vignette: 10 } },
+  { id: 'warm', label: 'Warm Film', patch: { brightness: 104, contrast: 108, saturate: 112, grayscale: 0, sepia: 28, hueRotate: 0, blur: 0, sharpen: 15, vignette: 25 } },
+  { id: 'cyber', label: 'Cool Cyber', patch: { brightness: 102, contrast: 125, saturate: 130, grayscale: 0, sepia: 0, hueRotate: 195, blur: 0, sharpen: 35, vignette: 30 } },
+  { id: 'noir', label: 'B&W Noir', patch: { brightness: 98, contrast: 135, saturate: 100, grayscale: 100, sepia: 0, hueRotate: 0, blur: 0, sharpen: 25, vignette: 45 } },
   { id: 'vintage', label: 'Vintage Fade', patch: { brightness: 108, contrast: 90, saturate: 85, grayscale: 0, sepia: 45, hueRotate: 0, blur: 0, sharpen: 0, vignette: 35 } },
   { id: 'dreamy', label: 'Dreamy Glow', patch: { brightness: 112, contrast: 95, saturate: 118, grayscale: 0, sepia: 10, hueRotate: 0, blur: 1, sharpen: 0, vignette: 20 } },
-]
-
-export const BANNER_SIZE_PRESETS = [
-  { label: 'OG Cover (1200×630)', width: 1200, height: 630 },
-  { label: 'Square Post (1080×1080)', width: 1080, height: 1080 },
-  { label: 'HD Banner (1920×1080)', width: 1920, height: 1080 },
-  { label: 'Placeholder (800×400)', width: 800, height: 400 },
 ]

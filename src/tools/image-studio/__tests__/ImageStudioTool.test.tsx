@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { ImageStudioTool } from '../ImageStudioTool'
@@ -47,22 +47,20 @@ describe('ImageStudioTool', () => {
     expect(screen.getByRole('switch', { name: 'Keep smaller original' })).toBeInTheDocument()
   })
 
-  it('renders Crop, Filters & Watermark view on /image-studio/editor', () => {
+  it('renders Crop, Filters & Effects view on /image-studio/editor with Compare switch', () => {
     renderWithRoute('/image-studio/editor')
     expect(screen.getByText('Crop, Transform & Effects')).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Shape Mask' })).toBeInTheDocument()
-    expect(screen.getByText('Align & Zoom Image')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Compare Before After' })).toBeInTheDocument()
     expect(screen.getByText('4K')).toBeInTheDocument()
     expect(screen.getByText('Vivid Pop')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Watermark text (e.g. © DevForge)')).toBeInTheDocument()
   })
 
-  it('renders Frame & Image Creator view on /image-studio/frame and switches to Create New Image', () => {
+  it('renders Add Frame view on /image-studio/frame without Create New Image mode', () => {
     renderWithRoute('/image-studio/frame')
-    expect(screen.getByText('Mockup / Generated Image Preview')).toBeInTheDocument()
-    expect(screen.getByText('Align & Zoom Image')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('Create New Image'))
-    expect(screen.getByText('OG Cover (1200×630)')).toBeInTheDocument()
+    expect(screen.getByText('Add Frame to Image')).toBeInTheDocument()
+    expect(screen.getByText('Framed Image Preview')).toBeInTheDocument()
+    expect(screen.queryByText('Create New Image')).not.toBeInTheDocument()
   })
 
   it('renders Favicon & ICO Suite and Base64 & SVG views', () => {

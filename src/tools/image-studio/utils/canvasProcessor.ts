@@ -1,7 +1,8 @@
 import type { CompressOptions, EditorFilterOptions } from '../types/imageStudio'
 import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
-import { applySharpenConvolution, applyVignette, buildCanvasFilterString } from './imageEffects'
+import { applyVignette, buildCanvasFilterString } from './imageEffects'
 import { clipCanvasByShape, drawAlignedImage } from './imageShapeMask'
+import { resizeCanvasWithPica } from './picaProcessor'
 
 export function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B'
@@ -45,11 +46,7 @@ export async function compressAndResizeImage(
   const canvas = document.createElement('canvas')
   canvas.width = targetW
   canvas.height = targetH
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context unavailable')
-  ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(img, 0, 0, targetW, targetH)
+  await resizeCanvasWithPica(img, canvas, { sharpenPct: targetW !== img.naturalWidth ? 15 : 0 })
   const blob = await canvasToBlobAsync(canvas, opts.format, opts.quality)
   return { blob, width: targetW, height: targetH }
 }
@@ -79,32 +76,40 @@ export async function renderEditedImage(
   const rotated = Math.abs(opts.rotate) % 180 === 90
   const baseW = rotated ? sh : sw
   const baseH = rotated ? sw : sh
-  const scaleFactor = opts.targetWidth > 0 ? Math.min(4096, opts.targetWidth) / Math.max(1, baseW) : 1
-  const outW = Math.max(1, Math.min(4096, Math.round(baseW * scaleFactor)))
-  const outH = Math.max(1, Math.min(4096, Math.round(baseH * scaleFactor)))
-  const canvas = document.createElement('canvas')
-  canvas.width = outW
-  canvas.height = outH
-  const ctx = canvas.getContext('2d')
+  const baseCanvas = document.createElement('canvas')
+  baseCanvas.width = baseW
+  baseCanvas.height = baseH
+  const bCtx = baseCanvas.getContext('2d')
+  if (!bCtx) throw new Error('Canvas 2D context unavailable')
+  bCtx.filter = buildCanvasFilterString(opts)
+  bCtx.translate(baseW / 2, baseH / 2)
+  bCtx.rotate((opts.rotate * Math.PI) / 180)
+  bCtx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
+  drawAlignedImage(bCtx, img, sx, sy, sw, sh, sw, sh, opts.zoom, opts.offsetX, opts.offsetY)
+
+  const scale = opts.targetWidth > 0 ? Math.min(4096, opts.targetWidth) / Math.max(1, baseW) : 1
+  const outW = Math.max(1, Math.min(4096, Math.round(baseW * scale)))
+  const outH = Math.max(1, Math.min(4096, Math.round(baseH * scale)))
+  const resized = document.createElement('canvas')
+  resized.width = outW
+  resized.height = outH
+  if (outW !== baseW || outH !== baseH || opts.sharpen > 0) {
+    await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen })
+  } else {
+    resized.getContext('2d')?.drawImage(baseCanvas, 0, 0)
+  }
+
+  const outCanvas = document.createElement('canvas')
+  outCanvas.width = outW
+  outCanvas.height = outH
+  const ctx = outCanvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context unavailable')
-  ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
-
   ctx.save()
-  clipCanvasByShape(ctx, canvas.width, canvas.height, opts.shape)
-  ctx.save()
-  ctx.filter = buildCanvasFilterString(opts)
-  ctx.translate(canvas.width / 2, canvas.height / 2)
-  ctx.rotate((opts.rotate * Math.PI) / 180)
-  ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
-  drawAlignedImage(ctx, img, sx, sy, sw, sh, sw * scaleFactor, sh * scaleFactor, opts.zoom, opts.offsetX, opts.offsetY)
-  ctx.restore()
-  ctx.filter = 'none'
-  applySharpenConvolution(ctx, canvas.width, canvas.height, opts.sharpen)
-  applyVignette(ctx, canvas.width, canvas.height, opts.vignette)
-
+  clipCanvasByShape(ctx, outW, outH, opts.shape)
+  ctx.drawImage(resized, 0, 0)
+  applyVignette(ctx, outW, outH, opts.vignette)
   if (opts.watermarkText.trim()) {
-    const fontSize = Math.max(16, Math.round(canvas.width / 24))
+    const fontSize = Math.max(16, Math.round(outW / 24))
     ctx.font = `600 ${fontSize}px sans-serif`
     ctx.globalAlpha = opts.watermarkOpacity / 100
     ctx.fillStyle = opts.watermarkColor
@@ -114,12 +119,9 @@ export async function renderEditedImage(
     const isCenter = opts.watermarkPosition === 'center'
     ctx.textAlign = isCenter ? 'center' : isRight ? 'right' : 'left'
     ctx.textBaseline = isCenter ? 'middle' : isBottom ? 'bottom' : 'top'
-    const wx = isCenter ? canvas.width / 2 : isRight ? canvas.width - pad : pad
-    const wy = isCenter ? canvas.height / 2 : isBottom ? canvas.height - pad : pad
-    ctx.fillText(opts.watermarkText, wx, wy)
+    ctx.fillText(opts.watermarkText, isCenter ? outW / 2 : isRight ? outW - pad : pad, isCenter ? outH / 2 : isBottom ? outH - pad : pad)
   }
   ctx.restore()
-
-  const blob = await canvasToBlobAsync(canvas, format, quality)
-  return { blob, width: canvas.width, height: canvas.height, dataUrl: canvas.toDataURL(format) }
+  const blob = await canvasToBlobAsync(outCanvas, format, quality)
+  return { blob, width: outW, height: outH, dataUrl: outCanvas.toDataURL(format) }
 }

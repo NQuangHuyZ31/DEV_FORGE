@@ -10,13 +10,11 @@ export type ImageEffectPresetId = 'none' | 'vivid' | 'warm' | 'cyber' | 'noir' |
 
 export type WatermarkPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center'
 
-export interface LoadedImageInfo {
+export type ImageStudioTargetTab = 'compress' | 'editor' | 'frame' | 'favicon'
+
+export interface SharedStudioImage {
+  file: File
   name: string
-  size: number
-  type: string
-  width: number
-  height: number
-  objectUrl: string
 }
 
 export interface CompressOptions {
@@ -77,14 +75,4 @@ export interface FrameRenderOptions {
   zoom?: number
   offsetX?: number
   offsetY?: number
-}
-
-export interface BannerCreateOptions {
-  width: number
-  height: number
-  background: string
-  badge: string
-  title: string
-  subtitle: string
-  textColor: string
 }

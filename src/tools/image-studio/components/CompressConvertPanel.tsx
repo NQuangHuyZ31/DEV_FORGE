@@ -1,27 +1,37 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, InputNumber, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
-import { CompressOutlined, DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
+import { CompressOutlined, DownloadOutlined, FileZipOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
 import { FORMAT_OPTIONS, WIDTH_PRESETS } from '../configs/imagePresets'
-import type { CompressedResult, ImageOutputFormat } from '../types/imageStudio'
+import type { CompressedResult, ImageOutputFormat, ImageStudioTargetTab } from '../types/imageStudio'
 import { compressAndResizeImage, formatBytes, loadImageElement, replaceFileExt } from '../utils/canvasProcessor'
+import { extractImagePalette } from '../utils/colorPalette'
 import { buildZipFromFiles } from '../utils/icoEncoder'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
+import { ColorPaletteStrip } from './ColorPaletteStrip'
 import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
 type ResultItem = CompressedResult & { origUrl: string; keptOriginal?: boolean }
 
-export const CompressConvertPanel: React.FC = () => {
-  const [sourceFiles, setSourceFiles] = useState<File[]>([])
+export interface CompressConvertPanelProps {
+  initialFile?: File
+  onSendToTab?: (tab: ImageStudioTargetTab, blob: Blob, name: string) => void
+}
+
+export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ initialFile, onSendToTab }) => {
+  const [localFiles, setLocalFiles] = useState<File[] | null>(null)
   const [format, setFormat] = useState<ImageOutputFormat>('image/webp')
   const [quality, setQuality] = useState(82)
   const [targetWidth, setTargetWidth] = useState<number>(0)
   const [lockRatio, setLockRatio] = useState(true)
   const [targetHeight, setTargetHeight] = useState<number>(0)
   const [keepSmaller, setKeepSmaller] = useState(true)
+  const [palette, setPalette] = useState<string[]>([])
   const [results, setResults] = useState<ResultItem[]>([])
   const [processing, setProcessing] = useState(false)
+
+  const sourceFiles = useMemo(() => localFiles ?? (initialFile ? [initialFile] : []), [localFiles, initialFile])
 
   useEffect(() => {
     if (sourceFiles.length === 0) return
@@ -41,19 +51,16 @@ export const CompressConvertPanel: React.FC = () => {
             const useOrig = keepSmaller && sameFormat && out.blob.size >= file.size
             const finalBlob = useOrig ? file : out.blob
             next.push({
-              id: `${file.name}-${file.lastModified}`,
-              name: useOrig ? file.name : replaceFileExt(file.name, format),
-              originalSize: file.size,
-              outputSize: finalBlob.size,
-              width: useOrig ? img.naturalWidth : out.width,
-              height: useOrig ? img.naturalHeight : out.height,
-              blob: finalBlob,
-              previewUrl: URL.createObjectURL(finalBlob),
-              origUrl,
-              keptOriginal: useOrig,
+              id: `${file.name}-${file.lastModified}`, name: useOrig ? file.name : replaceFileExt(file.name, format),
+              originalSize: file.size, outputSize: finalBlob.size,
+              width: useOrig ? img.naturalWidth : out.width, height: useOrig ? img.naturalHeight : out.height,
+              blob: finalBlob, previewUrl: URL.createObjectURL(finalBlob), origUrl, keptOriginal: useOrig,
             })
           }
-          if (active) setResults(next)
+          if (active) {
+            setResults(next)
+            if (next[0]) void extractImagePalette(next[0].origUrl).then((c) => active && setPalette(c))
+          }
         } catch (err) {
           if (active) message.error(err instanceof Error ? err.message : 'Failed to process image')
         } finally {
@@ -78,22 +85,14 @@ export const CompressConvertPanel: React.FC = () => {
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Compression &amp; Resize Settings</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone multiple onFilesSelected={setSourceFiles} />
-            <div>
-              <Text strong>Output Format:</Text>
-              <Select value={format} onChange={setFormat} style={{ width: '100%', marginTop: 4 }} options={FORMAT_OPTIONS} />
-            </div>
-            <div>
-              <div className="flex justify-between"><Text strong>Quality</Text><Tag>{quality}%</Tag></div>
-              <Slider min={10} max={100} value={quality} onChange={setQuality} disabled={format === 'image/png'} />
-            </div>
+            <ImageDropzone multiple onFilesSelected={setLocalFiles} />
+            <div><Text strong>Output Format:</Text><Select value={format} onChange={setFormat} style={{ width: '100%', marginTop: 4 }} options={FORMAT_OPTIONS} /></div>
+            <div><div className="flex justify-between"><Text strong>Quality</Text><Tag>{quality}%</Tag></div><Slider min={10} max={100} value={quality} onChange={setQuality} disabled={format === 'image/png'} /></div>
             <div>
               <Text strong>Width Preset:</Text>
               <Space wrap size={4} className="mt-1">
                 {WIDTH_PRESETS.map((p) => (
-                  <Button key={p.label} size="small" type={targetWidth === p.value ? 'primary' : 'default'} onClick={() => setTargetWidth(p.value)}>
-                    {p.label}
-                  </Button>
+                  <Button key={p.label} size="small" type={targetWidth === p.value ? 'primary' : 'default'} onClick={() => setTargetWidth(p.value)}>{p.label}</Button>
                 ))}
               </Space>
             </div>
@@ -110,7 +109,13 @@ export const CompressConvertPanel: React.FC = () => {
       <Col xs={24} lg={14}>
         <Card
           title={<Text strong>Output ({results.length}) {processing ? '— Processing...' : ''}</Text>}
-          extra={results.length > 1 && <Button size="small" type="primary" icon={<FileZipOutlined />} onClick={() => void handleDownloadAllZip()}>Download All (.zip)</Button>}
+          extra={
+            <Space size="small" wrap>
+              {first && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', first.blob, first.name)}>Editor</Button>}
+              {first && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', first.blob, first.name)}>Frame</Button>}
+              {results.length > 1 && <Button size="small" type="primary" icon={<FileZipOutlined />} onClick={() => void handleDownloadAllZip()}>Download All (.zip)</Button>}
+            </Space>
+          }
         >
           {!first ? (
             <div className="py-12 text-center opacity-60"><CompressOutlined style={{ fontSize: 32 }} /><div className="mt-2">Drop 1 or multiple images to compress &amp; compare</div></div>
@@ -121,10 +126,7 @@ export const CompressConvertPanel: React.FC = () => {
                 const savedPct = Math.round(((r.originalSize - r.outputSize) / Math.max(1, r.originalSize)) * 100)
                 return (
                   <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-black/10 dark:border-white/10">
-                    <div>
-                      <Text strong>{r.name}</Text>
-                      <div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div>
-                    </div>
+                    <div><Text strong>{r.name}</Text><div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div></div>
                     <Space>
                       {r.keptOriginal ? <Tag color="blue">Kept Original</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
                       <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(r.blob, r.name, r.blob.type)}>Save</Button>
@@ -132,6 +134,7 @@ export const CompressConvertPanel: React.FC = () => {
                   </div>
                 )
               })}
+              <ColorPaletteStrip colors={palette} />
             </Space>
           )}
         </Card>

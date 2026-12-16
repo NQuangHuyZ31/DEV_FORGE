@@ -1,4 +1,4 @@
-import type { BannerCreateOptions, FrameRenderOptions, ImageOutputFormat } from '../types/imageStudio'
+import type { FrameRenderOptions, ImageOutputFormat } from '../types/imageStudio'
 import { canvasToBlobAsync, loadImageElement } from './canvasProcessor'
 import { knockoutCenterWhite } from './frameKnockout'
 import { drawAlignedImage } from './imageShapeMask'
@@ -81,15 +81,11 @@ export async function renderFramedImage(
   ctx.clip()
   ctx.translate(fx + sideBezel + w / 2, fy + topBar + h / 2)
   const coverScale = frameImg ? Math.max(w / img.naturalWidth, h / img.naturalHeight) : 1
-  const drawW = img.naturalWidth * coverScale
-  const drawH = img.naturalHeight * coverScale
-  drawAlignedImage(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, drawW, drawH, opts.zoom ?? 100, opts.offsetX ?? 0, opts.offsetY ?? 0)
+  drawAlignedImage(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, img.naturalWidth * coverScale, img.naturalHeight * coverScale, opts.zoom ?? 100, opts.offsetX ?? 0, opts.offsetY ?? 0)
   ctx.restore()
 
   if (frameImg) {
-    const overlay = opts.removeCenterWhite !== false
-      ? knockoutCenterWhite(frameImg, opts.whiteTolerance ?? 35)
-      : frameImg
+    const overlay = opts.removeCenterWhite !== false ? knockoutCenterWhite(frameImg, opts.whiteTolerance ?? 35) : frameImg
     ctx.drawImage(overlay, fx, fy, fw, fh)
   }
 
@@ -98,41 +94,6 @@ export async function renderFramedImage(
     ctx.font = '600 18px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(opts.caption, fx + fw / 2, fy + topBar + h + 36)
-  }
-
-  const blob = await canvasToBlobAsync(canvas, format, 94)
-  return { blob, dataUrl: canvas.toDataURL(format) }
-}
-
-export async function renderGeneratedBanner(
-  opts: BannerCreateOptions,
-  format: ImageOutputFormat = 'image/png',
-): Promise<{ blob: Blob; dataUrl: string }> {
-  const canvas = document.createElement('canvas')
-  canvas.width = opts.width
-  canvas.height = opts.height
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context unavailable')
-
-  fillBackground(ctx, opts.width, opts.height, opts.background)
-  ctx.textAlign = 'center'
-  ctx.fillStyle = opts.textColor
-
-  if (opts.badge.trim()) {
-    ctx.font = `600 ${Math.max(14, Math.round(opts.width / 48))}px sans-serif`
-    ctx.globalAlpha = 0.85
-    ctx.fillText(opts.badge.toUpperCase(), opts.width / 2, opts.height * 0.34)
-    ctx.globalAlpha = 1
-  }
-
-  const titleSize = Math.max(24, Math.round(opts.width / 18))
-  ctx.font = `700 ${titleSize}px sans-serif`
-  ctx.fillText(opts.title || `${opts.width} × ${opts.height}`, opts.width / 2, opts.height * 0.5)
-
-  if (opts.subtitle.trim()) {
-    ctx.font = `400 ${Math.max(16, Math.round(opts.width / 38))}px sans-serif`
-    ctx.globalAlpha = 0.85
-    ctx.fillText(opts.subtitle, opts.width / 2, opts.height * 0.62)
   }
 
   const blob = await canvasToBlobAsync(canvas, format, 94)
