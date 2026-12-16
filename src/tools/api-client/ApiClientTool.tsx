@@ -51,6 +51,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
   const client = useApiClient(initialRequest, envs.envVars, cols.addHistoryItem)
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [saveTargetFolderId, setSaveTargetFolderId] = useState<string | undefined>(undefined)
   const [runnerState, setRunnerState] = useState<{ open: boolean; name: string; running: boolean; results: FolderRunItemResult[] }>({
     open: false, name: '', running: false, results: [],
   })
@@ -87,7 +88,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
             loading={client.loading} onSend={() => client.handleSend()} onCancel={client.handleCancel}
             useProxy={client.useProxy} onUseProxyChange={client.setUseProxy}
             envProfiles={envs.profiles} activeEnvId={envs.activeProfile.id} onSelectEnv={envs.activateProfile}
-            onOpenImportCurl={() => setImportModalOpen(true)} onOpenSaveModal={() => setSaveModalOpen(true)}
+            onOpenImportCurl={() => setImportModalOpen(true)} onOpenSaveModal={() => { setSaveTargetFolderId(undefined); setSaveModalOpen(true) }}
           />
           <Card style={{ marginBottom: 16 }}>
             <Tabs
@@ -113,7 +114,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
           onImportCollection={cols.importCollection} onRunFolder={(name, reqs) => void handleRunFolder(name, reqs)}
           onMoveRequest={(saved, targetFolderId) => cols.saveRequest({ id: saved.id, name: saved.name, folderId: targetFolderId, request: saved.request })}
           onDuplicateRequest={cols.duplicateRequest} onDeleteRequest={cols.deleteRequest}
-          onOpenSaveModal={() => setSaveModalOpen(true)}
+          onOpenSaveModal={(folderId) => { setSaveTargetFolderId(folderId); setSaveModalOpen(true) }}
           onLoadRequest={(saved) => { client.loadHttpRequest(saved.request, { id: saved.id, name: saved.name, folderId: saved.folderId }); navigate('/api-client') }}
         />
       )}
@@ -133,7 +134,7 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
       <ImportCurlModal open={importModalOpen} onCancel={() => setImportModalOpen(false)} onImport={(cmd) => { client.importCurl(cmd); setImportModalOpen(false) }} />
       <SaveRequestModal
         open={saveModalOpen} folders={cols.collectionStore.folders}
-        initialName={client.activeSavedMeta.name} initialFolderId={client.activeSavedMeta.folderId}
+        initialName={client.activeSavedMeta.name} initialFolderId={saveTargetFolderId ?? client.activeSavedMeta.folderId}
         onCancel={() => setSaveModalOpen(false)} onCreateFolder={cols.createFolder}
         onSave={(name, folderId) => { const id = cols.saveRequest({ id: client.activeSavedMeta.id, name, folderId, request: client.currentRequest }); client.setActiveSavedMeta({ id, name, folderId }); setSaveModalOpen(false) }}
       />

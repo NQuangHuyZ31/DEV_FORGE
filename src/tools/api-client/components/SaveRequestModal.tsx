@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Input, Modal, Select, Space, Typography } from 'antd'
 import { FolderAddOutlined, SaveOutlined } from '@ant-design/icons'
 import type { ApiFolder } from '../types/apiClient'
@@ -28,6 +28,16 @@ export const SaveRequestModal: React.FC<SaveRequestModalProps> = ({
   const [name, setName] = useState(initialName || 'New Request')
   const [folderId, setFolderId] = useState(initialFolderId || folders[0]?.id || 'default')
   const [newFolder, setNewFolder] = useState('')
+  const prevOpenRef = useRef(false)
+
+  useEffect(() => {
+    if (open && !prevOpenRef.current) {
+      setName(initialName || 'New Request')
+      setFolderId(initialFolderId || folders[0]?.id || 'default')
+      setNewFolder('')
+    }
+    prevOpenRef.current = open
+  }, [open, initialName, initialFolderId, folders])
 
   const activeFolderId = folders.some((f) => f.id === folderId) ? folderId : (folders[0]?.id ?? 'default')
   const folderOptions = useMemo(() => formatFolderOptions(folders), [folders])
