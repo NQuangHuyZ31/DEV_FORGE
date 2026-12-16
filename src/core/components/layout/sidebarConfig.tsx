@@ -13,7 +13,7 @@ import {
   FileTextOutlined,
   PictureOutlined,
 } from '@ant-design/icons'
-import type { ToolMetadata } from '@/core/types/tools'
+import type { ToolCategory, ToolMetadata } from '@/core/types/tools'
 
 export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   CodeOutlined: <CodeOutlined />,
@@ -28,6 +28,18 @@ export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   FileTextOutlined: <FileTextOutlined />,
   PictureOutlined: <PictureOutlined />,
 }
+
+export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{
+  category: ToolCategory
+  label: string
+  color: string
+}> = [
+  { category: 'data', label: 'DATA & ENCODING', color: 'blue' },
+  { category: 'generators', label: 'GENERATORS & TESTING', color: 'geekblue' },
+  { category: 'api', label: 'REST & APIS', color: 'purple' },
+  { category: 'devops', label: 'DEVOPS & INFRA', color: 'cyan' },
+  { category: 'workspace', label: 'MEDIA & NOTES', color: 'green' },
+]
 
 export const buildSidebarGroupItems = (
   label: string,
@@ -77,3 +89,16 @@ export const buildSidebarGroupItems = (
     },
   ]
 }
+
+export const buildSidebarBlocks = (tools: ToolMetadata[], collapsed: boolean) =>
+  SIDEBAR_CATEGORY_BLOCKS.flatMap((block) => {
+    const groupTools = tools.filter((t) => t.category === block.category)
+    if (groupTools.length === 0) return []
+    return [
+      {
+        category: block.category,
+        label: block.label,
+        items: buildSidebarGroupItems(block.label, groupTools, block.color, collapsed),
+      },
+    ]
+  })
