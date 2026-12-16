@@ -18,6 +18,8 @@ export interface ComposeConfig {
   appPort: number
   services: ComposeServiceKey[]
   restartPolicy: 'unless-stopped' | 'always' | 'no'
+  includeHealthchecks?: boolean
+  namedNetwork?: boolean
 }
 
 export type DockerCliAction = 'run' | 'build' | 'exec' | 'logs' | 'prune'

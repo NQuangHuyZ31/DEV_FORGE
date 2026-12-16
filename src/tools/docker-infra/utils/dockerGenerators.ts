@@ -65,6 +65,7 @@ export function generateDockerCompose(cfg: ComposeConfig): string {
       environment: ['POSTGRES_DB=app', 'POSTGRES_USER=app', 'POSTGRES_PASSWORD=secret'],
       volumes: ['pg_data:/var/lib/postgresql/data'],
       restart: cfg.restartPolicy,
+      ...(cfg.includeHealthchecks ? { healthcheck: { test: ['CMD-SHELL', 'pg_isready -U app'], interval: '10s', timeout: '5s', retries: 5 } } : {}),
     }
     volumes.pg_data = {}
   }
@@ -85,6 +86,7 @@ export function generateDockerCompose(cfg: ComposeConfig): string {
       container_name: `${prefix}-redis`,
       ports: ['6379:6379'],
       restart: cfg.restartPolicy,
+      ...(cfg.includeHealthchecks ? { healthcheck: { test: ['CMD', 'redis-cli', 'ping'], interval: '10s', timeout: '3s', retries: 5 } } : {}),
     }
   }
   if (cfg.services.includes('nginx')) {
@@ -97,7 +99,17 @@ export function generateDockerCompose(cfg: ComposeConfig): string {
     }
   }
 
-  return dumpYaml({ services, ...(Object.keys(volumes).length > 0 ? { volumes } : {}) }, { noRefs: true })
+  if (cfg.namedNetwork) {
+    Object.values(services).forEach((svc) => {
+      ;(svc as Record<string, unknown>).networks = [`${prefix}_net`]
+    })
+  }
+
+  return dumpYaml({
+    services,
+    ...(Object.keys(volumes).length > 0 ? { volumes } : {}),
+    ...(cfg.namedNetwork ? { networks: { [`${prefix}_net`]: { driver: 'bridge' } } } : {}),
+  }, { noRefs: true })
 }
 
 export function generateDockerCommand(cfg: DockerCommandConfig): string {

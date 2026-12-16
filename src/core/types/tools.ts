@@ -11,6 +11,7 @@ export type ToolId =
   | 'regex-tester'
   | 'api-client'
   | 'docker-infra'
+  | 'devops-cli'
   | 'notes'
   | 'image-studio'
 
