@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Button, Card, Input, Space, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CheckOutlined, CloseOutlined, DeleteOutlined, EditOutlined, FolderAddOutlined, FolderOpenOutlined, PushpinOutlined } from '@ant-design/icons'
 import type { NoteFolder, NoteItem } from '../types/notes'
 
@@ -16,24 +17,25 @@ export interface NoteFolderSidebarProps {
 }
 
 export const NoteFolderSidebar: React.FC<NoteFolderSidebarProps> = (props) => {
+  const { t } = useTranslation()
   const [newName, setNewName] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState('')
   const pinnedCount = props.notes.filter((n) => n.isPinned).length
 
   return (
-    <Card size="small" title={<Text strong>Folders</Text>}>
+    <Card size="small" title={<Text strong>{t('notesPanel.folders')}</Text>}>
       <Space direction="vertical" style={{ width: '100%' }} size="small">
         <Space.Compact style={{ width: '100%' }}>
           <Input
             size="small"
-            placeholder="New folder..."
+            placeholder={t('notesPanel.newFolder')}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onPressEnter={() => { props.onCreateFolder(newName); setNewName('') }}
           />
           <Button size="small" type="primary" icon={<FolderAddOutlined />} onClick={() => { props.onCreateFolder(newName); setNewName('') }}>
-            Add
+            {t('common.add')}
           </Button>
         </Space.Compact>
 
@@ -43,7 +45,7 @@ export const NoteFolderSidebar: React.FC<NoteFolderSidebarProps> = (props) => {
             props.activeFilter === 'all' ? 'border-blue-500 bg-blue-500/10' : 'border-black/10 dark:border-white/10'
           }`}
         >
-          <Text strong={props.activeFilter === 'all'}>All Notes</Text>
+          <Text strong={props.activeFilter === 'all'}>{t('notesPanel.allNotes')}</Text>
           <Tag>{props.notes.length}</Tag>
         </div>
 
@@ -53,7 +55,7 @@ export const NoteFolderSidebar: React.FC<NoteFolderSidebarProps> = (props) => {
             props.activeFilter === 'pinned' ? 'border-blue-500 bg-blue-500/10' : 'border-black/10 dark:border-white/10'
           }`}
         >
-          <Space size="small"><PushpinOutlined /><Text strong={props.activeFilter === 'pinned'}>Pinned</Text></Space>
+          <Space size="small"><PushpinOutlined /><Text strong={props.activeFilter === 'pinned'}>{t('notesPanel.pinned')}</Text></Space>
           <Tag color="gold">{pinnedCount}</Tag>
         </div>
 

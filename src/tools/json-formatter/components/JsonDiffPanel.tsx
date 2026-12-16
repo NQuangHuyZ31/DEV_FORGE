@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Row, Segmented, Space, Switch, Typography } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { compareJson } from '../utils/jsonDiff'
 import { JsonCodeEditor } from './JsonCodeEditor'
 import { JsonDiffResultCard, type DiffLayout } from './JsonDiffResultCard'
@@ -21,6 +22,7 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
   clearSeq = 0,
   onRegisterExport,
 }) => {
+  const { t } = useTranslation()
   const [prevImportSeq, setPrevImportSeq] = useState(importSeq)
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [leftJson, setLeftJson] = useState(importSeq > 0 ? currentInput : DEFAULT_DIFF_LEFT)
@@ -61,39 +63,39 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap size="middle">
-        <Button icon={<SwapOutlined />} onClick={handleSwap}>Swap Sides</Button>
+        <Button icon={<SwapOutlined />} onClick={handleSwap}>{t('jf.swapSides')}</Button>
         <Button onClick={() => setLeftJson(currentInput)} disabled={!currentInput.trim()}>
-          Load Current Input as Original
+          {t('jf.loadOriginal')}
         </Button>
         <Space size="small">
           <Switch checked={ignoreKeyOrder} onChange={setIgnoreKeyOrder} aria-label="Ignore Key Order" />
-          <Text>Ignore Key Order</Text>
+          <Text>{t('jf.ignoreKeyOrder')}</Text>
         </Space>
         <Segmented
           value={layout}
           onChange={(v) => setLayout(v as DiffLayout)}
           options={[
-            { label: 'Inline Diff', value: 'inline' },
-            { label: 'Side-by-Side', value: 'side-by-side' },
+            { label: t('jf.inlineDiff'), value: 'inline' },
+            { label: t('jf.sideBySide'), value: 'side-by-side' },
           ]}
         />
       </Space>
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>Original JSON</Text>} className="editor-card">
-            <JsonCodeEditor value={leftJson} onChange={setLeftJson} height="220px" placeholder="Paste original JSON..." />
+          <Card title={<Text strong>{t('jf.originalJson')}</Text>} className="editor-card">
+            <JsonCodeEditor value={leftJson} onChange={setLeftJson} height="220px" placeholder={t('jf.pasteOriginal')} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>Modified JSON</Text>} className="editor-card">
-            <JsonCodeEditor value={rightJson} onChange={setRightJson} height="220px" placeholder="Paste modified JSON..." />
+          <Card title={<Text strong>{t('jf.modifiedJson')}</Text>} className="editor-card">
+            <JsonCodeEditor value={rightJson} onChange={setRightJson} height="220px" placeholder={t('jf.pasteModified')} />
           </Card>
         </Col>
       </Row>
 
       {!diffResult.valid && diffResult.error && (
-        <Alert type="error" showIcon message="Cannot Compare JSON" description={diffResult.error} />
+        <Alert type="error" showIcon message={t('jf.cannotCompare')} description={diffResult.error} />
       )}
 
       {diffResult.valid && <JsonDiffResultCard diffResult={diffResult} layout={layout} />}

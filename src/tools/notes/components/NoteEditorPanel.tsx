@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Select, Space, Switch, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { DeleteOutlined, DownloadOutlined, PushpinOutlined, SaveOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
@@ -27,6 +28,7 @@ export interface NoteEditorPanelProps {
 }
 
 export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
+  const { t } = useTranslation()
   const [mode, setMode] = useState<NoteEditorMode>('split')
   const previewHtml = useMemo(() => renderSafeMarkdown(props.content), [props.content])
 
@@ -39,9 +41,9 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
             value={mode}
             onChange={(v) => setMode(v as NoteEditorMode)}
             options={[
-              { label: 'Edit', value: 'edit' },
-              { label: 'Split', value: 'split' },
-              { label: 'Preview', value: 'preview' },
+              { label: t('notesPanel.edit'), value: 'edit' },
+              { label: t('notesPanel.split'), value: 'split' },
+              { label: t('notesPanel.preview'), value: 'preview' },
             ]}
           />
           <Space size="small">
@@ -54,13 +56,13 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
         <Space size="small" wrap>
           <CopyButton text={props.content} size="small" />
           <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(props.content, `${props.title || 'note'}.md`, 'text/markdown')}>
-            Export .md
+            {t('notesPanel.exportMd')}
           </Button>
           {props.noteId && props.onDelete && (
             <Button size="small" danger icon={<DeleteOutlined />} onClick={props.onDelete} />
           )}
           <Button size="small" type="primary" icon={<SaveOutlined />} onClick={props.onSave}>
-            Save Note
+            {t('notesPanel.saveNote')}
           </Button>
         </Space>
       }
@@ -68,7 +70,7 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Row gutter={[12, 12]}>
           <Col xs={24} md={12}>
-            <Input value={props.title} onChange={(e) => props.onTitleChange(e.target.value)} placeholder="Note title..." />
+            <Input value={props.title} onChange={(e) => props.onTitleChange(e.target.value)} placeholder={t('notesPanel.titlePlaceholder')} />
           </Col>
           <Col xs={24} sm={12} md={6}>
             <Select
@@ -79,7 +81,7 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
             />
           </Col>
           <Col xs={24} sm={12} md={6}>
-            <Input value={props.tagsText} onChange={(e) => props.onTagsTextChange(e.target.value)} placeholder="Tags (comma separated)" />
+            <Input value={props.tagsText} onChange={(e) => props.onTagsTextChange(e.target.value)} placeholder={t('notesPanel.tagsPlaceholder')} />
           </Col>
         </Row>
 

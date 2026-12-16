@@ -1,5 +1,6 @@
 import React from 'react'
 import { Button, Card, Empty, Input, Space, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { PlusOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons'
 import type { NoteItem } from '../types/notes'
 
@@ -22,13 +23,14 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
   onSelectNote,
   onNewNote,
 }) => {
+  const { t } = useTranslation()
   return (
     <Card
       size="small"
-      title={<Text strong>Notes ({notes.length})</Text>}
+      title={<Text strong>{t('notesPanel.notesCount', { count: notes.length })}</Text>}
       extra={
         <Button size="small" type="primary" icon={<PlusOutlined />} onClick={onNewNote}>
-          New Note
+          {t('notesPanel.newNote')}
         </Button>
       }
     >
@@ -37,13 +39,13 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
           size="small"
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="Search notes or tags..."
+          placeholder={t('notesPanel.searchNotes')}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
 
         {notes.length === 0 ? (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No notes found" />
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('notesPanel.noNotes')} />
         ) : (
           <div className="flex flex-col gap-1.5 max-h-[360px] overflow-y-auto pr-1">
             {notes.map((note) => {
@@ -60,7 +62,7 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
                     <Text strong className="truncate">{note.title}</Text>
                     {note.isPinned && <PushpinFilled style={{ color: '#faad14' }} />}
                   </div>
-                  <div className="text-xs opacity-65 truncate mt-0.5">{note.content || '(empty)'}</div>
+                  <div className="text-xs opacity-65 truncate mt-0.5">{note.content || t('notesPanel.empty')}</div>
                   {note.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {note.tags.slice(0, 3).map((tag) => (

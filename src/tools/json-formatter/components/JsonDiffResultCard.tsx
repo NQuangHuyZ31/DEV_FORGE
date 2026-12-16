@@ -1,5 +1,6 @@
 import React from 'react'
 import { Card, Col, Row, Space, Tag, Typography, theme } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { JsonDiffResult } from '../utils/jsonDiff'
 import { JsonCodeEditor } from './JsonCodeEditor'
 
@@ -13,16 +14,17 @@ interface JsonDiffResultCardProps {
 
 export const JsonDiffResultCard: React.FC<JsonDiffResultCardProps> = ({ diffResult, layout }) => {
   const { token } = theme.useToken()
+  const { t } = useTranslation()
 
   return (
     <Card
       title={
         <Space wrap>
-          <Text strong>Structural Diff</Text>
-          <Tag color="success">+{diffResult.stats.addedLines} added</Tag>
-          <Tag color="error">-{diffResult.stats.removedLines} removed</Tag>
+          <Text strong>{t('jf.structuralDiff')}</Text>
+          <Tag color="success">{t('jf.addedLines', { count: diffResult.stats.addedLines })}</Tag>
+          <Tag color="error">{t('jf.removedLines', { count: diffResult.stats.removedLines })}</Tag>
           {diffResult.stats.addedLines === 0 && diffResult.stats.removedLines === 0 && (
-            <Tag color="blue">Identical</Tag>
+            <Tag color="blue">{t('jf.identical')}</Tag>
           )}
         </Space>
       }
@@ -57,11 +59,11 @@ export const JsonDiffResultCard: React.FC<JsonDiffResultCardProps> = ({ diffResu
       ) : (
         <Row gutter={[12, 12]}>
           <Col xs={24} lg={12}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Original (Normalized)</Text>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>{t('jf.originalNorm')}</Text>
             <JsonCodeEditor value={diffResult.leftFormatted} readOnly enableJsonLint={false} height="280px" />
           </Col>
           <Col xs={24} lg={12}>
-            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>Modified (Normalized)</Text>
+            <Text type="secondary" style={{ display: 'block', marginBottom: 4 }}>{t('jf.modifiedNorm')}</Text>
             <JsonCodeEditor value={diffResult.rightFormatted} readOnly enableJsonLint={false} height="280px" />
           </Col>
         </Row>

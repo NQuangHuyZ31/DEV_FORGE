@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Segmented, Select, Space, Typography } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { generateCodeFromJson, type CodegenTarget } from '../utils/jsonCodegen'
 import { convertDataFormat, type DataFormat } from '../utils/jsonConvert'
@@ -17,6 +18,7 @@ export interface JsonConvertPanelProps {
 }
 
 export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const { t } = useTranslation()
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [mode, setMode] = useState<ConvertMode>('format')
   const [sourceText, setSourceText] = useState<string>(currentInput)
@@ -67,26 +69,26 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
           value={mode}
           onChange={(v) => setMode(v as ConvertMode)}
           options={[
-            { label: 'Data Format (JSON ↔ YAML/XML/CSV)', value: 'format' },
-            { label: 'Codegen (TS / Zod / PHP DTO)', value: 'codegen' },
+            { label: t('jf.dataFormatMode'), value: 'format' },
+            { label: t('jf.codegenMode'), value: 'codegen' },
           ]}
         />
         <Button onClick={() => setSourceText(currentInput)} disabled={!currentInput.trim()}>
-          Use Current Input
+          {t('jf.useCurrentInput')}
         </Button>
       </Space>
 
       {mode === 'format' ? (
         <Space wrap size="small">
-          <Text strong>From:</Text>
+          <Text strong>{t('jf.from')}</Text>
           <Select value={fromFormat} onChange={setFromFormat} options={JSON_FORMAT_OPTIONS} style={{ width: 110 }} />
           <Button icon={<SwapOutlined />} onClick={handleSwapFormats} aria-label="Swap formats" />
-          <Text strong>To:</Text>
+          <Text strong>{t('jf.to')}</Text>
           <Select value={toFormat} onChange={setToFormat} options={JSON_FORMAT_OPTIONS} style={{ width: 110 }} />
         </Space>
       ) : (
         <Space wrap size="small">
-          <Text strong>Target:</Text>
+          <Text strong>{t('jf.target')}</Text>
           <Segmented
             value={codegenTarget}
             onChange={(v) => setCodegenTarget(v as CodegenTarget)}
@@ -99,17 +101,17 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
           <Input
             value={rootName}
             onChange={(e) => setRootName(e.target.value)}
-            placeholder="Root type name"
+            placeholder={t('jf.rootType')}
             style={{ width: 180 }}
           />
         </Space>
       )}
 
-      {errorText && <Alert type="error" showIcon message="Conversion Error" description={errorText} />}
+      {errorText && <Alert type="error" showIcon message={t('jf.conversionError')} description={errorText} />}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>Source ({mode === 'format' ? fromFormat.toUpperCase() : 'JSON'})</Text>} className="editor-card">
+          <Card title={<Text strong>{t('jf.source')} ({mode === 'format' ? fromFormat.toUpperCase() : 'JSON'})</Text>} className="editor-card">
             <JsonCodeEditor
               value={sourceText}
               onChange={setSourceText}

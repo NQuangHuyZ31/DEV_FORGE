@@ -62,7 +62,7 @@ export const JsonFormatterTool: React.FC = () => {
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
             <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>{t('common.import')}</Button>
             <Button icon={<DownloadOutlined />} onClick={handleExportClick}>{t('common.export')}</Button>
-            <Button icon={<FileTextOutlined />} onClick={jf.handleLoadSample}>Load Sample</Button>
+            <Button icon={<FileTextOutlined />} onClick={jf.handleLoadSample}>{t('jf.loadSample')}</Button>
             <Button icon={<ClearOutlined />} onClick={jf.handleClear} danger>{t('common.clear')}</Button>
           </>
         }
