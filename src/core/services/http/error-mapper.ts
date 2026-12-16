@@ -82,8 +82,8 @@ export function mapHttpError(
       group: 'cors',
       title: 'Network / CORS Error',
       message:
-        'Trình duyệt đã chặn request do chính sách CORS hoặc kết nối bị từ chối. Dù bên kia là API công khai (public), trình duyệt vẫn bắt buộc server đích phải phản hồi header "Access-Control-Allow-Origin: *" và cho phép preflight OPTIONS.',
-      hint: 'Bạn có thể bật tính năng "CORS Proxy" (Bypass CORS) hoặc bấm "Thử lại bằng CORS Proxy" để vượt qua rào cản CORS của trình duyệt.',
+        'The browser blocked this request due to CORS policy or a refused connection. Even for public APIs, the target server must return "Access-Control-Allow-Origin: *" and allow preflight OPTIONS requests.',
+      hint: 'Enable "CORS Proxy" (Bypass CORS) or click "Retry with CORS Proxy" to bypass browser CORS restrictions.',
     }
   }
 
