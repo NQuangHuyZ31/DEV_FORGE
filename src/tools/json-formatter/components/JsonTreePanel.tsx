@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Empty, Input, Space, Tag, Tree, Typography, theme } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { buildJsonTree, collectExpandableKeys, filterJsonTree, type JsonTreeNode } from '../utils/jsonTree'
 
@@ -12,6 +13,7 @@ export interface JsonTreePanelProps {
 
 export const JsonTreePanel: React.FC<JsonTreePanelProps> = ({ jsonText }) => {
   const { token } = theme.useToken()
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedPath, setSelectedPath] = useState<string>('$')
   const [manualExpandedKeys, setManualExpandedKeys] = useState<string[] | null>(null)
@@ -33,11 +35,11 @@ export const JsonTreePanel: React.FC<JsonTreePanelProps> = ({ jsonText }) => {
     : (manualExpandedKeys ?? defaultExpanded)
 
   if (!jsonText.trim()) {
-    return <Empty description="Format valid JSON to inspect the tree" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    return <Empty description={t('jf.treeEmpty')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
   }
 
   if (built.error) {
-    return <Empty description="Fix JSON syntax errors to view tree structure" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+    return <Empty description={t('jf.treeFix')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
   }
 
   return (
@@ -45,7 +47,7 @@ export const JsonTreePanel: React.FC<JsonTreePanelProps> = ({ jsonText }) => {
       <Search
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="Search keys, values, or JSONPath..."
+        placeholder={t('jf.treeSearch')}
         allowClear
       />
 
@@ -63,10 +65,10 @@ export const JsonTreePanel: React.FC<JsonTreePanelProps> = ({ jsonText }) => {
         }}
       >
         <Space size="small" style={{ minWidth: 0 }}>
-          <Tag color="blue" style={{ marginInlineEnd: 0 }}>Path</Tag>
+          <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t('jf.path')}</Tag>
           <Text code ellipsis={{ tooltip: selectedPath }}>{selectedPath}</Text>
         </Space>
-        <CopyButton text={selectedPath} size="small" label="Copy Path" />
+        <CopyButton text={selectedPath} size="small" label={t('jf.copyPath')} />
       </div>
 
       <div

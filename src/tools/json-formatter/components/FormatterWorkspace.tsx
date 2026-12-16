@@ -8,6 +8,7 @@ import {
   ToolOutlined,
 } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
+import { useTranslation } from 'react-i18next'
 import type { IndentOption } from '@/core/utils/json'
 import type { FormatterViewMode, JsonErrorInfo } from '../hooks/useJsonFormatter'
 import type { SortDirection } from '../utils/jsonTransform'
@@ -38,34 +39,35 @@ export interface FormatterWorkspaceProps {
 }
 
 export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => {
+  const { t } = useTranslation()
   return (
     <>
       <div style={{ margin: '12px 0 16px' }}>
         <Space wrap size="small">
           <Radio.Group value={props.indent} onChange={(e) => props.onIndentChange(e.target.value as IndentOption)}>
-            <Radio.Button value={2}>2 Spaces</Radio.Button>
-            <Radio.Button value={4}>4 Spaces</Radio.Button>
-            <Radio.Button value="minified">Minify</Radio.Button>
+            <Radio.Button value={2}>{t('jf.spaces2')}</Radio.Button>
+            <Radio.Button value={4}>{t('jf.spaces4')}</Radio.Button>
+            <Radio.Button value="minified">{t('jf.minify')}</Radio.Button>
           </Radio.Group>
-          <Button type="primary" icon={<CodeOutlined />} onClick={props.onFormat}>Format</Button>
-          <Button icon={<CheckCircleOutlined />} onClick={props.onValidate}>Validate</Button>
-          <Button icon={<ToolOutlined />} onClick={props.onRepair}>Auto-Repair</Button>
+          <Button type="primary" icon={<CodeOutlined />} onClick={props.onFormat}>{t('jf.format')}</Button>
+          <Button icon={<CheckCircleOutlined />} onClick={props.onValidate}>{t('jf.validate')}</Button>
+          <Button icon={<ToolOutlined />} onClick={props.onRepair}>{t('jf.autoRepair')}</Button>
           <Dropdown
             menu={{
               items: [
-                { key: 'asc', label: 'Sort Keys (A–Z)', onClick: () => props.onSortKeys('asc') },
-                { key: 'desc', label: 'Sort Keys (Z–A)', onClick: () => props.onSortKeys('desc') },
+                { key: 'asc', label: t('jf.sortAsc'), onClick: () => props.onSortKeys('asc') },
+                { key: 'desc', label: t('jf.sortDesc'), onClick: () => props.onSortKeys('desc') },
                 { type: 'divider' },
-                { key: 'escape', label: 'Escape JSON String', onClick: () => props.onEscape() },
-                { key: 'unescape', label: 'Unescape JSON String', onClick: () => props.onUnescape() },
+                { key: 'escape', label: t('jf.escapeJson'), onClick: () => props.onEscape() },
+                { key: 'unescape', label: t('jf.unescapeJson'), onClick: () => props.onUnescape() },
               ],
             }}
           >
-            <Button icon={<SortAscendingOutlined />}>Transform</Button>
+            <Button icon={<SortAscendingOutlined />}>{t('jf.transform')}</Button>
           </Dropdown>
           <Space size="small">
             <Switch checked={props.autoFormat} onChange={props.onAutoFormatChange} aria-label="Auto-format" />
-            <Text>Auto-format</Text>
+            <Text>{t('jf.autoFormat')}</Text>
           </Space>
         </Space>
       </div>
@@ -74,13 +76,13 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
         <Alert
           type="error"
           showIcon
-          message="JSON Syntax Error"
+          message={t('jf.syntaxError')}
           description={
             <div>
               <Text>{props.errorInfo.message}</Text>
               {props.errorInfo.line && (
                 <div style={{ marginTop: 4 }}>
-                  <Text type="secondary">Error located near Line {props.errorInfo.line}, Column {props.errorInfo.column}</Text>
+                  <Text type="secondary">{t('jf.errorLoc', { line: props.errorInfo.line, col: props.errorInfo.column })}</Text>
                 </div>
               )}
             </div>
@@ -90,22 +92,22 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
       )}
 
       {props.isValid === true && !props.errorInfo && (
-        <Alert type="success" showIcon message="Valid JSON" description="The JSON syntax is completely valid and follows RFC 8259." style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon message={t('jf.validTitle')} description={t('jf.validDesc')} style={{ marginBottom: 16 }} />
       )}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
           <Card
-            title={<Space><Text strong>Input JSON</Text><Text type="secondary" style={{ fontSize: 12 }}>({props.input.length} chars)</Text></Space>}
-            extra={<Button size="small" onClick={props.onUseFormattedAsInput} disabled={!props.output}>Use Formatted as Input</Button>}
+            title={<Space><Text strong>{t('jf.inputJson')}</Text><Text type="secondary" style={{ fontSize: 12 }}>({t('jf.chars', { count: props.input.length })})</Text></Space>}
+            extra={<Button size="small" onClick={props.onUseFormattedAsInput} disabled={!props.output}>{t('jf.useFormatted')}</Button>}
             className="editor-card"
           >
-            <JsonCodeEditor value={props.input} onChange={props.onInputChange} placeholder="Paste raw JSON here..." />
+            <JsonCodeEditor value={props.input} onChange={props.onInputChange} placeholder={t('jf.pasteRaw')} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
           <Card
-            title={<Space><Text strong>Formatted Result</Text>{props.output && <Text type="secondary" style={{ fontSize: 12 }}>({props.output.length} chars)</Text>}</Space>}
+            title={<Space><Text strong>{t('jf.formattedResult')}</Text>{props.output && <Text type="secondary" style={{ fontSize: 12 }}>({t('jf.chars', { count: props.output.length })})</Text>}</Space>}
             extra={
               <Space size="small">
                 <Segmented
@@ -113,8 +115,8 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
                   value={props.viewMode}
                   onChange={(val) => props.onViewModeChange(val as FormatterViewMode)}
                   options={[
-                    { label: 'Code', value: 'code', icon: <CodeOutlined /> },
-                    { label: 'Tree', value: 'tree', icon: <ApartmentOutlined /> },
+                    { label: t('jf.code'), value: 'code', icon: <CodeOutlined /> },
+                    { label: t('jf.tree'), value: 'tree', icon: <ApartmentOutlined /> },
                   ]}
                 />
                 <CopyButton text={props.output} size="small" />
@@ -123,7 +125,7 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
             className="editor-card"
           >
             {props.viewMode === 'code' ? (
-              <JsonCodeEditor value={props.output} readOnly enableJsonLint={false} placeholder="Formatted output will appear here..." />
+              <JsonCodeEditor value={props.output} readOnly enableJsonLint={false} placeholder={t('jf.outputPlaceholder')} />
             ) : (
               <JsonTreePanel jsonText={props.output || props.input} />
             )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Tag, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { runJsonPathQuery } from '../utils/jsonQuery'
 import { JsonCodeEditor } from './JsonCodeEditor'
@@ -15,6 +16,7 @@ export interface JsonQueryPanelProps {
 }
 
 export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const { t } = useTranslation()
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [sourceJson, setSourceJson] = useState<string>(currentInput)
   const [expression, setExpression] = useState<string>('$.*')
@@ -43,16 +45,16 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
           prefix={<SearchOutlined />}
           value={expression}
           onChange={(e) => setExpression(e.target.value)}
-          placeholder="Enter JSONPath expression (e.g. $.users[*].email)..."
+          placeholder={t('jf.queryExpr')}
           allowClear
         />
         <Button onClick={() => setSourceJson(currentInput)} disabled={!currentInput.trim()}>
-          Use Current Input
+          {t('jf.useCurrentInput')}
         </Button>
       </Space.Compact>
 
       <Space wrap size="small">
-        <Text type="secondary">Presets:</Text>
+        <Text type="secondary">{t('jf.presets')}</Text>
         {JSON_QUERY_PRESETS.map((preset) => (
           <Tag
             key={preset}
@@ -66,21 +68,21 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
       </Space>
 
       {!result.success && result.error && (
-        <Alert type="error" showIcon message="JSONPath Query Error" description={result.error} />
+        <Alert type="error" showIcon message={t('jf.queryError')} description={result.error} />
       )}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>Source JSON</Text>} className="editor-card">
-            <JsonCodeEditor value={sourceJson} onChange={setSourceJson} placeholder="Paste JSON to query..." />
+          <Card title={<Text strong>{t('jf.sourceJson')}</Text>} className="editor-card">
+            <JsonCodeEditor value={sourceJson} onChange={setSourceJson} placeholder={t('jf.pasteQuery')} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
           <Card
             title={
               <Space>
-                <Text strong>Query Matches</Text>
-                {result.success && <Tag color="blue">{result.count} matched</Tag>}
+                <Text strong>{t('jf.queryMatches')}</Text>
+                {result.success && <Tag color="blue">{t('jf.matchedCount', { count: result.count })}</Tag>}
               </Space>
             }
             extra={<CopyButton text={result.formatted} size="small" />}
@@ -90,7 +92,7 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
               value={result.formatted}
               readOnly
               enableJsonLint={false}
-              placeholder="Query results will appear here..."
+              placeholder={t('jf.queryPlaceholder')}
             />
           </Card>
         </Col>

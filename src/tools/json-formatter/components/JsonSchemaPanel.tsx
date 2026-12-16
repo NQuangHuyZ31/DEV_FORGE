@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, List, Row, Space, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { validateWithSchema } from '../utils/jsonSchema'
 import { JsonCodeEditor } from './JsonCodeEditor'
 import { DEFAULT_JSON_SCHEMA } from '../configs/defaultSchema'
@@ -13,6 +14,7 @@ export interface JsonSchemaPanelProps {
 }
 
 export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, clearSeq = 0, onRegisterExport }) => {
+  const { t } = useTranslation()
   const [prevClearSeq, setPrevClearSeq] = useState(clearSeq)
   const [payloadJson, setPayloadJson] = useState<string>(currentInput)
   const [schemaJson, setSchemaJson] = useState<string>(DEFAULT_JSON_SCHEMA)
@@ -38,20 +40,20 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, 
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap>
         <Button onClick={() => setPayloadJson(currentInput)} disabled={!currentInput.trim()}>
-          Use Current Input as Payload
+          {t('jf.useAsPayload')}
         </Button>
-        <Button onClick={() => setSchemaJson(DEFAULT_JSON_SCHEMA)}>Reset Sample Schema</Button>
+        <Button onClick={() => setSchemaJson(DEFAULT_JSON_SCHEMA)}>{t('jf.resetSchema')}</Button>
       </Space>
 
       {result.error ? (
-        <Alert type="error" showIcon message="Validation Error" description={result.error} />
+        <Alert type="error" showIcon message={t('jf.validationError')} description={result.error} />
       ) : result.valid ? (
-        <Alert type="success" showIcon message="Schema Validation Passed" description="Payload conforms to the provided JSON Schema." />
+        <Alert type="success" showIcon message={t('jf.schemaPassed')} description={t('jf.schemaPassedDesc')} />
       ) : (
         <Alert
           type="error"
           showIcon
-          message={`Schema Validation Failed (${result.issues.length} issue${result.issues.length === 1 ? '' : 's'})`}
+          message={t('jf.schemaFailed', { count: result.issues.length })}
           description={
             <List
               size="small"
@@ -72,13 +74,13 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, 
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>JSON Payload</Text>} className="editor-card">
-            <JsonCodeEditor value={payloadJson} onChange={setPayloadJson} placeholder="Paste JSON payload..." />
+          <Card title={<Text strong>{t('jf.jsonPayload')}</Text>} className="editor-card">
+            <JsonCodeEditor value={payloadJson} onChange={setPayloadJson} placeholder={t('jf.pastePayload')} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
-          <Card title={<Text strong>JSON Schema</Text>} className="editor-card">
-            <JsonCodeEditor value={schemaJson} onChange={setSchemaJson} placeholder="Paste JSON Schema..." />
+          <Card title={<Text strong>{t('jf.jsonSchema')}</Text>} className="editor-card">
+            <JsonCodeEditor value={schemaJson} onChange={setSchemaJson} placeholder={t('jf.pasteSchema')} />
           </Card>
         </Col>
       </Row>
