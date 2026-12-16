@@ -1,5 +1,6 @@
 import type { BannerCreateOptions, FrameRenderOptions, ImageOutputFormat } from '../types/imageStudio'
 import { canvasToBlobAsync, loadImageElement } from './canvasProcessor'
+import { knockoutCenterWhite } from './frameKnockout'
 import { drawAlignedImage } from './imageShapeMask'
 
 function fillBackground(ctx: CanvasRenderingContext2D, w: number, h: number, bg: string): void {
@@ -21,8 +22,9 @@ export async function renderFramedImage(
   format: ImageOutputFormat = 'image/png',
 ): Promise<{ blob: Blob; dataUrl: string }> {
   const img = await loadImageElement(src)
-  const w = img.naturalWidth
-  const h = img.naturalHeight
+  const frameImg = opts.style === 'custom' && opts.customFrameUrl ? await loadImageElement(opts.customFrameUrl) : null
+  const w = frameImg ? frameImg.naturalWidth : img.naturalWidth
+  const h = frameImg ? frameImg.naturalHeight : img.naturalHeight
   const topBar = opts.style === 'macos' || opts.style === 'browser' ? 40 : opts.style === 'phone' ? 28 : 0
   const bottomBar = opts.style === 'polaroid' ? 56 : opts.style === 'phone' ? 28 : 0
   const sideBezel = opts.style === 'polaroid' ? 18 : opts.style === 'phone' ? 14 : 0
@@ -78,12 +80,17 @@ export async function renderFramedImage(
   ctx.roundRect(fx + sideBezel, fy + topBar, w, h, opts.style === 'none' ? opts.radius : 4)
   ctx.clip()
   ctx.translate(fx + sideBezel + w / 2, fy + topBar + h / 2)
-  drawAlignedImage(ctx, img, 0, 0, w, h, w, h, opts.zoom ?? 100, opts.offsetX ?? 0, opts.offsetY ?? 0)
+  const coverScale = frameImg ? Math.max(w / img.naturalWidth, h / img.naturalHeight) : 1
+  const drawW = img.naturalWidth * coverScale
+  const drawH = img.naturalHeight * coverScale
+  drawAlignedImage(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, drawW, drawH, opts.zoom ?? 100, opts.offsetX ?? 0, opts.offsetY ?? 0)
   ctx.restore()
 
-  if (opts.style === 'custom' && opts.customFrameUrl) {
-    const frameImg = await loadImageElement(opts.customFrameUrl)
-    ctx.drawImage(frameImg, fx, fy, fw, fh)
+  if (frameImg) {
+    const overlay = opts.removeCenterWhite !== false
+      ? knockoutCenterWhite(frameImg, opts.whiteTolerance ?? 35)
+      : frameImg
+    ctx.drawImage(overlay, fx, fy, fw, fh)
   }
 
   if (opts.style === 'polaroid' && opts.caption.trim()) {

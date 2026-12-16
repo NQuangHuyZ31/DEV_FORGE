@@ -64,6 +64,8 @@ export interface FrameRenderOptions {
   title: string
   caption: string
   customFrameUrl?: string
+  removeCenterWhite?: boolean
+  whiteTolerance?: number
   zoom?: number
   offsetX?: number
   offsetY?: number

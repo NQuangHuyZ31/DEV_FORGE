@@ -14,7 +14,7 @@ export const FrameCreatorPanel: React.FC = () => {
   const [mode, setMode] = useState<'frame' | 'create'>('frame')
   const [srcUrl, setSrcUrl] = useState('')
   const [frameOpts, setFrameOpts] = useState<FrameRenderOptions>({
-    style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value, title: 'devforge.app', caption: 'DevForge Snapshot', zoom: 100, offsetX: 0, offsetY: 0,
+    style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value, title: 'devforge.app', caption: 'DevForge Snapshot', removeCenterWhite: true, whiteTolerance: 35, zoom: 100, offsetX: 0, offsetY: 0,
   })
   const [bannerOpts, setBannerOpts] = useState<BannerCreateOptions>({
     width: 1200, height: 630, background: GRADIENT_PRESETS[1].value, badge: 'DevForge Studio', title: 'Build Faster with DevForge', subtitle: 'Client-side developer utilities & API cockpit', textColor: '#ffffff',
@@ -41,7 +41,11 @@ export const FrameCreatorPanel: React.FC = () => {
                 <ImageDropzone onFilesSelected={([file]) => setSrcUrl(URL.createObjectURL(file))} />
                 <Select value={frameOpts.style} onChange={(v: FrameStyle) => setFrameOpts((p) => ({ ...p, style: v }))} style={{ width: '100%' }} options={FRAME_STYLE_OPTIONS} />
                 {frameOpts.style === 'custom' && (
-                  <ImageDropzone hint="Upload transparent PNG / SVG / WebP frame overlay" onFilesSelected={([file]) => setFrameOpts((p) => ({ ...p, customFrameUrl: URL.createObjectURL(file) }))} />
+                  <>
+                    <ImageDropzone hint="Upload PNG / JPG / SVG frame overlay" onFilesSelected={([file]) => setFrameOpts((p) => ({ ...p, customFrameUrl: URL.createObjectURL(file), padding: 0 }))} />
+                    <div className="flex items-center justify-between"><Text className="text-xs">Remove Center White (for JPG frames)</Text><Switch checked={frameOpts.removeCenterWhite !== false} onChange={(v) => setFrameOpts((p) => ({ ...p, removeCenterWhite: v }))} size="small" /></div>
+                    {frameOpts.removeCenterWhite !== false && <div><Text className="text-xs">White Tolerance ({frameOpts.whiteTolerance ?? 35})</Text><Slider min={5} max={90} value={frameOpts.whiteTolerance ?? 35} onChange={(v) => setFrameOpts((p) => ({ ...p, whiteTolerance: v }))} /></div>}
+                  </>
                 )}
                 <ImageAlignmentControls zoom={frameOpts.zoom ?? 100} offsetX={frameOpts.offsetX ?? 0} offsetY={frameOpts.offsetY ?? 0} onChange={(patch) => setFrameOpts((p) => ({ ...p, ...patch }))} />
                 <Input value={frameOpts.title} onChange={(e) => setFrameOpts((p) => ({ ...p, title: e.target.value }))} placeholder="Window / Browser title..." />
