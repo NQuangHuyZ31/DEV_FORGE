@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import confetti from 'canvas-confetti'
 import { useMotionValue, useSpring } from 'framer-motion'
-import type { ThemeIntensity } from '@/core/types/theme'
+import type { ClickAnimationStyle, ThemeIntensity } from '@/core/types/theme'
 import type { ThemePresetConfig } from '@/core/configs/themePresets'
+import { triggerClickBurst } from '@/core/utils/themeBurst'
 
 export interface ClickRipple {
   id: number
@@ -10,18 +10,16 @@ export interface ClickRipple {
   y: number
 }
 
-const BURST_COUNTS: Record<ThemeIntensity, number> = {
-  low: 10,
-  medium: 16,
-  high: 26,
-}
-
 export function useThemeOverlayEffects(
   preset: ThemePresetConfig,
   intensity: ThemeIntensity,
   showClickBurst: boolean,
+  showClickRipple: boolean,
   showCursorTrail: boolean,
   showSpotlight: boolean,
+  clickStyle: ClickAnimationStyle,
+  burstColors: string[],
+  customGlyphs: string[],
 ) {
   const [ripples, setRipples] = useState<ClickRipple[]>([])
   const rippleIdRef = useRef(0)
@@ -43,38 +41,24 @@ export function useThemeOverlayEffects(
   }, [preset.spotlightColor, showSpotlight])
 
   useEffect(() => {
-    if (!showClickBurst) return
+    if (!showClickBurst && !showClickRipple) return
 
     const handlePointerDown = (e: PointerEvent) => {
-      const id = ++rippleIdRef.current
-      setRipples((prev) => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY }])
-      window.setTimeout(() => {
-        setRipples((prev) => prev.filter((item) => item.id !== id))
-      }, 480)
-
-      try {
-        void confetti({
-          particleCount: BURST_COUNTS[intensity],
-          spread: 70,
-          startVelocity: 18,
-          scalar: 0.65,
-          ticks: 45,
-          gravity: 0.6,
-          origin: {
-            x: Math.min(1, Math.max(0, e.clientX / Math.max(1, window.innerWidth))),
-            y: Math.min(1, Math.max(0, e.clientY / Math.max(1, window.innerHeight))),
-          },
-          colors: preset.burstColors,
-          disableForReducedMotion: true,
-        })
-      } catch {
-        // Ignore environments without Canvas 2D support (e.g., jsdom)
+      if (showClickRipple) {
+        const id = ++rippleIdRef.current
+        setRipples((prev) => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY }])
+        window.setTimeout(() => {
+          setRipples((prev) => prev.filter((item) => item.id !== id))
+        }, 480)
+      }
+      if (showClickBurst) {
+        triggerClickBurst(e.clientX, e.clientY, burstColors, customGlyphs, intensity, clickStyle)
       }
     }
 
     window.addEventListener('pointerdown', handlePointerDown, { passive: true })
     return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [intensity, preset.burstColors, showClickBurst])
+  }, [burstColors, clickStyle, customGlyphs, intensity, showClickBurst, showClickRipple])
 
   useEffect(() => {
     if (!showCursorTrail && !showSpotlight) return

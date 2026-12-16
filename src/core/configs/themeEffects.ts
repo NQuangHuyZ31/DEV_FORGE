@@ -1,7 +1,8 @@
 import type { ThemeEffectKey, ThemeIntensity } from '@/core/types/theme'
 
 export const THEME_EFFECT_ITEMS: Array<{ key: ThemeEffectKey; label: string }> = [
-  { key: 'clickBurst', label: 'Click Spark & Ripple' },
+  { key: 'clickBurst', label: 'Click Confetti & Shapes' },
+  { key: 'clickRipple', label: 'Click Ripple Wave' },
   { key: 'cursorTrail', label: 'Cursor Glow Trail' },
   { key: 'cardSpotlight', label: 'Card Spotlight Hover' },
   { key: 'ambientParticles', label: 'Seasonal Ambient Particles' },
