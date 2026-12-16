@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Checkbox, Col, Input, InputNumber, Row, Select, Space, Typography } from 'antd'
+import { Button, Card, Checkbox, Col, Input, InputNumber, Row, Select, Space, Switch, Typography } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -17,6 +17,8 @@ export const DockerComposePanel: React.FC = () => {
     appPort: 3000,
     services: ['app', 'postgres', 'redis'],
     restartPolicy: 'unless-stopped',
+    includeHealthchecks: true,
+    namedNetwork: true,
   })
 
   const output = useMemo(() => generateDockerCompose(cfg), [cfg])
@@ -26,6 +28,14 @@ export const DockerComposePanel: React.FC = () => {
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Docker Compose Services</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
+            <div>
+              <Text strong>Stack Presets:</Text>
+              <Space wrap size={4} className="mt-1">
+                <Button size="small" onClick={() => setCfg({ ...cfg, appPort: 8000, services: ['app', 'postgres', 'redis', 'nginx'] })}>Laravel + PG + Redis</Button>
+                <Button size="small" onClick={() => setCfg({ ...cfg, appPort: 3000, services: ['app', 'postgres', 'redis'] })}>Node + PG + Redis</Button>
+                <Button size="small" onClick={() => setCfg({ ...cfg, appPort: 80, services: ['nginx'] })}>Nginx Static</Button>
+              </Space>
+            </div>
             <div>
               <Text strong>Project Prefix:</Text>
               <Input value={cfg.projectName} onChange={(e) => setCfg({ ...cfg, projectName: e.target.value })} className="mt-1" />
@@ -63,6 +73,10 @@ export const DockerComposePanel: React.FC = () => {
                 ]}
               />
             </div>
+            <Space wrap>
+              <Space size={4}><Switch size="small" checked={Boolean(cfg.includeHealthchecks)} onChange={(v) => setCfg({ ...cfg, includeHealthchecks: v })} /><Text className="text-xs">Healthchecks</Text></Space>
+              <Space size={4}><Switch size="small" checked={Boolean(cfg.namedNetwork)} onChange={(v) => setCfg({ ...cfg, namedNetwork: v })} /><Text className="text-xs">Named Network</Text></Space>
+            </Space>
           </Space>
         </Card>
       </Col>
