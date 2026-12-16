@@ -47,7 +47,8 @@ export const buildSidebarGroupItems = (
   label: string,
   tools: ToolMetadata[],
   color: string,
-  collapsed: boolean
+  collapsed: boolean,
+  translate?: (key: string, opts: { defaultValue: string }) => string,
 ) => {
   if (tools.length === 0) return []
   return [
@@ -55,9 +56,10 @@ export const buildSidebarGroupItems = (
       type: 'group' as const,
       label,
       children: tools.map((tool) => {
+        const displayName = translate ? translate(`tools.${tool.id}`, { defaultValue: tool.shortName }) : tool.shortName
         const labelNode = (
           <div className="flex justify-between items-center gap-2 pr-6 min-w-0">
-            <span className="truncate">{tool.shortName}</span>
+            <span className="truncate">{displayName}</span>
             {tool.badge && !collapsed && (
               <Tag
                 color={color}
@@ -92,15 +94,22 @@ export const buildSidebarGroupItems = (
   ]
 }
 
-export const buildSidebarBlocks = (tools: ToolMetadata[], collapsed: boolean) =>
+export const buildSidebarBlocks = (
+  tools: ToolMetadata[],
+  collapsed: boolean,
+  translate?: (key: string, opts: { defaultValue: string }) => string,
+) =>
   SIDEBAR_CATEGORY_BLOCKS.flatMap((block) => {
     const groupTools = tools.filter((t) => t.category === block.category)
     if (groupTools.length === 0) return []
+    const groupLabel = translate
+      ? translate(`layout.groups.${block.category}`, { defaultValue: block.label })
+      : block.label
     return [
       {
         category: block.category,
-        label: block.label,
-        items: buildSidebarGroupItems(block.label, groupTools, block.color, collapsed),
+        label: groupLabel,
+        items: buildSidebarGroupItems(groupLabel, groupTools, block.color, collapsed, translate),
       },
     ]
   })

@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import '@/core/i18n'
 
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = class ResizeObserver {

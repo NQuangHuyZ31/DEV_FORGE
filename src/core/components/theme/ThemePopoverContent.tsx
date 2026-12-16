@@ -1,5 +1,6 @@
 import React from 'react'
 import { Alert, Button, Divider, Segmented, Select, Space, Switch, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type {
   CustomAnimationConfig,
   GlobalThemeSettings,
@@ -39,6 +40,7 @@ interface ThemePopoverContentProps {
 }
 
 export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) => {
+  const { t } = useTranslation()
   const currentPreset = THEME_PRESETS[props.activeTheme] ?? THEME_PRESETS.default
   const effectValues: Record<ThemeEffectKey, boolean> = {
     clickBurst: props.clickBurst,
@@ -54,7 +56,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
         <>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <div className="flex items-center justify-between gap-2">
-              <Text strong style={{ fontSize: 12 }}>Theme Preset {props.isPreviewing ? '(Preview)' : ''}</Text>
+              <Text strong style={{ fontSize: 12 }}>{t('theme.preset')} {props.isPreviewing ? t('theme.previewSuffix') : ''}</Text>
               <Tag color={currentPreset.primaryColor} style={{ marginInlineEnd: 0 }}>{currentPreset.label}</Tag>
             </div>
             <Select
@@ -66,7 +68,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
             />
             {props.isPreviewing && (
               <Button size="small" type="link" onClick={() => props.onSetPreviewTheme(null)} style={{ paddingInline: 0 }}>
-                Exit Preview (Back to Site Default)
+                {t('theme.exitPreview')}
               </Button>
             )}
           </Space>
@@ -75,25 +77,25 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <Text strong>Enable Effects</Text>
+        <Text strong>{t('theme.enableEffects')}</Text>
         <Switch checked={props.enabled} onChange={props.onSetEnabled} aria-label="Enable Effects" />
       </div>
 
       <div className="flex items-center justify-between gap-2 mt-2">
-        <Text style={{ fontSize: 13 }}>Intensity</Text>
+        <Text style={{ fontSize: 13 }}>{t('theme.intensity')}</Text>
         <Segmented
           size="small"
           disabled={!props.enabled}
           value={props.intensity}
           onChange={(v) => props.onSetIntensity(v as ThemeIntensity)}
-          options={[{ label: 'Low', value: 'low' }, { label: 'Med', value: 'medium' }, { label: 'High', value: 'high' }]}
+          options={[{ label: t('theme.low'), value: 'low' }, { label: t('theme.med'), value: 'medium' }, { label: t('theme.high'), value: 'high' }]}
         />
       </div>
 
       <Space direction="vertical" style={{ width: '100%', marginTop: 10 }} size="small">
         {THEME_EFFECT_ITEMS.map((item) => (
           <div key={item.key} className="flex items-center justify-between gap-2">
-            <Text style={{ fontSize: 13 }}>{item.label}</Text>
+            <Text style={{ fontSize: 13 }}>{t(`theme.effects.${item.key}`, { defaultValue: item.label })}</Text>
             <Switch
               size="small"
               disabled={!props.enabled}
@@ -115,7 +117,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
 
       {props.hasLocalOverride && (
         <Button size="small" type="link" onClick={props.onResetLocal} style={{ paddingInline: 0, marginTop: 6 }}>
-          Reset to Site Default
+          {t('theme.resetLocal')}
         </Button>
       )}
 
@@ -124,7 +126,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
           <Divider style={{ margin: '10px 0' }} />
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <Button type="primary" size="small" block loading={props.savingGlobal} onClick={props.onApplyGlobal}>
-              Apply for All Users
+              {t('theme.applyGlobal')}
             </Button>
             {props.feedback && <Alert type="info" showIcon message={props.feedback} />}
           </Space>

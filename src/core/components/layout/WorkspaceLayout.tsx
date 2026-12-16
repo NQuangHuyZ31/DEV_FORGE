@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react'
 import { useRoutes } from 'react-router-dom'
 import { Layout, Typography, Spin } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools'
 import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
@@ -22,6 +23,7 @@ interface WorkspaceLayoutProps {
 
 export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRoutes }) => {
   const { isDarkMode, toggleTheme } = useTheme()
+  const { t } = useTranslation()
   const { user, loading: authLoading, logout } = useAuth()
   const themeFx = useThemeEffects()
   const ws = useWorkspaceLayout(tools)
@@ -118,9 +120,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           </Content>
 
           <Footer className="text-center !py-4 !px-0 text-[13px]">
-            <Text type="secondary">
-              DevForge {__APP_VERSION__} • Privacy First (In-Browser Execution Only) • Built with React, TypeScript &amp; Ant Design
-            </Text>
+            <Text type="secondary">{t('layout.footer')}</Text>
           </Footer>
         </Layout>
       </Layout>

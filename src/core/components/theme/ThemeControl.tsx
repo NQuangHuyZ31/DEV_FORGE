@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Popover, Tooltip } from 'antd'
 import { SkinOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type {
   CustomAnimationConfig,
   GlobalThemeSettings,
@@ -37,6 +38,7 @@ export interface ThemeControlProps {
 }
 
 export const ThemeControl: React.FC<ThemeControlProps> = (props) => {
+  const { t } = useTranslation()
   const [feedback, setFeedback] = useState<string | null>(null)
   const currentPreset = THEME_PRESETS[props.activeTheme] ?? THEME_PRESETS.default
   const clickRipple = props.clickRipple ?? true
@@ -55,9 +57,9 @@ export const ThemeControl: React.FC<ThemeControlProps> = (props) => {
         ambient_particles: props.ambientParticles,
         custom_config: Object.keys(customConfig).length > 0 ? customConfig : null,
       })
-      setFeedback('Global theme & effects applied for all users.')
+      setFeedback(t('theme.applySuccess'))
     } catch {
-      setFeedback('Failed to update global theme.')
+      setFeedback(t('theme.applyError'))
     }
   }
 
@@ -73,17 +75,17 @@ export const ThemeControl: React.FC<ThemeControlProps> = (props) => {
           onApplyGlobal={() => void handleApplyGlobal()}
         />
       }
-      title="Theme & Effects"
+      title={t('theme.title')}
       trigger="click"
       placement="bottomRight"
     >
-      <Tooltip title={`Theme: ${currentPreset.label}`}>
+      <Tooltip title={`${t('theme.button')}: ${currentPreset.label}`}>
         <Button
           type="text"
           icon={<SkinOutlined style={props.enabled ? { color: currentPreset.primaryColor } : undefined} />}
           aria-label="Theme Settings"
         >
-          {!props.compact && 'Theme'}
+          {!props.compact && t('theme.button')}
         </Button>
       </Tooltip>
     </Popover>

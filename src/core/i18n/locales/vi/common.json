@@ -1,0 +1,73 @@
+{
+  "layout": {
+    "searchPlaceholder": "Tìm công cụ (json, base64, uuid, api, regex)...",
+    "searchShort": "Tìm công cụ...",
+    "openMenu": "Mở menu điều hướng",
+    "drawerTitle": "Công cụ DevForge",
+    "noTools": "Không tìm thấy công cụ phù hợp",
+    "switchToLight": "Chuyển sang giao diện Sáng",
+    "switchToDark": "Chuyển sang giao diện Tối",
+    "footer": "DevForge v1.4 • Ưu tiên quyền riêng tư (Xử lý tại trình duyệt) • React, TypeScript & Ant Design",
+    "groups": {
+      "data": "TIỆN ÍCH DỮ LIỆU",
+      "api": "REST & APIS",
+      "devops": "DEVOPS & CLI"
+    }
+  },
+  "auth": {
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "manage2fa": "Quản lý 2FA",
+    "enable2fa": "Bật bảo mật 2FA"
+  },
+  "theme": {
+    "title": "Giao diện & Hiệu ứng",
+    "button": "Hiệu ứng",
+    "preset": "Chủ đề hiệu ứng",
+    "previewSuffix": "(Xem trước)",
+    "exitPreview": "Thoát xem trước (Về mặc định)",
+    "enableEffects": "Bật hiệu ứng",
+    "intensity": "Mức độ",
+    "low": "Nhẹ",
+    "med": "Vừa",
+    "high": "Mạnh",
+    "resetLocal": "Khôi phục mặc định web",
+    "applyGlobal": "Áp dụng cho tất cả người dùng",
+    "applySuccess": "Đã áp dụng giao diện & hiệu ứng cho toàn hệ thống.",
+    "applyError": "Cập nhật giao diện toàn hệ thống thất bại.",
+    "effects": {
+      "clickBurst": "Hoa giấy & Hình khối khi click",
+      "clickRipple": "Sóng gợn khi click",
+      "cursorTrail": "Vệt sáng theo chuột",
+      "cardSpotlight": "Đèn rọi khi rê thẻ",
+      "ambientParticles": "Hiệu ứng rơi theo mùa"
+    }
+  },
+  "common": {
+    "copy": "Sao chép",
+    "copied": "Đã chép",
+    "download": "Tải xuống",
+    "clear": "Xóa",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "reset": "Đặt lại",
+    "add": "Thêm",
+    "create": "Tạo",
+    "export": "Xuất",
+    "import": "Nhập"
+  },
+  "tools": {
+    "json-formatter": "Định dạng JSON",
+    "base64": "Base64 & Token",
+    "uuid": "UUID & Mã ID",
+    "timestamp": "Thời gian Epoch",
+    "url-encoder": "URL & Mã QR",
+    "regex-tester": "Kiểm thử Regex",
+    "notes": "Ghi chú",
+    "image-studio": "Xử lý Ảnh",
+    "api-client": "API Client",
+    "docker-infra": "Docker & Hạ tầng",
+    "devops-cli": "Linux & Cron"
+  }
+}

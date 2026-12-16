@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { ConfigProvider, theme as antdTheme } from 'antd'
+import enUS from 'antd/locale/en_US'
+import viVN from 'antd/locale/vi_VN'
+import { useTranslation } from 'react-i18next'
 import { THEME_PRESETS } from '@/core/configs/themePresets'
 import { useThemeEffectsState } from '@/core/hooks/useThemeEffects'
 import { getStorageItem, setStorageItem } from '@/core/utils/storage'
@@ -18,6 +21,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.style.colorScheme = isDarkMode ? 'dark' : 'light'
   }, [isDarkMode])
 
+  const { i18n } = useTranslation()
   const themeEffects = useThemeEffectsState()
   const activePreset = THEME_PRESETS[themeEffects.effective.activeTheme] ?? THEME_PRESETS.default
 
@@ -32,6 +36,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ThemeContext.Provider value={{ isDarkMode, toggleTheme, themeEffects }}>
       <ConfigProvider
+        locale={i18n.language === 'vi' ? viVN : enUS}
         theme={{
           algorithm: isDarkMode ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {

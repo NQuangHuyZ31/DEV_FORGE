@@ -1,0 +1,73 @@
+{
+  "layout": {
+    "searchPlaceholder": "Search tools (json, base64, uuid, api, regex)...",
+    "searchShort": "Search tools...",
+    "openMenu": "Open navigation menu",
+    "drawerTitle": "DevForge Tools",
+    "noTools": "No matching tools",
+    "switchToLight": "Switch to Light Theme",
+    "switchToDark": "Switch to Dark Theme",
+    "footer": "DevForge v1.4 • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design",
+    "groups": {
+      "data": "DATA UTILITIES",
+      "api": "REST & APIS",
+      "devops": "DEVOPS & CLI"
+    }
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "manage2fa": "Manage 2FA",
+    "enable2fa": "Enable 2FA"
+  },
+  "theme": {
+    "title": "Theme & Effects",
+    "button": "Theme",
+    "preset": "Theme Preset",
+    "previewSuffix": "(Preview)",
+    "exitPreview": "Exit Preview (Back to Site Default)",
+    "enableEffects": "Enable Effects",
+    "intensity": "Intensity",
+    "low": "Low",
+    "med": "Med",
+    "high": "High",
+    "resetLocal": "Reset to Site Default",
+    "applyGlobal": "Apply for All Users",
+    "applySuccess": "Global theme & effects applied for all users.",
+    "applyError": "Failed to update global theme.",
+    "effects": {
+      "clickBurst": "Click Confetti & Shapes",
+      "clickRipple": "Click Ripple Wave",
+      "cursorTrail": "Cursor Glow Trail",
+      "cardSpotlight": "Card Spotlight Hover",
+      "ambientParticles": "Seasonal Ambient Particles"
+    }
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "clear": "Clear",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "reset": "Reset",
+    "add": "Add",
+    "create": "Create",
+    "export": "Export",
+    "import": "Import"
+  },
+  "tools": {
+    "json-formatter": "JSON Formatter",
+    "base64": "Base64",
+    "uuid": "UUID & IDs",
+    "timestamp": "Timestamp",
+    "url-encoder": "URL Tool",
+    "regex-tester": "Regex Tester",
+    "notes": "Notes",
+    "image-studio": "Image Studio",
+    "api-client": "API Client",
+    "docker-infra": "Docker & Infra",
+    "devops-cli": "Linux & Cron"
+  }
+}
