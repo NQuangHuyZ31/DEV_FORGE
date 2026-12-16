@@ -79,7 +79,7 @@ export const buildSidebarGroupItems = (
             label: labelNode,
             children: tool.children.map((sub) => ({
               key: sub.path,
-              label: sub.label,
+              label: translate ? translate(`submenus.${tool.id}.${sub.key}`, { defaultValue: sub.label }) : sub.label,
             })),
           }
         }

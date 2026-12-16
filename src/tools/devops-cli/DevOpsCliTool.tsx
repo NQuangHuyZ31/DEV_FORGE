@@ -1,6 +1,7 @@
 import React from 'react'
 import { Tag } from 'antd'
 import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { CronPanel } from './components/CronPanel'
 import { LinuxChmodPanel } from './components/LinuxChmodPanel'
@@ -22,14 +23,15 @@ const VIEW_LABELS: Record<DevOpsSubView, string> = {
 
 export const DevOpsCliTool: React.FC = () => {
   const { pathname } = useLocation()
+  const { t } = useTranslation()
   const activeView = resolveSubView(pathname)
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="Linux, Cron & SSH Suite"
-        description="Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs."
-        extra={<Tag color="cyan" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>}
+        title={t('toolMeta.devops-cli.title')}
+        description={t('toolMeta.devops-cli.desc')}
+        extra={<Tag color="cyan" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{t(`submenus.devops-cli.${activeView}`, { defaultValue: VIEW_LABELS[activeView] })}</Tag>}
       />
 
       {activeView === 'cron' && <CronPanel />}

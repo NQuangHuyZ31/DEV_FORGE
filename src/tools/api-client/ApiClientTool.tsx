@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button, Card, Tabs, Tag } from 'antd'
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { CorsInfoModal } from '@/core/components/common/CorsInfoModal'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import type { HttpRequest } from '@/core/types/http'
@@ -44,6 +45,7 @@ interface ApiClientToolProps {
 
 export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) => {
   const { pathname } = useLocation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const activeView = resolveSubView(pathname)
   const cols = useCollections()
@@ -70,11 +72,11 @@ export const ApiClientTool: React.FC<ApiClientToolProps> = ({ initialRequest }) 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="REST API Client"
-        description="Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy."
+        title={t('toolMeta.api-client.title')}
+        description={t('toolMeta.api-client.desc')}
         extra={
           <>
-            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>
+            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{t(`submenus.api-client.${activeView}`, { defaultValue: VIEW_LABELS[activeView] })}</Tag>
             <Button icon={<InfoCircleOutlined />} onClick={() => client.setCorsModalOpen(true)}>CORS Guide</Button>
           </>
         }

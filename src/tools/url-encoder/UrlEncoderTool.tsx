@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button, Tag } from 'antd'
 import { ClearOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { UrlEncoderPanel } from './components/UrlEncoderPanel'
 import { UrlParserPanel } from './components/UrlParserPanel'
@@ -18,21 +19,23 @@ const SECTION_LABELS: Record<string, string> = {
 
 export const UrlEncoderTool: React.FC = () => {
   const ue = useUrlEncoder()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
-  const sectionLabel = SECTION_LABELS[pathname] ?? 'Encoder / Decoder'
+  const subKey = pathname === '/url-encoder/parser' ? 'parser' : pathname === '/url-encoder/utm' ? 'utm' : pathname === '/url-encoder/qr' ? 'qr' : 'encoder'
+  const sectionLabel = t(`submenus.url-encoder.${subKey}`, { defaultValue: SECTION_LABELS[pathname] ?? 'Encoder / Decoder' })
   const isEncoder = pathname !== '/url-encoder/parser' && pathname !== '/url-encoder/utm' && pathname !== '/url-encoder/qr'
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="URL & Query Suite"
-        description="Encode/decode URLs (with Form + & Batch mode), inspect/edit query parameters, and build UTM links with QR codes."
+        title={t('toolMeta.url-encoder.title')}
+        description={t('toolMeta.url-encoder.desc')}
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
             {isEncoder && (
               <Button icon={<ClearOutlined />} onClick={ue.handleClear} danger>
-                Clear
+                {t('common.clear')}
               </Button>
             )}
           </>

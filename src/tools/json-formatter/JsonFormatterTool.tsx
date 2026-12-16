@@ -2,6 +2,7 @@ import React, { useCallback, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button, Tag } from 'antd'
 import { ClearOutlined, DownloadOutlined, FileTextOutlined, UploadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { FormatterWorkspace } from './components/FormatterWorkspace'
 import { JsonConvertPanel } from './components/JsonConvertPanel'
@@ -13,10 +14,12 @@ import { JSON_SECTION_LABELS } from './configs/sectionLabels'
 
 export const JsonFormatterTool: React.FC = () => {
   const jf = useJsonFormatter()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const exportGetterRef = useRef<(() => { content: string; filename: string }) | null>(null)
-  const sectionLabel = JSON_SECTION_LABELS[pathname] ?? 'Format & Tree'
+  const subKey = pathname === '/json-formatter/query' ? 'query' : pathname === '/json-formatter/convert' ? 'convert' : pathname === '/json-formatter/schema' ? 'schema' : pathname === '/json-formatter/diff' ? 'diff' : 'format'
+  const sectionLabel = t(`submenus.json-formatter.${subKey}`, { defaultValue: JSON_SECTION_LABELS[pathname] ?? 'Format & Tree' })
   const isDefaultView = !['/json-formatter/query', '/json-formatter/convert', '/json-formatter/schema', '/json-formatter/diff'].includes(pathname)
 
   const handleRegisterExport = useCallback((getter: () => { content: string; filename: string }) => {
@@ -52,15 +55,15 @@ export const JsonFormatterTool: React.FC = () => {
       />
 
       <ToolHeader
-        title="JSON Formatter & Suite"
-        description="Format, repair, query with JSONPath, convert YAML/XML/CSV, generate TS/Zod/PHP DTOs, validate schemas, and diff JSON."
+        title={t('toolMeta.json-formatter.title')}
+        description={t('toolMeta.json-formatter.desc')}
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
-            <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import</Button>
-            <Button icon={<DownloadOutlined />} onClick={handleExportClick}>Export</Button>
+            <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>{t('common.import')}</Button>
+            <Button icon={<DownloadOutlined />} onClick={handleExportClick}>{t('common.export')}</Button>
             <Button icon={<FileTextOutlined />} onClick={jf.handleLoadSample}>Load Sample</Button>
-            <Button icon={<ClearOutlined />} onClick={jf.handleClear} danger>Clear</Button>
+            <Button icon={<ClearOutlined />} onClick={jf.handleClear} danger>{t('common.clear')}</Button>
           </>
         }
       />

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button, Tag } from 'antd'
 import { BookOutlined, BuildOutlined, ClearOutlined, SaveOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { RegexBuilderModal } from './components/RegexBuilderModal'
 import { RegexCheatSheetModal } from './components/RegexCheatSheetModal'
@@ -28,6 +29,7 @@ const VIEW_LABELS: Record<RegexSubView, string> = {
 
 export const RegexTesterTool: React.FC = () => {
   const rx = useRegexTester()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const activeView = resolveSubView(pathname)
@@ -42,15 +44,15 @@ export const RegexTesterTool: React.FC = () => {
   return (
     <div className="tool-container">
       <ToolHeader
-        title="Regex Tester & Builder"
-        description="Test regular expressions in real time, inspect tokens, generate language snippets, and save custom presets."
+        title={t('toolMeta.regex-tester.title')}
+        description={t('toolMeta.regex-tester.desc')}
         extra={
           <>
-            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{VIEW_LABELS[activeView]}</Tag>
+            <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{t(`submenus.regex-tester.${activeView}`, { defaultValue: VIEW_LABELS[activeView] })}</Tag>
             <Button icon={<SaveOutlined />} onClick={openSaveCurrentModal}>Save Preset</Button>
             <Button icon={<BookOutlined />} onClick={() => rx.setCheatSheetOpen(true)}>Cheat Sheet</Button>
             <Button icon={<BuildOutlined />} type="dashed" onClick={() => rx.setBuilderModalOpen(true)}>Quick Builder</Button>
-            <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>Clear</Button>
+            <Button icon={<ClearOutlined />} danger onClick={rx.handleClear}>{t('common.clear')}</Button>
           </>
         }
       />

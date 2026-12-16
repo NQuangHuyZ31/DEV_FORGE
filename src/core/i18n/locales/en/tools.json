@@ -1,0 +1,90 @@
+{
+  "copyBtn": {
+    "tooltip": "Copy to clipboard",
+    "copiedTooltip": "Copied!",
+    "empty": "Nothing to copy",
+    "success": "Copied to clipboard!",
+    "failed": "Failed to copy"
+  },
+  "submenus": {
+    "json-formatter": {
+      "format": "Format & Tree",
+      "query": "JSONPath Query",
+      "convert": "Convert & Codegen",
+      "schema": "Schema Validator",
+      "diff": "Compare / Diff"
+    },
+    "base64": {
+      "text": "Text / String",
+      "file": "File & Image",
+      "bytes": "Hex Bytes",
+      "tokens": "JWT & Basic Auth"
+    },
+    "uuid": {
+      "generator": "ID Generator",
+      "validator": "Validator & Inspector",
+      "namespace": "Namespace v3 / v5"
+    },
+    "timestamp": {
+      "epoch": "Epoch Converter",
+      "zones": "World Timezones",
+      "diff": "Date Calculator"
+    },
+    "url-encoder": {
+      "encoder": "Encoder / Decoder",
+      "parser": "URL Parser & Query",
+      "utm": "UTM & QR Builder",
+      "qr": "QR Code Generator"
+    },
+    "regex-tester": {
+      "tester": "Tester & Replace",
+      "explain": "Explain & Codegen",
+      "presets": "Presets & Builder"
+    },
+    "image-studio": {
+      "compress": "Compress & Convert",
+      "editor": "Crop & Filters",
+      "frame": "Add Frame",
+      "favicon": "Favicon & ICO",
+      "base64": "Base64 & SVG"
+    },
+    "api-client": {
+      "workbench": "Request Workbench",
+      "collections": "Collections & Folders",
+      "history": "History",
+      "environments": "Environments"
+    },
+    "docker-infra": {
+      "dockerfile": "Dockerfile",
+      "compose": "Docker Compose",
+      "commands": "Docker Commands",
+      "web-server": "Nginx & Apache",
+      "k8s-ci": "Kubernetes & CI/CD"
+    },
+    "devops-cli": {
+      "cron": "Cron & Crontab",
+      "chmod": "Linux chmod & CLI",
+      "ssh": "SSH Key & Config"
+    }
+  },
+  "toolMeta": {
+    "json-formatter": { "title": "JSON Formatter & Suite", "desc": "Beautify, minify, query with JSONPath, convert formats, validate schemas, and diff JSON." },
+    "base64": { "title": "Base64 Multi-Format Suite", "desc": "Encode/decode text, files, hex bytes, and inspect JWT or Basic Auth headers." },
+    "uuid": { "title": "UUID & Modern ID Suite", "desc": "Generate UUID v4/v7, ULID, NanoID, inspect existing IDs, and derive deterministic v3/v5 IDs." },
+    "timestamp": { "title": "Unix Timestamp & Timezone Suite", "desc": "Convert Unix epoch seconds/ms, compare world timezones, and calculate date intervals." },
+    "url-encoder": { "title": "URL & Query Suite", "desc": "Encode/decode URLs, inspect/edit query parameters, build UTM links, and generate QR codes." },
+    "regex-tester": { "title": "Regex Tester & Builder", "desc": "Test regular expressions live, explain tokens, generate code, and build patterns visually." },
+    "notes": { "title": "Developer Notes & Folders", "desc": "Organize Markdown notes and code snippets in folders with Cloud Sync or local Guest storage." },
+    "image-studio": { "title": "Image & Favicon Studio", "desc": "100% browser-based studio with Lanczos3 sharpening (Pica), crop & effects, custom frames, and ICO favicons." },
+    "api-client": { "title": "REST API Client", "desc": "Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy." },
+    "docker-infra": { "title": "Docker & Infra Suite", "desc": "Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines." },
+    "devops-cli": { "title": "Linux, Cron & SSH Suite", "desc": "Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs." }
+  },
+  "notes": {
+    "cloudSynced": "Cloud Synced",
+    "localStorage": "Local Storage",
+    "savedToast": "Note saved",
+    "untitled": "Untitled Note",
+    "newNote": "New Note"
+  }
+}

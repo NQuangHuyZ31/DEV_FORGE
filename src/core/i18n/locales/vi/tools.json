@@ -1,0 +1,90 @@
+{
+  "copyBtn": {
+    "tooltip": "Sao chép vào clipboard",
+    "copiedTooltip": "Đã sao chép!",
+    "empty": "Không có nội dung để sao chép",
+    "success": "Đã sao chép vào clipboard!",
+    "failed": "Sao chép thất bại"
+  },
+  "submenus": {
+    "json-formatter": {
+      "format": "Định dạng & Cây JSON",
+      "query": "Truy vấn JSONPath",
+      "convert": "Chuyển đổi & Sinh code",
+      "schema": "Kiểm tra JSON Schema",
+      "diff": "So sánh / Diff"
+    },
+    "base64": {
+      "text": "Văn bản / Chuỗi",
+      "file": "Tệp & Hình ảnh",
+      "bytes": "Mã Hex Bytes",
+      "tokens": "JWT & Basic Auth"
+    },
+    "uuid": {
+      "generator": "Tạo mã ID",
+      "validator": "Kiểm tra & Phân tích",
+      "namespace": "Namespace v3 / v5"
+    },
+    "timestamp": {
+      "epoch": "Chuyển đổi Epoch",
+      "zones": "Múi giờ thế giới",
+      "diff": "Tính khoảng thời gian"
+    },
+    "url-encoder": {
+      "encoder": "Mã hóa / Giải mã",
+      "parser": "Phân tích URL & Query",
+      "utm": "Tạo UTM & Mã QR",
+      "qr": "Tạo mã QR"
+    },
+    "regex-tester": {
+      "tester": "Kiểm thử & Thay thế",
+      "explain": "Giải thích & Sinh code",
+      "presets": "Mẫu sẵn & Trình tạo"
+    },
+    "image-studio": {
+      "compress": "Nén & Đổi định dạng",
+      "editor": "Cắt, Lọc & Làm nét",
+      "frame": "Ghép khung ảnh",
+      "favicon": "Favicon & Bộ ICO",
+      "base64": "Base64 & SVG"
+    },
+    "api-client": {
+      "workbench": "Gửi Request API",
+      "collections": "Thư mục & Bộ sưu tập",
+      "history": "Lịch sử Request",
+      "environments": "Biến môi trường"
+    },
+    "docker-infra": {
+      "dockerfile": "Dockerfile",
+      "compose": "Docker Compose",
+      "commands": "Lệnh Docker CLI",
+      "web-server": "Nginx & Apache",
+      "k8s-ci": "Kubernetes & CI/CD"
+    },
+    "devops-cli": {
+      "cron": "Lịch Cron & Crontab",
+      "chmod": "Phân quyền chmod & CLI",
+      "ssh": "Khóa SSH & Cấu hình"
+    }
+  },
+  "toolMeta": {
+    "json-formatter": { "title": "Định dạng & Kiểm tra JSON", "desc": "Làm đẹp, thu gọn, truy vấn JSONPath, chuyển đổi YAML/XML/CSV, kiểm tra Schema và so sánh Diff." },
+    "base64": { "title": "Bộ công cụ Base64 & Token", "desc": "Mã hóa/giải mã văn bản, tệp, mã hex và kiểm tra JWT hoặc Basic Auth header." },
+    "uuid": { "title": "Trình tạo & Kiểm tra UUID", "desc": "Tạo UUID v4/v7, ULID, NanoID, phân tích ID và tạo mã v3/v5 theo Namespace." },
+    "timestamp": { "title": "Chuyển đổi Thời gian & Múi giờ", "desc": "Đổi Unix epoch giây/ms, đối chiếu múi giờ toàn cầu và tính khoảng cách ngày." },
+    "url-encoder": { "title": "Bộ công cụ URL, UTM & Mã QR", "desc": "Mã hóa/giải mã URL, chỉnh sửa query params, tạo link UTM và xuất mã QR PNG/SVG." },
+    "regex-tester": { "title": "Kiểm thử & Tạo Regex", "desc": "Kiểm tra biểu thức chính quy trực tiếp, giải thích token, sinh code và tạo mẫu trực quan." },
+    "notes": { "title": "Ghi chú & Đoạn mã", "desc": "Quản lý ghi chú Markdown và code snippet theo thư mục, đồng bộ Cloud hoặc lưu cục bộ." },
+    "image-studio": { "title": "Studio Xử lý Ảnh & Favicon", "desc": "Xử lý ảnh 100% trên trình duyệt với Pica Lanczos3, cắt/lọc, ghép khung và tạo bộ Favicon ICO." },
+    "api-client": { "title": "REST API Client", "desc": "Công cụ test API kiểu Postman với thư mục đa cấp, biến môi trường, import cURL/Postman và proxy CORS." },
+    "docker-infra": { "title": "Bộ công cụ Docker & Hạ tầng", "desc": "Sinh Dockerfile, Docker Compose, lệnh Docker CLI, cấu hình Nginx/Apache, Kubernetes YAML và CI/CD." },
+    "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." }
+  },
+  "notes": {
+    "cloudSynced": "Đã đồng bộ Cloud",
+    "localStorage": "Lưu cục bộ",
+    "savedToast": "Đã lưu ghi chú",
+    "untitled": "Ghi chú chưa đặt tên",
+    "newNote": "Ghi chú mới"
+  }
+}

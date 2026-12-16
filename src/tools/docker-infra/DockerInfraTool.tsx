@@ -1,6 +1,7 @@
 import React from 'react'
 import { Tag } from 'antd'
 import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { DockerCommandPanel } from './components/DockerCommandPanel'
 import { DockerComposePanel } from './components/DockerComposePanel'
@@ -28,16 +29,17 @@ const VIEW_LABELS: Record<InfraSubView, string> = {
 
 export const DockerInfraTool: React.FC = () => {
   const { pathname } = useLocation()
+  const { t } = useTranslation()
   const activeView = resolveSubView(pathname)
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="Docker & Infra Suite"
-        description="Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines."
+        title={t('toolMeta.docker-infra.title')}
+        description={t('toolMeta.docker-infra.desc')}
         extra={
           <Tag color="cyan" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>
-            {VIEW_LABELS[activeView]}
+            {t(`submenus.docker-infra.${activeView}`, { defaultValue: VIEW_LABELS[activeView] })}
           </Tag>
         }
       />
