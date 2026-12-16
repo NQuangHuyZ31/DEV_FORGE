@@ -30,7 +30,7 @@ Rules: `.agents/rules/testing.md`
 npm test
 
 # Run a single test file
-npx vitest run src/utils/__tests__/json.test.ts
+npx vitest run src/core/utils/__tests__/json.test.ts
 
 # Watch mode during development
 npm run test:watch

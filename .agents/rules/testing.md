@@ -22,3 +22,4 @@ Scope: Frontend (`src/**/*.test.{ts,tsx}`) and Backend (`tests/**/*.php` when in
 - **Final Gate Before Merge / Ship (Run Once):** Run the full applicable Quality Gates **once** after implementation is complete (skip test runs for docs/rules-only changes):
   - Frontend (when frontend files changed): `npm run lint`, `npm run build`, `npm test`
   - Backend (when backend files changed): `php artisan test`
+  - **Rule-Compliance Audit:** Verify modified `.ts`/`.tsx` files are `<= 150` lines, `Core` does not import `src/tools/*`, tools do not cross-import each other, and `en`/`vi` i18n keys stay in sync.
