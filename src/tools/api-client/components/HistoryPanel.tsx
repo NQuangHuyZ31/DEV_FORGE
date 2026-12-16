@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Empty, Input, Space, Tag, Typography } from 'antd'
 import { ClearOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 import type { ApiHistoryItem } from '../types/apiClient'
 
@@ -13,6 +14,7 @@ export interface HistoryPanelProps {
 }
 
 export const HistoryPanel: React.FC<HistoryPanelProps> = ({ items, onLoadHistory, onClearHistory }) => {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
 
   const filtered = useMemo(() => {
@@ -23,10 +25,10 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ items, onLoadHistory
 
   return (
     <Card
-      title={<Text strong>Request History ({items.length})</Text>}
+      title={<Text strong>{t('apiClient.historyTitle', { count: items.length })}</Text>}
       extra={
         <Button size="small" danger icon={<ClearOutlined />} onClick={onClearHistory} disabled={items.length === 0}>
-          Clear All
+          {t('apiClient.clearAll')}
         </Button>
       }
     >
@@ -35,14 +37,14 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ items, onLoadHistory
           size="small"
           allowClear
           prefix={<SearchOutlined />}
-          placeholder="Filter by URL or method..."
+          placeholder={t('apiClient.filterHistory')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-full sm:w-[260px]"
         />
       </div>
       {filtered.length === 0 ? (
-        <Empty description="No request history recorded yet" />
+        <Empty description={t('apiClient.noHistory')} />
       ) : (
         <div className="flex flex-col gap-2">
           {filtered.map((item) => (
@@ -64,7 +66,7 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ items, onLoadHistory
                 <div className="text-xs truncate mt-1 monospace-editor">{item.url}</div>
               </div>
               <Button size="small" type="primary" icon={<PlayCircleOutlined />} onClick={() => onLoadHistory(item)}>
-                Load
+                {t('apiClient.load')}
               </Button>
             </div>
           ))}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button, Segmented, Space } from 'antd'
 import { encodeBasicAuth, inspectBasicAuth, inspectJwt } from '../utils/tokenInspector'
 import { Base64BasicAuthPanel } from './Base64BasicAuthPanel'
@@ -13,6 +14,7 @@ export interface Base64TokenTabProps {
 }
 
 export const Base64TokenTab: React.FC<Base64TokenTabProps> = ({ defaultToken, onRegisterExport }) => {
+  const { t } = useTranslation()
   const [mode, setMode] = useState<TokenMode>(() =>
     defaultToken?.trim().toLowerCase().includes('basic ') ? 'basic' : 'jwt',
   )
@@ -50,14 +52,14 @@ export const Base64TokenTab: React.FC<Base64TokenTabProps> = ({ defaultToken, on
           value={mode}
           onChange={(v) => setMode(v as TokenMode)}
           options={[
-            { label: 'JWT Inspector', value: 'jwt' },
-            { label: 'Basic Auth (user:pass)', value: 'basic' },
+            { label: t('base64.jwtInspector'), value: 'jwt' },
+            { label: t('base64.basicAuth'), value: 'basic' },
           ]}
         />
         {mode === 'jwt' ? (
-          <Button size="small" onClick={() => setJwtInput(SAMPLE_JWT)}>Load Sample JWT</Button>
+          <Button size="small" onClick={() => setJwtInput(SAMPLE_JWT)}>{t('base64.loadSampleJwt')}</Button>
         ) : (
-          <Button size="small" onClick={() => setBasicInput(SAMPLE_BASIC_AUTH)}>Load Sample Basic Auth</Button>
+          <Button size="small" onClick={() => setBasicInput(SAMPLE_BASIC_AUTH)}>{t('base64.loadSampleBasic')}</Button>
         )}
       </Space>
 

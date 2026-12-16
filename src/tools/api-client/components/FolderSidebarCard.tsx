@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, Space, Tag, Typography, message } from 'antd'
 import { CheckOutlined, CloseOutlined, DeleteOutlined, DownOutlined, DownloadOutlined, EditOutlined, FolderAddOutlined, FolderOpenOutlined, RightOutlined, UploadOutlined } from '@ant-design/icons'
 import type { ApiCollectionStore, ApiFolder } from '../types/apiClient'
@@ -16,6 +17,7 @@ export interface FolderSidebarCardProps {
 }
 
 export const FolderSidebarCard: React.FC<FolderSidebarCardProps> = (props) => {
+  const { t } = useTranslation()
   const [newFolderName, setNewFolderName] = useState('')
   const [addingParentId, setAddingParentId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -93,7 +95,7 @@ export const FolderSidebarCard: React.FC<FolderSidebarCardProps> = (props) => {
 
   return (
     <Card
-      title={<Text strong>Folders ({props.store.folders.length})</Text>}
+      title={<Text strong>{t('apiClient.foldersTitle', { count: props.store.folders.length })}</Text>}
       extra={
         <Space size={4}>
           <input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => {
@@ -106,28 +108,28 @@ export const FolderSidebarCard: React.FC<FolderSidebarCardProps> = (props) => {
             })
             e.target.value = ''
           }} />
-          <Button size="small" icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import</Button>
-          <Button size="small" icon={<DownloadOutlined />} onClick={handleExport}>Export</Button>
+          <Button size="small" icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>{t('common.import')}</Button>
+          <Button size="small" icon={<DownloadOutlined />} onClick={handleExport}>{t('common.export')}</Button>
         </Space>
       }
     >
       <Space direction="vertical" style={{ width: '100%' }} size="small">
         {addingParentId && (
           <div className="flex items-center justify-between text-xs">
-            <Text type="secondary">Subfolder in: <strong>{props.store.folders.find((f) => f.id === addingParentId)?.name}</strong></Text>
-            <Button size="small" type="link" onClick={() => setAddingParentId(null)}>Root</Button>
+            <Text type="secondary">{t('apiClient.subfolderIn')} <strong>{props.store.folders.find((f) => f.id === addingParentId)?.name}</strong></Text>
+            <Button size="small" type="link" onClick={() => setAddingParentId(null)}>{t('apiClient.root')}</Button>
           </div>
         )}
         <Space.Compact style={{ width: '100%' }}>
           <Input
             size="small"
-            placeholder={addingParentId ? 'New subfolder name...' : 'New folder name...'}
+            placeholder={addingParentId ? t('apiClient.newSubfolderPlaceholder') : t('apiClient.newFolderPlaceholder')}
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             onPressEnter={() => { props.onCreateFolder(newFolderName, addingParentId); setNewFolderName(''); setAddingParentId(null) }}
           />
           <Button size="small" type="primary" icon={<FolderAddOutlined />} onClick={() => { props.onCreateFolder(newFolderName, addingParentId); setNewFolderName(''); setAddingParentId(null) }}>
-            Add
+            {t('common.add')}
           </Button>
         </Space.Compact>
         <div className="mt-1">{renderBranch(null, 0)}</div>

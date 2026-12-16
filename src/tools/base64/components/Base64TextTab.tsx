@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, Button, Space, Typography, Alert, Row, Col, Input, Tag } from 'antd'
 import { SwapOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -17,6 +18,7 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
   defaultInput = 'Xin chào Việt Nam! 🇻🇳 DevForge rocks 🚀',
   onRegisterExport,
 }) => {
+  const { t } = useTranslation()
   const state = useBase64Text(defaultInput)
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
         <Alert
           type="error"
           showIcon
-          message="Processing Error"
+          message={t('base64.processingError')}
           description={state.error}
           style={{ marginBottom: 16 }}
         />
@@ -54,15 +56,15 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
           <Card
             title={
               <Space>
-                <Text strong>{state.mode === 'encode' ? 'Plain Text Input' : 'Base64 Input'}</Text>
+                <Text strong>{state.mode === 'encode' ? t('base64.plainTextInput') : t('base64.base64Input')}</Text>
                 <Tag color={state.mode === 'encode' ? 'blue' : 'purple'}>
-                  {state.input.length} chars
+                  {t('base64.charsCount', { count: state.input.length })}
                 </Tag>
               </Space>
             }
             extra={
               <Button size="small" icon={<SwapOutlined />} onClick={state.handleSwap}>
-                Swap
+                {t('base64.swap')}
               </Button>
             }
             className="editor-card"
@@ -72,8 +74,8 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
               onChange={(e) => state.handleInputChange(e.target.value)}
               placeholder={
                 state.mode === 'encode'
-                  ? 'Enter text, Vietnamese accents, or emoji to encode...'
-                  : 'Paste Base64 or Base64URL string...'
+                  ? t('base64.encodePlaceholder')
+                  : t('base64.decodePlaceholder')
               }
               rows={14}
               className="monospace-editor"
@@ -85,10 +87,10 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
           <Card
             title={
               <Space>
-                <Text strong>{state.mode === 'encode' ? 'Base64 Output' : 'Decoded Text'}</Text>
+                <Text strong>{state.mode === 'encode' ? t('base64.base64Output') : t('base64.decodedText')}</Text>
                 {state.output && (
                   <Tag color="cyan">
-                    {state.output.length} chars
+                    {t('base64.charsCount', { count: state.output.length })}
                     {state.mode === 'encode' && state.input && (
                       <span style={{ marginLeft: 4 }}>
                         (+{Math.round(((state.output.length - state.input.length) / Math.max(1, state.input.length)) * 100)}%)
@@ -104,7 +106,7 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
             <TextArea
               value={state.output}
               readOnly
-              placeholder="Result will appear automatically here..."
+              placeholder={t('base64.resultPlaceholder')}
               rows={14}
               className="monospace-editor"
             />

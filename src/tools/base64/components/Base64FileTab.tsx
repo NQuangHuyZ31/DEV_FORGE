@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, Button, Row, Col, Input, Tag, Upload, Descriptions, Alert, Typography } from 'antd'
 import { UploadOutlined, DownloadOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -13,6 +14,7 @@ export interface Base64FileTabProps {
 }
 
 export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }) => {
+  const { t } = useTranslation()
   const state = useBase64File()
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card title="File / Image ➔ Base64 & Data URL">
+        <Card title={t('base64.fileToBase64Title')}>
           <Dragger
             beforeUpload={state.handleFileUpload}
             showUploadList={false}
@@ -34,30 +36,30 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
             <p className="ant-upload-drag-icon">
               <UploadOutlined style={{ fontSize: 32, color: '#1677ff' }} />
             </p>
-            <p className="ant-upload-text">Click or drag image / file to encode</p>
+            <p className="ant-upload-text">{t('base64.dragFileText')}</p>
             <p className="ant-upload-hint">
-              PNG, JPG, GIF, SVG, PDF, or any binary file up to 10MB
+              {t('base64.dragFileHint')}
             </p>
           </Dragger>
 
           {state.fileDataUrl && (
             <div>
               <Descriptions size="small" bordered column={1} style={{ marginBottom: 12 }}>
-                <Descriptions.Item label="File Name">{state.fileName}</Descriptions.Item>
-                <Descriptions.Item label="MIME Type">
+                <Descriptions.Item label={t('base64.fileName')}>{state.fileName}</Descriptions.Item>
+                <Descriptions.Item label={t('base64.mimeType')}>
                   <Tag color="geekblue">{state.fileMime}</Tag>
                 </Descriptions.Item>
-                <Descriptions.Item label="File Size">
+                <Descriptions.Item label={t('base64.fileSize')}>
                   {(state.fileSize / 1024).toFixed(1)} KB (Base64: {(state.fileDataUrl.length / 1024).toFixed(1)} KB)
                 </Descriptions.Item>
               </Descriptions>
 
               <div style={{ marginBottom: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <CopyButton text={state.cleanFileBase64} label="Copy Raw Base64" size="small" />
-                <CopyButton text={state.fileDataUrl} label="Copy Data URL" type="primary" size="small" />
+                <CopyButton text={state.cleanFileBase64} label={t('base64.copyRawBase64')} size="small" />
+                <CopyButton text={state.fileDataUrl} label={t('base64.copyDataUrl')} type="primary" size="small" />
                 <CopyButton
                   text={`<img src="${state.fileDataUrl}" alt="${state.fileName}" />`}
-                  label="Copy HTML <img> Tag"
+                  label={t('base64.copyHtmlImg')}
                   size="small"
                 />
               </div>
@@ -70,21 +72,21 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
 
       <Col xs={24} lg={12}>
         <Card
-          title="Base64 ➔ Preview & Download File"
+          title={t('base64.base64ToFileTitle')}
           extra={
             state.fileDecodeInput && (
               <Button type="primary" icon={<DownloadOutlined />} size="small" onClick={state.handleDownloadDecoded}>
-                Download File
+                {t('base64.downloadFile')}
               </Button>
             )
           }
         >
           <div style={{ marginBottom: 12 }}>
-            <Text strong>Paste Base64 or Data URL:</Text>
+            <Text strong>{t('base64.pasteDataUrlLabel')}</Text>
             <TextArea
               value={state.fileDecodeInput}
               onChange={(e) => state.handleDecodeInputChange(e.target.value)}
-              placeholder="Paste data:image/png;base64,... or raw base64 string here..."
+              placeholder={t('base64.pasteDataUrlPlaceholder')}
               rows={6}
               className="monospace-editor"
               style={{ marginTop: 6 }}
@@ -98,7 +100,7 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
           {state.imagePreviewUrl ? (
             <div style={{ textAlign: 'center', padding: 16, background: 'var(--code-bg, rgba(0,0,0,0.02))', borderRadius: 8 }}>
               <Text strong style={{ display: 'block', marginBottom: 8 }}>
-                Image Live Preview
+                {t('base64.imageLivePreview')}
               </Text>
               <img
                 src={state.imagePreviewUrl}
@@ -117,8 +119,8 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
               <Alert
                 type="info"
                 showIcon
-                message="Binary Data Detected"
-                description="Click 'Download File' above to save the binary payload to your computer."
+                message={t('base64.binaryDetected')}
+                description={t('base64.binaryDetectedDesc')}
               />
             )
           )}

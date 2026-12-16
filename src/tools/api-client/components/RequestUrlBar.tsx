@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Card, Input, Select, Space, Tag, Tooltip, Typography } from 'antd'
 import { CodeOutlined, SaveOutlined, SendOutlined, StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { HttpMethod } from '@/core/types/http'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 import type { ApiEnvironmentProfile } from '../types/apiClient'
@@ -40,13 +41,14 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
   onOpenImportCurl,
   onOpenSaveModal,
 }) => {
+  const { t } = useTranslation()
   return (
     <Card style={{ margin: '16px 0' }} className="url-bar-card">
       <div className="flex flex-col sm:flex-row gap-2">
         <Input
           value={url}
           onChange={(e) => onUrlChange(e.target.value)}
-          placeholder="Enter request URL (e.g. {{baseUrl}}/posts/1)"
+          placeholder={t('apiClient.urlPlaceholder')}
           onPressEnter={onSend}
           className="monospace-editor sm:order-2 sm:flex-1"
         />
@@ -62,7 +64,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
           />
           {loading ? (
             <Button type="primary" danger icon={<StopOutlined />} onClick={onCancel} className="sm:order-3">
-              Cancel
+              {t('apiClient.cancel')}
             </Button>
           ) : (
             <Button
@@ -72,7 +74,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
               className="sm:order-3"
               style={{ background: HTTP_METHOD_COLORS[method], borderColor: HTTP_METHOD_COLORS[method] }}
             >
-              Send
+              {t('apiClient.send')}
             </Button>
           )}
         </div>
@@ -80,7 +82,7 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
 
       <div className="flex justify-between items-center mt-2.5 flex-wrap gap-2">
         <Space size="small" wrap>
-          <Tooltip title="Enable CORS Proxy to bypass browser CORS restrictions for public or local APIs.">
+          <Tooltip title={t('apiClient.corsTooltip')}>
             <Tag.CheckableTag
               checked={useProxy}
               onChange={onUseProxyChange}
@@ -94,12 +96,12 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
               }}
             >
               <ThunderboltOutlined style={{ color: useProxy ? '#722ed1' : '#8c8c8c', marginRight: 5 }} />
-              {useProxy ? 'CORS Proxy: ON (Bypass CORS)' : 'CORS Proxy: OFF (Direct Browser)'}
+              {useProxy ? t('apiClient.proxyOn') : t('apiClient.proxyOff')}
             </Tag.CheckableTag>
           </Tooltip>
           {useProxy && (
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Requests are routed through the proxy to bypass browser Same-Origin checks.
+              {t('apiClient.proxyNote')}
             </Text>
           )}
         </Space>
@@ -115,10 +117,10 @@ export const RequestUrlBar: React.FC<RequestUrlBarProps> = ({
             />
           )}
           <Button size="small" icon={<CodeOutlined />} onClick={onOpenImportCurl}>
-            Import cURL
+            {t('apiClient.importCurl')}
           </Button>
           <Button size="small" icon={<SaveOutlined />} onClick={onOpenSaveModal}>
-            Save
+            {t('apiClient.save')}
           </Button>
         </Space>
       </div>

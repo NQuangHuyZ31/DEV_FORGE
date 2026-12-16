@@ -71,8 +71,8 @@ export const Base64Tool: React.FC = () => {
         type="info"
         showIcon
         icon={<InfoCircleOutlined />}
-        message="Data Representation Notice"
-        description="Base64 converts binary and text data into safe ASCII characters for storage or transmission. It is NOT cryptographic encryption."
+        message={t('base64.noticeTitle')}
+        description={t('base64.noticeDesc')}
         style={{ margin: '14px 0' }}
       />
 

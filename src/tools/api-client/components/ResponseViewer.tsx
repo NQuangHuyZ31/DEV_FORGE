@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, Tag, Typography, Space, Alert, Spin, Empty, Button, Radio, Tooltip } from 'antd'
 import { DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { HttpResponse, HttpErrorInfo } from '@/core/types/http'
@@ -27,6 +28,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
   onOpenCorsGuide,
   onRetryWithProxy,
 }) => {
+  const { t } = useTranslation()
   const [rawView, setRawView] = useState<boolean>(false)
 
   const handleDownloadResponse = () => {
@@ -43,7 +45,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
       title={
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: 8 }}>
           <Space size="middle" wrap>
-            <Text strong>Response</Text>
+            <Text strong>{t('apiClient.responseTitle')}</Text>
             {response && (
               <>
                 <StatusBadge status={response.status} statusText={response.statusText} />
@@ -61,7 +63,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
                 {response.isProxied && (
                   <Tag color="purple">
                     <ThunderboltOutlined style={{ marginRight: 3 }} />
-                    Proxied (Bypassed CORS)
+                    {t('apiClient.proxiedBypass')}
                   </Tag>
                 )}
               </>
@@ -70,11 +72,11 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
           {response && (
             <Space wrap>
               <Radio.Group size="small" value={rawView} onChange={(e) => setRawView(e.target.value)}>
-                <Radio.Button value={false}>Formatted</Radio.Button>
-                <Radio.Button value={true}>Raw</Radio.Button>
+                <Radio.Button value={false}>{t('apiClient.formatted')}</Radio.Button>
+                <Radio.Button value={true}>{t('apiClient.raw')}</Radio.Button>
               </Radio.Group>
               <CopyButton text={response.body} size="small" />
-              <Tooltip title="Download response body">
+              <Tooltip title={t('apiClient.downloadResp')}>
                 <Button size="small" icon={<DownloadOutlined />} onClick={handleDownloadResponse} />
               </Tooltip>
             </Space>
@@ -87,7 +89,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
         <div style={{ padding: '40px 0', textAlign: 'center' }}>
           <Spin size="large" />
           <div style={{ marginTop: 12 }}>
-            <Text type="secondary">Dispatching request to remote endpoint...</Text>
+            <Text type="secondary">{t('apiClient.dispatching')}</Text>
           </div>
         </div>
       )}
@@ -102,7 +104,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
               <Paragraph>{errorInfo.message}</Paragraph>
               {errorInfo.hint && (
                 <Paragraph type="secondary" style={{ marginBottom: 8 }}>
-                  <strong>Tip:</strong> {errorInfo.hint}
+                  <strong>{t('apiClient.tip')}</strong> {errorInfo.hint}
                 </Paragraph>
               )}
               {errorInfo.group === 'cors' && (
@@ -115,11 +117,11 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
                       style={{ background: '#722ed1', borderColor: '#722ed1' }}
                       onClick={onRetryWithProxy}
                     >
-                      Retry with CORS Proxy (Bypass CORS)
+                      {t('apiClient.retryProxy')}
                     </Button>
                   )}
                   <Button size="small" onClick={onOpenCorsGuide}>
-                    View CORS Guide
+                    {t('apiClient.viewCorsGuide')}
                   </Button>
                 </Space>
               )}
@@ -133,11 +135,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
 
       {!loading && !response && !errorInfo && (
         <Empty
-          description={
-            <span>
-              No response yet. Enter a URL and click <strong>Send</strong> to dispatch a request.
-            </span>
-          }
+          description={t('apiClient.noResponseYet')}
           style={{ padding: '40px 0' }}
         />
       )}
