@@ -7,6 +7,8 @@ import {
   MenuOutlined,
 } from '@ant-design/icons'
 import { HeaderAuthControl } from '@/core/components/auth/HeaderAuthControl'
+import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
+import { useTranslation } from 'react-i18next'
 import type { AuthUser } from '@/core/types/auth'
 import { AppBrand } from './AppBrand'
 
@@ -42,6 +44,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   effectsControl,
 }) => {
   const { token } = theme.useToken()
+  const { t } = useTranslation()
   const searchInputRef = useRef<InputRef>(null)
 
   useEffect(() => {
@@ -63,7 +66,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             type="text"
             icon={<MenuOutlined />}
             onClick={onOpenMobileMenu}
-            aria-label="Open navigation menu"
+            aria-label={t('layout.openMenu')}
           />
         )}
         <AppBrand />
@@ -80,7 +83,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               </span>
             ) : undefined
           }
-          placeholder="Search tools (json, base64, uuid, api, regex)..."
+          placeholder={t('layout.searchPlaceholder')}
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           allowClear
@@ -90,12 +93,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
       <div className="flex items-center leading-normal shrink-0">
         <Space size={isMobile ? 'small' : 'middle'}>
-          <Tooltip title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+          <LanguageSwitcher />
+          <Tooltip title={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}>
             <Button
               type="text"
               icon={isDarkMode ? <BulbFilled style={{ color: '#fadb14' }} /> : <BulbOutlined />}
               onClick={onToggleTheme}
-              aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}
             />
           </Tooltip>
 

@@ -1,6 +1,7 @@
 import React from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import { buildSidebarBlocks } from './sidebarConfig'
 
@@ -38,19 +39,22 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   onCloseMobile,
 }) => {
   const { token } = theme.useToken()
+  const { t } = useTranslation()
 
-  const filteredTools = tools.filter((t) => {
+  const filteredTools = tools.filter((tool) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
+    const localized = t(`tools.${tool.id}`, { defaultValue: tool.shortName }).toLowerCase()
     return (
-      t.name.toLowerCase().includes(q) ||
-      t.description.toLowerCase().includes(q) ||
-      t.tags.some((tag) => tag.toLowerCase().includes(q))
+      tool.name.toLowerCase().includes(q) ||
+      localized.includes(q) ||
+      tool.description.toLowerCase().includes(q) ||
+      tool.tags.some((tag) => tag.toLowerCase().includes(q))
     )
   })
 
   const hideBadges = isMobile ? false : collapsed
-  const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges)
+  const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges, t)
 
   const activeTool = tools.find((t) => t.id === selectedToolId)
   const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)
@@ -88,13 +92,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         ))}
       </div>
     ) : (
-      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No matching tools" className="mt-8" />
+      <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('layout.noTools')} className="mt-8" />
     )
 
   if (isMobile) {
     return (
       <Drawer
-        title="DevForge Tools"
+        title={t('layout.drawerTitle')}
         placement="left"
         open={mobileOpen}
         onClose={onCloseMobile}

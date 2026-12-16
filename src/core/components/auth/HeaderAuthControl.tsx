@@ -1,6 +1,7 @@
 import React from 'react'
 import { Avatar, Button, Dropdown, Space, Spin } from 'antd'
 import { LoginOutlined, LogoutOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { AuthUser } from '@/core/types/auth'
 
 export interface HeaderAuthControlProps {
@@ -20,6 +21,8 @@ export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
   onOpenTwoFactor,
   onLogout,
 }) => {
+  const { t } = useTranslation()
+
   if (loading && !user) {
     return <Spin size="small" />
   }
@@ -27,7 +30,7 @@ export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
   if (!user) {
     return (
       <Button type="primary" size="small" icon={<LoginOutlined />} onClick={onOpenLogin}>
-        Sign In
+        {t('auth.signIn')}
       </Button>
     )
   }
@@ -41,12 +44,12 @@ export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
                 {
                   key: '2fa',
                   icon: <SafetyOutlined />,
-                  label: user.two_factor_enabled ? 'Manage 2FA' : 'Enable 2FA',
+                  label: user.two_factor_enabled ? t('auth.manage2fa') : t('auth.enable2fa'),
                   onClick: onOpenTwoFactor,
                 },
               ]
             : []),
-          { key: 'logout', icon: <LogoutOutlined />, label: 'Sign Out', danger: true, onClick: onLogout },
+          { key: 'logout', icon: <LogoutOutlined />, label: t('auth.signOut'), danger: true, onClick: onLogout },
         ],
       }}
     >
