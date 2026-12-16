@@ -64,6 +64,12 @@ describe('ThemeControl & ThemeOverlay', () => {
 
     fireEvent.click(screen.getByRole('switch', { name: 'Seasonal Ambient Particles' }))
     expect(onToggleEffect).toHaveBeenCalledWith('ambientParticles', false)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Click Ripple Wave' }))
+    expect(onToggleEffect).toHaveBeenCalledWith('clickRipple', false)
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Click Confetti & Shapes' }))
+    expect(onToggleEffect).toHaveBeenCalledWith('clickBurst', false)
   })
 
   it('allows admin users to save global website theme and effect defaults', async () => {
@@ -101,9 +107,11 @@ describe('ThemeControl & ThemeOverlay', () => {
         active_theme: 'winter',
         effects_enabled: true,
         click_burst: true,
+        click_ripple: true,
         cursor_trail: false,
         card_spotlight: true,
         ambient_particles: true,
+        custom_config: null,
       })
     })
   })

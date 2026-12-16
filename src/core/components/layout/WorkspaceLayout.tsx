@@ -54,10 +54,12 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
             activeTheme={themeFx.effective.activeTheme}
             enabled={themeFx.effective.enabled}
             clickBurst={themeFx.effective.clickBurst}
+            clickRipple={themeFx.effective.clickRipple}
             cursorTrail={themeFx.effective.cursorTrail}
             cardSpotlight={themeFx.effective.cardSpotlight}
             ambientParticles={themeFx.effective.ambientParticles}
             intensity={themeFx.effective.intensity}
+            customConfig={themeFx.effective.customConfig}
             isPreviewing={themeFx.effective.isPreviewing}
             hasLocalOverride={themeFx.hasLocalOverride}
             isAdmin={user?.role === 'admin'}
@@ -67,6 +69,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
             onToggleEffect={themeFx.toggleEffect}
             onSetIntensity={themeFx.setIntensity}
             onSetPreviewTheme={themeFx.setPreviewTheme}
+            onSetCustomConfig={themeFx.setCustomConfig}
             onResetLocal={themeFx.resetLocalPrefs}
             onSaveGlobalTheme={themeFx.updateGlobalTheme}
           />
@@ -76,10 +79,12 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         activeTheme={themeFx.effective.activeTheme}
         enabled={themeFx.effective.enabled}
         clickBurst={themeFx.effective.clickBurst}
+        clickRipple={themeFx.effective.clickRipple}
         cursorTrail={themeFx.effective.cursorTrail}
         cardSpotlight={themeFx.effective.cardSpotlight}
         ambientParticles={themeFx.effective.ambientParticles}
         intensity={themeFx.effective.intensity}
+        customConfig={themeFx.effective.customConfig}
       />
 
       <Layout>

@@ -13,9 +13,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $active_theme
  * @property bool $effects_enabled
  * @property bool $click_burst
+ * @property bool $click_ripple
  * @property bool $cursor_trail
  * @property bool $card_spotlight
  * @property bool $ambient_particles
+ * @property array<string, mixed>|null $custom_config
  * @property int|null $updated_by
  */
 class ThemeSetting extends Model
@@ -24,9 +26,11 @@ class ThemeSetting extends Model
         'active_theme',
         'effects_enabled',
         'click_burst',
+        'click_ripple',
         'cursor_trail',
         'card_spotlight',
         'ambient_particles',
+        'custom_config',
         'updated_by',
     ];
 
@@ -38,9 +42,11 @@ class ThemeSetting extends Model
         return [
             'effects_enabled' => 'boolean',
             'click_burst' => 'boolean',
+            'click_ripple' => 'boolean',
             'cursor_trail' => 'boolean',
             'card_spotlight' => 'boolean',
             'ambient_particles' => 'boolean',
+            'custom_config' => 'array',
         ];
     }
 }

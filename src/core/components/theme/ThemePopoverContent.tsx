@@ -1,8 +1,15 @@
 import React from 'react'
 import { Alert, Button, Divider, Segmented, Select, Space, Switch, Tag, Typography } from 'antd'
-import type { GlobalThemeSettings, ThemeEffectKey, ThemeIntensity, WebsiteThemeId } from '@/core/types/theme'
+import type {
+  CustomAnimationConfig,
+  GlobalThemeSettings,
+  ThemeEffectKey,
+  ThemeIntensity,
+  WebsiteThemeId,
+} from '@/core/types/theme'
 import { THEME_PRESETS } from '@/core/configs/themePresets'
 import { THEME_EFFECT_ITEMS } from '@/core/configs/themeEffects'
+import { ThemeCustomPanel } from './ThemeCustomPanel'
 
 const { Text } = Typography
 
@@ -11,10 +18,12 @@ interface ThemePopoverContentProps {
   activeTheme: WebsiteThemeId
   enabled: boolean
   clickBurst: boolean
+  clickRipple: boolean
   cursorTrail: boolean
   cardSpotlight: boolean
   ambientParticles: boolean
   intensity: ThemeIntensity
+  customConfig: CustomAnimationConfig
   isPreviewing: boolean
   hasLocalOverride: boolean
   isAdmin: boolean
@@ -24,6 +33,7 @@ interface ThemePopoverContentProps {
   onToggleEffect: (key: ThemeEffectKey, value: boolean) => void
   onSetIntensity: (intensity: ThemeIntensity) => void
   onSetPreviewTheme: (theme: WebsiteThemeId | null) => void
+  onSetCustomConfig: (config: CustomAnimationConfig) => void
   onResetLocal: () => void
   onApplyGlobal: () => void
 }
@@ -32,13 +42,14 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
   const currentPreset = THEME_PRESETS[props.activeTheme] ?? THEME_PRESETS.default
   const effectValues: Record<ThemeEffectKey, boolean> = {
     clickBurst: props.clickBurst,
+    clickRipple: props.clickRipple,
     cursorTrail: props.cursorTrail,
     cardSpotlight: props.cardSpotlight,
     ambientParticles: props.ambientParticles,
   }
 
   return (
-    <div style={{ width: 290 }}>
+    <div style={{ width: 300, maxHeight: '75vh', overflowY: 'auto' }}>
       {props.isAdmin && (
         <>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
@@ -59,7 +70,6 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
               </Button>
             )}
           </Space>
-
           <Divider style={{ margin: '10px 0' }} />
         </>
       )}
@@ -76,11 +86,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
           disabled={!props.enabled}
           value={props.intensity}
           onChange={(v) => props.onSetIntensity(v as ThemeIntensity)}
-          options={[
-            { label: 'Low', value: 'low' },
-            { label: 'Med', value: 'medium' },
-            { label: 'High', value: 'high' },
-          ]}
+          options={[{ label: 'Low', value: 'low' }, { label: 'Med', value: 'medium' }, { label: 'High', value: 'high' }]}
         />
       </div>
 
@@ -98,6 +104,14 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
           </div>
         ))}
       </Space>
+
+      <Divider style={{ margin: '10px 0' }} />
+      <ThemeCustomPanel
+        disabled={!props.enabled}
+        customConfig={props.customConfig}
+        defaultClickStyle={currentPreset.defaultClickStyle}
+        onChange={props.onSetCustomConfig}
+      />
 
       {props.hasLocalOverride && (
         <Button size="small" type="link" onClick={props.onResetLocal} style={{ paddingInline: 0, marginTop: 6 }}>
