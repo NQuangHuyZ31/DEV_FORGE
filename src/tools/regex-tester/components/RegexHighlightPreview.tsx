@@ -70,7 +70,7 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       title={
         <Space>
           <SearchOutlined />
-          <Text strong>Chuỗi Kiểm Thử (Test String)</Text>
+          <Text strong>Test String</Text>
         </Space>
       }
       className="editor-card"
@@ -78,7 +78,7 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       <TextArea
         value={testString}
         onChange={(e) => onTestStringChange(e.target.value)}
-        placeholder="Nhập hoặc dán văn bản cần kiểm tra regex vào đây..."
+        placeholder="Enter or paste text to test against the regex..."
         rows={9}
         className="monospace-editor"
       />
@@ -86,10 +86,10 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       <div style={{ marginTop: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
           <Text strong style={{ fontSize: 13 }}>
-            Khớp Trực Quan (Highlight Preview):
+            Highlight Preview:
           </Text>
           <Tag color={executionResult.matchCount > 0 ? 'green' : 'default'}>
-            {executionResult.matchCount} kết quả khớp
+            {executionResult.matchCount} {executionResult.matchCount === 1 ? 'match' : 'matches'}
           </Tag>
         </div>
 

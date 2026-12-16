@@ -50,7 +50,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
             <Input
               value={pattern}
               onChange={(e) => onPatternChange(e.target.value)}
-              placeholder="Nhập biểu thức chính quy (e.g. \b[A-Z]+\b)..."
+              placeholder="Enter regular expression (e.g. \b[A-Z]+\b)..."
               style={{ fontFamily: 'monospace', fontSize: 15 }}
               status={!isValid ? 'error' : ''}
             />
@@ -63,27 +63,27 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
         {/* Flags Toggles */}
         <Col xs={24} lg={8}>
           <Space wrap size="small">
-            <Tooltip title="Global: Tìm tất cả kết quả khớp thay vì dừng ở kết quả đầu tiên">
+            <Tooltip title="Global: Find all matches instead of stopping at the first match">
               <Checkbox checked={flagG} onChange={(e) => onFlagGChange(e.target.checked)}>
                 <Text code>g</Text> (Global)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Ignore Case: Không phân biệt chữ hoa/thường">
+            <Tooltip title="Ignore Case: Case-insensitive matching">
               <Checkbox checked={flagI} onChange={(e) => onFlagIChange(e.target.checked)}>
                 <Text code>i</Text> (Insensitive)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Multiline: ^ và $ khớp đầu/cuối của từng dòng">
+            <Tooltip title="Multiline: ^ and $ match the start and end of each line">
               <Checkbox checked={flagM} onChange={(e) => onFlagMChange(e.target.checked)}>
                 <Text code>m</Text> (Multiline)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="DotAll: Ký tự '.' khớp cả ký tự xuống dòng (\n)">
+            <Tooltip title="DotAll: '.' matches newline characters (\n)">
               <Checkbox checked={flagS} onChange={(e) => onFlagSChange(e.target.checked)}>
                 <Text code>s</Text> (DotAll)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Unicode: Hỗ trợ đầy đủ ký tự Unicode (tiếng Việt, Emoji)">
+            <Tooltip title="Unicode: Full Unicode support (accented characters, emoji)">
               <Checkbox checked={flagU} onChange={(e) => onFlagUChange(e.target.checked)}>
                 <Text code>u</Text> (Unicode)
               </Checkbox>
@@ -97,7 +97,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
           type="error"
           showIcon
           icon={<CloseCircleOutlined />}
-          message="Lỗi Cú Pháp Regex"
+          message="Regex Syntax Error"
           description={error}
           style={{ marginTop: 12 }}
         />
