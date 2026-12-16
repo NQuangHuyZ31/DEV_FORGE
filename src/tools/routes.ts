@@ -12,6 +12,7 @@ import { regexTesterRoute } from './regex-tester/route'
 import { apiClientRoute } from './api-client/route'
 import { dockerInfraRoute } from './docker-infra/route'
 import { notesRoute } from './notes/route'
+import { imageStudioRoute } from './image-studio/route'
 
 export const DEFAULT_TOOL_PATH = jsonFormatterRoute.metadata.path
 
@@ -23,6 +24,7 @@ export const toolRouteModules: ToolRouteModule[] = [
   urlEncoderRoute,
   regexTesterRoute,
   notesRoute,
+  imageStudioRoute,
   apiClientRoute,
   dockerInfraRoute,
 ]

@@ -12,6 +12,7 @@ export type ToolId =
   | 'api-client'
   | 'docker-infra'
   | 'notes'
+  | 'image-studio'
 
 export type ToolCategory = 'data' | 'api' | 'devops'
 
