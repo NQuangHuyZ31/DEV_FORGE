@@ -59,10 +59,23 @@ describe('UrlEncoderTool', () => {
     expect(screen.getByText('Sort A–Z')).toBeInTheDocument()
   })
 
-  it('renders UTM & QR Builder view on /url-encoder/utm', () => {
+  it('renders UTM & QR Builder view on /url-encoder/utm with download actions', () => {
     renderWithRoute('/url-encoder/utm')
     expect(screen.getByText('UTM Campaign Parameters')).toBeInTheDocument()
     expect(screen.getByText('Generated Campaign URL & QR')).toBeInTheDocument()
     expect(screen.getByText('Newsletter')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Download PNG/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Download SVG/ })).toBeInTheDocument()
+  })
+
+  it('renders QR Code Generator view on /url-encoder/qr and switches content modes', () => {
+    renderWithRoute('/url-encoder/qr')
+    expect(screen.getByText('QR Content & Style')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Download PNG/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Download SVG/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Copy Payload/ })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('WiFi'))
+    expect(screen.getByPlaceholderText('MyWiFi')).toBeInTheDocument()
   })
 })
