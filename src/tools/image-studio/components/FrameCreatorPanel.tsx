@@ -5,6 +5,7 @@ import { downloadBlob } from '@/core/utils/file'
 import { BANNER_SIZE_PRESETS, FRAME_STYLE_OPTIONS, GRADIENT_PRESETS } from '../configs/imagePresets'
 import type { BannerCreateOptions, FrameRenderOptions, FrameStyle } from '../types/imageStudio'
 import { renderFramedImage, renderGeneratedBanner } from '../utils/frameRenderer'
+import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
@@ -13,7 +14,7 @@ export const FrameCreatorPanel: React.FC = () => {
   const [mode, setMode] = useState<'frame' | 'create'>('frame')
   const [srcUrl, setSrcUrl] = useState('')
   const [frameOpts, setFrameOpts] = useState<FrameRenderOptions>({
-    style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value, title: 'devforge.app', caption: 'DevForge Snapshot',
+    style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value, title: 'devforge.app', caption: 'DevForge Snapshot', zoom: 100, offsetX: 0, offsetY: 0,
   })
   const [bannerOpts, setBannerOpts] = useState<BannerCreateOptions>({
     width: 1200, height: 630, background: GRADIENT_PRESETS[1].value, badge: 'DevForge Studio', title: 'Build Faster with DevForge', subtitle: 'Client-side developer utilities & API cockpit', textColor: '#ffffff',
@@ -39,6 +40,10 @@ export const FrameCreatorPanel: React.FC = () => {
               <>
                 <ImageDropzone onFilesSelected={([file]) => setSrcUrl(URL.createObjectURL(file))} />
                 <Select value={frameOpts.style} onChange={(v: FrameStyle) => setFrameOpts((p) => ({ ...p, style: v }))} style={{ width: '100%' }} options={FRAME_STYLE_OPTIONS} />
+                {frameOpts.style === 'custom' && (
+                  <ImageDropzone hint="Upload transparent PNG / SVG / WebP frame overlay" onFilesSelected={([file]) => setFrameOpts((p) => ({ ...p, customFrameUrl: URL.createObjectURL(file) }))} />
+                )}
+                <ImageAlignmentControls zoom={frameOpts.zoom ?? 100} offsetX={frameOpts.offsetX ?? 0} offsetY={frameOpts.offsetY ?? 0} onChange={(patch) => setFrameOpts((p) => ({ ...p, ...patch }))} />
                 <Input value={frameOpts.title} onChange={(e) => setFrameOpts((p) => ({ ...p, title: e.target.value }))} placeholder="Window / Browser title..." />
                 {frameOpts.style === 'polaroid' && <Input value={frameOpts.caption} onChange={(e) => setFrameOpts((p) => ({ ...p, caption: e.target.value }))} placeholder="Polaroid caption..." />}
                 <div><Text className="text-xs">Padding ({frameOpts.padding}px)</Text><Slider min={0} max={96} value={frameOpts.padding} onChange={(v) => setFrameOpts((p) => ({ ...p, padding: v }))} /></div>

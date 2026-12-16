@@ -2,7 +2,9 @@ export type ImageOutputFormat = 'image/webp' | 'image/png' | 'image/jpeg'
 
 export type CropAspectRatio = 'original' | '1:1' | '16:9' | '4:3' | '9:16' | '1200:630'
 
-export type FrameStyle = 'none' | 'macos' | 'browser' | 'phone' | 'polaroid'
+export type FrameStyle = 'none' | 'macos' | 'browser' | 'phone' | 'polaroid' | 'custom'
+
+export type ImageShapeMask = 'none' | 'square' | 'rounded' | 'circle' | 'ellipse' | 'diamond'
 
 export type WatermarkPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center'
 
@@ -38,6 +40,10 @@ export interface EditorFilterOptions {
   flipH: boolean
   flipV: boolean
   cropRatio: CropAspectRatio
+  shape: ImageShapeMask
+  zoom: number
+  offsetX: number
+  offsetY: number
   brightness: number
   contrast: number
   saturate: number
@@ -57,6 +63,10 @@ export interface FrameRenderOptions {
   background: string
   title: string
   caption: string
+  customFrameUrl?: string
+  zoom?: number
+  offsetX?: number
+  offsetY?: number
 }
 
 export interface BannerCreateOptions {

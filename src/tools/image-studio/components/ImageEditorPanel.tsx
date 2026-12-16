@@ -2,15 +2,16 @@ import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Slider, Space, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
-import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, WatermarkPosition } from '../types/imageStudio'
+import { CROP_RATIOS, FORMAT_OPTIONS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
+import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, WatermarkPosition } from '../types/imageStudio'
 import { renderEditedImage } from '../utils/canvasProcessor'
+import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
 
 const INITIAL_OPTS: EditorFilterOptions = {
-  rotate: 0, flipH: false, flipV: false, cropRatio: 'original',
+  rotate: 0, flipH: false, flipV: false, cropRatio: 'original', shape: 'none', zoom: 100, offsetX: 0, offsetY: 0,
   brightness: 100, contrast: 100, saturate: 100, grayscale: 0, blur: 0,
   watermarkText: '', watermarkPosition: 'bottom-right', watermarkOpacity: 70, watermarkColor: '#ffffff',
 }
@@ -43,10 +44,17 @@ export const ImageEditorPanel: React.FC = () => {
               <Button size="small" type={opts.flipH ? 'primary' : 'default'} icon={<SwapOutlined />} onClick={() => setOpts((p) => ({ ...p, flipH: !p.flipH }))}>Flip H</Button>
               <Button size="small" type={opts.flipV ? 'primary' : 'default'} onClick={() => setOpts((p) => ({ ...p, flipV: !p.flipV }))}>Flip V</Button>
             </Space>
-            <div>
-              <Text strong>Crop Aspect Ratio:</Text>
-              <Select value={opts.cropRatio} onChange={(v: CropAspectRatio) => setOpts((p) => ({ ...p, cropRatio: v }))} style={{ width: '100%', marginTop: 4 }} options={CROP_RATIOS} />
-            </div>
+            <Row gutter={8}>
+              <Col span={12}>
+                <Text strong>Shape Mask:</Text>
+                <Select aria-label="Shape Mask" value={opts.shape} onChange={(v: ImageShapeMask) => setOpts((p) => ({ ...p, shape: v }))} style={{ width: '100%', marginTop: 4 }} options={SHAPE_MASK_OPTIONS} />
+              </Col>
+              <Col span={12}>
+                <Text strong>Crop Ratio:</Text>
+                <Select aria-label="Crop Aspect Ratio" value={opts.cropRatio} onChange={(v: CropAspectRatio) => setOpts((p) => ({ ...p, cropRatio: v }))} style={{ width: '100%', marginTop: 4 }} options={CROP_RATIOS} />
+              </Col>
+            </Row>
+            <ImageAlignmentControls zoom={opts.zoom} offsetX={opts.offsetX} offsetY={opts.offsetY} onChange={(patch) => setOpts((p) => ({ ...p, ...patch }))} />
             <div><Text className="text-xs">Brightness ({opts.brightness}%)</Text><Slider min={50} max={160} value={opts.brightness} onChange={(v) => setOpts((p) => ({ ...p, brightness: v }))} /></div>
             <div><Text className="text-xs">Contrast ({opts.contrast}%)</Text><Slider min={50} max={160} value={opts.contrast} onChange={(v) => setOpts((p) => ({ ...p, contrast: v }))} /></div>
             <div><Text className="text-xs">Grayscale ({opts.grayscale}%)</Text><Slider min={0} max={100} value={opts.grayscale} onChange={(v) => setOpts((p) => ({ ...p, grayscale: v }))} /></div>
