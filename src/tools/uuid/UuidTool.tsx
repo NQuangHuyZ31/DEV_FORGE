@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button, Tag } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { UuidGeneratorPanel } from './components/UuidGeneratorPanel'
@@ -12,15 +13,17 @@ import { UUID_SECTION_LABELS } from './configs/sectionLabels'
 
 export const UuidTool: React.FC = () => {
   const ug = useUuidGenerator()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
-  const sectionLabel = UUID_SECTION_LABELS[pathname] ?? 'ID Generator'
+  const subKey = pathname === '/uuid/inspect' ? 'validator' : pathname === '/uuid/namespace' ? 'namespace' : 'generator'
+  const sectionLabel = t(`submenus.uuid.${subKey}`, { defaultValue: UUID_SECTION_LABELS[pathname] ?? 'ID Generator' })
   const isGenerator = pathname !== '/uuid/inspect' && pathname !== '/uuid/namespace'
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="UUID & Modern ID Suite"
-        description="Generate UUID v1/v4/v7, ULID, NanoID, inspect embedded timestamps, and derive deterministic v3/v5 UUIDs."
+        title={t('toolMeta.uuid.title')}
+        description={t('toolMeta.uuid.desc')}
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>

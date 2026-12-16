@@ -2,6 +2,7 @@ import React from 'react'
 import { useLocation } from 'react-router-dom'
 import { Card, Space, Tag, Typography } from 'antd'
 import { ClockCircleOutlined, GlobalOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { DateCalculatorPanel } from './components/DateCalculatorPanel'
@@ -14,14 +15,16 @@ const { Text } = Typography
 
 export const TimestampTool: React.FC = () => {
   const ts = useTimestampConverter()
+  const { t } = useTranslation()
   const { pathname } = useLocation()
-  const sectionLabel = TIMESTAMP_SECTION_LABELS[pathname] ?? 'Epoch Converter'
+  const subKey = pathname === '/timestamp/zones' ? 'zones' : pathname === '/timestamp/diff' ? 'diff' : 'epoch'
+  const sectionLabel = t(`submenus.timestamp.${subKey}`, { defaultValue: TIMESTAMP_SECTION_LABELS[pathname] ?? 'Epoch Converter' })
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="Unix Timestamp & Timezone Suite"
-        description="Convert epoch timestamps, compare world timezones, and calculate date durations."
+        title={t('toolMeta.timestamp.title')}
+        description={t('toolMeta.timestamp.desc')}
         extra={
           <Space wrap>
             <Tag color="blue" style={{ marginInlineEnd: 0 }}>{sectionLabel}</Tag>

@@ -4,7 +4,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import i18n, { LANG_STORAGE_KEY } from '../index'
 import enCommon from '../locales/en/common.json'
+import enTools from '../locales/en/tools.json'
 import viCommon from '../locales/vi/common.json'
+import viTools from '../locales/vi/tools.json'
 import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
@@ -23,9 +25,8 @@ afterEach(async () => {
 
 describe('i18n EN/VI support', () => {
   it('keeps identical translation keys between en and vi dictionaries', () => {
-    const enKeys = collectKeys(enCommon).sort()
-    const viKeys = collectKeys(viCommon).sort()
-    expect(viKeys).toEqual(enKeys)
+    expect(collectKeys(viCommon).sort()).toEqual(collectKeys(enCommon).sort())
+    expect(collectKeys(viTools).sort()).toEqual(collectKeys(enTools).sort())
   })
 
   it('switches language between EN and VI and persists to localStorage', () => {

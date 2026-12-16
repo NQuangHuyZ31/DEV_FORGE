@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Alert, Button, Tag } from 'antd'
 import { DownloadOutlined, InfoCircleOutlined, UploadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { downloadBlob, readTextFile } from '@/core/utils/file'
 import { Base64FileTab } from './components/Base64FileTab'
@@ -12,12 +13,14 @@ import { BASE64_SECTION_LABELS } from './configs/sectionLabels'
 
 export const Base64Tool: React.FC = () => {
   const { pathname } = useLocation()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const exportGetterRef = useRef<(() => { content: string; filename: string }) | null>(null)
   const [importedText, setImportedText] = useState<string | undefined>(undefined)
   const [importSeq, setImportSeq] = useState<number>(0)
 
-  const sectionLabel = BASE64_SECTION_LABELS[pathname] ?? 'Text / String'
+  const subKey = pathname === '/base64/file' ? 'file' : pathname === '/base64/bytes' ? 'bytes' : pathname === '/base64/tokens' ? 'tokens' : 'text'
+  const sectionLabel = t(`submenus.base64.${subKey}`, { defaultValue: BASE64_SECTION_LABELS[pathname] ?? 'Text / String' })
 
   const handleRegisterExport = useCallback((getter: () => { content: string; filename: string }) => {
     exportGetterRef.current = getter
@@ -51,15 +54,15 @@ export const Base64Tool: React.FC = () => {
       />
 
       <ToolHeader
-        title="Base64 Multi-Format Suite"
-        description="UTF-8 Text, Base64URL, Hex Bytes, File/Image Data URLs, and JWT / Basic Auth Inspector."
+        title={t('toolMeta.base64.title')}
+        description={t('toolMeta.base64.desc')}
         extra={
           <>
             <Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>
             {pathname !== '/base64/file' && (
-              <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>Import</Button>
+              <Button icon={<UploadOutlined />} onClick={() => fileInputRef.current?.click()}>{t('common.import')}</Button>
             )}
-            <Button icon={<DownloadOutlined />} onClick={handleExportClick}>Export</Button>
+            <Button icon={<DownloadOutlined />} onClick={handleExportClick}>{t('common.export')}</Button>
           </>
         }
       />

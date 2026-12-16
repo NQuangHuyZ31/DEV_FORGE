@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Tooltip, message } from 'antd'
 import { CopyOutlined, CheckOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { copyToClipboard } from '@/core/utils/clipboard'
 
 interface CopyButtonProps {
@@ -15,32 +16,34 @@ interface CopyButtonProps {
 export const CopyButton: React.FC<CopyButtonProps> = ({
   text,
   label,
-  tooltip = 'Copy to clipboard',
+  tooltip,
   size = 'middle',
   type = 'default',
   className,
 }) => {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
+  const resolvedTooltip = tooltip ?? t('copyBtn.tooltip')
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation()
     if (!text) {
-      message.warning('Nothing to copy')
+      message.warning(t('copyBtn.empty'))
       return
     }
 
     const res = await copyToClipboard(text)
     if (res.success) {
       setCopied(true)
-      message.success('Copied to clipboard!')
+      message.success(t('copyBtn.success'))
       setTimeout(() => setCopied(false), 2000)
     } else {
-      message.error(res.error || 'Failed to copy')
+      message.error(res.error || t('copyBtn.failed'))
     }
   }
 
   return (
-    <Tooltip title={copied ? 'Copied!' : tooltip}>
+    <Tooltip title={copied ? t('copyBtn.copiedTooltip') : resolvedTooltip}>
       <Button
         size={size}
         type={type}

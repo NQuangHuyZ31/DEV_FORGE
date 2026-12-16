@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Col, Row, Tag, message } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { NoteEditorPanel } from './components/NoteEditorPanel'
 import { NoteFolderSidebar } from './components/NoteFolderSidebar'
@@ -8,6 +9,7 @@ import { useNotes } from './hooks/useNotes'
 import type { NoteItem } from './types/notes'
 
 export const NotesTool: React.FC = () => {
+  const { t } = useTranslation()
   const { store, syncMode, createFolder, renameFolder, deleteFolder, saveNote, deleteNote } = useNotes()
   const firstNote = store.notes[0]
   const [activeFilter, setActiveFilter] = useState<string>('all')
@@ -57,18 +59,18 @@ export const NotesTool: React.FC = () => {
     const targetFolderId = store.folders.some((f) => f.id === folderId) ? folderId : (store.folders[0]?.id ?? 'default')
     saveNote({ id: selectedId, folderId: targetFolderId, title, content, tags, isPinned }, (saved) => {
       setSelectedId(saved.id)
-      message.success('Note saved')
+      message.success(t('notes.savedToast'))
     })
   }
 
   return (
     <div className="tool-container">
       <ToolHeader
-        title="Developer Notes & Folders"
-        description="Organize Markdown notes, code snippets, and checklists by folder with live preview and cloud sync."
+        title={t('toolMeta.notes.title')}
+        description={t('toolMeta.notes.desc')}
         extra={
           <Tag color={syncMode === 'cloud' ? 'green' : 'default'} style={{ alignSelf: 'center', marginInlineEnd: 0 }}>
-            {syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+            {syncMode === 'cloud' ? t('notes.cloudSynced') : t('notes.localStorage')}
           </Tag>
         }
       />
