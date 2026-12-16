@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, InputNumber, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
 import { CompressOutlined, DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
@@ -10,48 +10,61 @@ import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
+type ResultItem = CompressedResult & { origUrl: string; keptOriginal?: boolean }
 
 export const CompressConvertPanel: React.FC = () => {
+  const [sourceFiles, setSourceFiles] = useState<File[]>([])
   const [format, setFormat] = useState<ImageOutputFormat>('image/webp')
   const [quality, setQuality] = useState(82)
   const [targetWidth, setTargetWidth] = useState<number>(0)
   const [lockRatio, setLockRatio] = useState(true)
   const [targetHeight, setTargetHeight] = useState<number>(0)
-  const [results, setResults] = useState<Array<CompressedResult & { origUrl: string }>>([])
+  const [keepSmaller, setKeepSmaller] = useState(true)
+  const [results, setResults] = useState<ResultItem[]>([])
   const [processing, setProcessing] = useState(false)
 
-  const handleFiles = async (files: File[]) => {
-    setProcessing(true)
-    try {
-      const next: Array<CompressedResult & { origUrl: string }> = []
-      for (const file of files) {
-        const origUrl = URL.createObjectURL(file)
-        const img = await loadImageElement(origUrl)
-        const w = targetWidth > 0 ? targetWidth : img.naturalWidth
-        const h = lockRatio
-          ? Math.round((img.naturalHeight * w) / Math.max(1, img.naturalWidth))
-          : (targetHeight > 0 ? targetHeight : img.naturalHeight)
-        const out = await compressAndResizeImage(origUrl, { format, quality, width: w, height: h })
-        next.push({
-          id: `${file.name}-${Date.now()}-${Math.random()}`,
-          name: replaceFileExt(file.name, format),
-          originalSize: file.size,
-          outputSize: out.blob.size,
-          width: out.width,
-          height: out.height,
-          blob: out.blob,
-          previewUrl: URL.createObjectURL(out.blob),
-          origUrl,
-        })
-      }
-      setResults(next)
-      message.success(`Processed ${next.length} image(s) with EXIF metadata stripped`)
-    } catch (err) {
-      message.error(err instanceof Error ? err.message : 'Failed to process image')
-    } finally {
-      setProcessing(false)
-    }
-  }
+  useEffect(() => {
+    if (sourceFiles.length === 0) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      setProcessing(true)
+      void (async () => {
+        try {
+          const next: ResultItem[] = []
+          for (const file of sourceFiles) {
+            const origUrl = URL.createObjectURL(file)
+            const img = await loadImageElement(origUrl)
+            const w = targetWidth > 0 ? targetWidth : img.naturalWidth
+            const h = lockRatio ? Math.round((img.naturalHeight * w) / Math.max(1, img.naturalWidth)) : (targetHeight > 0 ? targetHeight : img.naturalHeight)
+            const out = await compressAndResizeImage(origUrl, { format, quality, width: w, height: h })
+            const sameFormat = file.type === format && targetWidth === 0 && (lockRatio || targetHeight === 0)
+            const useOrig = keepSmaller && sameFormat && out.blob.size >= file.size
+            const finalBlob = useOrig ? file : out.blob
+            next.push({
+              id: `${file.name}-${file.lastModified}`,
+              name: useOrig ? file.name : replaceFileExt(file.name, format),
+              originalSize: file.size,
+              outputSize: finalBlob.size,
+              width: useOrig ? img.naturalWidth : out.width,
+              height: useOrig ? img.naturalHeight : out.height,
+              blob: finalBlob,
+              previewUrl: URL.createObjectURL(finalBlob),
+              origUrl,
+              keptOriginal: useOrig,
+            })
+          }
+          if (active) setResults(next)
+        } catch (err) {
+          if (active) message.error(err instanceof Error ? err.message : 'Failed to process image')
+        } finally {
+          if (active) setProcessing(false)
+        }
+      })()
+    }, 180)
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [sourceFiles, format, quality, targetWidth, targetHeight, lockRatio, keepSmaller])
+
+  useEffect(() => () => results.forEach((r) => { URL.revokeObjectURL(r.origUrl); URL.revokeObjectURL(r.previewUrl) }), [results])
 
   const handleDownloadAllZip = async () => {
     const zip = await buildZipFromFiles(results.map((r) => ({ name: r.name, blob: r.blob })))
@@ -65,7 +78,7 @@ export const CompressConvertPanel: React.FC = () => {
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Compression &amp; Resize Settings</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone multiple onFilesSelected={(files) => void handleFiles(files)} />
+            <ImageDropzone multiple onFilesSelected={setSourceFiles} />
             <div>
               <Text strong>Output Format:</Text>
               <Select value={format} onChange={setFormat} style={{ width: '100%', marginTop: 4 }} options={FORMAT_OPTIONS} />
@@ -85,19 +98,11 @@ export const CompressConvertPanel: React.FC = () => {
               </Space>
             </div>
             <Row gutter={8} align="middle">
-              <Col span={9}>
-                <Text type="secondary" className="text-xs block">Width (px)</Text>
-                <InputNumber min={0} max={8000} value={targetWidth} onChange={(v) => setTargetWidth(Number(v) || 0)} style={{ width: '100%' }} />
-              </Col>
-              <Col span={9}>
-                <Text type="secondary" className="text-xs block">Height (px)</Text>
-                <InputNumber min={0} max={8000} disabled={lockRatio} value={targetHeight} onChange={(v) => setTargetHeight(Number(v) || 0)} style={{ width: '100%' }} />
-              </Col>
-              <Col span={6}>
-                <Text type="secondary" className="text-xs block">Lock Ratio</Text>
-                <Switch checked={lockRatio} onChange={setLockRatio} size="small" />
-              </Col>
+              <Col span={9}><Text type="secondary" className="text-xs block">Width (px)</Text><InputNumber min={0} max={8000} value={targetWidth} onChange={(v) => setTargetWidth(Number(v) || 0)} style={{ width: '100%' }} /></Col>
+              <Col span={9}><Text type="secondary" className="text-xs block">Height (px)</Text><InputNumber min={0} max={8000} disabled={lockRatio} value={targetHeight} onChange={(v) => setTargetHeight(Number(v) || 0)} style={{ width: '100%' }} /></Col>
+              <Col span={6}><Text type="secondary" className="text-xs block">Lock Ratio</Text><Switch checked={lockRatio} onChange={setLockRatio} size="small" /></Col>
             </Row>
+            <div className="flex items-center justify-between"><Text className="text-xs">Keep smaller original (avoid bloat)</Text><Switch checked={keepSmaller} onChange={setKeepSmaller} size="small" aria-label="Keep smaller original" /></div>
           </Space>
         </Card>
       </Col>
@@ -121,7 +126,7 @@ export const CompressConvertPanel: React.FC = () => {
                       <div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div>
                     </div>
                     <Space>
-                      <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>
+                      {r.keptOriginal ? <Tag color="blue">Kept Original</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
                       <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(r.blob, r.name, r.blob.type)}>Save</Button>
                     </Space>
                   </div>
