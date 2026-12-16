@@ -13,7 +13,7 @@ export const timestampRoute: ToolRouteModule = {
     name: 'Timestamp & Timezone Suite',
     shortName: 'Timestamp',
     description: 'Convert Unix epochs, compare world timezones, and calculate date differences.',
-    category: 'data',
+    category: 'generators',
     icon: 'ClockCircleOutlined',
     tags: ['timestamp', 'unix', 'epoch', 'date', 'time', 'iso8601', 'utc', 'timezone', 'diff'],
     badge: 'Core',

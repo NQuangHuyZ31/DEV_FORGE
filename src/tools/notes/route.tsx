@@ -13,7 +13,7 @@ export const notesRoute: ToolRouteModule = {
     name: 'Developer Notes & Folders',
     shortName: 'Notes',
     description: 'Create folders and save Markdown notes, code snippets, and checklists with cloud sync.',
-    category: 'data',
+    category: 'workspace',
     icon: 'FileTextOutlined',
     tags: ['notes', 'markdown', 'folders', 'snippets', 'docs', 'checklist'],
     badge: 'Pro',

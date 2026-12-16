@@ -13,7 +13,7 @@ export const imageStudioRoute: ToolRouteModule = {
     name: 'Image & Favicon Studio',
     shortName: 'Image Studio',
     description: 'Compress images to WebP/PNG, crop/filter/frame mockups, convert Base64/SVG, and export multi-size ICO favicons.',
-    category: 'data',
+    category: 'workspace',
     icon: 'PictureOutlined',
     tags: ['image', 'compress', 'webp', 'png', 'ico', 'favicon', 'resize', 'crop', 'frame', 'base64', 'svg'],
     badge: 'New',

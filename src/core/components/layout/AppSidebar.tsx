@@ -2,7 +2,7 @@ import React from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
-import { buildSidebarGroupItems } from './sidebarConfig'
+import { buildSidebarBlocks } from './sidebarConfig'
 
 const { Sider } = Layout
 
@@ -49,15 +49,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     )
   })
 
-  const dataTools = filteredTools.filter((t) => t.category === 'data')
-  const apiTools = filteredTools.filter((t) => t.category === 'api')
-  const devopsTools = filteredTools.filter((t) => t.category === 'devops')
   const hideBadges = isMobile ? false : collapsed
-  const menuItems = [
-    ...buildSidebarGroupItems('DATA UTILITIES', dataTools, 'blue', hideBadges),
-    ...buildSidebarGroupItems('REST & APIS', apiTools, 'purple', hideBadges),
-    ...buildSidebarGroupItems('DEVOPS & CLI', devopsTools, 'cyan', hideBadges),
-  ]
+  const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges)
 
   const activeTool = tools.find((t) => t.id === selectedToolId)
   const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)
@@ -65,22 +58,35 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     : selectedToolId
 
   const menuContent =
-    menuItems.length > 0 ? (
-      <Menu
-        mode="inline"
-        theme={isDarkMode ? 'dark' : 'light'}
-        selectedKeys={[selectedKey]}
-        onClick={({ key }) => {
-          if (key.startsWith('/')) {
-            onSelectPath(key)
-          } else {
-            onSelectTool(key as ToolId)
-          }
-          if (isMobile) onCloseMobile()
-        }}
-        items={menuItems}
-        className="!border-r-0 !bg-transparent"
-      />
+    sidebarBlocks.length > 0 ? (
+      <div className={hideBadges ? 'flex flex-col gap-2 px-1.5 py-2' : 'flex flex-col gap-2.5 px-2.5 py-2'}>
+        {sidebarBlocks.map((block) => (
+          <div
+            key={block.category}
+            className={
+              hideBadges
+                ? 'border-b border-slate-200/70 dark:border-gray-800/70 pb-1.5 last:border-b-0'
+                : 'rounded-xl border border-slate-200/80 dark:border-gray-800/80 bg-slate-50/70 dark:bg-white/[0.02] p-1'
+            }
+          >
+            <Menu
+              mode="inline"
+              theme={isDarkMode ? 'dark' : 'light'}
+              selectedKeys={[selectedKey]}
+              onClick={({ key }) => {
+                if (key.startsWith('/')) {
+                  onSelectPath(key)
+                } else {
+                  onSelectTool(key as ToolId)
+                }
+                if (isMobile) onCloseMobile()
+              }}
+              items={block.items}
+              className="!border-r-0 !bg-transparent"
+            />
+          </div>
+        ))}
+      </div>
     ) : (
       <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No matching tools" className="mt-8" />
     )

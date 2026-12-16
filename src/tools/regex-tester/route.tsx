@@ -13,7 +13,7 @@ export const regexTesterRoute: ToolRouteModule = {
     name: 'Regex Tester & Builder',
     shortName: 'Regex Tester',
     description: 'Real-time regular expression tester, match highlighting, groups capture, explain, codegen, and presets.',
-    category: 'data',
+    category: 'generators',
     icon: 'SearchOutlined',
     tags: ['regex', 'regexp', 'regular expression', 'pattern', 'test', 'replace', 'explain', 'codegen'],
     badge: 'Pro',

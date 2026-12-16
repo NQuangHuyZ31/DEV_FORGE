@@ -13,7 +13,7 @@ export const uuidRoute: ToolRouteModule = {
     name: 'UUID & ID Suite',
     shortName: 'UUID Suite',
     description: 'Generate UUID v1/v4/v7, ULID, NanoID, inspect timestamps, and derive v3/v5 namespace UUIDs.',
-    category: 'data',
+    category: 'generators',
     icon: 'KeyOutlined',
     tags: ['uuid', 'guid', 'v1', 'v4', 'v7', 'ulid', 'nanoid', 'namespace', 'validator', 'id'],
     badge: 'Core',

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { buildSidebarGroupItems } from '../sidebarConfig'
+import { buildSidebarBlocks, buildSidebarGroupItems } from '../sidebarConfig'
 import type { ToolMetadata } from '@/core/types/tools'
 
 const MOCK_TOOLS: ToolMetadata[] = [
@@ -25,7 +25,7 @@ const MOCK_TOOLS: ToolMetadata[] = [
     name: 'Notes',
     shortName: 'Notes',
     description: 'Markdown notes',
-    category: 'data',
+    category: 'workspace',
     icon: 'FileTextOutlined',
     tags: ['notes'],
     badge: 'F-16',
@@ -71,5 +71,11 @@ describe('buildSidebarGroupItems', () => {
 
     expect(screen.queryByText('F-01')).toBeNull()
     expect(screen.queryByText('F-16')).toBeNull()
+  })
+
+  it('splits tools into separate non-empty category blocks in configured order', () => {
+    const blocks = buildSidebarBlocks(MOCK_TOOLS, false)
+    expect(blocks.map((b) => b.category)).toEqual(['data', 'workspace'])
+    expect(blocks.map((b) => b.label)).toEqual(['DATA & ENCODING', 'MEDIA & NOTES'])
   })
 })

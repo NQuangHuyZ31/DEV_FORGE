@@ -14,7 +14,7 @@ export type ToolId =
   | 'notes'
   | 'image-studio'
 
-export type ToolCategory = 'data' | 'api' | 'devops'
+export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'workspace'
 
 export interface ToolSubMenuItem {
   key: string
