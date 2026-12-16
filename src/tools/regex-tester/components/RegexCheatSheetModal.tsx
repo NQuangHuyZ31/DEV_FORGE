@@ -34,17 +34,17 @@ export const RegexCheatSheetModal: React.FC<RegexCheatSheetModalProps> = ({
         pagination={false}
         columns={[
           {
-            title: 'Ký hiệu',
+            title: 'Token',
             dataIndex: 'token',
             width: 120,
             render: (token: string) => <Text code strong>{token}</Text>,
           },
           {
-            title: 'Ý nghĩa / Mô tả',
+            title: 'Description',
             dataIndex: 'description',
           },
           {
-            title: 'Ví dụ',
+            title: 'Example',
             dataIndex: 'example',
             render: (ex: string) => <Text type="secondary" style={{ fontSize: 12 }}>{ex}</Text>,
           },

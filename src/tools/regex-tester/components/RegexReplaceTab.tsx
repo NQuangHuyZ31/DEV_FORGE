@@ -19,23 +19,23 @@ export const RegexReplaceTab: React.FC<RegexReplaceTabProps> = ({
   return (
     <div>
       <div style={{ marginBottom: 12 }}>
-        <Text strong>Mẫu Thay Thế (Replacement Pattern):</Text>
+        <Text strong>Replacement Pattern:</Text>
         <div style={{ marginTop: 6 }}>
           <Input
             value={replacePattern}
             onChange={(e) => onReplacePatternChange(e.target.value)}
-            placeholder="Nhập chuỗi thay thế, ví dụ: $1-$2 hoặc [REPLACED]"
+            placeholder="Enter replacement string, e.g. $1-$2 or [REPLACED]"
             style={{ fontFamily: 'monospace' }}
           />
         </div>
         <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-          Mẹo: Sử dụng <Text code>$1</Text>, <Text code>$2</Text> cho các nhóm bắt, hoặc <Text code>$&</Text> cho toàn bộ chuỗi khớp.
+          Tip: Use <Text code>$1</Text>, <Text code>$2</Text> for capture groups, or <Text code>$&amp;</Text> for the entire match.
         </Text>
       </div>
 
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-          <Text strong>Kết Quả Sau Thay Thế:</Text>
+          <Text strong>Replaced Output:</Text>
           <CopyButton text={replacedOutput || ''} size="small" />
         </div>
         <TextArea

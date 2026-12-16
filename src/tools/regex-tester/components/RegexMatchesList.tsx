@@ -20,7 +20,7 @@ export const RegexMatchesList: React.FC<RegexMatchesListProps> = ({
     return (
       <div style={{ padding: '30px 0', textAlign: 'center' }}>
         <Text type="secondary">
-          {hasPattern ? 'Không tìm thấy kết quả nào khớp với biểu thức.' : 'Hãy nhập pattern để kiểm tra.'}
+          {hasPattern ? 'No matches found for this pattern.' : 'Enter a pattern to test.'}
         </Text>
       </div>
     )
@@ -45,7 +45,7 @@ export const RegexMatchesList: React.FC<RegexMatchesListProps> = ({
                 {item.match}
               </Text>
               <Text type="secondary" style={{ fontSize: 12 }}>
-                (vị trí {item.index} - {item.index + item.match.length})
+                (index {item.index} - {item.index + item.match.length})
               </Text>
             </Space>
 
