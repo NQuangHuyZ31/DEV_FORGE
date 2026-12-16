@@ -216,3 +216,22 @@ body.effects-spotlight-on .ant-card:hover::after,
 body.effects-spotlight-on .editor-card:hover::after {
   opacity: 1;
 }
+
+/* Allow AntD Card header title and extra actions to wrap cleanly on mobile */
+.ant-card .ant-card-head-wrapper {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 6px;
+}
+
+.ant-card .ant-card-head-title {
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+.ant-card .ant-card-extra {
+  margin-inline-start: auto;
+  padding-block: 0;
+}
