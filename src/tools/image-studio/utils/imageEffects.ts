@@ -29,3 +29,27 @@ export function applyVignette(
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, width, height)
 }
+
+export function drawWatermark(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  opts: Pick<EditorFilterOptions, 'watermarkText' | 'watermarkOpacity' | 'watermarkColor' | 'watermarkPosition'>,
+): void {
+  if (!opts.watermarkText.trim()) return
+  const fontSize = Math.max(16, Math.round(width / 24))
+  ctx.font = `600 ${fontSize}px sans-serif`
+  ctx.globalAlpha = opts.watermarkOpacity / 100
+  ctx.fillStyle = opts.watermarkColor
+  const pad = Math.round(fontSize * 0.8)
+  const isRight = opts.watermarkPosition.includes('right')
+  const isBottom = opts.watermarkPosition.includes('bottom')
+  const isCenter = opts.watermarkPosition === 'center'
+  ctx.textAlign = isCenter ? 'center' : isRight ? 'right' : 'left'
+  ctx.textBaseline = isCenter ? 'middle' : isBottom ? 'bottom' : 'top'
+  ctx.fillText(
+    opts.watermarkText,
+    isCenter ? width / 2 : isRight ? width - pad : pad,
+    isCenter ? height / 2 : isBottom ? height - pad : pad,
+  )
+}

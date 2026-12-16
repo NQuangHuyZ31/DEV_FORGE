@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
 import { canvasToBlobAsync, loadImageElement } from './canvasProcessor'
+import { releaseCanvas } from './memoryHelpers'
 
 export interface FaviconVariant {
   size: number
@@ -53,25 +54,29 @@ export async function generateFaviconSuite(
     const canvas = document.createElement('canvas')
     canvas.width = size
     canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas 2D context unavailable')
-    const r = Math.round((size * radiusPct) / 200)
-    ctx.beginPath()
-    ctx.roundRect(0, 0, size, size, r)
-    ctx.clip()
-    if (bgColor && bgColor !== 'transparent') {
-      ctx.fillStyle = bgColor
-      ctx.fillRect(0, 0, size, size)
-    }
-    const pad = Math.round((size * paddingPct) / 100)
-    ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2)
-    const blob = await canvasToBlobAsync(canvas, 'image/png', 100)
-    const filename =
-      size === 180 ? 'apple-touch-icon.png' : size >= 192 ? `android-chrome-${size}x${size}.png` : `favicon-${size}x${size}.png`
-    variants.push({ size, filename, blob, previewUrl: URL.createObjectURL(blob) })
-    zip.file(filename, blob)
-    if (size <= 48) {
-      icoEntries.push({ size, bytes: new Uint8Array(await blob.arrayBuffer()) })
+    try {
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas 2D context unavailable')
+      const r = Math.round((size * radiusPct) / 200)
+      ctx.beginPath()
+      ctx.roundRect(0, 0, size, size, r)
+      ctx.clip()
+      if (bgColor && bgColor !== 'transparent') {
+        ctx.fillStyle = bgColor
+        ctx.fillRect(0, 0, size, size)
+      }
+      const pad = Math.round((size * paddingPct) / 100)
+      ctx.drawImage(img, pad, pad, size - pad * 2, size - pad * 2)
+      const blob = await canvasToBlobAsync(canvas, 'image/png', 100)
+      const filename =
+        size === 180 ? 'apple-touch-icon.png' : size >= 192 ? `android-chrome-${size}x${size}.png` : `favicon-${size}x${size}.png`
+      variants.push({ size, filename, blob, previewUrl: URL.createObjectURL(blob) })
+      zip.file(filename, blob)
+      if (size <= 48) {
+        icoEntries.push({ size, bytes: new Uint8Array(await blob.arrayBuffer()) })
+      }
+    } finally {
+      releaseCanvas(canvas)
     }
   }
 

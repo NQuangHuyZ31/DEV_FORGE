@@ -2,6 +2,7 @@ import type { FrameRenderOptions, ImageOutputFormat } from '../types/imageStudio
 import { canvasToBlobAsync, loadImageElement } from './canvasProcessor'
 import { knockoutCenterWhite } from './frameKnockout'
 import { drawAlignedImage } from './imageShapeMask'
+import { assertNotAborted, releaseCanvas } from './memoryHelpers'
 
 function fillBackground(ctx: CanvasRenderingContext2D, w: number, h: number, bg: string): void {
   const matches = bg.match(/#[0-9a-fA-F]{3,8}/g)
@@ -20,9 +21,12 @@ export async function renderFramedImage(
   src: string,
   opts: FrameRenderOptions,
   format: ImageOutputFormat = 'image/png',
-): Promise<{ blob: Blob; dataUrl: string }> {
+  options?: { previewMaxDim?: number; signal?: AbortSignal },
+): Promise<{ blob: Blob; previewUrl: string }> {
   const img = await loadImageElement(src)
+  assertNotAborted(options?.signal)
   const frameImg = opts.style === 'custom' && opts.customFrameUrl ? await loadImageElement(opts.customFrameUrl) : null
+  assertNotAborted(options?.signal)
   const w = frameImg ? frameImg.naturalWidth : img.naturalWidth
   const h = frameImg ? frameImg.naturalHeight : img.naturalHeight
   const topBar = opts.style === 'macos' || opts.style === 'browser' ? 40 : opts.style === 'phone' ? 28 : 0
@@ -30,12 +34,17 @@ export async function renderFramedImage(
   const sideBezel = opts.style === 'polaroid' ? 18 : opts.style === 'phone' ? 14 : 0
   const totalW = w + opts.padding * 2 + sideBezel * 2
   const totalH = h + opts.padding * 2 + topBar + bottomBar
+  const maxDim = options?.previewMaxDim
+  const previewScale = maxDim && Math.max(totalW, totalH) > maxDim ? maxDim / Math.max(totalW, totalH) : 1
 
   const canvas = document.createElement('canvas')
-  canvas.width = totalW
-  canvas.height = totalH
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas 2D context unavailable')
+  canvas.width = Math.max(1, Math.round(totalW * previewScale))
+  canvas.height = Math.max(1, Math.round(totalH * previewScale))
+  let overlayCanvas: HTMLCanvasElement | null = null
+  try {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas 2D context unavailable')
+    if (previewScale !== 1) ctx.scale(previewScale, previewScale)
 
   fillBackground(ctx, totalW, totalH, opts.background)
   const fx = opts.padding
@@ -86,6 +95,7 @@ export async function renderFramedImage(
 
   if (frameImg) {
     const overlay = opts.removeCenterWhite !== false ? knockoutCenterWhite(frameImg, opts.whiteTolerance ?? 35) : frameImg
+    if (overlay instanceof HTMLCanvasElement) overlayCanvas = overlay
     ctx.drawImage(overlay, fx, fy, fw, fh)
   }
 
@@ -96,6 +106,10 @@ export async function renderFramedImage(
     ctx.fillText(opts.caption, fx + fw / 2, fy + topBar + h + 36)
   }
 
+  assertNotAborted(options?.signal)
   const blob = await canvasToBlobAsync(canvas, format, 94)
-  return { blob, dataUrl: canvas.toDataURL(format) }
+  return { blob, previewUrl: URL.createObjectURL(blob) }
+  } finally {
+    releaseCanvas(canvas, overlayCanvas)
+  }
 }
