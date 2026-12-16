@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Slider, Space, Tag, Typography } from 'antd'
 import { DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -9,14 +9,21 @@ import { ImageDropzone } from './ImageDropzone'
 
 const { Text } = Typography
 
-export const FaviconSuitePanel: React.FC = () => {
-  const [srcUrl, setSrcUrl] = useState('')
+export interface FaviconSuitePanelProps {
+  initialFile?: File
+}
+
+export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFile }) => {
+  const [localSrcUrl, setLocalSrcUrl] = useState('')
   const [bgColor, setBgColor] = useState('transparent')
   const [paddingPct, setPaddingPct] = useState(8)
   const [radiusPct, setRadiusPct] = useState(20)
   const [variants, setVariants] = useState<FaviconVariant[]>([])
   const [icoBlob, setIcoBlob] = useState<Blob | null>(null)
   const [zipBlob, setZipBlob] = useState<Blob | null>(null)
+
+  const initialUrl = useMemo(() => (initialFile ? URL.createObjectURL(initialFile) : ''), [initialFile])
+  const srcUrl = localSrcUrl || initialUrl
 
   useEffect(() => {
     if (!srcUrl) return
@@ -35,7 +42,7 @@ export const FaviconSuitePanel: React.FC = () => {
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Favicon &amp; ICO Generator</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setSrcUrl(URL.createObjectURL(file))} />
+            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setLocalSrcUrl(URL.createObjectURL(file))} />
             <div className="flex items-center justify-between gap-2">
               <Text>Background:</Text>
               <Space>

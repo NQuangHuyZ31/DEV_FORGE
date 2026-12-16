@@ -20,7 +20,7 @@ export const imageStudioRoute: ToolRouteModule = {
     children: [
       { key: 'compress', path: '/image-studio', label: 'Compress & Convert' },
       { key: 'editor', path: '/image-studio/editor', label: 'Crop & Filters' },
-      { key: 'frame', path: '/image-studio/frame', label: 'Frame & Creator' },
+      { key: 'frame', path: '/image-studio/frame', label: 'Add Frame' },
       { key: 'favicon', path: '/image-studio/favicon', label: 'Favicon & ICO' },
       { key: 'base64', path: '/image-studio/base64', label: 'Base64 & SVG' },
     ],
