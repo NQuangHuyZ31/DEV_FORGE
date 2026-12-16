@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatBytes, replaceFileExt } from '../utils/canvasProcessor'
 import { buildIcoFromPngs, buildZipFromFiles, FAVICON_HTML_SNIPPET } from '../utils/icoEncoder'
+import { knockoutCenterWhiteData } from '../utils/frameKnockout'
 
 describe('imageStudio utils', () => {
   it('formats byte sizes and replaces file extensions cleanly', () => {
@@ -31,5 +32,21 @@ describe('imageStudio utils', () => {
     const zip = await buildZipFromFiles([{ name: 'hello.txt', blob: new Blob(['devforge'], { type: 'text/plain' }) }])
     expect(zip.size).toBeGreaterThan(20)
     expect(FAVICON_HTML_SNIPPET).toContain('favicon.ico')
+  })
+
+  it('knocks out connected center white pixels while preserving outer frame border', () => {
+    // 3x3 image: outer ring red (200,0,0,255), center white (255,255,255,255)
+    const data = new Uint8ClampedArray(3 * 3 * 4)
+    for (let i = 0; i < 9; i++) {
+      const idx = i * 4
+      const isCenter = i === 4
+      data[idx] = isCenter ? 255 : 200
+      data[idx + 1] = isCenter ? 255 : 0
+      data[idx + 2] = isCenter ? 255 : 0
+      data[idx + 3] = 255
+    }
+    knockoutCenterWhiteData(data, 3, 3, 35)
+    expect(data[4 * 4 + 3]).toBe(0)
+    expect(data[3]).toBe(255)
   })
 })
