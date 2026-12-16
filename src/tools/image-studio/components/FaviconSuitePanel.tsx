@@ -1,0 +1,83 @@
+import React, { useEffect, useState } from 'react'
+import { Button, Card, Col, Input, Row, Slider, Space, Tag, Typography } from 'antd'
+import { DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import { downloadBlob } from '@/core/utils/file'
+import { FAVICON_SIZES } from '../configs/imagePresets'
+import { FAVICON_HTML_SNIPPET, generateFaviconSuite, type FaviconVariant } from '../utils/icoEncoder'
+import { ImageDropzone } from './ImageDropzone'
+
+const { Text } = Typography
+
+export const FaviconSuitePanel: React.FC = () => {
+  const [srcUrl, setSrcUrl] = useState('')
+  const [bgColor, setBgColor] = useState('transparent')
+  const [paddingPct, setPaddingPct] = useState(8)
+  const [radiusPct, setRadiusPct] = useState(20)
+  const [variants, setVariants] = useState<FaviconVariant[]>([])
+  const [icoBlob, setIcoBlob] = useState<Blob | null>(null)
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null)
+
+  useEffect(() => {
+    if (!srcUrl) return
+    let active = true
+    void generateFaviconSuite(srcUrl, FAVICON_SIZES, bgColor, paddingPct, radiusPct).then((res) => {
+      if (!active) return
+      setVariants(res.variants)
+      setIcoBlob(res.icoBlob)
+      setZipBlob(res.zipBlob)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [srcUrl, bgColor, paddingPct, radiusPct])
+
+  return (
+    <Row gutter={[16, 16]} className="mt-4">
+      <Col xs={24} lg={10}>
+        <Card title={<Text strong>Favicon &amp; ICO Generator</Text>}>
+          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setSrcUrl(URL.createObjectURL(file))} />
+            <div className="flex items-center justify-between gap-2">
+              <Text>Background:</Text>
+              <Space>
+                <Button size="small" onClick={() => setBgColor('transparent')}>Transparent</Button>
+                <Input type="color" aria-label="Favicon Background" value={bgColor === 'transparent' ? '#ffffff' : bgColor} onChange={(e) => setBgColor(e.target.value)} style={{ width: 44, padding: 2 }} />
+              </Space>
+            </div>
+            <div><Text className="text-xs">Padding ({paddingPct}%)</Text><Slider min={0} max={30} value={paddingPct} onChange={setPaddingPct} /></div>
+            <div><Text className="text-xs">Corner Radius ({radiusPct}%)</Text><Slider min={0} max={100} value={radiusPct} onChange={setRadiusPct} /></div>
+            <div>
+              <div className="flex justify-between items-center mb-1"><Text strong>HTML &lt;head&gt; Tags</Text><CopyButton text={FAVICON_HTML_SNIPPET} size="small" /></div>
+              <Input.TextArea value={FAVICON_HTML_SNIPPET} readOnly rows={4} className="monospace-editor text-xs" />
+            </div>
+          </Space>
+        </Card>
+      </Col>
+
+      <Col xs={24} lg={14}>
+        <Card
+          title={<Text strong>Generated Icon Suite ({variants.length})</Text>}
+          extra={
+            <Space>
+              <Button size="small" disabled={!icoBlob} icon={<DownloadOutlined />} onClick={() => icoBlob && downloadBlob(icoBlob, 'favicon.ico', 'image/x-icon')}>favicon.ico</Button>
+              <Button size="small" type="primary" disabled={!zipBlob} icon={<FileZipOutlined />} onClick={() => zipBlob && downloadBlob(zipBlob, 'favicon-suite.zip', 'application/zip')}>Download Suite (.zip)</Button>
+            </Space>
+          }
+        >
+          {variants.length === 0 ? (
+            <div className="py-16 text-center opacity-60">Upload a logo to preview 16×16 through 512×512 icons</div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {variants.map((v) => (
+                <div key={v.size} className="flex flex-col items-center gap-2 p-3 rounded border border-black/10 dark:border-white/10">
+                  <img src={v.previewUrl} alt={v.filename} style={{ width: Math.min(64, Math.max(24, v.size)), height: Math.min(64, Math.max(24, v.size)) }} />
+                  <Tag>{v.size}×{v.size}</Tag>
+                  <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(v.blob, v.filename, 'image/png')}>{v.filename}</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </Col>
+    </Row>
+  )
+}
