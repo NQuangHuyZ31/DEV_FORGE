@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
 import { collectionApi } from '../services/collectionApi'
@@ -134,5 +134,17 @@ describe('ApiClientTool', () => {
     fireEvent.change(screen.getByPlaceholderText('New profile (e.g. Staging)...'), { target: { value: 'Staging' } })
     fireEvent.click(screen.getByText('Create'))
     expect(screen.getAllByText('Staging').length).toBeGreaterThan(0)
+  })
+
+  it('pre-selects the clicked folder when opening Save Request modal from Collections', () => {
+    renderWithRoute('/api-client/collections')
+    fireEvent.change(screen.getByPlaceholderText('New folder name...'), { target: { value: 'Orders API' } })
+    fireEvent.click(screen.getByText('Add'))
+    fireEvent.click(screen.getByText('Orders API'))
+    fireEvent.click(screen.getByText('Save Current Request'))
+
+    expect(screen.getByText('Save Request to Folder')).toBeInTheDocument()
+    const modal = document.querySelector('.ant-modal') as HTMLElement
+    expect(within(modal).getByText('Orders API')).toBeInTheDocument()
   })
 })
