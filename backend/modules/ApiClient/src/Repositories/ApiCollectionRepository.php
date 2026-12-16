@@ -16,6 +16,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
     public function __construct(
         ApiFolder $model,
         private readonly ApiSavedRequest $savedRequestModel,
+        private readonly ApiEnvironment $environmentModel,
     ) {
         parent::__construct($model);
     }
@@ -63,8 +64,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function reassignChildFolders(int $userId, int $fromFolderId, ?int $toParentId): void
     {
-        ApiFolder::query()
-            ->where('user_id', $userId)
+        $this->queryOwnedByUser($this->model, $userId)
             ->where('parent_id', $fromFolderId)
             ->update(['parent_id' => $toParentId]);
     }
@@ -116,13 +116,15 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function getEnvironmentsForUser(int $userId): Collection
     {
-        return ApiEnvironment::query()->where('user_id', $userId)->orderBy('id')->get();
+        return $this->queryOwnedByUser($this->environmentModel, $userId)
+            ->orderBy('id')
+            ->get();
     }
 
     public function saveEnvironment(int $userId, array $attributes, ?int $envId = null): ApiEnvironment
     {
         if ($envId !== null) {
-            $existing = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+            $existing = $this->findEnvironmentForUser($userId, $envId);
             if ($existing instanceof ApiEnvironment) {
                 $existing->update($attributes);
 
@@ -130,18 +132,20 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
             }
         }
 
-        return ApiEnvironment::query()->create([...$attributes, 'user_id' => $userId]);
+        /** @var ApiEnvironment $created */
+        $created = $this->environmentModel->newQuery()->create([...$attributes, 'user_id' => $userId]);
+
+        return $created;
     }
 
     public function activateEnvironment(int $userId, int $envId): ?ApiEnvironment
     {
-        $target = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+        $target = $this->findEnvironmentForUser($userId, $envId);
         if (! $target instanceof ApiEnvironment) {
             return null;
         }
 
-        ApiEnvironment::query()
-            ->where('user_id', $userId)
+        $this->queryOwnedByUser($this->environmentModel, $userId)
             ->where('id', '!=', $envId)
             ->update(['is_active' => false]);
         if (! $target->is_active) {
@@ -153,7 +157,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function deleteEnvironment(int $userId, int $envId): bool
     {
-        $target = ApiEnvironment::query()->where('user_id', $userId)->where('id', $envId)->first();
+        $target = $this->findEnvironmentForUser($userId, $envId);
         if (! $target instanceof ApiEnvironment) {
             return false;
         }
@@ -161,5 +165,13 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
         $target->delete();
 
         return true;
+    }
+
+    private function findEnvironmentForUser(int $userId, int $envId): ?ApiEnvironment
+    {
+        /** @var ApiEnvironment|null $environment */
+        $environment = $this->findOwnedByUser($this->environmentModel, $userId, $envId);
+
+        return $environment;
     }
 }
