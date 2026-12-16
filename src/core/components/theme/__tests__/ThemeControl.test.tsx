@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 describe('ThemeControl & ThemeOverlay', () => {
-  it('allows regular users to preview themes, change intensity, and toggle effects without admin apply', () => {
+  it('allows regular users to change intensity and toggle effects without theme preset selector or admin apply', () => {
     const onSetEnabled = vi.fn()
     const onToggleEffect = vi.fn()
     const onSetIntensity = vi.fn()
@@ -52,7 +52,8 @@ describe('ThemeControl & ThemeOverlay', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Theme Settings' }))
-    expect(screen.getByText('Default Tech')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Select Theme Preset' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Theme Preset')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Apply for All Users' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByText('High'))
