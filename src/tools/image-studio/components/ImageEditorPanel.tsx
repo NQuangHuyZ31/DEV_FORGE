@@ -91,7 +91,17 @@ export const ImageEditorPanel: React.FC = () => {
           }
         >
           {preview ? (
-            <img src={preview.dataUrl} alt="Edited preview" className="max-w-full rounded border border-black/10 dark:border-white/10" style={{ maxHeight: 420 }} />
+            <div
+              className="inline-flex rounded border border-black/10 dark:border-white/10 overflow-hidden"
+              style={{
+                backgroundImage:
+                  'linear-gradient(45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.22) 75%)',
+                backgroundSize: '16px 16px',
+                backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
+              }}
+            >
+              <img src={preview.dataUrl} alt="Edited preview" className="max-w-full block" style={{ maxHeight: 420 }} />
+            </div>
           ) : (
             <div className="py-16 text-center opacity-60">Upload an image on the left to crop, filter, or watermark</div>
           )}
