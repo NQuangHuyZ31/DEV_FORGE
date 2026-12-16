@@ -41,6 +41,32 @@
       "cursorTrail": "Vệt sáng theo chuột",
       "cardSpotlight": "Đèn rọi khi rê thẻ",
       "ambientParticles": "Hiệu ứng rơi theo mùa"
+    },
+    "custom": {
+      "title": "Tùy chỉnh hiệu ứng",
+      "reset": "Đặt lại tùy chỉnh",
+      "glyphsPlaceholder": "Ký tự vd: ❄★✿"
+    },
+    "clickStyles": {
+      "themed-shapes": "Theo chủ đề (Tuyết / Hoa / Sao)",
+      "confetti": "Hoa giấy cổ điển",
+      "fireworks": "Pháo hoa đa điểm",
+      "starburst": "Tia sao tỏa tròn"
+    },
+    "ambientStyles": {
+      "auto": "Mặc định theo chủ đề",
+      "snowfall": "Tuyết rơi",
+      "petals": "Cánh hoa bay",
+      "fireflies": "Đom đóm bay",
+      "bubbles": "Bong bóng bay lên",
+      "matrix": "Mưa mã trận Cyber",
+      "stars": "Sao lấp lánh",
+      "none": "Không (Tắt)"
+    },
+    "trailStyles": {
+      "glow": "Vệt sáng dịu nhẹ",
+      "ring": "Vòng Neon chuẩn xác",
+      "sparkle": "Ngôi sao lấp lánh"
     }
   },
   "common": {

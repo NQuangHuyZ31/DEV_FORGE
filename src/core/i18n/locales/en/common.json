@@ -41,6 +41,32 @@
       "cursorTrail": "Cursor Glow Trail",
       "cardSpotlight": "Card Spotlight Hover",
       "ambientParticles": "Seasonal Ambient Particles"
+    },
+    "custom": {
+      "title": "Custom Animations",
+      "reset": "Reset Custom",
+      "glyphsPlaceholder": "Glyphs e.g. ❄★✿"
+    },
+    "clickStyles": {
+      "themed-shapes": "Themed Shapes (Snow / Petals / Stars)",
+      "confetti": "Classic Confetti",
+      "fireworks": "Multi-Burst Fireworks",
+      "starburst": "Radial Starburst"
+    },
+    "ambientStyles": {
+      "auto": "Theme Default",
+      "snowfall": "Snowfall",
+      "petals": "Drifting Petals",
+      "fireflies": "Floating Fireflies",
+      "bubbles": "Rising Bubbles",
+      "matrix": "Cyber Matrix Rain",
+      "stars": "Twinkling Stars",
+      "none": "None (Off)"
+    },
+    "trailStyles": {
+      "glow": "Soft Aura Glow",
+      "ring": "Precision Neon Ring",
+      "sparkle": "Sparkle Star"
     }
   },
   "common": {
