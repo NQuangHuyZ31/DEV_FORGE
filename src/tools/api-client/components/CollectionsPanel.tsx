@@ -20,7 +20,7 @@ export interface CollectionsPanelProps {
   onMoveRequest: (saved: SavedApiRequest, targetFolderId: string) => void
   onDuplicateRequest: (requestId: string) => void
   onDeleteRequest: (requestId: string) => void
-  onOpenSaveModal: () => void
+  onOpenSaveModal: (folderId?: string) => void
 }
 
 export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
@@ -69,7 +69,7 @@ export const CollectionsPanel: React.FC<CollectionsPanelProps> = (props) => {
               >
                 Run Folder
               </Button>
-              <Button size="small" type="primary" onClick={props.onOpenSaveModal}>
+              <Button size="small" type="primary" onClick={() => props.onOpenSaveModal(activeFolderId)}>
                 Save Current Request
               </Button>
             </Space>
