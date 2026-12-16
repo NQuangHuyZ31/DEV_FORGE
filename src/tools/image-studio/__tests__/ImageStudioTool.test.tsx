@@ -44,6 +44,7 @@ describe('ImageStudioTool', () => {
     expect(screen.getByText('Image & Favicon Studio')).toBeInTheDocument()
     expect(screen.getByText('Compression & Resize Settings')).toBeInTheDocument()
     expect(screen.getByText('1920px')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Keep smaller original' })).toBeInTheDocument()
   })
 
   it('renders Crop, Filters & Watermark view on /image-studio/editor', () => {
