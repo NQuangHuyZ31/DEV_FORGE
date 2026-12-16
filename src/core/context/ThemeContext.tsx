@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { ConfigProvider, theme as antdTheme } from 'antd'
 import { THEME_PRESETS } from '@/core/configs/themePresets'
 import { useThemeEffectsState } from '@/core/hooks/useThemeEffects'
@@ -10,6 +10,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = getStorageItem('devforge_theme')
     return saved !== null ? saved === 'dark' : true
   })
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark-theme', isDarkMode)
+    root.classList.toggle('light-theme', !isDarkMode)
+    root.style.colorScheme = isDarkMode ? 'dark' : 'light'
+  }, [isDarkMode])
 
   const themeEffects = useThemeEffectsState()
   const activePreset = THEME_PRESETS[themeEffects.effective.activeTheme] ?? THEME_PRESETS.default
