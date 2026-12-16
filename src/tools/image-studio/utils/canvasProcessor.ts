@@ -1,5 +1,6 @@
 import type { CompressOptions, EditorFilterOptions } from '../types/imageStudio'
 import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
+import { clipCanvasByShape, drawAlignedImage } from './imageShapeMask'
 
 export function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B'
@@ -59,7 +60,8 @@ export async function renderEditedImage(
   quality = 92,
 ): Promise<{ blob: Blob; width: number; height: number; dataUrl: string }> {
   const img = await loadImageElement(src)
-  const ratioDef = CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio ?? null
+  const ratioDef = CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio
+    ?? (opts.shape === 'circle' || opts.shape === 'square' || opts.shape === 'diamond' ? 1 : null)
   let sx = 0
   let sy = 0
   let sw = img.naturalWidth
@@ -80,12 +82,13 @@ export async function renderEditedImage(
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context unavailable')
 
-  ctx.filter = `brightness(${opts.brightness}%) contrast(${opts.contrast}%) saturate(${opts.saturate}%) grayscale(${opts.grayscale}%) blur(${opts.blur}px)`
   ctx.save()
+  clipCanvasByShape(ctx, canvas.width, canvas.height, opts.shape)
+  ctx.filter = `brightness(${opts.brightness}%) contrast(${opts.contrast}%) saturate(${opts.saturate}%) grayscale(${opts.grayscale}%) blur(${opts.blur}px)`
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate((opts.rotate * Math.PI) / 180)
   ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
-  ctx.drawImage(img, sx, sy, sw, sh, -sw / 2, -sh / 2, sw, sh)
+  drawAlignedImage(ctx, img, sx, sy, sw, sh, sw, sh, opts.zoom, opts.offsetX, opts.offsetY)
   ctx.restore()
   ctx.filter = 'none'
 

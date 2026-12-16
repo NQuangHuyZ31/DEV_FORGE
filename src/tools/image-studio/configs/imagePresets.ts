@@ -1,4 +1,4 @@
-import type { CropAspectRatio, FrameStyle, ImageOutputFormat } from '../types/imageStudio'
+import type { CropAspectRatio, FrameStyle, ImageOutputFormat, ImageShapeMask } from '../types/imageStudio'
 
 export const FORMAT_OPTIONS: Array<{ value: ImageOutputFormat; label: string; ext: string }> = [
   { value: 'image/webp', label: 'WebP (Smallest)', ext: 'webp' },
@@ -23,11 +23,21 @@ export const CROP_RATIOS: Array<{ value: CropAspectRatio; label: string; ratio: 
   { value: '1200:630', label: 'OG (1200×630)', ratio: 1200 / 630 },
 ]
 
+export const SHAPE_MASK_OPTIONS: Array<{ value: ImageShapeMask; label: string }> = [
+  { value: 'none', label: 'Rectangle' },
+  { value: 'square', label: 'Square (1:1)' },
+  { value: 'rounded', label: 'Rounded Square' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'ellipse', label: 'Ellipse' },
+  { value: 'diamond', label: 'Diamond' },
+]
+
 export const FRAME_STYLE_OPTIONS: Array<{ value: FrameStyle; label: string }> = [
   { value: 'macos', label: 'macOS Window' },
   { value: 'browser', label: 'Browser Bar' },
   { value: 'phone', label: 'Mobile Phone' },
   { value: 'polaroid', label: 'Polaroid Card' },
+  { value: 'custom', label: 'Custom Frame (Upload)' },
   { value: 'none', label: 'Gradient Padding Only' },
 ]
 

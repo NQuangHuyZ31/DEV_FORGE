@@ -1,5 +1,6 @@
 import type { BannerCreateOptions, FrameRenderOptions, ImageOutputFormat } from '../types/imageStudio'
 import { canvasToBlobAsync, loadImageElement } from './canvasProcessor'
+import { drawAlignedImage } from './imageShapeMask'
 
 function fillBackground(ctx: CanvasRenderingContext2D, w: number, h: number, bg: string): void {
   const matches = bg.match(/#[0-9a-fA-F]{3,8}/g)
@@ -76,8 +77,14 @@ export async function renderFramedImage(
   ctx.beginPath()
   ctx.roundRect(fx + sideBezel, fy + topBar, w, h, opts.style === 'none' ? opts.radius : 4)
   ctx.clip()
-  ctx.drawImage(img, fx + sideBezel, fy + topBar, w, h)
+  ctx.translate(fx + sideBezel + w / 2, fy + topBar + h / 2)
+  drawAlignedImage(ctx, img, 0, 0, w, h, w, h, opts.zoom ?? 100, opts.offsetX ?? 0, opts.offsetY ?? 0)
   ctx.restore()
+
+  if (opts.style === 'custom' && opts.customFrameUrl) {
+    const frameImg = await loadImageElement(opts.customFrameUrl)
+    ctx.drawImage(frameImg, fx, fy, fw, fh)
+  }
 
   if (opts.style === 'polaroid' && opts.caption.trim()) {
     ctx.fillStyle = '#1e293b'
