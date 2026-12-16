@@ -60,8 +60,8 @@ export async function renderEditedImage(
   quality = 92,
 ): Promise<{ blob: Blob; width: number; height: number; dataUrl: string }> {
   const img = await loadImageElement(src)
-  const ratioDef = CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio
-    ?? (opts.shape === 'circle' || opts.shape === 'square' || opts.shape === 'diamond' ? 1 : null)
+  const isSquareShape = opts.shape === 'circle' || opts.shape === 'square' || opts.shape === 'diamond'
+  const ratioDef = isSquareShape ? 1 : (CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio ?? null)
   let sx = 0
   let sy = 0
   let sw = img.naturalWidth
@@ -84,6 +84,7 @@ export async function renderEditedImage(
 
   ctx.save()
   clipCanvasByShape(ctx, canvas.width, canvas.height, opts.shape)
+  ctx.save()
   ctx.filter = `brightness(${opts.brightness}%) contrast(${opts.contrast}%) saturate(${opts.saturate}%) grayscale(${opts.grayscale}%) blur(${opts.blur}px)`
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate((opts.rotate * Math.PI) / 180)
@@ -107,6 +108,7 @@ export async function renderEditedImage(
     const wy = isCenter ? canvas.height / 2 : isBottom ? canvas.height - pad : pad
     ctx.fillText(opts.watermarkText, wx, wy)
   }
+  ctx.restore()
 
   const blob = await canvasToBlobAsync(canvas, format, quality)
   return { blob, width: canvas.width, height: canvas.height, dataUrl: canvas.toDataURL(format) }
