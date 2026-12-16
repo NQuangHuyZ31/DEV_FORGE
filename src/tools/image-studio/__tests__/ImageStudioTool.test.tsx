@@ -49,9 +49,11 @@ describe('ImageStudioTool', () => {
 
   it('renders Crop, Filters & Watermark view on /image-studio/editor', () => {
     renderWithRoute('/image-studio/editor')
-    expect(screen.getByText('Crop, Transform & Watermark')).toBeInTheDocument()
+    expect(screen.getByText('Crop, Transform & Effects')).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Shape Mask' })).toBeInTheDocument()
     expect(screen.getByText('Align & Zoom Image')).toBeInTheDocument()
+    expect(screen.getByText('4K')).toBeInTheDocument()
+    expect(screen.getByText('Vivid Pop')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('Watermark text (e.g. © DevForge)')).toBeInTheDocument()
   })
 

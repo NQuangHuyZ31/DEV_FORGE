@@ -1,5 +1,6 @@
 import type { CompressOptions, EditorFilterOptions } from '../types/imageStudio'
 import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
+import { applySharpenConvolution, applyVignette, buildCanvasFilterString } from './imageEffects'
 import { clipCanvasByShape, drawAlignedImage } from './imageShapeMask'
 
 export function formatBytes(bytes: number): string {
@@ -76,22 +77,31 @@ export async function renderEditedImage(
     }
   }
   const rotated = Math.abs(opts.rotate) % 180 === 90
+  const baseW = rotated ? sh : sw
+  const baseH = rotated ? sw : sh
+  const scaleFactor = opts.targetWidth > 0 ? Math.min(4096, opts.targetWidth) / Math.max(1, baseW) : 1
+  const outW = Math.max(1, Math.min(4096, Math.round(baseW * scaleFactor)))
+  const outH = Math.max(1, Math.min(4096, Math.round(baseH * scaleFactor)))
   const canvas = document.createElement('canvas')
-  canvas.width = rotated ? sh : sw
-  canvas.height = rotated ? sw : sh
+  canvas.width = outW
+  canvas.height = outH
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context unavailable')
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
 
   ctx.save()
   clipCanvasByShape(ctx, canvas.width, canvas.height, opts.shape)
   ctx.save()
-  ctx.filter = `brightness(${opts.brightness}%) contrast(${opts.contrast}%) saturate(${opts.saturate}%) grayscale(${opts.grayscale}%) blur(${opts.blur}px)`
+  ctx.filter = buildCanvasFilterString(opts)
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate((opts.rotate * Math.PI) / 180)
   ctx.scale(opts.flipH ? -1 : 1, opts.flipV ? -1 : 1)
-  drawAlignedImage(ctx, img, sx, sy, sw, sh, sw, sh, opts.zoom, opts.offsetX, opts.offsetY)
+  drawAlignedImage(ctx, img, sx, sy, sw, sh, sw * scaleFactor, sh * scaleFactor, opts.zoom, opts.offsetX, opts.offsetY)
   ctx.restore()
   ctx.filter = 'none'
+  applySharpenConvolution(ctx, canvas.width, canvas.height, opts.sharpen)
+  applyVignette(ctx, canvas.width, canvas.height, opts.vignette)
 
   if (opts.watermarkText.trim()) {
     const fontSize = Math.max(16, Math.round(canvas.width / 24))

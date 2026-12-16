@@ -6,6 +6,8 @@ export type FrameStyle = 'none' | 'macos' | 'browser' | 'phone' | 'polaroid' | '
 
 export type ImageShapeMask = 'none' | 'square' | 'rounded' | 'circle' | 'ellipse' | 'diamond'
 
+export type ImageEffectPresetId = 'none' | 'vivid' | 'warm' | 'cyber' | 'noir' | 'vintage' | 'dreamy'
+
 export type WatermarkPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center'
 
 export interface LoadedImageInfo {
@@ -41,14 +43,20 @@ export interface EditorFilterOptions {
   flipV: boolean
   cropRatio: CropAspectRatio
   shape: ImageShapeMask
+  targetWidth: number
   zoom: number
   offsetX: number
   offsetY: number
+  effectPreset: ImageEffectPresetId
   brightness: number
   contrast: number
   saturate: number
   grayscale: number
+  sepia: number
+  hueRotate: number
   blur: number
+  sharpen: number
+  vignette: number
   watermarkText: string
   watermarkPosition: WatermarkPosition
   watermarkOpacity: number

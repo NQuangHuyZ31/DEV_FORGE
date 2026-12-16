@@ -1,4 +1,4 @@
-import type { CropAspectRatio, FrameStyle, ImageOutputFormat, ImageShapeMask } from '../types/imageStudio'
+import type { CropAspectRatio, EditorFilterOptions, FrameStyle, ImageEffectPresetId, ImageOutputFormat, ImageShapeMask } from '../types/imageStudio'
 
 export const FORMAT_OPTIONS: Array<{ value: ImageOutputFormat; label: string; ext: string }> = [
   { value: 'image/webp', label: 'WebP (Smallest)', ext: 'webp' },
@@ -51,6 +51,27 @@ export const GRADIENT_PRESETS = [
 ]
 
 export const FAVICON_SIZES = [16, 32, 48, 64, 180, 192, 512]
+
+export const UPSCALE_PRESETS = [
+  { label: 'Original', value: 0 },
+  { label: '1080p', value: 1920 },
+  { label: '2K', value: 2560 },
+  { label: '4K', value: 3840 },
+]
+
+export const IMAGE_EFFECT_PRESETS: Array<{
+  id: ImageEffectPresetId
+  label: string
+  patch: Partial<EditorFilterOptions>
+}> = [
+  { id: 'none', label: 'Original', patch: { brightness: 100, contrast: 100, saturate: 100, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0, sharpen: 0, vignette: 0 } },
+  { id: 'vivid', label: 'Vivid Pop', patch: { brightness: 105, contrast: 118, saturate: 135, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0, sharpen: 25, vignette: 10 } },
+  { id: 'warm', label: 'Warm Film', patch: { brightness: 104, contrast: 108, saturate: 112, grayscale: 0, sepia: 28, hueRotate: 0, blur: 0, sharpen: 10, vignette: 25 } },
+  { id: 'cyber', label: 'Cool Cyber', patch: { brightness: 102, contrast: 125, saturate: 130, grayscale: 0, sepia: 0, hueRotate: 195, blur: 0, sharpen: 30, vignette: 30 } },
+  { id: 'noir', label: 'B&W Noir', patch: { brightness: 98, contrast: 135, saturate: 100, grayscale: 100, sepia: 0, hueRotate: 0, blur: 0, sharpen: 20, vignette: 45 } },
+  { id: 'vintage', label: 'Vintage Fade', patch: { brightness: 108, contrast: 90, saturate: 85, grayscale: 0, sepia: 45, hueRotate: 0, blur: 0, sharpen: 0, vignette: 35 } },
+  { id: 'dreamy', label: 'Dreamy Glow', patch: { brightness: 112, contrast: 95, saturate: 118, grayscale: 0, sepia: 10, hueRotate: 0, blur: 1, sharpen: 0, vignette: 20 } },
+]
 
 export const BANNER_SIZE_PRESETS = [
   { label: 'OG Cover (1200×630)', width: 1200, height: 630 },
