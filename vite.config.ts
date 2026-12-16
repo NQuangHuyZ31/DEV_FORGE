@@ -2,8 +2,14 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { readFileSync } from 'fs'
 import path from 'path'
 import axios from 'axios'
+
+const pkg = JSON.parse(readFileSync(path.resolve(import.meta.dirname, './package.json'), 'utf-8')) as {
+  version: string
+}
+const appDisplayVersion = `v${pkg.version.split('.').slice(0, 2).join('.')}`
 
 function devCorsProxyPlugin(): Plugin {
   return {
@@ -109,6 +115,9 @@ function devCorsProxyPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appDisplayVersion),
+  },
   plugins: [react(), tailwindcss(), devCorsProxyPlugin()],
   resolve: {
     alias: {

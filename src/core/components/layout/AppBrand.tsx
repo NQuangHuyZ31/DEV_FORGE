@@ -17,7 +17,7 @@ export const AppBrand: React.FC = () => (
           bordered={false}
           className="!text-[11px] !px-1.5 !font-semibold !m-0 !leading-[18px]"
         >
-          v1.3
+          {__APP_VERSION__}
         </Tag>
       </div>
       <div className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5 whitespace-nowrap">

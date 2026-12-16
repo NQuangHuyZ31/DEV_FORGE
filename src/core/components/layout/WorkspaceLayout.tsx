@@ -114,7 +114,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
 
           <Footer className="text-center !py-4 !px-0 text-[13px]">
             <Text type="secondary">
-              DevForge v1.3 • Privacy First (In-Browser Execution Only) • Built with React, TypeScript &amp; Ant Design
+              DevForge {__APP_VERSION__} • Privacy First (In-Browser Execution Only) • Built with React, TypeScript &amp; Ant Design
             </Text>
           </Footer>
         </Layout>
