@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Input, Progress, Row, Select, Space, Switch, Tag, Typography } from 'antd'
+import { Button, Card, Col, Input, Row, Select, Space, Switch, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SendOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { CHECKERBOARD_BG_STYLE, CROP_RATIOS, FORMAT_OPTIONS, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
+import { CHECKERBOARD_BG_STYLE, CROP_RATIOS, FORMAT_OPTIONS, IDLE_PROCESS_STATE, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, ImageStudioTargetTab, WatermarkPosition } from '../types/imageStudio'
 import { renderEditedImage } from '../utils/canvasProcessor'
@@ -11,6 +11,7 @@ import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
 import { ImageAiUpscaleBar, type AiUpscaleMeta } from './ImageAiUpscaleBar'
+import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageEffectControls } from './ImageEffectControls'
@@ -33,7 +34,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
   const [inspectZoom, setInspectZoom] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [aiMeta, setAiMeta] = useState<AiUpscaleMeta | null>(null)
-  const [processState, setProcessState] = useState<{ active: boolean; percent: number; stage: string }>({ active: false, percent: 0, stage: '' })
+  const [processState, setProcessState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
   const [palette, setPalette] = useState<string[]>([])
   const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob; width: number; height: number } | null>(null)
 
@@ -128,15 +129,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
             </Space>
           }
         >
-          {processState.active && (
-            <div className="mb-3" aria-live="polite">
-              <div className="flex justify-between text-xs opacity-75 mb-1">
-                <span>{processState.stage || 'Processing image...'}</span>
-                <span>{processState.percent}%</span>
-              </div>
-              <Progress percent={processState.percent} showInfo={false} size="small" status="active" />
-            </div>
-          )}
+          <ImageProcessBar state={processState} />
           {preview ? (
             compareMode && (origCompareUrl || srcUrl) ? (
               <BeforeAfterSlider beforeUrl={origCompareUrl ?? srcUrl!} afterUrl={preview.previewUrl} beforeLabel="Original" afterLabel={aiMeta ? `AI ${aiMeta.scale}x` : 'Edited'} />
