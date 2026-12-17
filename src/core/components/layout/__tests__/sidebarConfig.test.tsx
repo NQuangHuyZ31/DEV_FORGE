@@ -19,6 +19,18 @@ const MOCK_TOOLS: ToolMetadata[] = [
     children: [{ key: '/json-formatter/format', label: 'Format & Tree', path: '/json-formatter/format' }],
   },
   {
+    id: 'integrations',
+    path: '/integrations',
+    code: 'I-01',
+    name: 'Integrations & GitHub Cockpit',
+    shortName: 'Integrations',
+    description: 'GitHub integrations',
+    category: 'integrations',
+    icon: 'GithubOutlined',
+    tags: ['github'],
+    badge: 'New',
+  },
+  {
     id: 'notes',
     path: '/notes',
     code: 'F-16',
@@ -40,7 +52,7 @@ describe('buildSidebarGroupItems', () => {
   it('reserves right padding on labelNode so submenu chevron does not overlap tool badges', () => {
     const groups = buildSidebarGroupItems('DATA UTILITIES', MOCK_TOOLS, 'blue', false)
     const items = groups[0]?.children ?? []
-    expect(items).toHaveLength(2)
+    expect(items).toHaveLength(3)
 
     render(
       <div>
@@ -75,7 +87,7 @@ describe('buildSidebarGroupItems', () => {
 
   it('splits tools into separate non-empty category blocks in configured order', () => {
     const blocks = buildSidebarBlocks(MOCK_TOOLS, false)
-    expect(blocks.map((b) => b.category)).toEqual(['data', 'workspace'])
-    expect(blocks.map((b) => b.label)).toEqual(['DATA & ENCODING', 'MEDIA & NOTES'])
+    expect(blocks.map((b) => b.category)).toEqual(['data', 'integrations', 'workspace'])
+    expect(blocks.map((b) => b.label)).toEqual(['DATA & ENCODING', 'INTEGRATIONS', 'MEDIA & NOTES'])
   })
 })

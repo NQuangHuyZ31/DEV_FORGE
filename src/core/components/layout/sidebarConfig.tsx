@@ -42,6 +42,7 @@ export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{
   { category: 'generators', label: 'GENERATORS & TESTING', color: 'geekblue' },
   { category: 'api', label: 'REST & APIS', color: 'purple' },
   { category: 'devops', label: 'DEVOPS & INFRA', color: 'cyan' },
+  { category: 'integrations', label: 'INTEGRATIONS', color: 'magenta' },
   { category: 'workspace', label: 'MEDIA & NOTES', color: 'green' },
 ]
 
