@@ -31,6 +31,9 @@ export function useGitHubCockpit() {
   const [hasMoreCommits, setHasMoreCommits] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [pulls, setPulls] = useState<GitHubPullItem[]>([])
+  const [pullPage, setPullPage] = useState(1)
+  const [hasMorePulls, setHasMorePulls] = useState(false)
+  const [loadingMorePulls, setLoadingMorePulls] = useState(false)
   const [runs, setRuns] = useState<GitHubWorkflowRun[]>([])
   const [connection, setConnection] = useState<IntegrationConnection | null>(null)
   const [loading, setLoading] = useState(false)
@@ -98,6 +101,21 @@ export function useGitHubCockpit() {
     } catch (err) { setError(extractApiError(err, 'Failed to load more commits')) } finally { setLoadingMore(false) }
   }, [activeBranch, commitPage, commitPerPage, hasMoreCommits, loadingMore, repoInput])
 
+  const loadMorePulls = useCallback(async () => {
+    const parsed = parseRepoSlug(repoInput)
+    if (!parsed || loadingMorePulls || !hasMorePulls) return
+    setLoadingMorePulls(true)
+    try {
+      const nextPage = pullPage + 1
+      const res = await githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'all', nextPage, 50)
+      setPulls((prev) => {
+        const seen = new Set(prev.map((p) => p.number))
+        return [...prev, ...res.pulls.filter((p) => !seen.has(p.number))]
+      })
+      setPullPage(nextPage); setHasMorePulls(res.pulls.length >= 50)
+    } catch (err) { setError(extractApiError(err, 'Failed to load more pull requests')) } finally { setLoadingMorePulls(false) }
+  }, [hasMorePulls, loadingMorePulls, pullPage, repoInput])
+
   const loadRepository = useCallback(async (slug = repoInput) => {
     const parsed = parseRepoSlug(slug)
     if (!parsed) { setError('Select or enter a repository (owner/repo)'); return }
@@ -106,11 +124,11 @@ export function useGitHubCockpit() {
     try {
       const [brRes, prRes] = await Promise.all([
         githubApi.getBranches(parsed.owner, parsed.repo),
-        githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'all'),
+        githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'all', 1, 50),
       ])
       setRepoInfo(brRes.repo); setBranches(brRes.branches)
       const def = brRes.repo.default_branch || brRes.branches[0]?.name || 'main'
-      setActiveBranch(def); setPulls(prRes.pulls); setRuns(prRes.workflow_runs)
+      setActiveBranch(def); setPulls(prRes.pulls); setPullPage(1); setHasMorePulls(prRes.pulls.length >= 50); setRuns(prRes.workflow_runs)
       const list = await githubApi.getCommits(parsed.owner, parsed.repo, def, 1, commitPerPage)
       setCommits(list); setCommitPage(1); setHasMoreCommits(list.length >= commitPerPage)
     } catch (err) { setError(extractApiError(err, 'Failed to load GitHub repository')) } finally { setLoading(false) }
@@ -120,6 +138,7 @@ export function useGitHubCockpit() {
     user, repoInput, setRepoInput, userRepos, reposLoading, repoInfo, branches, activeBranch, commits, pulls, runs,
     connection: user ? connection : null,
     commitPerPage, hasMoreCommits, loadingMore,
-    loading, error, refreshStatus, loadUserRepos, loadRepository, loadCommitsForBranch, loadMoreCommits,
+    hasMorePulls, loadingMorePulls,
+    loading, error, refreshStatus, loadUserRepos, loadRepository, loadCommitsForBranch, loadMoreCommits, loadMorePulls,
   }
 }

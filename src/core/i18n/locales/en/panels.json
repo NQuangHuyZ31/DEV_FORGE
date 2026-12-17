@@ -504,6 +504,7 @@
     "openCount": "Open {{count}}",
     "closedCount": "Closed {{count}}",
     "noPulls": "No pull requests found",
+    "loadMorePulls": "Load More Pull Requests",
     "actionsTitle": "GitHub Actions ({{count}})",
     "noRuns": "No workflow runs found",
     "loginRequiredTitle": "Sign in to connect GitHub & manage repositories",

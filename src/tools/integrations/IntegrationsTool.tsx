@@ -95,7 +95,14 @@ export const IntegrationsTool: React.FC = () => {
           {cockpit.error && <Alert type="error" showIcon message={cockpit.error} style={{ marginBottom: 14 }} />}
 
           {activeView === 'pulls' ? (
-            <PullsActionsPanel pulls={cockpit.pulls} runs={cockpit.runs} loading={cockpit.loading} />
+            <PullsActionsPanel
+              pulls={cockpit.pulls}
+              runs={cockpit.runs}
+              hasMorePulls={cockpit.hasMorePulls}
+              loadingMorePulls={cockpit.loadingMorePulls}
+              loading={cockpit.loading}
+              onLoadMorePulls={() => void cockpit.loadMorePulls()}
+            />
           ) : (
             <BranchesCommitsPanel
               repoSlug={cockpit.repoInput}

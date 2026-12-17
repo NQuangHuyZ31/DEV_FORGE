@@ -98,7 +98,7 @@ class GitHubWorkspaceService
     }
 
     /** @return array<string, mixed> */
-    public function getPullsAndActions(User $user, string $owner, string $repo, string $state = 'all'): array
+    public function getPullsAndActions(User $user, string $owner, string $repo, string $state = 'all', int $perPage = 50, int $page = 1): array
     {
         $token = $this->requireToken($user);
         $pulls = array_map(static fn (array $p): array => [
@@ -111,7 +111,7 @@ class GitHubWorkspaceService
             'base_ref' => $p['base']['ref'] ?? '',
             'created_at' => $p['created_at'] ?? '',
             'html_url' => $p['html_url'] ?? '',
-        ], $this->api->listPulls($owner, $repo, $state, $token));
+        ], $this->api->listPulls($owner, $repo, $state, $perPage, $page, $token));
 
         $openCount = count(array_filter($pulls, static fn (array $p): bool => $p['state'] === 'open'));
         $closedCount = count($pulls) - $openCount;
