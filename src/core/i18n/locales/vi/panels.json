@@ -526,6 +526,8 @@
     "noPinned": "Chưa có kho mã nào được ghim",
     "openRepo": "Mở",
     "s3CardTitle": "Lưu trữ AWS S3 / S3-Compatible",
+    "cloudLoginRequiredTitle": "Đăng nhập để kết nối Lưu trữ Cloud",
+    "cloudLoginRequiredDesc": "Vui lòng đăng nhập tài khoản DevForge để kết nối AWS S3 hoặc Cloudinary và upload ảnh trực tiếp từ Image Studio.",
     "s3ConnectedAs": "Đã kết nối tới {{target}}",
     "s3Hint": "Kết nối bucket AWS S3 (hoặc Cloudflare R2 / MinIO qua Endpoint). Upload trực tiếp từ trình duyệt dùng Presigned URL: cần bật CORS cho phép PUT trên bucket và bật Public Read (hoặc gắn CloudFront Public URL) để xem ảnh.",
     "s3CopyCorsBtn": "Copy JSON CORS cho S3",

@@ -526,6 +526,8 @@
     "noPinned": "No pinned repositories yet",
     "openRepo": "Open",
     "s3CardTitle": "AWS S3 / S3-Compatible Storage",
+    "cloudLoginRequiredTitle": "Sign in to connect Cloud Storage",
+    "cloudLoginRequiredDesc": "Please sign in to your DevForge account to connect AWS S3 or Cloudinary and upload images directly from Image Studio.",
     "s3ConnectedAs": "Connected to {{target}}",
     "s3Hint": "Connect an AWS S3 bucket (or Cloudflare R2 / MinIO via Endpoint). Direct browser upload uses Presigned URLs: enable PUT CORS on your bucket and Public Read (or CloudFront Public URL) so saved thumbnails load.",
     "s3CopyCorsBtn": "Copy S3 CORS JSON",

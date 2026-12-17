@@ -3,8 +3,8 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from
 import { CloudUploadOutlined, CopyOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
-import { integrationsApi } from '../services/integrationsApi'
-import type { IntegrationConnection } from '../types/integration'
+import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
+import type { CloudConnection } from '../types'
 
 const { Text } = Typography
 
@@ -18,7 +18,7 @@ const S3_CORS_SNIPPET = JSON.stringify([
 ], null, 2)
 
 export interface AwsS3ConnectionCardProps {
-  connection: IntegrationConnection | null
+  connection: CloudConnection | null
   onRefresh: () => Promise<void>
 }
 
@@ -41,7 +41,7 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
     }
     setSaving(true)
     try {
-      await integrationsApi.connect('aws_s3', {
+      await cloudConnectionsApi.connect('aws_s3', {
         credentials: { access_key_id: accessKeyId.trim(), secret_access_key: secretAccessKey.trim() },
         config: {
           region: region.trim(),
@@ -64,7 +64,7 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
   const handleDisconnect = async () => {
     setSaving(true)
     try {
-      await integrationsApi.disconnect('aws_s3')
+      await cloudConnectionsApi.disconnect('aws_s3')
       await onRefresh()
       message.success(t('integrations.s3DisconnectSuccess'))
     } finally { setSaving(false) }

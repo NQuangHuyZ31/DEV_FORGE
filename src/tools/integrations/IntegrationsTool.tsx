@@ -45,7 +45,6 @@ export const IntegrationsTool: React.FC = () => {
         <ConnectionsPanel
           isAuthenticated={Boolean(cockpit.user)}
           connection={cockpit.connection}
-          connections={cockpit.connections}
           onRefresh={cockpit.refreshStatus}
         />
       ) : !isConnected ? (
