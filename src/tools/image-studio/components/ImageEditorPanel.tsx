@@ -10,6 +10,7 @@ import { extractImagePalette } from '../utils/colorPalette'
 import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
+import { ImageAiUpscaleBar } from './ImageAiUpscaleBar'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageEffectControls } from './ImageEffectControls'
@@ -99,6 +100,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
               <Col span={12}><Text strong>Crop Ratio:</Text><Select aria-label="Crop Aspect Ratio" value={opts.cropRatio} onChange={(v: CropAspectRatio) => patchOpts({ cropRatio: v })} style={{ width: '100%', marginTop: 4 }} options={CROP_RATIOS} /></Col>
             </Row>
             <ImageAlignmentControls zoom={opts.zoom} offsetX={opts.offsetX} offsetY={opts.offsetY} onChange={patchOpts} />
+            <ImageAiUpscaleBar srcUrl={srcUrl} fileName={fileName} disabled={exporting} onProgress={setProcessState} onComplete={(f) => { setLocalFileName(f.name.replace(/\.[^.]+$/, '')); setFromFile(f); patchOpts({ targetWidth: 0 }) }} />
             <ImageEffectControls opts={opts} onChange={patchOpts} />
             <Input value={opts.watermarkText} onChange={(e) => patchOpts({ watermarkText: e.target.value })} placeholder="Watermark text (e.g. © DevForge)" />
             <Row gutter={8}>
