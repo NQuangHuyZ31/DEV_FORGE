@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Integrations\Services\Providers\GitHub;
 
 use Illuminate\Http\Client\Response as HttpClientResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -72,25 +73,29 @@ class GitHubApiService
      */
     private function requestJson(string $method, string $path, ?string $token, array $query = []): array
     {
-        $client = Http::baseUrl(self::BASE_URL)
-            ->timeout(12)
-            ->withHeaders([
-                'Accept' => 'application/vnd.github+json',
-                'X-GitHub-Api-Version' => '2022-11-28',
-                'User-Agent' => 'DevForge-Cockpit',
-            ]);
+        $cacheKey = 'gh_api_'.sha1($method.'|'.$path.'|'.json_encode($query).'|'.($token ?? 'anon'));
 
-        if ($token !== null && $token !== '') {
-            $client = $client->withToken($token);
-        }
+        return Cache::remember($cacheKey, 60, function () use ($method, $path, $token, $query): array {
+            $client = Http::baseUrl(self::BASE_URL)
+                ->timeout(12)
+                ->withHeaders([
+                    'Accept' => 'application/vnd.github+json',
+                    'X-GitHub-Api-Version' => '2022-11-28',
+                    'User-Agent' => 'DevForge-Cockpit',
+                ]);
 
-        /** @var HttpClientResponse $response */
-        $response = $client->send($method, $path, $query !== [] ? ['query' => $query] : []);
-        if ($response->failed()) {
-            $msg = $response->json('message') ?: 'GitHub API request failed.';
-            throw new RuntimeException((string) $msg, $response->status() >= 400 ? $response->status() : 502);
-        }
+            if ($token !== null && $token !== '') {
+                $client = $client->withToken($token);
+            }
 
-        return (array) $response->json();
+            /** @var HttpClientResponse $response */
+            $response = $client->send($method, $path, $query !== [] ? ['query' => $query] : []);
+            if ($response->failed()) {
+                $msg = $response->json('message') ?: 'GitHub API request failed.';
+                throw new RuntimeException((string) $msg, $response->status() >= 400 ? $response->status() : 502);
+            }
+
+            return (array) $response->json();
+        });
     }
 }
