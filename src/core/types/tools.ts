@@ -15,6 +15,7 @@ export type ToolId =
   | 'notes'
   | 'image-studio'
   | 'integrations'
+  | 'cloud-storage'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'integrations' | 'workspace'
 

@@ -84,7 +84,8 @@
     "api-client": { "title": "REST API Client", "desc": "Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy." },
     "docker-infra": { "title": "Docker & Infra Suite", "desc": "Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines." },
     "devops-cli": { "title": "Linux, Cron & SSH Suite", "desc": "Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs." },
-    "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." }
+    "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." },
+    "cloud-storage": { "title": "Cloud Storage Integrations", "desc": "Connect AWS S3 (or R2/MinIO) and Cloudinary with encrypted credentials for direct browser image uploads." }
   },
   "notes": {
     "cloudSynced": "Cloud Synced",

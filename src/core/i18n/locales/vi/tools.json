@@ -84,7 +84,8 @@
     "api-client": { "title": "REST API Client", "desc": "Công cụ test API kiểu Postman với thư mục đa cấp, biến môi trường, import cURL/Postman và proxy CORS." },
     "docker-infra": { "title": "Bộ công cụ Docker & Hạ tầng", "desc": "Sinh Dockerfile, Docker Compose, lệnh Docker CLI, cấu hình Nginx/Apache, Kubernetes YAML và CI/CD." },
     "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." },
-    "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." }
+    "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." },
+    "cloud-storage": { "title": "Tích hợp Lưu trữ Cloud", "desc": "Kết nối AWS S3 (hoặc R2/MinIO) và Cloudinary với thông tin mã hóa để upload ảnh trực tiếp từ trình duyệt." }
   },
   "notes": {
     "cloudSynced": "Đã đồng bộ Cloud",

@@ -3,13 +3,13 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from
 import { CloudOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
-import { integrationsApi } from '../services/integrationsApi'
-import type { IntegrationConnection } from '../types/integration'
+import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
+import type { CloudConnection } from '../types'
 
 const { Text } = Typography
 
 export interface CloudinaryConnectionCardProps {
-  connection: IntegrationConnection | null
+  connection: CloudConnection | null
   onRefresh: () => Promise<void>
 }
 
@@ -29,7 +29,7 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
     }
     setSaving(true)
     try {
-      await integrationsApi.connect('cloudinary', {
+      await cloudConnectionsApi.connect('cloudinary', {
         credentials: { api_key: apiKey.trim(), api_secret: apiSecret.trim() },
         config: {
           cloud_name: cloudName.trim(),
@@ -49,7 +49,7 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
   const handleDisconnect = async () => {
     setSaving(true)
     try {
-      await integrationsApi.disconnect('cloudinary')
+      await cloudConnectionsApi.disconnect('cloudinary')
       await onRefresh()
       message.success(t('integrations.cloudinaryDisconnectSuccess'))
     } finally { setSaving(false) }
