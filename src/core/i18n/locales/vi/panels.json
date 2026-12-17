@@ -524,6 +524,22 @@
     "pinSuccess": "Đã ghim kho mã",
     "pinError": "Định dạng kho mã không hợp lệ (owner/repo)",
     "noPinned": "Chưa có kho mã nào được ghim",
-    "openRepo": "Mở"
+    "openRepo": "Mở",
+    "s3CardTitle": "Lưu trữ AWS S3 / S3-Compatible",
+    "s3ConnectedAs": "Đã kết nối tới {{target}}",
+    "s3Hint": "Kết nối bucket AWS S3 (hoặc Cloudflare R2 / MinIO qua Endpoint) để upload & lưu ảnh từ Image Studio. Cần bật Public Read hoặc gắn Public CDN URL để ảnh hiển thị trực tiếp.",
+    "s3EndpointPlaceholder": "Endpoint tùy chỉnh (tùy chọn cho R2/MinIO)",
+    "s3PublicUrlPlaceholder": "Public CDN URL (tùy chọn, vd: https://cdn...)",
+    "s3MissingFields": "Vui lòng nhập đủ Access Key ID, Secret Access Key, Region và Bucket.",
+    "s3ConnectSuccess": "Đã kết nối & mã hóa AWS S3",
+    "s3ConnectError": "Không thể kết nối tới bucket AWS S3",
+    "s3DisconnectSuccess": "Đã ngắt kết nối AWS S3",
+    "cloudinaryCardTitle": "Lưu trữ ảnh Cloudinary",
+    "cloudinaryConnectedAs": "Đã kết nối cloud: {{cloud}}",
+    "cloudinaryHint": "Kết nối Cloudinary bằng Cloud Name, API Key và API Secret để upload và lưu trữ ảnh trực tiếp.",
+    "cloudinaryMissingFields": "Vui lòng nhập đủ Cloud Name, API Key và API Secret.",
+    "cloudinaryConnectSuccess": "Đã kết nối & mã hóa Cloudinary",
+    "cloudinaryConnectError": "Thông tin Cloudinary không hợp lệ",
+    "cloudinaryDisconnectSuccess": "Đã ngắt kết nối Cloudinary"
   }
 }

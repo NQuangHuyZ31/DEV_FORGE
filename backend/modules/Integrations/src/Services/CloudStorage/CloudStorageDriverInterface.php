@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Integrations\Services\CloudStorage;
+
+use Illuminate\Http\UploadedFile;
+
+/**
+ * Contract for pluggable cloud image storage providers (AWS S3, Cloudinary, etc.).
+ */
+interface CloudStorageDriverInterface
+{
+    public function provider(): string;
+
+    /**
+     * Validate credentials and bucket/account access before saving connection.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{account_label: string, metadata: array<string, mixed>}
+     */
+    public function verify(array $credentials, array $config): array;
+
+    /**
+     * Upload an image file and return its stored object metadata and public URL.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{
+     *     bucket: string,
+     *     object_key: string,
+     *     url: string,
+     *     filename: string,
+     *     mime_type: string,
+     *     size_bytes: int
+     * }
+     */
+    public function upload(UploadedFile $file, array $credentials, array $config): array;
+
+    /**
+     * Delete an uploaded object from the remote cloud storage.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    public function delete(string $objectKey, array $credentials, array $config): void;
+}

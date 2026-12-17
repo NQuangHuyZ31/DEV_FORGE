@@ -524,6 +524,22 @@
     "pinSuccess": "Repository pinned",
     "pinError": "Invalid repository format (owner/repo)",
     "noPinned": "No pinned repositories yet",
-    "openRepo": "Open"
+    "openRepo": "Open",
+    "s3CardTitle": "AWS S3 / S3-Compatible Storage",
+    "s3ConnectedAs": "Connected to {{target}}",
+    "s3Hint": "Connect an AWS S3 bucket (or Cloudflare R2 / MinIO via Endpoint) to upload and host images directly from Image Studio. Enable Public Read or attach a CloudFront Public URL so saved thumbnails load in browser.",
+    "s3EndpointPlaceholder": "Custom Endpoint (optional, for R2/MinIO)",
+    "s3PublicUrlPlaceholder": "Public CDN URL (optional, e.g. https://cdn...)",
+    "s3MissingFields": "Please fill Access Key ID, Secret Access Key, Region, and Bucket.",
+    "s3ConnectSuccess": "AWS S3 connected & encrypted",
+    "s3ConnectError": "Failed to verify AWS S3 bucket connection",
+    "s3DisconnectSuccess": "AWS S3 disconnected",
+    "cloudinaryCardTitle": "Cloudinary Image Storage",
+    "cloudinaryConnectedAs": "Connected to cloud: {{cloud}}",
+    "cloudinaryHint": "Connect Cloudinary using your Cloud Name, API Key, and API Secret to upload and manage images.",
+    "cloudinaryMissingFields": "Please fill Cloud Name, API Key, and API Secret.",
+    "cloudinaryConnectSuccess": "Cloudinary connected & encrypted",
+    "cloudinaryConnectError": "Invalid Cloudinary credentials or cloud name",
+    "cloudinaryDisconnectSuccess": "Cloudinary disconnected"
   }
 }

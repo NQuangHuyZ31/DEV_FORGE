@@ -42,7 +42,12 @@ export const IntegrationsTool: React.FC = () => {
       />
 
       {activeView === 'connections' ? (
-        <ConnectionsPanel isAuthenticated={Boolean(cockpit.user)} connection={cockpit.connection} onRefresh={cockpit.refreshStatus} />
+        <ConnectionsPanel
+          isAuthenticated={Boolean(cockpit.user)}
+          connection={cockpit.connection}
+          connections={cockpit.connections}
+          onRefresh={cockpit.refreshStatus}
+        />
       ) : !isConnected ? (
         <Alert
           type="warning"

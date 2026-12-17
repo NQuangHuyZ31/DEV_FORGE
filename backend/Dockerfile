@@ -31,6 +31,7 @@ RUN composer install \
         --no-scripts
 
 COPY docker/nginx.conf.template /etc/nginx/nginx.conf.template
+COPY docker/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \

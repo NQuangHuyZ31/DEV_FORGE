@@ -42,7 +42,7 @@ class IntegrationController extends BaseController
                 $data = $this->registry->connectProvider(
                     $user,
                     (string) $request->validated('provider'),
-                    (string) $request->validated('token'),
+                    $request->validated(),
                 );
 
                 return $this->respondSuccess($data, 'Provider connected');

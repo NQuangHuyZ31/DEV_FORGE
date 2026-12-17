@@ -1,5 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
 import type {
+  ConnectCredentialsPayload,
   IntegrationConnection,
   IntegrationProvider,
   IntegrationsStatusResponse,
@@ -20,11 +21,14 @@ export const integrationsApi = {
     return res.data.data
   },
 
-  async connect(provider: IntegrationProvider, token: string): Promise<IntegrationConnection> {
-    const res = await authHttp.post<ApiEnvelope<IntegrationConnection>>('/integrations/integration/connect', {
-      provider,
-      token,
-    })
+  async connect(
+    provider: IntegrationProvider,
+    payload: string | ConnectCredentialsPayload,
+  ): Promise<IntegrationConnection> {
+    const body = typeof payload === 'string'
+      ? { provider, token: payload }
+      : { provider, ...payload }
+    const res = await authHttp.post<ApiEnvelope<IntegrationConnection>>('/integrations/integration/connect', body)
     return res.data.data
   },
 

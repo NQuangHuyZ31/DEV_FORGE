@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Crypt;
 use Modules\Integrations\Models\PinnedIntegrationResource;
 use Modules\Integrations\Models\UserIntegration;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
+use Modules\Integrations\Services\CloudStorage\CloudStorageManager;
 use Modules\Integrations\Services\Providers\GitHub\GitHubApiService;
 use RuntimeException;
 
@@ -17,6 +18,7 @@ class IntegrationRegistryService
     public function __construct(
         private readonly IntegrationRepositoryInterface $repository,
         private readonly GitHubApiService $githubApi,
+        private readonly CloudStorageManager $cloudStorage,
     ) {}
 
     /** @return array<string, mixed> */
@@ -48,28 +50,44 @@ class IntegrationRegistryService
         ];
     }
 
-    /** @return array<string, mixed> */
-    public function connectProvider(User $user, string $provider, string $token): array
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function connectProvider(User $user, string $provider, array $payload): array
     {
-        if ($provider !== 'github') {
+        if ($provider === 'github') {
+            $token = (string) ($payload['token'] ?? '');
+            $profile = $this->githubApi->verifyToken($token);
+            $saved = $this->repository->upsertConnection(
+                (int) $user->id,
+                $provider,
+                Crypt::encryptString($token),
+                $profile['login'] ?? null,
+                ['avatar_url' => $profile['avatar_url'] ?? null, 'name' => $profile['name'] ?? null],
+            );
+
+            return $this->formatConnection($saved);
+        }
+
+        if (! $this->cloudStorage->supports($provider)) {
             throw new RuntimeException('Unsupported integration provider.', 422);
         }
 
-        $profile = $this->githubApi->verifyToken($token);
+        $credentials = (array) ($payload['credentials'] ?? []);
+        $config = (array) ($payload['config'] ?? []);
+        $verified = $this->cloudStorage->driver($provider)->verify($credentials, $config);
+
+        $encodedCredentials = json_encode($credentials, JSON_THROW_ON_ERROR);
         $saved = $this->repository->upsertConnection(
             (int) $user->id,
             $provider,
-            Crypt::encryptString($token),
-            $profile['login'] ?? null,
-            ['avatar_url' => $profile['avatar_url'] ?? null, 'name' => $profile['name'] ?? null],
+            Crypt::encryptString($encodedCredentials),
+            $verified['account_label'],
+            $verified['metadata'],
         );
 
-        return [
-            'provider' => $saved->provider,
-            'connected' => true,
-            'account_username' => $saved->account_username,
-            'metadata' => $saved->metadata ?? [],
-        ];
+        return $this->formatConnection($saved);
     }
 
     public function disconnectProvider(User $user, string $provider): bool
@@ -95,6 +113,34 @@ class IntegrationRegistryService
     }
 
     /**
+     * @return array{credentials: array<string, mixed>, config: array<string, mixed>}|null
+     */
+    public function getCloudConnection(?User $user, string $provider): ?array
+    {
+        if (! $user) {
+            return null;
+        }
+        $conn = $this->repository->findConnection((int) $user->id, $provider);
+        if (! $conn) {
+            return null;
+        }
+
+        try {
+            $decoded = json_decode(Crypt::decryptString($conn->encrypted_token), true, 512, JSON_THROW_ON_ERROR);
+            if (! is_array($decoded)) {
+                return null;
+            }
+
+            return [
+                'credentials' => $decoded,
+                'config' => $conn->metadata ?? [],
+            ];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $metadata
      * @return array<string, mixed>
      */
@@ -114,5 +160,16 @@ class IntegrationRegistryService
     public function unpinResource(User $user, int $resourceId): bool
     {
         return $this->repository->deletePinnedResource((int) $user->id, $resourceId);
+    }
+
+    /** @return array<string, mixed> */
+    private function formatConnection(UserIntegration $saved): array
+    {
+        return [
+            'provider' => $saved->provider,
+            'connected' => true,
+            'account_username' => $saved->account_username,
+            'metadata' => $saved->metadata ?? [],
+        ];
     }
 }

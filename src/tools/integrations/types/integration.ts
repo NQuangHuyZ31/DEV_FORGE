@@ -1,4 +1,6 @@
-export type IntegrationProvider = 'github'
+export type CloudStorageProvider = 'aws_s3' | 'cloudinary'
+
+export type IntegrationProvider = 'github' | CloudStorageProvider
 
 export interface IntegrationConnection {
   provider: IntegrationProvider
@@ -6,6 +8,11 @@ export interface IntegrationConnection {
   account_username: string | null
   metadata: Record<string, unknown>
   updated_at?: string
+}
+
+export interface ConnectCredentialsPayload {
+  credentials: Record<string, string>
+  config: Record<string, string>
 }
 
 export interface PinnedIntegrationResource {

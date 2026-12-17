@@ -12,8 +12,21 @@ class ConnectIntegrationRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:github'],
-            'token' => ['required', 'string', 'min:10', 'max:300'],
+            'provider' => ['required', 'string', 'in:github,aws_s3,cloudinary'],
+            'token' => ['required_if:provider,github', 'nullable', 'string', 'min:10', 'max:300'],
+            'credentials' => ['required_unless:provider,github', 'nullable', 'array'],
+            'credentials.access_key_id' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:128'],
+            'credentials.secret_access_key' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:256'],
+            'credentials.api_key' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:128'],
+            'credentials.api_secret' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:256'],
+            'config' => ['required_unless:provider,github', 'nullable', 'array'],
+            'config.region' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:64'],
+            'config.bucket' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:128'],
+            'config.prefix' => ['nullable', 'string', 'max:128'],
+            'config.endpoint' => ['nullable', 'url', 'max:255'],
+            'config.public_url' => ['nullable', 'url', 'max:255'],
+            'config.cloud_name' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:128'],
+            'config.folder' => ['nullable', 'string', 'max:128'],
         ];
     }
 }

@@ -7,6 +7,7 @@ namespace Modules\Integrations\Repositories;
 use Illuminate\Support\Collection;
 use Modules\Core\Repositories\BaseRepository;
 use Modules\Integrations\Models\PinnedIntegrationResource;
+use Modules\Integrations\Models\SavedCloudImage;
 use Modules\Integrations\Models\UserIntegration;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
 
@@ -15,6 +16,7 @@ class IntegrationRepository extends BaseRepository implements IntegrationReposit
     public function __construct(
         UserIntegration $model,
         private readonly PinnedIntegrationResource $pinnedModel,
+        private readonly SavedCloudImage $savedImageModel,
     ) {
         parent::__construct($model);
     }
@@ -93,6 +95,47 @@ class IntegrationRepository extends BaseRepository implements IntegrationReposit
     {
         $existing = $this->findOwnedByUser($this->pinnedModel, $userId, $resourceId);
         if (! $existing instanceof PinnedIntegrationResource) {
+            return false;
+        }
+
+        return (bool) $existing->delete();
+    }
+
+    public function listSavedImages(int $userId, ?string $provider = null): Collection
+    {
+        $query = $this->queryOwnedByUser($this->savedImageModel, $userId);
+        if ($provider !== null && $provider !== '') {
+            $query->where('provider', $provider);
+        }
+
+        return $query->orderByDesc('created_at')->get();
+    }
+
+    public function findSavedImage(int $userId, int $imageId): ?SavedCloudImage
+    {
+        /** @var SavedCloudImage|null $image */
+        $image = $this->queryOwnedByUser($this->savedImageModel, $userId)
+            ->where('id', $imageId)
+            ->first();
+
+        return $image;
+    }
+
+    public function createSavedImage(int $userId, array $attributes): SavedCloudImage
+    {
+        /** @var SavedCloudImage $image */
+        $image = $this->savedImageModel->newQuery()->create([
+            ...$attributes,
+            'user_id' => $userId,
+        ]);
+
+        return $image;
+    }
+
+    public function deleteSavedImage(int $userId, int $imageId): bool
+    {
+        $existing = $this->findOwnedByUser($this->savedImageModel, $userId, $imageId);
+        if (! $existing instanceof SavedCloudImage) {
             return false;
         }
 

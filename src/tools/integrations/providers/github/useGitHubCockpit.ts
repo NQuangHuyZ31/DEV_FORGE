@@ -35,6 +35,7 @@ export function useGitHubCockpit() {
   const [hasMorePulls, setHasMorePulls] = useState(false)
   const [loadingMorePulls, setLoadingMorePulls] = useState(false)
   const [runs, setRuns] = useState<GitHubWorkflowRun[]>([])
+  const [connections, setConnections] = useState<IntegrationConnection[]>([])
   const [connection, setConnection] = useState<IntegrationConnection | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -53,7 +54,8 @@ export function useGitHubCockpit() {
   const refreshStatus = useCallback(async () => {
     if (!user) return
     try {
-      const status = await integrationsApi.getStatus('github')
+      const status = await integrationsApi.getStatus()
+      setConnections(status.connections)
       const gh = status.connections.find((c) => c.provider === 'github') ?? null
       setConnection(gh)
       if (gh) await loadUserRepos()
@@ -64,9 +66,10 @@ export function useGitHubCockpit() {
   useEffect(() => {
     if (!user) return
     let active = true
-    void integrationsApi.getStatus('github')
+    void integrationsApi.getStatus()
       .then(async (status) => {
         if (!active) return
+        setConnections(status.connections)
         const gh = status.connections.find((c) => c.provider === 'github') ?? null
         setConnection(gh)
         if (gh) await loadUserRepos()
@@ -137,6 +140,7 @@ export function useGitHubCockpit() {
   return {
     user, repoInput, setRepoInput, userRepos, reposLoading, repoInfo, branches, activeBranch, commits, pulls, runs,
     connection: user ? connection : null,
+    connections: user ? connections : [],
     commitPerPage, hasMoreCommits, loadingMore,
     hasMorePulls, loadingMorePulls,
     loading, error, refreshStatus, loadUserRepos, loadRepository, loadCommitsForBranch, loadMoreCommits, loadMorePulls,
