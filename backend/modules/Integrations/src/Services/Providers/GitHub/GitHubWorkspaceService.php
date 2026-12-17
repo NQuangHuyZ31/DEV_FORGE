@@ -15,6 +15,21 @@ class GitHubWorkspaceService
         private readonly GitHubApiService $api,
     ) {}
 
+    /** @return array<int, array<string, mixed>> */
+    public function getUserRepos(User $user): array
+    {
+        $token = $this->requireToken($user);
+        $items = $this->api->listUserRepos($token);
+
+        return array_map(static fn (array $r): array => [
+            'full_name' => $r['full_name'] ?? '',
+            'name' => $r['name'] ?? '',
+            'private' => (bool) ($r['private'] ?? false),
+            'default_branch' => $r['default_branch'] ?? 'main',
+            'html_url' => $r['html_url'] ?? '',
+        ], $items);
+    }
+
     /** @return array<string, mixed> */
     public function getBranchesOverview(User $user, string $owner, string $repo): array
     {

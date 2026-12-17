@@ -12,6 +12,7 @@
       "data": "TIỆN ÍCH DỮ LIỆU",
       "api": "REST & APIS",
       "devops": "DEVOPS & CLI",
+      "integrations": "TÍCH HỢP",
       "integrations": "TÍCH HỢP"
     },
     "backToWorkspace": "Về không gian làm việc",
@@ -184,6 +185,6 @@
     "api-client": "API Client",
     "docker-infra": "Docker & Hạ tầng",
     "devops-cli": "Linux & Cron",
-    "integrations": "Tích hợp (GitHub)"
+    "integrations": "GitHub"
   }
 }

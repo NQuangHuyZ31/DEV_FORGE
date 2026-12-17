@@ -6,6 +6,7 @@ namespace Modules\Integrations\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Modules\Integrations\Http\Requests\GithubRepoRequest;
@@ -18,6 +19,14 @@ class GithubController extends BaseController
     public function __construct(
         private readonly GitHubWorkspaceService $workspace,
     ) {}
+
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api', 'throttle:60,1'])]
+    public function repos(Request $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, fn (User $user) => $this->handleGitHubCall(
+            fn () => $this->respondSuccess($this->workspace->getUserRepos($user), 'Repositories loaded'),
+        ));
+    }
 
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api', 'throttle:60,1'])]
     public function branches(GithubRepoRequest $request): JsonResponse

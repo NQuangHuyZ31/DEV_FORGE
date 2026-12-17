@@ -1,14 +1,13 @@
 import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, Input, Select, Space, Tag } from 'antd'
-import { GithubOutlined, LinkOutlined, PushpinOutlined, ReloadOutlined } from '@ant-design/icons'
+import { GithubOutlined, LinkOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { ConnectionsPanel } from './components/ConnectionsPanel'
 import { BranchesCommitsPanel } from './providers/github/components/BranchesCommitsPanel'
 import { PullsActionsPanel } from './providers/github/components/PullsActionsPanel'
 import { useGitHubCockpit } from './providers/github/useGitHubCockpit'
-import { integrationsApi } from './services/integrationsApi'
 
 export const IntegrationsTool: React.FC = () => {
   const { pathname } = useLocation()
@@ -24,10 +23,9 @@ export const IntegrationsTool: React.FC = () => {
 
   const isConnected = Boolean(cockpit.user && cockpit.connection)
 
-  const handleSelectPinned = (slug: string) => {
+  const handleSelectRepo = (slug: string) => {
     cockpit.setRepoInput(slug)
     void cockpit.loadRepository(slug)
-    void navigate('/integrations')
   }
 
   return (
@@ -44,13 +42,7 @@ export const IntegrationsTool: React.FC = () => {
       />
 
       {activeView === 'connections' ? (
-        <ConnectionsPanel
-          isAuthenticated={Boolean(cockpit.user)}
-          connection={cockpit.connection}
-          pinnedRepos={cockpit.pinnedRepos}
-          onRefresh={cockpit.refreshStatus}
-          onSelectRepo={handleSelectPinned}
-        />
+        <ConnectionsPanel isAuthenticated={Boolean(cockpit.user)} connection={cockpit.connection} onRefresh={cockpit.refreshStatus} />
       ) : !isConnected ? (
         <Alert
           type="warning"
@@ -69,17 +61,21 @@ export const IntegrationsTool: React.FC = () => {
           <Card className="config-card" style={{ margin: '14px 0' }}>
             <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
               <Space wrap>
-                {cockpit.pinnedRepos.length > 0 && (
-                  <Select
-                    style={{ width: 220 }}
-                    placeholder={t('integrations.pinnedPlaceholder')}
-                    value={cockpit.repoInput}
-                    onChange={handleSelectPinned}
-                    options={cockpit.pinnedRepos.map((r) => ({ value: r.resource_key, label: r.resource_key }))}
-                  />
-                )}
+                <Select
+                  showSearch
+                  style={{ width: 300 }}
+                  loading={cockpit.reposLoading}
+                  placeholder={t('integrations.selectRepoPlaceholder')}
+                  value={cockpit.repoInput || undefined}
+                  onChange={handleSelectRepo}
+                  filterOption={(input, option) => (option?.value ?? '').toLowerCase().includes(input.toLowerCase())}
+                  options={cockpit.userRepos.map((r) => ({
+                    value: r.full_name,
+                    label: `${r.full_name} (${r.private ? 'Private' : 'Public'})`,
+                  }))}
+                />
                 <Input
-                  style={{ width: 280 }}
+                  style={{ width: 220 }}
                   prefix={<GithubOutlined />}
                   value={cockpit.repoInput}
                   onChange={(e) => cockpit.setRepoInput(e.target.value)}
@@ -90,8 +86,8 @@ export const IntegrationsTool: React.FC = () => {
                   {t('integrations.loadRepoBtn')}
                 </Button>
               </Space>
-              <Button icon={<PushpinOutlined />} onClick={() => void integrationsApi.pinResource('github', cockpit.repoInput).then(cockpit.refreshStatus)}>
-                {t('integrations.pinBtn')}
+              <Button icon={<SyncOutlined spin={cockpit.reposLoading} />} onClick={() => void cockpit.loadUserRepos()}>
+                {t('integrations.refreshRepos')}
               </Button>
             </Space>
           </Card>

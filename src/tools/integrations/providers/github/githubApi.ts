@@ -4,6 +4,7 @@ import type {
   GitHubCommitDetail,
   GitHubCommitItem,
   GitHubPullsActionsResponse,
+  GitHubUserRepo,
 } from './types'
 
 interface ApiEnvelope<T> {
@@ -13,6 +14,11 @@ interface ApiEnvelope<T> {
 }
 
 export const githubApi = {
+  async getUserRepos(): Promise<GitHubUserRepo[]> {
+    const res = await authHttp.get<ApiEnvelope<GitHubUserRepo[]>>('/integrations/github/repos')
+    return res.data.data
+  },
+
   async getBranches(owner: string, repo: string): Promise<GitHubBranchesResponse> {
     const res = await authHttp.get<ApiEnvelope<GitHubBranchesResponse>>('/integrations/github/branches', { params: { owner, repo } })
     return res.data.data

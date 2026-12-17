@@ -29,7 +29,7 @@ afterEach(() => { cleanup() })
 describe('IntegrationsTool', () => {
   it('prompts guests to sign in and connect GitHub on /integrations', () => {
     render(<AuthProvider><MemoryRouter initialEntries={['/integrations']}><IntegrationsTool /></MemoryRouter></AuthProvider>)
-    expect(screen.getByText('Integrations & GitHub Cockpit')).toBeInTheDocument()
+    expect(screen.getByText('GitHub Cockpit')).toBeInTheDocument()
     expect(screen.getByText(/Sign in to connect GitHub/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Load Repository/i })).not.toBeInTheDocument()
   })

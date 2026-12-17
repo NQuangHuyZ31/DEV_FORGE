@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useAuth } from '@/core/hooks/useAuth'
 import { integrationsApi } from '../../services/integrationsApi'
-import type { IntegrationConnection, PinnedIntegrationResource } from '../../types/integration'
+import type { IntegrationConnection } from '../../types/integration'
 import { githubApi } from './githubApi'
-import type { GitHubBranch, GitHubCommitItem, GitHubPullItem, GitHubRepoInfo, GitHubWorkflowRun } from './types'
+import type { GitHubBranch, GitHubCommitItem, GitHubPullItem, GitHubRepoInfo, GitHubUserRepo, GitHubWorkflowRun } from './types'
 
 export function parseRepoSlug(slug: string): { owner: string; repo: string } | null {
   const parts = slug.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').split('/').filter(Boolean)
@@ -19,7 +19,9 @@ function extractApiError(err: unknown, fallback: string): string {
 
 export function useGitHubCockpit() {
   const { user } = useAuth()
-  const [repoInput, setRepoInput] = useState('NQuangHuyZ31/DEV_FORGE')
+  const [repoInput, setRepoInput] = useState('')
+  const [userRepos, setUserRepos] = useState<GitHubUserRepo[]>([])
+  const [reposLoading, setReposLoading] = useState(false)
   const [repoInfo, setRepoInfo] = useState<GitHubRepoInfo | null>(null)
   const [branches, setBranches] = useState<GitHubBranch[]>([])
   const [activeBranch, setActiveBranch] = useState('main')
@@ -31,44 +33,54 @@ export function useGitHubCockpit() {
   const [pulls, setPulls] = useState<GitHubPullItem[]>([])
   const [runs, setRuns] = useState<GitHubWorkflowRun[]>([])
   const [connection, setConnection] = useState<IntegrationConnection | null>(null)
-  const [pinnedRepos, setPinnedRepos] = useState<PinnedIntegrationResource[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const loadUserRepos = useCallback(async () => {
+    setReposLoading(true)
+    try {
+      const repos = await githubApi.getUserRepos()
+      setUserRepos(repos)
+      setRepoInput((prev) => prev || repos[0]?.full_name || '')
+    } catch { /* ignore */ } finally {
+      setReposLoading(false)
+    }
+  }, [])
 
   const refreshStatus = useCallback(async () => {
     if (!user) return
     try {
       const status = await integrationsApi.getStatus('github')
-      setConnection(status.connections.find((c) => c.provider === 'github') ?? null)
-      setPinnedRepos(status.pinned_resources)
+      const gh = status.connections.find((c) => c.provider === 'github') ?? null
+      setConnection(gh)
+      if (gh) await loadUserRepos()
+      else setUserRepos([])
     } catch { /* ignore */ }
-  }, [user])
+  }, [loadUserRepos, user])
 
   useEffect(() => {
     if (!user) return
     let active = true
     void integrationsApi.getStatus('github')
-      .then((status) => {
+      .then(async (status) => {
         if (!active) return
-        setConnection(status.connections.find((c) => c.provider === 'github') ?? null)
-        setPinnedRepos(status.pinned_resources)
+        const gh = status.connections.find((c) => c.provider === 'github') ?? null
+        setConnection(gh)
+        if (gh) await loadUserRepos()
       })
       .catch(() => { /* ignore */ })
     return () => { active = false }
-  }, [user])
+  }, [loadUserRepos, user])
 
   const loadCommitsForBranch = useCallback(async (slug: string, branch: string, perPage = commitPerPage) => {
     const parsed = parseRepoSlug(slug)
     if (!parsed) return
     setLoading(true); setError(null)
     try {
-      setActiveBranch(branch)
-      setCommitPerPage(perPage)
+      setActiveBranch(branch); setCommitPerPage(perPage)
       const list = await githubApi.getCommits(parsed.owner, parsed.repo, branch, 1, perPage)
       setCommits(list); setCommitPage(1); setHasMoreCommits(list.length >= perPage)
-    } catch (err) {
-      setError(extractApiError(err, 'Failed to load commits'))
-    } finally { setLoading(false) }
+    } catch (err) { setError(extractApiError(err, 'Failed to load commits')) } finally { setLoading(false) }
   }, [commitPerPage])
 
   const loadMoreCommits = useCallback(async () => {
@@ -82,16 +94,13 @@ export function useGitHubCockpit() {
         const seen = new Set(prev.map((c) => c.sha))
         return [...prev, ...more.filter((c) => !seen.has(c.sha))]
       })
-      setCommitPage(nextPage)
-      setHasMoreCommits(more.length >= commitPerPage)
-    } catch (err) {
-      setError(extractApiError(err, 'Failed to load more commits'))
-    } finally { setLoadingMore(false) }
+      setCommitPage(nextPage); setHasMoreCommits(more.length >= commitPerPage)
+    } catch (err) { setError(extractApiError(err, 'Failed to load more commits')) } finally { setLoadingMore(false) }
   }, [activeBranch, commitPage, commitPerPage, hasMoreCommits, loadingMore, repoInput])
 
   const loadRepository = useCallback(async (slug = repoInput) => {
     const parsed = parseRepoSlug(slug)
-    if (!parsed) { setError('Enter repository as owner/repo'); return }
+    if (!parsed) { setError('Select or enter a repository (owner/repo)'); return }
     setRepoInput(`${parsed.owner}/${parsed.repo}`)
     setLoading(true); setError(null)
     try {
@@ -99,24 +108,18 @@ export function useGitHubCockpit() {
         githubApi.getBranches(parsed.owner, parsed.repo),
         githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'open'),
       ])
-      setRepoInfo(brRes.repo)
-      setBranches(brRes.branches)
+      setRepoInfo(brRes.repo); setBranches(brRes.branches)
       const def = brRes.repo.default_branch || brRes.branches[0]?.name || 'main'
-      setActiveBranch(def)
-      setPulls(prRes.pulls)
-      setRuns(prRes.workflow_runs)
+      setActiveBranch(def); setPulls(prRes.pulls); setRuns(prRes.workflow_runs)
       const list = await githubApi.getCommits(parsed.owner, parsed.repo, def, 1, commitPerPage)
       setCommits(list); setCommitPage(1); setHasMoreCommits(list.length >= commitPerPage)
-    } catch (err) {
-      setError(extractApiError(err, 'Failed to load GitHub repository'))
-    } finally { setLoading(false) }
+    } catch (err) { setError(extractApiError(err, 'Failed to load GitHub repository')) } finally { setLoading(false) }
   }, [commitPerPage, repoInput])
 
   return {
-    user, repoInput, setRepoInput, repoInfo, branches, activeBranch, commits, pulls, runs,
+    user, repoInput, setRepoInput, userRepos, reposLoading, repoInfo, branches, activeBranch, commits, pulls, runs,
     connection: user ? connection : null,
-    pinnedRepos: user ? pinnedRepos : [],
     commitPerPage, hasMoreCommits, loadingMore,
-    loading, error, refreshStatus, loadRepository, loadCommitsForBranch, loadMoreCommits,
+    loading, error, refreshStatus, loadUserRepos, loadRepository, loadCommitsForBranch, loadMoreCommits,
   }
 }
