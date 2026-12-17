@@ -57,7 +57,7 @@ class GithubController extends BaseController
         return $this->handleGitHubCall(function () use ($request): JsonResponse {
             $sha = (string) ($request->validated('sha') ?? '');
             if ($sha === '') {
-                return $this->respondError('Commit SHA is required.', [], Response::HTTP_UNPROCESSABLE_ENTITY);
+                return $this->respondError('Commit SHA is required.', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
             $user = $this->resolveOptionalUser();
@@ -103,7 +103,7 @@ class GithubController extends BaseController
             $code = $e->getCode();
             $status = ($code >= 400 && $code < 600) ? $code : Response::HTTP_BAD_GATEWAY;
 
-            return $this->respondError($e->getMessage(), [], $status);
+            return $this->respondError($e->getMessage(), $status);
         }
     }
 }
