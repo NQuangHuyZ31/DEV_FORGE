@@ -1,9 +1,9 @@
-import type { AuthConfig, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
+import type { AuthConfig, BodyType, FormDataItem, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
 
 export interface BuildRequestResult {
   fullUrl: string
   headers: Record<string, string>
-  body?: string
+  body?: string | FormData | File
   error?: string
 }
 
@@ -60,7 +60,8 @@ export function buildHeaders(
   headers: KeyValuePair[],
   auth?: AuthConfig,
   bodyType: BodyType = 'none',
-  hasBody: boolean = bodyType !== 'none'
+  hasBody: boolean = bodyType !== 'none',
+  binaryMimeType?: string
 ): Record<string, string> {
   const result: Record<string, string> = {}
 
@@ -83,6 +84,8 @@ export function buildHeaders(
       result['Content-Type'] = 'text/plain; charset=utf-8'
     } else if (bodyType === 'urlencoded') {
       result['Content-Type'] = 'application/x-www-form-urlencoded; charset=utf-8'
+    } else if (bodyType === 'binary') {
+      result['Content-Type'] = binaryMimeType || 'application/octet-stream'
     }
   }
 
@@ -106,13 +109,39 @@ export function buildHeaders(
 export function prepareBody(
   bodyType: BodyType,
   bodyContent: string,
-  method: HttpMethod
-): { body?: string; error?: string } {
+  method: HttpMethod,
+  formDataItems?: FormDataItem[],
+  binaryFile?: File | null
+): { body?: string | FormData | File; error?: string } {
+  const hasFormEntries = (formDataItems ?? []).some((item) => item.enabled && item.key.trim() !== '')
   if (method === 'GET') {
-    if (bodyType !== 'none' && bodyContent.trim() !== '') {
+    const hasGetPayload =
+      (bodyType === 'form-data' && hasFormEntries) ||
+      (bodyType === 'binary' && Boolean(binaryFile)) ||
+      (bodyType !== 'none' && bodyType !== 'form-data' && bodyType !== 'binary' && bodyContent.trim() !== '')
+    if (hasGetPayload) {
       return { error: 'HTTP GET requests should not include a body payload.' }
     }
     return { body: undefined }
+  }
+
+  if (bodyType === 'form-data') {
+    if (!hasFormEntries) return { body: undefined }
+    const form = new FormData()
+    for (const item of formDataItems ?? []) {
+      const key = item.key.trim()
+      if (!item.enabled || !key) continue
+      if (item.type === 'file') {
+        if (item.file) form.append(key, item.file)
+      } else {
+        form.append(key, item.value)
+      }
+    }
+    return { body: form }
+  }
+
+  if (bodyType === 'binary') {
+    return { body: binaryFile ?? undefined }
   }
 
   if (bodyType === 'none' || !bodyContent || bodyContent.trim() === '') {
@@ -140,13 +169,13 @@ export function buildRequest(req: HttpRequest): BuildRequestResult {
     return { fullUrl: '', headers: {}, error: urlRes.error }
   }
 
-  const bodyRes = prepareBody(req.bodyType, req.bodyContent, req.method)
+  const bodyRes = prepareBody(req.bodyType, req.bodyContent, req.method, req.formData, req.binaryFile)
   if (bodyRes.error) {
     return { fullUrl: urlRes.fullUrl, headers: {}, error: bodyRes.error }
   }
 
   const hasBody = Boolean(bodyRes.body && req.method !== 'GET')
-  const headers = buildHeaders(req.headers, req.auth, req.bodyType, hasBody)
+  const headers = buildHeaders(req.headers, req.auth, req.bodyType, hasBody, req.binaryFile?.type)
 
   return {
     fullUrl: urlRes.fullUrl,

@@ -8,7 +8,16 @@ export interface KeyValuePair {
   description?: string
 }
 
-export type BodyType = 'none' | 'json' | 'text' | 'urlencoded'
+export type BodyType = 'none' | 'json' | 'text' | 'urlencoded' | 'form-data' | 'binary'
+
+export interface FormDataItem {
+  id: string
+  key: string
+  type: 'text' | 'file'
+  value: string
+  file?: File | null
+  enabled: boolean
+}
 
 export type AuthType = 'none' | 'bearer' | 'apikey'
 export type ApiKeyLocation = 'header' | 'query'
@@ -29,6 +38,8 @@ export interface HttpRequest {
   headers: KeyValuePair[]
   bodyType: BodyType
   bodyContent: string
+  formData?: FormDataItem[]
+  binaryFile?: File | null
   auth: AuthConfig
   timeoutMs?: number
   useProxy?: boolean
