@@ -1,10 +1,11 @@
 import React from 'react'
-import { Space, Typography, Radio, Button, Alert, Empty } from 'antd'
-import { CodeOutlined, WarningOutlined } from '@ant-design/icons'
+import { Space, Typography, Radio, Button, Alert, Empty, Upload, Tag } from 'antd'
+import { CodeOutlined, DeleteOutlined, UploadOutlined, WarningOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import type { BodyType, HttpMethod } from '@/core/types/http'
+import type { BodyType, FormDataItem, HttpMethod } from '@/core/types/http'
 import { formatJson } from '@/core/utils/json'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
+import { FormDataEditor } from './FormDataEditor'
 
 const { Text } = Typography
 
@@ -14,6 +15,10 @@ interface BodyTabProps {
   onBodyTypeChange: (type: BodyType) => void
   bodyContent: string
   onBodyContentChange: (content: string) => void
+  formData?: FormDataItem[]
+  onFormDataChange?: (items: FormDataItem[]) => void
+  binaryFile?: File | null
+  onBinaryFileChange?: (file: File | null) => void
 }
 
 export const BodyTab: React.FC<BodyTabProps> = ({
@@ -22,6 +27,10 @@ export const BodyTab: React.FC<BodyTabProps> = ({
   onBodyTypeChange,
   bodyContent,
   onBodyContentChange,
+  formData = [],
+  onFormDataChange,
+  binaryFile = null,
+  onBinaryFileChange,
 }) => {
   const { t } = useTranslation()
   const handleFormatBody = () => {
@@ -44,6 +53,8 @@ export const BodyTab: React.FC<BodyTabProps> = ({
             <Radio.Button value="none">{t('apiClient.bodyNone')}</Radio.Button>
             <Radio.Button value="json">{t('apiClient.bodyJson')}</Radio.Button>
             <Radio.Button value="text">{t('apiClient.bodyText')}</Radio.Button>
+            <Radio.Button value="form-data">{t('apiClient.bodyFormData')}</Radio.Button>
+            <Radio.Button value="binary">{t('apiClient.bodyBinary')}</Radio.Button>
           </Radio.Group>
 
           {bodyType === 'json' && (
@@ -67,6 +78,33 @@ export const BodyTab: React.FC<BodyTabProps> = ({
 
       {bodyType === 'none' ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('apiClient.noBody')} />
+      ) : bodyType === 'form-data' ? (
+        <FormDataEditor items={formData} onChange={onFormDataChange ?? (() => {})} />
+      ) : bodyType === 'binary' ? (
+        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Upload.Dragger
+            multiple={false}
+            beforeUpload={(file) => {
+              onBinaryFileChange?.(file)
+              return false
+            }}
+            showUploadList={false}
+          >
+            <p className="ant-upload-drag-icon"><UploadOutlined /></p>
+            <p className="ant-upload-text">{t('apiClient.binaryDropHint')}</p>
+            <p className="ant-upload-hint">{t('apiClient.binarySubHint')}</p>
+          </Upload.Dragger>
+          {binaryFile && (
+            <Space wrap>
+              <Tag color="blue">{binaryFile.name}</Tag>
+              <Tag>{binaryFile.type || 'application/octet-stream'}</Tag>
+              <Tag>{Math.max(1, Math.round(binaryFile.size / 1024))} KB</Tag>
+              <Button size="small" danger icon={<DeleteOutlined />} onClick={() => onBinaryFileChange?.(null)}>
+                {t('apiClient.removeFileBtn')}
+              </Button>
+            </Space>
+          )}
+        </Space>
       ) : (
         <CodeEditor
           value={bodyContent}

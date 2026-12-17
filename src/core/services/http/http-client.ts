@@ -59,6 +59,21 @@ export class HttpClient {
 
     // 2. Handle Proxy Mode (Bypass CORS)
     if (req.useProxy) {
+      const isBinaryOrForm =
+        (typeof FormData !== 'undefined' && built.body instanceof FormData) ||
+        (typeof File !== 'undefined' && built.body instanceof File)
+      if (isBinaryOrForm) {
+        this.activeAbortController = null
+        return {
+          success: false,
+          error: {
+            group: 'cors',
+            title: 'File Upload Not Supported via Proxy',
+            message: 'Disable CORS Proxy when sending form-data or binary files.',
+            hint: 'Turn off the CORS Proxy toggle to upload directly from the browser.',
+          },
+        }
+      }
       const isProd = import.meta.env.PROD
       const proxyPayload = {
         url: built.fullUrl,

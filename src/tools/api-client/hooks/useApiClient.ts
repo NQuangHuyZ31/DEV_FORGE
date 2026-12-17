@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useHttpExecution } from '@/core/hooks/useHttpExecution'
-import type { ApiKeyLocation, AuthType, BodyType, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
+import type { ApiKeyLocation, AuthType, BodyType, FormDataItem, HttpMethod, HttpRequest, KeyValuePair } from '@/core/types/http'
 import type { ApiAssertionRule, ApiEnvVar, ApiHistoryItem } from '../types/apiClient'
 import { evaluateAssertions } from '../utils/assertionEvaluator'
 import { parseCurlCommand } from '../utils/curlParser'
@@ -25,6 +25,8 @@ export function useApiClient(
   const [headers, setHeaders] = useState<KeyValuePair[]>(initialRequest?.headers || DEFAULT_HEADERS)
   const [bodyType, setBodyType] = useState<BodyType>(initialRequest?.bodyType || 'none')
   const [bodyContent, setBodyContent] = useState<string>(initialRequest?.bodyContent || '')
+  const [formData, setFormData] = useState<FormDataItem[]>(initialRequest?.formData || [])
+  const [binaryFile, setBinaryFile] = useState<File | null>(initialRequest?.binaryFile ?? null)
   const [authType, setAuthType] = useState<AuthType>(initialRequest?.auth?.type || 'none')
   const [bearerToken, setBearerToken] = useState<string>(initialRequest?.auth?.token || '')
   const [apiKeyName, setApiKeyName] = useState<string>(initialRequest?.auth?.apiKeyName || 'X-API-Key')
@@ -45,6 +47,8 @@ export function useApiClient(
     if (req.headers) setHeaders(req.headers)
     if (req.bodyType) setBodyType(req.bodyType)
     if (req.bodyContent !== undefined) setBodyContent(req.bodyContent)
+    if (req.formData) setFormData(req.formData)
+    if (req.binaryFile !== undefined) setBinaryFile(req.binaryFile)
     if (req.auth) {
       setAuthType(req.auth.type)
       setBearerToken(req.auth.token || '')
@@ -67,6 +71,8 @@ export function useApiClient(
     headers,
     bodyType,
     bodyContent,
+    formData,
+    binaryFile,
     auth: { type: authType, token: bearerToken, apiKeyName, apiKeyValue, apiKeyLocation },
     timeoutMs: 30000,
     useProxy: shouldProxy,
@@ -97,6 +103,7 @@ export function useApiClient(
   return {
     method, setMethod, url, setUrl, params, setParams, headers, setHeaders,
     bodyType, setBodyType, bodyContent, setBodyContent,
+    formData, setFormData, binaryFile, setBinaryFile,
     authType, setAuthType, bearerToken, setBearerToken,
     apiKeyName, setApiKeyName, apiKeyValue, setApiKeyValue,
     apiKeyLocation, setApiKeyLocation,

@@ -96,5 +96,49 @@ describe('HTTP Request Builder', () => {
     const built = buildRequest(req)
     expect(built.headers['Content-Type']).toBeUndefined()
   })
+
+  it('builds FormData without setting manual Content-Type for form-data body', () => {
+    const file = new File(['hello'], 'avatar.png', { type: 'image/png' })
+    const req: HttpRequest = {
+      url: 'https://api.example.com/upload',
+      method: 'POST',
+      params: [],
+      headers: [],
+      bodyType: 'form-data',
+      bodyContent: '',
+      formData: [
+        { id: '1', key: 'provider', type: 'text', value: 'aws_s3', enabled: true },
+        { id: '2', key: 'file', type: 'file', value: '', file, enabled: true },
+        { id: '3', key: 'ignored', type: 'text', value: 'skip', enabled: false },
+      ],
+      auth: { type: 'none' },
+    }
+    const built = buildRequest(req)
+    expect(built.error).toBeUndefined()
+    expect(built.headers['Content-Type']).toBeUndefined()
+    expect(built.body).toBeInstanceOf(FormData)
+    const form = built.body as FormData
+    expect(form.get('provider')).toBe('aws_s3')
+    expect(form.get('file')).toBe(file)
+    expect(form.get('ignored')).toBeNull()
+  })
+
+  it('passes raw File and infers Content-Type for binary body', () => {
+    const file = new File(['binary-data'], 'banner.webp', { type: 'image/webp' })
+    const req: HttpRequest = {
+      url: 'https://bucket.s3.amazonaws.com/banner.webp',
+      method: 'PUT',
+      params: [],
+      headers: [],
+      bodyType: 'binary',
+      bodyContent: '',
+      binaryFile: file,
+      auth: { type: 'none' },
+    }
+    const built = buildRequest(req)
+    expect(built.error).toBeUndefined()
+    expect(built.headers['Content-Type']).toBe('image/webp')
+    expect(built.body).toBe(file)
+  })
 })
 
