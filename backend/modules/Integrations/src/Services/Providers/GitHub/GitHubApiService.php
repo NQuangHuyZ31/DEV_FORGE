@@ -38,11 +38,12 @@ class GitHubApiService
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function listCommits(string $owner, string $repo, string $branch, int $perPage = 25, ?string $token = null): array
+    public function listCommits(string $owner, string $repo, string $branch, int $perPage = 25, int $page = 1, ?string $token = null): array
     {
         return $this->requestJson('GET', "/repos/{$owner}/{$repo}/commits", $token, [
             'sha' => $branch,
-            'per_page' => min(50, max(1, $perPage)),
+            'per_page' => min(100, max(1, $perPage)),
+            'page' => max(1, $page),
         ]);
     }
 

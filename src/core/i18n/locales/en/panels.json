@@ -491,6 +491,8 @@
     "defaultTag": "default",
     "protectedTag": "protected",
     "commitsTitle": "Commits",
+    "perPageLabel": "{{count}} / page",
+    "loadMore": "Load More Commits",
     "noCommits": "No commits loaded yet",
     "viewDiff": "Diff",
     "commitDetailTitle": "Commit Changes & Diff",

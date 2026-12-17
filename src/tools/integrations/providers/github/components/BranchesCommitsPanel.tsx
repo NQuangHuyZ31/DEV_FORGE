@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Card, Col, Empty, List, Row, Space, Tag, Typography } from 'antd'
+import { Button, Card, Col, Empty, List, Row, Select, Space, Tag, Typography } from 'antd'
 import { BranchesOutlined, EyeOutlined, LockOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { githubApi } from '../githubApi'
@@ -15,8 +15,13 @@ export interface BranchesCommitsPanelProps {
   branches: GitHubBranch[]
   activeBranch: string
   commits: GitHubCommitItem[]
+  perPage: number
+  hasMore: boolean
+  loadingMore: boolean
   loading: boolean
   onSelectBranch: (branch: string) => void
+  onPerPageChange: (perPage: number) => void
+  onLoadMore: () => void
 }
 
 export const BranchesCommitsPanel: React.FC<BranchesCommitsPanelProps> = ({
@@ -25,8 +30,13 @@ export const BranchesCommitsPanel: React.FC<BranchesCommitsPanelProps> = ({
   branches,
   activeBranch,
   commits,
+  perPage,
+  hasMore,
+  loadingMore,
   loading,
   onSelectBranch,
+  onPerPageChange,
+  onLoadMore,
 }) => {
   const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -78,29 +88,46 @@ export const BranchesCommitsPanel: React.FC<BranchesCommitsPanelProps> = ({
         </Col>
 
         <Col xs={24} lg={16}>
-          <Card title={<Space><Text strong>{t('integrations.commitsTitle')}</Text><Tag color="cyan">{activeBranch}</Tag></Space>}>
+          <Card
+            title={<Space><Text strong>{t('integrations.commitsTitle')}</Text><Tag color="cyan">{activeBranch}</Tag><Tag>{commits.length}</Tag></Space>}
+            extra={
+              <Select
+                size="small"
+                value={perPage}
+                onChange={onPerPageChange}
+                options={[25, 50, 100].map((n) => ({ value: n, label: t('integrations.perPageLabel', { count: n }) }))}
+              />
+            }
+          >
             {commits.length === 0 ? (
               <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.noCommits')} />
             ) : (
-              <List
-                size="small"
-                loading={loading}
-                dataSource={commits}
-                renderItem={(c) => (
-                  <List.Item
-                    actions={[
-                      <Button key="view" size="small" icon={<EyeOutlined />} onClick={() => void handleInspectCommit(c.sha)}>
-                        {t('integrations.viewDiff')}
-                      </Button>,
-                    ]}
-                  >
-                    <List.Item.Meta
-                      title={<Space wrap><Tag className="monospace-editor">{c.short_sha}</Tag><Text strong>{c.message.split('\n')[0]}</Text></Space>}
-                      description={<Text type="secondary" className="text-xs">{c.author_name} • {new Date(c.date).toLocaleString()}</Text>}
-                    />
-                  </List.Item>
+              <>
+                <List
+                  size="small"
+                  loading={loading}
+                  dataSource={commits}
+                  renderItem={(c) => (
+                    <List.Item
+                      actions={[
+                        <Button key="view" size="small" icon={<EyeOutlined />} onClick={() => void handleInspectCommit(c.sha)}>
+                          {t('integrations.viewDiff')}
+                        </Button>,
+                      ]}
+                    >
+                      <List.Item.Meta
+                        title={<Space wrap><Tag className="monospace-editor">{c.short_sha}</Tag><Text strong>{c.message.split('\n')[0]}</Text></Space>}
+                        description={<Text type="secondary" className="text-xs">{c.author_name} • {new Date(c.date).toLocaleString()}</Text>}
+                      />
+                    </List.Item>
+                  )}
+                />
+                {hasMore && (
+                  <div className="mt-3 text-center">
+                    <Button size="small" loading={loadingMore} onClick={onLoadMore}>{t('integrations.loadMore')}</Button>
+                  </div>
                 )}
-              />
+              </>
             )}
           </Card>
         </Col>

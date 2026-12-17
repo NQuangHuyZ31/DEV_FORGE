@@ -18,8 +18,10 @@ export const githubApi = {
     return res.data.data
   },
 
-  async getCommits(owner: string, repo: string, branch: string): Promise<GitHubCommitItem[]> {
-    const res = await authHttp.get<ApiEnvelope<GitHubCommitItem[]>>('/integrations/github/commits', { params: { owner, repo, branch } })
+  async getCommits(owner: string, repo: string, branch: string, page = 1, perPage = 25): Promise<GitHubCommitItem[]> {
+    const res = await authHttp.get<ApiEnvelope<GitHubCommitItem[]>>('/integrations/github/commits', {
+      params: { owner, repo, branch, page, per_page: perPage },
+    })
     return res.data.data
   },
 

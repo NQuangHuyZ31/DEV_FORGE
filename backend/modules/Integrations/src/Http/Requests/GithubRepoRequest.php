@@ -17,7 +17,8 @@ class GithubRepoRequest extends ApiFormRequest
             'branch' => ['nullable', 'string', 'max:160'],
             'sha' => ['nullable', 'string', 'regex:/^[a-fA-F0-9]{6,40}$/'],
             'state' => ['nullable', 'string', 'in:open,closed,all'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];
     }
 }

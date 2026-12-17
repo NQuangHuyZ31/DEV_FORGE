@@ -491,6 +491,8 @@
     "defaultTag": "mặc định",
     "protectedTag": "được bảo vệ",
     "commitsTitle": "Lịch sử Commit",
+    "perPageLabel": "{{count}} / trang",
+    "loadMore": "Tải thêm Commit",
     "noCommits": "Chưa tải danh sách commit",
     "viewDiff": "Xem Diff",
     "commitDetailTitle": "Chi tiết thay đổi & Diff",
