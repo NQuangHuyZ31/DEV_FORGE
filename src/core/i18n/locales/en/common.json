@@ -182,6 +182,7 @@
     "image-studio": "Image Studio",
     "api-client": "API Client",
     "docker-infra": "Docker & Infra",
-    "devops-cli": "Linux & Cron"
+    "devops-cli": "Linux & Cron",
+    "integrations": "Integrations"
   }
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "68e5a85be16fc88c5d6d7f177c3249ba",
+    "content-hash": "d15f9dbb5c0be6f71b0252aa678dab7c",
     "packages": [
         {
             "name": "brick/math",
@@ -247,6 +247,41 @@
                 "MIT"
             ],
             "description": "DevForge Core module providing shared base classes, API response traits, and repository contracts.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "devforge/integrations",
+            "version": "dev-feature",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Integrations",
+                "reference": "05c8deb67bcebe001004e093f89942617d9b9275"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Integrations\\Providers\\IntegrationsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Integrations\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Integrations module for connecting external platforms (GitHub, GitLab, Vercel) and pinned resources.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -9392,6 +9427,7 @@
         "devforge/api-client": 20,
         "devforge/auth": 20,
         "devforge/core": 20,
+        "devforge/integrations": 20,
         "devforge/notes": 20,
         "devforge/regex": 20,
         "devforge/theme": 20

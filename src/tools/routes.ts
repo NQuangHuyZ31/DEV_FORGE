@@ -12,6 +12,7 @@ import { regexTesterRoute } from './regex-tester/route'
 import { apiClientRoute } from './api-client/route'
 import { dockerInfraRoute } from './docker-infra/route'
 import { devopsCliRoute } from './devops-cli/route'
+import { integrationsRoute } from './integrations/route'
 import { notesRoute } from './notes/route'
 import { imageStudioRoute } from './image-studio/route'
 
@@ -29,6 +30,7 @@ export const toolRouteModules: ToolRouteModule[] = [
   apiClientRoute,
   dockerInfraRoute,
   devopsCliRoute,
+  integrationsRoute,
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {

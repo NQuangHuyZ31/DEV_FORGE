@@ -10,6 +10,7 @@
         "devforge/api-client": "@dev",
         "devforge/auth": "@dev",
         "devforge/core": "@dev",
+        "devforge/integrations": "@dev",
         "devforge/notes": "@dev",
         "devforge/regex": "@dev",
         "devforge/theme": "@dev",

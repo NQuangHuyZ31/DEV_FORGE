@@ -1,0 +1,78 @@
+import React from 'react'
+import { Card, Col, Empty, List, Row, Space, Tag, Typography } from 'antd'
+import { PullRequestOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import type { GitHubPullItem, GitHubWorkflowRun } from '../types'
+
+const { Text } = Typography
+
+export interface PullsActionsPanelProps {
+  pulls: GitHubPullItem[]
+  runs: GitHubWorkflowRun[]
+  loading: boolean
+}
+
+export const PullsActionsPanel: React.FC<PullsActionsPanelProps> = ({ pulls, runs, loading }) => {
+  const { t } = useTranslation()
+
+  return (
+    <Row gutter={[16, 16]}>
+      <Col xs={24} lg={12}>
+        <Card title={<Space><PullRequestOutlined /><Text strong>{t('integrations.pullsTitle', { count: pulls.length })}</Text></Space>}>
+          {pulls.length === 0 ? (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.noPulls')} />
+          ) : (
+            <List
+              size="small"
+              loading={loading}
+              dataSource={pulls}
+              renderItem={(pr) => (
+                <List.Item>
+                  <List.Item.Meta
+                    title={
+                      <Space wrap>
+                        <Tag color="green">#{pr.number}</Tag>
+                        <a href={pr.html_url} target="_blank" rel="noreferrer">{pr.title}</a>
+                      </Space>
+                    }
+                    description={<Text type="secondary" className="text-xs">{pr.head_ref} → {pr.base_ref} • @{pr.user}</Text>}
+                  />
+                </List.Item>
+              )}
+            />
+          )}
+        </Card>
+      </Col>
+
+      <Col xs={24} lg={12}>
+        <Card title={<Space><ThunderboltOutlined /><Text strong>{t('integrations.actionsTitle', { count: runs.length })}</Text></Space>}>
+          {runs.length === 0 ? (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.noRuns')} />
+          ) : (
+            <List
+              size="small"
+              loading={loading}
+              dataSource={runs}
+              renderItem={(run) => {
+                const color = run.conclusion === 'success' ? 'success' : run.conclusion === 'failure' ? 'error' : 'processing'
+                return (
+                  <List.Item>
+                    <List.Item.Meta
+                      title={
+                        <Space wrap>
+                          <Tag color={color}>{run.conclusion ?? run.status}</Tag>
+                          <a href={run.html_url} target="_blank" rel="noreferrer">{run.name}</a>
+                        </Space>
+                      }
+                      description={<Text type="secondary" className="text-xs">{run.head_branch} • {new Date(run.created_at).toLocaleString()}</Text>}
+                    />
+                  </List.Item>
+                )
+              }}
+            />
+          )}
+        </Card>
+      </Col>
+    </Row>
+  )
+}
