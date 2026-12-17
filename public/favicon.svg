@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#1e293b" />
-    </linearGradient>
-    <linearGradient id="accentGrad" x1="96" y1="96" x2="416" y2="416" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f97316" />
-      <stop offset="100%" stop-color="#fb923c" />
+    <linearGradient id="brandGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1677ff" />
+      <stop offset="100%" stop-color="#722ed1" />
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgGrad)" stroke="#334155" stroke-width="16" />
-  <path d="M188 168L100 256L188 344" stroke="url(#accentGrad)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M324 168L412 256L324 344" stroke="url(#accentGrad)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M284 136L228 376" stroke="#f8fafc" stroke-width="36" stroke-linecap="round" />
+  <rect x="0" y="0" width="512" height="512" rx="142" fill="url(#brandGrad)" />
+  <g transform="translate(256 256) scale(0.36) translate(-512 -512)">
+    <path
+      fill="#ffffff"
+      d="M516 673c0 4.4 3.4 8 7.5 8h185c4.1 0 7.5-3.6 7.5-8v-48c0-4.4-3.4-8-7.5-8h-185c-4.1 0-7.5 3.6-7.5 8v48zm-194.9 6.1l192-161c3.8-3.2 3.8-9.1 0-12.3l-192-160.9A7.95 7.95 0 00308 351v62.7c0 2.4 1 4.6 2.9 6.1L420.7 512l-109.8 92.2a8.1 8.1 0 00-2.9 6.1V673c0 6.8 7.9 10.5 13.1 6.1zM880 112H144c-17.7 0-32 14.3-32 32v736c0 17.7 14.3 32 32 32h736c17.7 0 32-14.3 32-32V144c0-17.7-14.3-32-32-32zm-40 728H184V184h656v656z"
+    />
+  </g>
 </svg>
