@@ -27,9 +27,9 @@ return [
         ),
     )))),
 
-    'allowed_origins_patterns' => [
-        '#^https://dev-forge.*\.vercel\.app$#',
-    ],
+    'allowed_origins_patterns' => array_values(array_filter([
+        env('CORS_ALLOWED_ORIGIN_PATTERN'),
+    ])),
 
     'allowed_headers' => ['*'],
 

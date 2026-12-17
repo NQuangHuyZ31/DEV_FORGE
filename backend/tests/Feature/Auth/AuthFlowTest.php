@@ -186,4 +186,47 @@ class AuthFlowTest extends TestCase
             'google_id' => 'google-12345',
         ]);
     }
+
+    public function test_login_is_rate_limited_after_too_many_attempts(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/auth/auth/login', [
+                'email' => 'missing@devforge.io',
+                'password' => 'wrong-password',
+            ])->assertUnauthorized();
+        }
+
+        $this->postJson('/api/auth/auth/login', [
+            'email' => 'missing@devforge.io',
+            'password' => 'wrong-password',
+        ])->assertTooManyRequests();
+    }
+
+    public function test_two_factor_verify_challenge_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/two-factor/verify-challenge', [
+                'challenge_token' => 'invalid-token',
+                'code' => '000000',
+            ])->assertUnauthorized();
+        }
+
+        $this->postJson('/api/auth/two-factor/verify-challenge', [
+            'challenge_token' => 'invalid-token',
+            'code' => '000000',
+        ])->assertTooManyRequests();
+    }
+
+    public function test_cors_blocks_unapproved_vercel_wildcard_origin_and_allows_official_origin(): void
+    {
+        $blocked = $this->withHeaders(['Origin' => 'https://dev-forge-evil.vercel.app'])
+            ->getJson('/api/auth/auth/config');
+        $blocked->assertOk();
+        $this->assertNull($blocked->headers->get('Access-Control-Allow-Origin'));
+
+        $allowed = $this->withHeaders(['Origin' => 'https://dev-forge-pied.vercel.app'])
+            ->getJson('/api/auth/auth/config');
+        $allowed->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', 'https://dev-forge-pied.vercel.app');
+    }
 }

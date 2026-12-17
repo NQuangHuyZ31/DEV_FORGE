@@ -6,6 +6,10 @@ namespace Modules\ApiClient\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\UriInterface;
 use RuntimeException;
 
 class ProxyForwardService
@@ -43,7 +47,19 @@ class ProxyForwardService
             $pending = Http::withHeaders($headers)
                 ->timeout($timeoutSeconds)
                 ->connectTimeout(min(10, $timeoutSeconds))
-                ->withOptions(['allow_redirects' => ['max' => 3, 'strict' => true]]);
+                ->withOptions([
+                    'allow_redirects' => [
+                        'max' => 3,
+                        'strict' => true,
+                        'on_redirect' => function (
+                            RequestInterface $request,
+                            ResponseInterface $response,
+                            UriInterface $uri,
+                        ): void {
+                            $this->assertSafeTargetUrl((string) $uri);
+                        },
+                    ],
+                ]);
 
             $options = [];
             if ($body !== null && $body !== '' && ! in_array($method, ['GET', 'HEAD'], true)) {
@@ -52,7 +68,12 @@ class ProxyForwardService
 
             $response = $pending->send($method, $url, $options);
         } catch (ConnectionException $e) {
-            throw new RuntimeException('Failed to connect to target URL: '.$e->getMessage(), 502, $e);
+            Log::warning('API Client proxy connection failed.', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+            ]);
+
+            throw new RuntimeException('Failed to connect to target URL.', 502, $e);
         }
 
         $rawBody = $response->body();
@@ -76,7 +97,7 @@ class ProxyForwardService
     {
         $parts = parse_url($url);
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        $host = strtolower((string) ($parts['host'] ?? ''));
+        $host = trim(strtolower((string) ($parts['host'] ?? '')), '[]');
 
         if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
             throw new RuntimeException('Only valid http:// and https:// URLs are allowed.', 422);
@@ -92,16 +113,50 @@ class ProxyForwardService
             return;
         }
 
+        foreach ($this->resolveHostIps($host) as $ip) {
+            $this->assertPublicIp($ip);
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function resolveHostIps(string $host): array
+    {
+        $resolved = [];
+
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records)) {
+            foreach ($records as $record) {
+                $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+                if (is_string($ip) && $ip !== '') {
+                    $resolved[] = $ip;
+                }
+            }
+        }
+
         $ips = @gethostbynamel($host);
         if (is_array($ips)) {
             foreach ($ips as $ip) {
-                $this->assertPublicIp($ip);
+                $resolved[] = $ip;
             }
         }
+
+        return array_values(array_unique($resolved));
     }
 
     private function assertPublicIp(string $ip): void
     {
+        $packed = @inet_pton($ip);
+        if ($packed !== false && strlen($packed) === 16 && str_starts_with($packed, "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff")) {
+            $mappedIpv4 = inet_ntop(substr($packed, 12, 4));
+            if (is_string($mappedIpv4)) {
+                $this->assertPublicIp($mappedIpv4);
+
+                return;
+            }
+        }
+
         $isPublic = filter_var(
             $ip,
             FILTER_VALIDATE_IP,
