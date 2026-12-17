@@ -11,7 +11,8 @@
     "groups": {
       "data": "TIỆN ÍCH DỮ LIỆU",
       "api": "REST & APIS",
-      "devops": "DEVOPS & CLI"
+      "devops": "DEVOPS & CLI",
+      "integrations": "TÍCH HỢP"
     },
     "backToWorkspace": "Về không gian làm việc",
     "notFoundSubtitle": "Xin lỗi, trang bạn truy cập không tồn tại."

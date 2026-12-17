@@ -11,7 +11,8 @@
     "groups": {
       "data": "DATA UTILITIES",
       "api": "REST & APIS",
-      "devops": "DEVOPS & CLI"
+      "devops": "DEVOPS & CLI",
+      "integrations": "INTEGRATIONS"
     },
     "backToWorkspace": "Back to Workspace",
     "notFoundSubtitle": "Sorry, the page you visited does not exist."

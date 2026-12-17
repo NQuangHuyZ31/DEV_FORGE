@@ -13,7 +13,7 @@ export const integrationsRoute: ToolRouteModule = {
     name: 'Integrations & GitHub Cockpit',
     shortName: 'Integrations',
     description: 'Connect GitHub repositories to inspect branches, commits, diffs, pull requests, and CI workflow runs.',
-    category: 'devops',
+    category: 'integrations',
     icon: 'GithubOutlined',
     tags: ['github', 'git', 'commits', 'branches', 'pull-requests', 'actions', 'integrations'],
     badge: 'New',
