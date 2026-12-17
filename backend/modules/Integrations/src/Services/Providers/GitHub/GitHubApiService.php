@@ -64,11 +64,11 @@ class GitHubApiService
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function listPulls(string $owner, string $repo, string $state = 'open', ?string $token = null): array
+    public function listPulls(string $owner, string $repo, string $state = 'all', ?string $token = null): array
     {
         return $this->requestJson('GET', "/repos/{$owner}/{$repo}/pulls", $token, [
-            'state' => in_array($state, ['open', 'closed', 'all'], true) ? $state : 'open',
-            'per_page' => 30,
+            'state' => in_array($state, ['open', 'closed', 'all'], true) ? $state : 'all',
+            'per_page' => 50,
         ]);
     }
 

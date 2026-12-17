@@ -36,7 +36,7 @@ export const githubApi = {
     return res.data.data
   },
 
-  async getPullsAndActions(owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'open'): Promise<GitHubPullsActionsResponse> {
+  async getPullsAndActions(owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'all'): Promise<GitHubPullsActionsResponse> {
     const res = await authHttp.get<ApiEnvelope<GitHubPullsActionsResponse>>('/integrations/github/pulls', { params: { owner, repo, state } })
     return res.data.data
   },
