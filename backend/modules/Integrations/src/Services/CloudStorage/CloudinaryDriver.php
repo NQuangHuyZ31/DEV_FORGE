@@ -47,6 +47,41 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         ];
     }
 
+    public function presign(array $meta, array $credentials, array $config): array
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $folder = trim((string) ($config['folder'] ?? 'devforge'), '/');
+        $timestamp = time();
+
+        $paramsToSign = [];
+        if ($folder !== '') {
+            $paramsToSign['folder'] = $folder;
+        }
+        $paramsToSign['timestamp'] = $timestamp;
+
+        $fields = [
+            'api_key' => $apiKey,
+            'timestamp' => (string) $timestamp,
+            'signature' => $this->signParams($paramsToSign, $apiSecret),
+        ];
+        if ($folder !== '') {
+            $fields['folder'] = $folder;
+        }
+
+        return [
+            'method' => 'POST',
+            'upload_url' => "https://api.cloudinary.com/v1_1/{$cloudName}/image/upload",
+            'headers' => [],
+            'fields' => $fields,
+            'bucket' => $cloudName,
+            'object_key' => '',
+            'final_url' => '',
+            'expires_in' => 300,
+        ];
+    }
+
     public function upload(UploadedFile $file, array $credentials, array $config): array
     {
         $cloudName = trim((string) ($config['cloud_name'] ?? ''));

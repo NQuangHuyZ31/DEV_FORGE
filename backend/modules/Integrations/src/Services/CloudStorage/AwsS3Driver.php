@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Integrations\Services\CloudStorage;
 
+use Aws\S3\S3Client;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -49,6 +50,40 @@ class AwsS3Driver implements CloudStorageDriverInterface
         ];
     }
 
+    public function presign(array $meta, array $credentials, array $config): array
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+        $region = trim((string) ($config['region'] ?? ''));
+        $prefix = $this->normalizePrefix((string) ($config['prefix'] ?? 'devforge'));
+        $key = $this->buildObjectKey($prefix, $meta['filename']);
+        $mimeType = $meta['mime_type'] ?: 'application/octet-stream';
+
+        try {
+            $client = $this->buildS3Client($credentials, $config);
+            $command = $client->getCommand('PutObject', [
+                'Bucket' => $bucket,
+                'Key' => $key,
+                'ContentType' => $mimeType,
+            ]);
+            $presigned = $client->createPresignedRequest($command, '+5 minutes');
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to create AWS S3 presigned URL.', 502, $e);
+        }
+
+        return [
+            'method' => 'PUT',
+            'upload_url' => (string) $presigned->getUri(),
+            'headers' => ['Content-Type' => $mimeType],
+            'fields' => [],
+            'bucket' => $bucket,
+            'object_key' => $key,
+            'final_url' => $this->buildPublicUrl($key, $bucket, $region, $config),
+            'expires_in' => 300,
+        ];
+    }
+
     public function upload(UploadedFile $file, array $credentials, array $config): array
     {
         $bucket = trim((string) ($config['bucket'] ?? ''));
@@ -56,10 +91,7 @@ class AwsS3Driver implements CloudStorageDriverInterface
         $prefix = $this->normalizePrefix((string) ($config['prefix'] ?? 'devforge'));
 
         $originalName = $file->getClientOriginalName() ?: 'image.png';
-        $safeBase = Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'image';
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
-        $dateSegment = now()->format('Y/m');
-        $key = ltrim("{$prefix}/{$dateSegment}/".Str::uuid()."-{$safeBase}.{$ext}", '/');
+        $key = $this->buildObjectKey($prefix, $originalName);
         $mimeType = $file->getMimeType() ?: 'application/octet-stream';
 
         try {
@@ -132,6 +164,45 @@ class AwsS3Driver implements CloudStorageDriverInterface
         }
 
         return Storage::build($diskConfig);
+    }
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    private function buildS3Client(array $credentials, array $config): S3Client
+    {
+        $accessKey = trim((string) ($credentials['access_key_id'] ?? ''));
+        $secretKey = trim((string) ($credentials['secret_access_key'] ?? ''));
+        if ($accessKey === '' || $secretKey === '') {
+            throw new RuntimeException('AWS S3 access key and secret key are required.', 422);
+        }
+
+        $clientConfig = [
+            'version' => 'latest',
+            'region' => trim((string) ($config['region'] ?? 'us-east-1')),
+            'credentials' => [
+                'key' => $accessKey,
+                'secret' => $secretKey,
+            ],
+        ];
+
+        $endpoint = $this->nullableTrim($config['endpoint'] ?? null);
+        if ($endpoint !== null) {
+            $clientConfig['endpoint'] = $endpoint;
+            $clientConfig['use_path_style_endpoint'] = true;
+        }
+
+        return new S3Client($clientConfig);
+    }
+
+    private function buildObjectKey(string $prefix, string $filename): string
+    {
+        $safeBase = Str::slug(pathinfo($filename, PATHINFO_FILENAME)) ?: 'image';
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION) ?: 'png');
+        $dateSegment = now()->format('Y/m');
+
+        return ltrim("{$prefix}/{$dateSegment}/".Str::uuid()."-{$safeBase}.{$ext}", '/');
     }
 
     /** @param array<string, mixed> $config */

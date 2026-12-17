@@ -1,12 +1,21 @@
 import React, { useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from 'antd'
-import { CloudUploadOutlined, LinkOutlined } from '@ant-design/icons'
+import { CloudUploadOutlined, CopyOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { integrationsApi } from '../services/integrationsApi'
 import type { IntegrationConnection } from '../types/integration'
 
 const { Text } = Typography
+
+const S3_CORS_SNIPPET = JSON.stringify([
+  {
+    AllowedHeaders: ['*'],
+    AllowedMethods: ['GET', 'PUT', 'HEAD'],
+    AllowedOrigins: ['https://dev-forge-pied.vercel.app', 'http://localhost:5173'],
+    ExposeHeaders: ['ETag'],
+  },
+], null, 2)
 
 export interface AwsS3ConnectionCardProps {
   connection: IntegrationConnection | null
@@ -97,9 +106,20 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
             <Input value={publicUrl} onChange={(e) => setPublicUrl(e.target.value)} placeholder={t('integrations.s3PublicUrlPlaceholder')} />
           </Col>
         </Row>
-        <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>
-          {t('integrations.connectBtn')}
-        </Button>
+        <Space wrap>
+          <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>
+            {t('integrations.connectBtn')}
+          </Button>
+          <Button
+            icon={<CopyOutlined />}
+            onClick={() => {
+              void navigator.clipboard.writeText(S3_CORS_SNIPPET)
+              message.success(t('integrations.s3CorsCopied'))
+            }}
+          >
+            {t('integrations.s3CopyCorsBtn')}
+          </Button>
+        </Space>
       </Space>
     </Card>
   )

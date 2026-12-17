@@ -23,6 +23,25 @@ interface CloudStorageDriverInterface
     public function verify(array $credentials, array $config): array;
 
     /**
+     * Generate a short-lived presigned URL or signed form fields for direct browser upload.
+     *
+     * @param  array{filename: string, mime_type: string, size_bytes: int}  $meta
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{
+     *     method: string,
+     *     upload_url: string,
+     *     headers: array<string, string>,
+     *     fields: array<string, string>,
+     *     bucket: string,
+     *     object_key: string,
+     *     final_url: string,
+     *     expires_in: int
+     * }
+     */
+    public function presign(array $meta, array $credentials, array $config): array;
+
+    /**
      * Upload an image file and return its stored object metadata and public URL.
      *
      * @param  array<string, mixed>  $credentials

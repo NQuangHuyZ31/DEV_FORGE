@@ -31,6 +31,50 @@ class CloudStorageService
             ->all();
     }
 
+    /**
+     * @param  array{filename: string, mime_type: string, size_bytes: int}  $meta
+     * @return array<string, mixed>
+     */
+    public function presignForUser(User $user, string $provider, array $meta): array
+    {
+        $connection = $this->registry->getCloudConnection($user, $provider);
+        if ($connection === null) {
+            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
+        }
+
+        return $this->manager->driver($provider)->presign(
+            $meta,
+            $connection['credentials'],
+            $connection['config'],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    public function confirmForUser(User $user, array $attributes): array
+    {
+        $provider = (string) $attributes['provider'];
+        if ($this->registry->getCloudConnection($user, $provider) === null) {
+            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
+        }
+
+        $saved = $this->repository->createSavedImage((int) $user->id, [
+            'provider' => $provider,
+            'bucket' => (string) $attributes['bucket'],
+            'object_key' => (string) $attributes['object_key'],
+            'url' => (string) $attributes['url'],
+            'filename' => (string) $attributes['filename'],
+            'mime_type' => (string) $attributes['mime_type'],
+            'size_bytes' => (int) $attributes['size_bytes'],
+            'width' => isset($attributes['width']) ? (int) $attributes['width'] : null,
+            'height' => isset($attributes['height']) ? (int) $attributes['height'] : null,
+        ]);
+
+        return $this->formatImage($saved);
+    }
+
     /** @return array<string, mixed> */
     public function uploadForUser(
         User $user,
