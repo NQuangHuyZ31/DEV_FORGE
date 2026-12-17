@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Alert, Button, Card, Input, Segmented, Space, Switch, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { generateNamespaceUuid } from '../utils/uuid'
 import { UUID_NAMESPACES } from '../configs/uuidConstants'
@@ -7,6 +8,7 @@ import { UUID_NAMESPACES } from '../configs/uuidConstants'
 const { Text } = Typography
 
 export const UuidNamespacePanel: React.FC = () => {
+  const { t } = useTranslation()
   const [version, setVersion] = useState<'v3' | 'v5'>('v5')
   const [namespaceUuid, setNamespaceUuid] = useState<string>(UUID_NAMESPACES.DNS)
   const [name, setName] = useState<string>('api.devforge.io')
@@ -23,7 +25,7 @@ export const UuidNamespacePanel: React.FC = () => {
       <Card className="config-card">
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
           <Space wrap>
-            <Text strong>Algorithm:</Text>
+            <Text strong>{t('uuid.algorithmLabel')}</Text>
             <Segmented
               value={version}
               onChange={(v) => setVersion(v as 'v3' | 'v5')}
@@ -34,16 +36,16 @@ export const UuidNamespacePanel: React.FC = () => {
             />
             <Space size="small">
               <Switch size="small" checked={uppercase} onChange={setUppercase} aria-label="Uppercase" />
-              <Text>Uppercase</Text>
+              <Text>{t('uuid.uppercaseSwitch')}</Text>
             </Space>
             <Space size="small">
               <Switch size="small" checked={hyphens} onChange={setHyphens} aria-label="Hyphens" />
-              <Text>Hyphens</Text>
+              <Text>{t('uuid.hyphensSwitch')}</Text>
             </Space>
           </Space>
 
           <div>
-            <Text strong>Namespace UUID:</Text>
+            <Text strong>{t('uuid.namespaceUuid')}</Text>
             <Space wrap style={{ margin: '6px 0' }} size="small">
               {(Object.keys(UUID_NAMESPACES) as Array<keyof typeof UUID_NAMESPACES>).map((key) => (
                 <Button
@@ -59,16 +61,16 @@ export const UuidNamespacePanel: React.FC = () => {
             <Input
               value={namespaceUuid}
               onChange={(e) => setNamespaceUuid(e.target.value)}
-              placeholder="Enter Namespace UUID..."
+              placeholder={t('uuid.namespacePlaceholder')}
             />
           </div>
 
           <div>
-            <Text strong>Name:</Text>
+            <Text strong>{t('uuid.nameLabel')}</Text>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter name (e.g. api.devforge.io)..."
+              placeholder={t('uuid.namePlaceholder')}
               style={{ marginTop: 6 }}
             />
           </div>
@@ -76,9 +78,9 @@ export const UuidNamespacePanel: React.FC = () => {
       </Card>
 
       {!output.success ? (
-        <Alert type="error" showIcon message="Cannot Generate Namespace UUID" description={output.error} />
+        <Alert type="error" showIcon message={t('uuid.namespaceError')} description={output.error} />
       ) : (
-        <Card title={<Text strong>Deterministic {version.toUpperCase()} Result</Text>} extra={<CopyButton text={output.result} size="small" />}>
+        <Card title={<Text strong>{t('uuid.deterministicResult', { version: version.toUpperCase() })}</Text>} extra={<CopyButton text={output.result} size="small" />}>
           <Text code style={{ fontSize: 16 }}>{output.result}</Text>
         </Card>
       )}

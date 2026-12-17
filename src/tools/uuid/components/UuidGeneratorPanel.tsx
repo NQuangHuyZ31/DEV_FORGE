@@ -1,6 +1,7 @@
 import React from 'react'
 import { Card, Col, InputNumber, List, Row, Segmented, Slider, Space, Switch, Tag, Typography } from 'antd'
 import { KeyOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { IdType } from '../utils/uuid'
 import { UUID_ID_OPTIONS } from '../configs/generatorOptions'
@@ -23,6 +24,7 @@ export interface UuidGeneratorPanelProps {
 }
 
 export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => {
+  const { t } = useTranslation()
   const isUuid = !['ulid', 'nanoid'].includes(props.idType)
 
   return (
@@ -39,7 +41,7 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
 
           <Row gutter={[24, 16]} align="middle">
             <Col xs={24} sm={12} md={8}>
-              <Text strong>Quantity (1 - 100):</Text>
+              <Text strong>{t('uuid.quantityLabel')}</Text>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
                 <Slider min={1} max={100} value={props.count} onChange={props.onCountChange} style={{ flex: 1 }} />
                 <InputNumber min={1} max={100} value={props.count} onChange={props.onCountChange} />
@@ -48,7 +50,7 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
 
             {props.idType === 'nanoid' ? (
               <Col xs={24} sm={12} md={8}>
-                <Text strong>NanoID Length (6 - 64):</Text>
+                <Text strong>{t('uuid.nanoLengthLabel')}</Text>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
                   <Slider min={6} max={64} value={props.nanoLength} onChange={props.onNanoLengthChange} style={{ flex: 1 }} />
                   <InputNumber min={6} max={64} value={props.nanoLength} onChange={props.onNanoLengthChange} />
@@ -58,14 +60,14 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
               <>
                 <Col xs={12} sm={6} md={4}>
                   <Space direction="vertical" size="small">
-                    <Text strong>Uppercase:</Text>
+                    <Text strong>{t('uuid.uppercase')}</Text>
                     <Switch checked={props.uppercase} onChange={props.onUppercaseChange} aria-label="Uppercase" />
                   </Space>
                 </Col>
                 {isUuid && (
                   <Col xs={12} sm={6} md={4}>
                     <Space direction="vertical" size="small">
-                      <Text strong>Hyphens:</Text>
+                      <Text strong>{t('uuid.hyphens')}</Text>
                       <Switch checked={props.hyphens} onChange={props.onHyphensChange} aria-label="Include Hyphens" />
                     </Space>
                   </Col>
@@ -80,11 +82,11 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
         title={
           <Space>
             <KeyOutlined />
-            <span>Generated IDs</span>
-            <Tag color="blue">{props.uuids.length} generated</Tag>
+            <span>{t('uuid.generatedIds')}</span>
+            <Tag color="blue">{t('uuid.generatedCount', { count: props.uuids.length })}</Tag>
           </Space>
         }
-        extra={<CopyButton text={props.allUuidsText} label="Copy All" size="small" />}
+        extra={<CopyButton text={props.allUuidsText} label={t('uuid.copyAll')} size="small" />}
       >
         <List
           bordered

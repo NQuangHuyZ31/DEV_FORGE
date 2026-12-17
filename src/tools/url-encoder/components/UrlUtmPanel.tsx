@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { DEFAULT_UTM_BASE_URL, UTM_PRESETS } from '../configs/urlPresets'
 import { buildUtmUrl } from '../utils/urlParser'
@@ -8,6 +9,7 @@ import { QrPreviewCard } from './QrPreviewCard'
 const { Text } = Typography
 
 export const UrlUtmPanel: React.FC = () => {
+  const { t } = useTranslation()
   const [baseUrl, setBaseUrl] = useState(DEFAULT_UTM_BASE_URL)
   const [source, setSource] = useState('google')
   const [medium, setMedium] = useState('cpc')
@@ -23,10 +25,10 @@ export const UrlUtmPanel: React.FC = () => {
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={14}>
-        <Card title={<Text strong>UTM Campaign Parameters</Text>}>
+        <Card title={<Text strong>{t('urlEncoder.utmTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <Space wrap size="small">
-              <Text type="secondary">Presets:</Text>
+              <Text type="secondary">{t('urlEncoder.presets')}</Text>
               {UTM_PRESETS.map((p) => (
                 <Button
                   key={p.label}
@@ -42,7 +44,7 @@ export const UrlUtmPanel: React.FC = () => {
               ))}
             </Space>
             <div>
-              <Text strong>Base URL *:</Text>
+              <Text strong>{t('urlEncoder.baseUrlLabel')}</Text>
               <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/page" className="mt-1" />
             </div>
             <Row gutter={[12, 12]}>
@@ -73,7 +75,7 @@ export const UrlUtmPanel: React.FC = () => {
 
       <Col xs={24} lg={10}>
         <Card
-          title={<Text strong>Generated Campaign URL &amp; QR</Text>}
+          title={<Text strong>{t('urlEncoder.generatedUtmTitle')}</Text>}
           extra={<CopyButton text={result.result} size="small" />}
         >
           {!result.success ? (
