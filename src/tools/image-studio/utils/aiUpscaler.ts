@@ -8,27 +8,73 @@ const MODEL_URL = 'https://huggingface.co/Heliosoph/realesrgan-onnx/resolve/main
 
 export type AiBackend = 'webgpu' | 'wasm'
 
+let cachedModelBytes: Uint8Array | null = null
 let cachedSession: { session: InferenceSession; backend: AiBackend } | null = null
+let webGpuBlocked = false
 
-async function getOrtSession(onProgress?: (percent: number, stage: string) => void) {
+async function fetchModelBytes(onProgress?: (percent: number, stage: string) => void): Promise<Uint8Array> {
+  if (cachedModelBytes) return cachedModelBytes
+  onProgress?.(10, 'Downloading AI model (~5 MB)...')
+  const res = await fetch(MODEL_URL)
+  if (!res.ok) throw new Error(`Failed to download AI model (${res.status})`)
+  cachedModelBytes = new Uint8Array(await res.arrayBuffer())
+  return cachedModelBytes
+}
+
+async function createSession(backend: AiBackend, modelBytes: Uint8Array) {
   const ort = await import('onnxruntime-web')
   ort.env.wasm.numThreads = 1
-  if (cachedSession) return { ort, ...cachedSession }
+  const session = await ort.InferenceSession.create(modelBytes, { executionProviders: [backend] })
+  cachedSession = { session, backend }
+  return { ort, session, backend }
+}
 
-  onProgress?.(10, 'Downloading AI model (~5 MB)...')
-  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator
+async function getOrtSession(forceWasm: boolean, onProgress?: (percent: number, stage: string) => void) {
+  const ort = await import('onnxruntime-web')
+  ort.env.wasm.numThreads = 1
+  if (cachedSession && (!forceWasm || cachedSession.backend === 'wasm')) {
+    return { ort, ...cachedSession }
+  }
+  const bytes = await fetchModelBytes(onProgress)
+  const hasWebGpu = !forceWasm && !webGpuBlocked && typeof navigator !== 'undefined' && 'gpu' in navigator
   if (hasWebGpu) {
     try {
-      const session = await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['webgpu'] })
-      cachedSession = { session, backend: 'webgpu' }
-      return { ort, ...cachedSession }
+      return await createSession('webgpu', bytes)
     } catch {
-      // Fallback to WASM when WebGPU adapter is unavailable
+      webGpuBlocked = true
     }
   }
-  const session = await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] })
-  cachedSession = { session, backend: 'wasm' }
-  return { ort, ...cachedSession }
+  return createSession('wasm', bytes)
+}
+
+async function executeTiles(
+  inCtx: CanvasRenderingContext2D,
+  outCtx: CanvasRenderingContext2D,
+  inW: number,
+  inH: number,
+  forceWasm: boolean,
+  signal?: AbortSignal,
+  report?: (percent: number, stage: string) => void,
+): Promise<AiBackend> {
+  const { ort, session, backend } = await getOrtSession(forceWasm, report)
+  const tiles = computeTileBoxes(inW, inH)
+  const inputName = session.inputNames[0]
+  const outputName = session.outputNames[0]
+
+  for (let i = 0; i < tiles.length; i++) {
+    assertNotAborted(signal)
+    const tile = tiles[i]
+    const tileImg = inCtx.getImageData(tile.inX, tile.inY, tile.inW, tile.inH)
+    const nchw = rgbaToNchwFloat32(tileImg.data, tile.inW, tile.inH)
+    const tensor = new ort.Tensor('float32', nchw, [1, 3, tile.inH, tile.inW]) as Tensor
+    const results = await session.run({ [inputName]: tensor })
+    const outData = results[outputName].data as Float32Array
+    const rgba = cropNchwToRgba(outData, tile.inW * 4, tile.inH * 4, tile.cropLeft * 4, tile.cropTop * 4, tile.outW * 4, tile.outH * 4)
+    outCtx.putImageData(new ImageData(new Uint8ClampedArray(rgba), tile.outW * 4, tile.outH * 4), tile.outX * 4, tile.outY * 4)
+    report?.(15 + Math.round(((i + 1) / tiles.length) * 75), `AI Upscale (${backend.toUpperCase()}): Tile ${i + 1}/${tiles.length}`)
+    await new Promise((r) => setTimeout(r, 0))
+  }
+  return backend
 }
 
 export async function runAiUpscale(
@@ -40,8 +86,6 @@ export async function runAiUpscale(
   const img = await loadImageElement(src)
   assertNotAborted(options?.signal)
   const { width: inW, height: inH, wasClamped } = computeAiInputDimensions(img.naturalWidth, img.naturalHeight)
-  const { ort, session, backend } = await getOrtSession(report)
-  assertNotAborted(options?.signal)
 
   let inCanvas: HTMLCanvasElement | null = null
   let out4xCanvas: HTMLCanvasElement | null = null
@@ -60,24 +104,16 @@ export async function runAiUpscale(
     const outCtx = out4xCanvas.getContext('2d')
     if (!outCtx) throw new Error('Canvas 2D context unavailable')
 
-    const tiles = computeTileBoxes(inW, inH)
-    const inputName = session.inputNames[0]
-    const outputName = session.outputNames[0]
-
-    for (let i = 0; i < tiles.length; i++) {
-      assertNotAborted(options?.signal)
-      const tile = tiles[i]
-      const tileImg = inCtx.getImageData(tile.inX, tile.inY, tile.inW, tile.inH)
-      const nchw = rgbaToNchwFloat32(tileImg.data, tile.inW, tile.inH)
-      const tensor = new ort.Tensor('float32', nchw, [1, 3, tile.inH, tile.inW]) as Tensor
-      const results = await session.run({ [inputName]: tensor })
-      const outTensor = results[outputName]
-      const outData = outTensor.data as Float32Array
-      const rgba = cropNchwToRgba(outData, tile.inW * 4, tile.inH * 4, tile.cropLeft * 4, tile.cropTop * 4, tile.outW * 4, tile.outH * 4)
-      outCtx.putImageData(new ImageData(new Uint8ClampedArray(rgba), tile.outW * 4, tile.outH * 4), tile.outX * 4, tile.outY * 4)
-      const pct = 15 + Math.round(((i + 1) / tiles.length) * 75)
-      report?.(pct, `AI Upscale (${backend.toUpperCase()}): Tile ${i + 1}/${tiles.length}`)
-      await new Promise((r) => setTimeout(r, 0))
+    let backend: AiBackend
+    try {
+      backend = await executeTiles(inCtx, outCtx, inW, inH, false, options?.signal, report)
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') throw err
+      if (webGpuBlocked) throw err
+      webGpuBlocked = true
+      cachedSession = null
+      report?.(15, 'WebGPU unsupported for this model, switching to WASM...')
+      backend = await executeTiles(inCtx, outCtx, inW, inH, true, options?.signal, report)
     }
 
     let finalCanvas = out4xCanvas
