@@ -36,8 +36,10 @@ export const githubApi = {
     return res.data.data
   },
 
-  async getPullsAndActions(owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'all'): Promise<GitHubPullsActionsResponse> {
-    const res = await authHttp.get<ApiEnvelope<GitHubPullsActionsResponse>>('/integrations/github/pulls', { params: { owner, repo, state } })
+  async getPullsAndActions(owner: string, repo: string, state: 'open' | 'closed' | 'all' = 'all', page = 1, perPage = 50): Promise<GitHubPullsActionsResponse> {
+    const res = await authHttp.get<ApiEnvelope<GitHubPullsActionsResponse>>('/integrations/github/pulls', {
+      params: { owner, repo, state, page, per_page: perPage },
+    })
     return res.data.data
   },
 }

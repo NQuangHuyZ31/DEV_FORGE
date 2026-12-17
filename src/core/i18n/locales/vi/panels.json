@@ -504,6 +504,7 @@
     "openCount": "Mở {{count}}",
     "closedCount": "Đóng {{count}}",
     "noPulls": "Chưa có Pull Request nào",
+    "loadMorePulls": "Tải thêm Pull Request",
     "actionsTitle": "GitHub Actions ({{count}})",
     "noRuns": "Chưa có lượt chạy workflow nào",
     "loginRequiredTitle": "Đăng nhập để kết nối GitHub & quản lý kho mã",
