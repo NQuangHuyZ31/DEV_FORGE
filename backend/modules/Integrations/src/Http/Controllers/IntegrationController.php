@@ -49,7 +49,7 @@ class IntegrationController extends BaseController
             } catch (RuntimeException $e) {
                 $code = in_array($e->getCode(), [401, 403, 422], true) ? $e->getCode() : Response::HTTP_UNPROCESSABLE_ENTITY;
 
-                return $this->respondError($e->getMessage(), [], $code);
+                return $this->respondError($e->getMessage(), $code);
             }
         });
     }

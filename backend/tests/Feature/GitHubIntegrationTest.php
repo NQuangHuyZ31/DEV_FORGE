@@ -87,4 +87,14 @@ class GitHubIntegrationTest extends TestCase
             ->assertJsonPath('data.0.short_sha', 'abc1234')
             ->assertJsonPath('data.0.message', 'feat: init');
     }
+
+    public function test_github_api_errors_return_structured_json_instead_of_500(): void
+    {
+        Http::fake([
+            'https://api.github.com/repos/octocat/missing' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+
+        $res = $this->getJson('/api/integrations/github/branches?owner=octocat&repo=missing');
+        $res->assertStatus(404)->assertJsonPath('success', false)->assertJsonPath('message', 'Not Found');
+    }
 }
