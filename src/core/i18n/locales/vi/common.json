@@ -182,6 +182,7 @@
     "image-studio": "Xử lý Ảnh",
     "api-client": "API Client",
     "docker-infra": "Docker & Hạ tầng",
-    "devops-cli": "Linux & Cron"
+    "devops-cli": "Linux & Cron",
+    "integrations": "Tích hợp (GitHub)"
   }
 }

@@ -14,6 +14,7 @@ export type ToolId =
   | 'devops-cli'
   | 'notes'
   | 'image-studio'
+  | 'integrations'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'workspace'
 
