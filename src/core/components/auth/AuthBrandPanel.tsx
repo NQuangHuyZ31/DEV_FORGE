@@ -2,6 +2,7 @@ import React from 'react'
 import { Space, Tag, Typography, theme } from 'antd'
 import { CodeOutlined, GoogleOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { AUTH_HIGHLIGHTS, type AuthHighlightConfig } from '@/core/configs/authHighlights'
 
 const { Title, Text } = Typography
@@ -13,6 +14,7 @@ const ICON_MAP: Record<AuthHighlightConfig['iconName'], React.ReactNode> = {
 }
 
 export const AuthBrandPanel: React.FC = () => {
+  const { t } = useTranslation()
   const { token } = theme.useToken()
 
   return (
@@ -34,7 +36,7 @@ export const AuthBrandPanel: React.FC = () => {
       <div className="relative z-10">
         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-medium mb-5 border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          Privacy-First Workspace
+          {t('auth.privacyBadge')}
         </div>
 
         <Space align="center" className="mb-5 flex">
@@ -46,16 +48,16 @@ export const AuthBrandPanel: React.FC = () => {
               DevForge
             </Text>
             <Tag color="blue" bordered={false} className="!m-0 !mt-0.5 text-[11px]">
-              Developer Cockpit
+              {t('auth.cockpitTag')}
             </Tag>
           </div>
         </Space>
 
         <Title level={3} className="!mt-1 !mb-3 leading-snug">
-          Build, inspect &amp; ship faster from one unified workspace.
+          {t('auth.heroTitle')}
         </Title>
         <Text type="secondary" className="text-sm leading-relaxed block">
-          Save API collections, sync folders, and unlock protected workspace tools with unified account security.
+          {t('auth.heroDesc')}
         </Text>
       </div>
 
@@ -84,10 +86,10 @@ export const AuthBrandPanel: React.FC = () => {
             </div>
             <div>
               <Text strong className="block text-[13px]">
-                {item.title}
+                {t(`auth.highlights.${item.iconName}.title`, { defaultValue: item.title })}
               </Text>
               <Text type="secondary" className="text-xs">
-                {item.desc}
+                {t(`auth.highlights.${item.iconName}.desc`, { defaultValue: item.desc })}
               </Text>
             </div>
           </motion.div>

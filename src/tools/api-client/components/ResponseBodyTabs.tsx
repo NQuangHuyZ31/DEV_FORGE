@@ -1,5 +1,6 @@
 import React from 'react'
 import { List, Tabs, Tag, Typography, theme } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { HttpResponse } from '@/core/types/http'
 import { formatHttpResponseBody } from '@/core/services/http/response-parser'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
@@ -18,6 +19,7 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
   rawView,
   assertionResults = [],
 }) => {
+  const { t } = useTranslation()
   const { token } = theme.useToken()
   const formattedBody = formatHttpResponseBody(response, rawView)
   const isJsonLike = !rawView && (formattedBody.trim().startsWith('{') || formattedBody.trim().startsWith('['))
@@ -29,7 +31,7 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
       items={[
         {
           key: 'body',
-          label: 'Response Body',
+          label: t('apiClient.responseBodyTab'),
           children: (
             <CodeEditor
               value={formattedBody}
@@ -42,14 +44,14 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
         },
         {
           key: 'headers',
-          label: `Headers (${Object.keys(response.headers).length})`,
+          label: t('apiClient.headersTab', { count: Object.keys(response.headers).length }),
           children: (
             <div className="max-h-[350px] overflow-y-auto overflow-x-auto">
               <table className="w-full border-collapse text-[13px]" style={{ fontFamily: token.fontFamilyCode }}>
                 <thead>
                   <tr className="text-left" style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}>
-                    <th className="px-3 py-2 w-[35%]">Header Name</th>
-                    <th className="px-3 py-2">Value</th>
+                    <th className="px-3 py-2 w-[35%]">{t('apiClient.headerNameCol')}</th>
+                    <th className="px-3 py-2">{t('apiClient.varValueCol')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -68,7 +70,7 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
           ? [
               {
                 key: 'assertions',
-                label: `Assertions (${passedCount}/${assertionResults.length})`,
+                label: t('apiClient.assertionsTab', { passed: passedCount, total: assertionResults.length }),
                 children: (
                   <List
                     size="small"
@@ -78,7 +80,7 @@ export const ResponseBodyTabs: React.FC<ResponseBodyTabsProps> = ({
                         <div className="flex flex-wrap items-center gap-2">
                           <Tag color={item.passed ? 'success' : 'error'}>{item.passed ? 'PASS' : 'FAIL'}</Tag>
                           <Text strong>{item.label}</Text>
-                          <Text type="secondary">Actual: {item.actual}</Text>
+                          <Text type="secondary">{t('apiClient.actualLabel')} {item.actual}</Text>
                         </div>
                       </List.Item>
                     )}

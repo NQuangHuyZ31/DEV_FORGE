@@ -1,6 +1,7 @@
 import React from 'react'
 import { Modal, Space, Spin, Tag, Typography } from 'antd'
 import { PlayCircleOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { HTTP_METHOD_COLORS } from '../configs/httpMethods'
 import type { FolderRunItemResult } from '../types/apiClient'
 
@@ -21,6 +22,7 @@ export const FolderRunnerModal: React.FC<FolderRunnerModalProps> = ({
   results,
   onClose,
 }) => {
+  const { t } = useTranslation()
   const passedCount = results.filter((r) => r.passed).length
 
   return (
@@ -32,10 +34,10 @@ export const FolderRunnerModal: React.FC<FolderRunnerModalProps> = ({
       title={
         <Space>
           <PlayCircleOutlined />
-          <span>Collection Runner — {folderName}</span>
+          <span>{t('apiClient.collectionRunnerTitle', { name: folderName })}</span>
           {!running && results.length > 0 && (
             <Tag color={passedCount === results.length ? 'success' : 'warning'}>
-              {passedCount}/{results.length} Passed
+              {t('apiClient.passedCount', { passed: passedCount, total: results.length })}
             </Tag>
           )}
         </Space>
@@ -45,7 +47,7 @@ export const FolderRunnerModal: React.FC<FolderRunnerModalProps> = ({
         <div className="py-8 text-center">
           <Spin size="large" />
           <div className="mt-2">
-            <Text type="secondary">Running requests sequentially...</Text>
+            <Text type="secondary">{t('apiClient.runningSequentially')}</Text>
           </div>
         </div>
       ) : (

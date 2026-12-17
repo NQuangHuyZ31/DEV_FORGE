@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Alert, Button, Input, Space, Spin, Typography, theme } from 'antd'
 import { GoogleOutlined, SafetyOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/core/hooks/useAuth'
 
 const { Title, Text } = Typography
 
 export const AuthCallbackPage: React.FC = () => {
+  const { t } = useTranslation()
   const { token: themeToken } = theme.useToken()
   const { completeOAuthToken, verifyTwoFactor } = useAuth()
   const navigate = useNavigate()
@@ -33,12 +35,12 @@ export const AuthCallbackPage: React.FC = () => {
         if (active) void navigate('/', { replace: true })
       })
       .catch(() => {
-        if (active) setRuntimeError('Failed to verify Google login session.')
+        if (active) setRuntimeError(t('auth.oauthFailed'))
       })
     return () => {
       active = false
     }
-  }, [completeOAuthToken, navigate, refreshToken, token])
+  }, [completeOAuthToken, navigate, refreshToken, t, token])
 
   const handleVerify2FA = async () => {
     if (!challengeToken || !otpCode.trim()) return
@@ -48,7 +50,7 @@ export const AuthCallbackPage: React.FC = () => {
       await verifyTwoFactor(challengeToken, otpCode)
       void navigate('/', { replace: true })
     } catch {
-      setRuntimeError('Invalid or expired 2FA code.')
+      setRuntimeError(t('auth.oauthInvalid2fa'))
     } finally {
       setSubmitting(false)
     }
@@ -72,31 +74,31 @@ export const AuthCallbackPage: React.FC = () => {
             <GoogleOutlined />
           </div>
           <div>
-            <Title level={4} className="!m-0">Completing Google Sign-In</Title>
-            <Text type="secondary" className="text-xs">Verifying your OAuth session securely...</Text>
+            <Title level={4} className="!m-0">{t('auth.oauthTitle')}</Title>
+            <Text type="secondary" className="text-xs">{t('auth.oauthSubtitle')}</Text>
           </div>
         </Space>
 
         {(callbackError || runtimeError) && (
           <Space direction="vertical" className="w-full mt-2">
             <Alert type="error" showIcon message={callbackError || runtimeError} />
-            <Button block size="large" onClick={() => void navigate('/login')}>Back to Sign In</Button>
+            <Button block size="large" onClick={() => void navigate('/login')}>{t('auth.backToSignIn')}</Button>
           </Space>
         )}
 
         {!callbackError && !runtimeError && requires2fa && challengeToken && (
           <Space direction="vertical" className="w-full mt-2" size="middle">
-            <Alert type="info" showIcon message="Enter your 2FA code to finish Google sign-in." />
+            <Alert type="info" showIcon message={t('auth.oauth2faPrompt')} />
             <Input
               size="large"
               prefix={<SafetyOutlined />}
-              placeholder="6-digit OTP or recovery code"
+              placeholder={t('auth.otpOrRecoveryPlaceholder')}
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value)}
               onPressEnter={handleVerify2FA}
             />
             <Button type="primary" size="large" block loading={submitting} onClick={handleVerify2FA} className="auth-primary-btn">
-              Verify &amp; Continue
+              {t('auth.verifyAndContinue')}
             </Button>
           </Space>
         )}

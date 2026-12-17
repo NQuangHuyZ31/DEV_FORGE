@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Input, Modal, Space, Typography } from 'antd'
 import { CodeOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 
 const { Paragraph } = Typography
 
@@ -11,6 +12,7 @@ export interface ImportCurlModalProps {
 }
 
 export const ImportCurlModal: React.FC<ImportCurlModalProps> = ({ open, onCancel, onImport }) => {
+  const { t } = useTranslation()
   const [curlText, setCurlText] = useState('')
 
   const handleOk = () => {
@@ -24,19 +26,19 @@ export const ImportCurlModal: React.FC<ImportCurlModalProps> = ({ open, onCancel
       open={open}
       onCancel={onCancel}
       onOk={handleOk}
-      okText="Import Request"
-      cancelText="Cancel"
+      okText={t('apiClient.importCurlOk')}
+      cancelText={t('common.cancel')}
       okButtonProps={{ disabled: !curlText.trim() }}
       width={600}
       title={
         <Space>
           <CodeOutlined />
-          <span>Import from cURL</span>
+          <span>{t('apiClient.importCurlTitle')}</span>
         </Space>
       }
     >
       <Paragraph type="secondary">
-        Paste a cURL command below to populate method, URL, headers, and request body.
+        {t('apiClient.importCurlDesc')}
       </Paragraph>
       <Input.TextArea
         rows={6}
