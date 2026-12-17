@@ -91,7 +91,7 @@ class GithubController extends BaseController
                     $user,
                     (string) $request->validated('owner'),
                     (string) $request->validated('repo'),
-                    (string) ($request->validated('state') ?? 'open'),
+                    (string) ($request->validated('state') ?? 'all'),
                 ),
                 'Pull requests and actions loaded',
             ),

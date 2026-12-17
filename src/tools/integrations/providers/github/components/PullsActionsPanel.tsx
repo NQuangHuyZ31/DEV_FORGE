@@ -14,11 +14,21 @@ export interface PullsActionsPanelProps {
 
 export const PullsActionsPanel: React.FC<PullsActionsPanelProps> = ({ pulls, runs, loading }) => {
   const { t } = useTranslation()
+  const openCount = pulls.filter((p) => p.state === 'open').length
+  const closedCount = pulls.length - openCount
 
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card title={<Space><PullRequestOutlined /><Text strong>{t('integrations.pullsTitle', { count: pulls.length })}</Text></Space>}>
+        <Card
+          title={<Space><PullRequestOutlined /><Text strong>{t('integrations.pullsTitle', { count: pulls.length })}</Text></Space>}
+          extra={
+            <Space size={4}>
+              <Tag color="green" className="!m-0 text-[11px]">{t('integrations.openCount', { count: openCount })}</Tag>
+              <Tag color="default" className="!m-0 text-[11px]">{t('integrations.closedCount', { count: closedCount })}</Tag>
+            </Space>
+          }
+        >
           {pulls.length === 0 ? (
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.noPulls')} />
           ) : (
@@ -26,19 +36,23 @@ export const PullsActionsPanel: React.FC<PullsActionsPanelProps> = ({ pulls, run
               size="small"
               loading={loading}
               dataSource={pulls}
-              renderItem={(pr) => (
-                <List.Item>
-                  <List.Item.Meta
-                    title={
-                      <Space wrap>
-                        <Tag color="green">#{pr.number}</Tag>
-                        <a href={pr.html_url} target="_blank" rel="noreferrer">{pr.title}</a>
-                      </Space>
-                    }
-                    description={<Text type="secondary" className="text-xs">{pr.head_ref} → {pr.base_ref} • @{pr.user}</Text>}
-                  />
-                </List.Item>
-              )}
+              renderItem={(pr) => {
+                const tagColor = pr.state === 'open' ? 'green' : pr.merged ? 'purple' : 'default'
+                const stateLabel = pr.state === 'open' ? 'open' : pr.merged ? 'merged' : 'closed'
+                return (
+                  <List.Item>
+                    <List.Item.Meta
+                      title={
+                        <Space wrap>
+                          <Tag color={tagColor}>#{pr.number} {stateLabel}</Tag>
+                          <a href={pr.html_url} target="_blank" rel="noreferrer">{pr.title}</a>
+                        </Space>
+                      }
+                      description={<Text type="secondary" className="text-xs">{pr.head_ref} → {pr.base_ref} • @{pr.user}</Text>}
+                    />
+                  </List.Item>
+                )
+              }}
             />
           )}
         </Card>

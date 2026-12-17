@@ -57,6 +57,7 @@ export interface GitHubPullItem {
   number: number
   title: string
   state: string
+  merged?: boolean
   user: string
   head_ref: string
   base_ref: string
@@ -76,5 +77,6 @@ export interface GitHubWorkflowRun {
 
 export interface GitHubPullsActionsResponse {
   pulls: GitHubPullItem[]
+  pull_counts?: { open: number; closed: number }
   workflow_runs: GitHubWorkflowRun[]
 }

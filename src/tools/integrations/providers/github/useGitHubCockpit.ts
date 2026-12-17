@@ -106,7 +106,7 @@ export function useGitHubCockpit() {
     try {
       const [brRes, prRes] = await Promise.all([
         githubApi.getBranches(parsed.owner, parsed.repo),
-        githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'open'),
+        githubApi.getPullsAndActions(parsed.owner, parsed.repo, 'all'),
       ])
       setRepoInfo(brRes.repo); setBranches(brRes.branches)
       const def = brRes.repo.default_branch || brRes.branches[0]?.name || 'main'
