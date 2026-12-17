@@ -50,7 +50,8 @@ export async function compressAndResizeImage(
   canvas.width = targetW
   canvas.height = targetH
   try {
-    await resizeCanvasWithPica(img, canvas, { sharpenPct: targetW !== img.naturalWidth ? 15 : 0, signal })
+    const isUpscaling = targetW > img.naturalWidth || targetH > img.naturalHeight
+    await resizeCanvasWithPica(img, canvas, { sharpenPct: targetW !== img.naturalWidth ? 15 : 0, isUpscaling, signal })
     assertNotAborted(signal)
     const blob = await canvasToBlobAsync(canvas, opts.format, opts.quality)
     return { blob, width: targetW, height: targetH }
@@ -118,7 +119,7 @@ export async function renderEditedImage(
     resized.width = outW
     resized.height = outH
     if (outW !== baseW || outH !== baseH || opts.sharpen > 0) {
-      await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen, signal: options?.signal })
+      await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen, isUpscaling: outW > baseW || outH > baseH, signal: options?.signal })
     } else {
       resized.getContext('2d')?.drawImage(baseCanvas, 0, 0)
     }
