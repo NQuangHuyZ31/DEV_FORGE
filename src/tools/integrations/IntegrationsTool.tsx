@@ -107,8 +107,13 @@ export const IntegrationsTool: React.FC = () => {
               branches={cockpit.branches}
               activeBranch={cockpit.activeBranch}
               commits={cockpit.commits}
+              perPage={cockpit.commitPerPage}
+              hasMore={cockpit.hasMoreCommits}
+              loadingMore={cockpit.loadingMore}
               loading={cockpit.loading}
               onSelectBranch={(b) => void cockpit.loadCommitsForBranch(cockpit.repoInput, b)}
+              onPerPageChange={(n) => void cockpit.loadCommitsForBranch(cockpit.repoInput, cockpit.activeBranch, n)}
+              onLoadMore={() => void cockpit.loadMoreCommits()}
             />
           )}
         </>

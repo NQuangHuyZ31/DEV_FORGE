@@ -45,6 +45,7 @@ class GithubController extends BaseController
                     (string) $request->validated('repo'),
                     (string) ($request->validated('branch') ?? 'main'),
                     (int) ($request->validated('per_page') ?? 25),
+                    (int) ($request->validated('page') ?? 1),
                 ),
                 'Commits loaded',
             ),

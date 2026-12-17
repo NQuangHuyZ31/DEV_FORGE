@@ -24,6 +24,10 @@ export function useGitHubCockpit() {
   const [branches, setBranches] = useState<GitHubBranch[]>([])
   const [activeBranch, setActiveBranch] = useState('main')
   const [commits, setCommits] = useState<GitHubCommitItem[]>([])
+  const [commitPage, setCommitPage] = useState(1)
+  const [commitPerPage, setCommitPerPage] = useState<number>(25)
+  const [hasMoreCommits, setHasMoreCommits] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [pulls, setPulls] = useState<GitHubPullItem[]>([])
   const [runs, setRuns] = useState<GitHubWorkflowRun[]>([])
   const [connection, setConnection] = useState<IntegrationConnection | null>(null)
@@ -53,17 +57,37 @@ export function useGitHubCockpit() {
     return () => { active = false }
   }, [user])
 
-  const loadCommitsForBranch = useCallback(async (slug: string, branch: string) => {
+  const loadCommitsForBranch = useCallback(async (slug: string, branch: string, perPage = commitPerPage) => {
     const parsed = parseRepoSlug(slug)
     if (!parsed) return
     setLoading(true); setError(null)
     try {
       setActiveBranch(branch)
-      setCommits(await githubApi.getCommits(parsed.owner, parsed.repo, branch))
+      setCommitPerPage(perPage)
+      const list = await githubApi.getCommits(parsed.owner, parsed.repo, branch, 1, perPage)
+      setCommits(list); setCommitPage(1); setHasMoreCommits(list.length >= perPage)
     } catch (err) {
       setError(extractApiError(err, 'Failed to load commits'))
     } finally { setLoading(false) }
-  }, [])
+  }, [commitPerPage])
+
+  const loadMoreCommits = useCallback(async () => {
+    const parsed = parseRepoSlug(repoInput)
+    if (!parsed || loadingMore || !hasMoreCommits) return
+    setLoadingMore(true)
+    try {
+      const nextPage = commitPage + 1
+      const more = await githubApi.getCommits(parsed.owner, parsed.repo, activeBranch, nextPage, commitPerPage)
+      setCommits((prev) => {
+        const seen = new Set(prev.map((c) => c.sha))
+        return [...prev, ...more.filter((c) => !seen.has(c.sha))]
+      })
+      setCommitPage(nextPage)
+      setHasMoreCommits(more.length >= commitPerPage)
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to load more commits'))
+    } finally { setLoadingMore(false) }
+  }, [activeBranch, commitPage, commitPerPage, hasMoreCommits, loadingMore, repoInput])
 
   const loadRepository = useCallback(async (slug = repoInput) => {
     const parsed = parseRepoSlug(slug)
@@ -81,16 +105,18 @@ export function useGitHubCockpit() {
       setActiveBranch(def)
       setPulls(prRes.pulls)
       setRuns(prRes.workflow_runs)
-      setCommits(await githubApi.getCommits(parsed.owner, parsed.repo, def))
+      const list = await githubApi.getCommits(parsed.owner, parsed.repo, def, 1, commitPerPage)
+      setCommits(list); setCommitPage(1); setHasMoreCommits(list.length >= commitPerPage)
     } catch (err) {
       setError(extractApiError(err, 'Failed to load GitHub repository'))
     } finally { setLoading(false) }
-  }, [repoInput])
+  }, [commitPerPage, repoInput])
 
   return {
     user, repoInput, setRepoInput, repoInfo, branches, activeBranch, commits, pulls, runs,
     connection: user ? connection : null,
     pinnedRepos: user ? pinnedRepos : [],
-    loading, error, refreshStatus, loadRepository, loadCommitsForBranch,
+    commitPerPage, hasMoreCommits, loadingMore,
+    loading, error, refreshStatus, loadRepository, loadCommitsForBranch, loadMoreCommits,
   }
 }

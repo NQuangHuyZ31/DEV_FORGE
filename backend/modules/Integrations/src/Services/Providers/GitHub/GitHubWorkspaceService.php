@@ -43,10 +43,10 @@ class GitHubWorkspaceService
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function getCommits(User $user, string $owner, string $repo, string $branch, int $perPage = 25): array
+    public function getCommits(User $user, string $owner, string $repo, string $branch, int $perPage = 25, int $page = 1): array
     {
         $token = $this->requireToken($user);
-        $items = $this->api->listCommits($owner, $repo, $branch, $perPage, $token);
+        $items = $this->api->listCommits($owner, $repo, $branch, $perPage, $page, $token);
 
         return array_map(static fn (array $c): array => [
             'sha' => $c['sha'] ?? '',
