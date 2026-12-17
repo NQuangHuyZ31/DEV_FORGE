@@ -3,11 +3,12 @@ import { Button, Card, Col, Input, Row, Slider, Space, Tag, Typography } from 'a
 import { DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
-import { FAVICON_SIZES } from '../configs/imagePresets'
+import { FAVICON_SIZES, IDLE_PROCESS_STATE } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import { FAVICON_HTML_SNIPPET, generateFaviconSuite, type FaviconVariant } from '../utils/icoEncoder'
 import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { ImageDropzone } from './ImageDropzone'
+import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
 
 const { Text } = Typography
 
@@ -25,10 +26,14 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
   const [variants, setVariants] = useState<FaviconVariant[]>([])
   const [icoBlob, setIcoBlob] = useState<Blob | null>(null)
   const [zipBlob, setZipBlob] = useState<Blob | null>(null)
+  const [processState, setProcessState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
 
   useEffect(() => {
     if (!srcUrl) return
     let active = true
+    void Promise.resolve().then(() => {
+      if (active) setProcessState({ active: true, percent: 50, stage: 'Generating Favicon & ICO suite...' })
+    })
     void generateFaviconSuite(srcUrl, FAVICON_SIZES, bgColor, debouncedPadding, debouncedRadius).then((res) => {
       if (!active) {
         res.variants.forEach((v) => revokeObjectUrl(v.previewUrl))
@@ -37,7 +42,8 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
       setVariants(res.variants)
       setIcoBlob(res.icoBlob)
       setZipBlob(res.zipBlob)
-    }).catch(() => {})
+      setProcessState(IDLE_PROCESS_STATE)
+    }).catch(() => { if (active) setProcessState(IDLE_PROCESS_STATE) })
     return () => { active = false }
   }, [srcUrl, bgColor, debouncedPadding, debouncedRadius])
 
@@ -76,6 +82,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
             </Space>
           }
         >
+          <ImageProcessBar state={processState} />
           {variants.length === 0 ? (
             <div className="py-16 text-center opacity-60">Upload a logo to preview 16×16 through 512×512 icons</div>
           ) : (

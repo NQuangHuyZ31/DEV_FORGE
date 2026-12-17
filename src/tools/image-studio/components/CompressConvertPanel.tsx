@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, InputNumber, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
 import { CompressOutlined, DownloadOutlined, FileZipOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { FORMAT_OPTIONS, WIDTH_PRESETS } from '../configs/imagePresets'
+import { FORMAT_OPTIONS, IDLE_PROCESS_STATE, WIDTH_PRESETS } from '../configs/imagePresets'
 import type { CompressedResult, ImageOutputFormat, ImageStudioTargetTab } from '../types/imageStudio'
 import { compressAndResizeImage, formatBytes, loadImageElement, replaceFileExt } from '../utils/canvasProcessor'
 import { extractImagePalette } from '../utils/colorPalette'
@@ -10,6 +10,7 @@ import { buildZipFromFiles } from '../utils/icoEncoder'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
 import { ImageDropzone } from './ImageDropzone'
+import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
 
 const { Text } = Typography
 type ResultItem = CompressedResult & { origUrl: string; keptOriginal?: boolean }
@@ -29,7 +30,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
   const [keepSmaller, setKeepSmaller] = useState(true)
   const [palette, setPalette] = useState<string[]>([])
   const [results, setResults] = useState<ResultItem[]>([])
-  const [processing, setProcessing] = useState(false)
+  const [processState, setProcessState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
 
   const sourceFiles = useMemo(() => localFiles ?? (initialFile ? [initialFile] : []), [localFiles, initialFile])
 
@@ -37,11 +38,13 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
     if (sourceFiles.length === 0) return
     let active = true
     const timer = window.setTimeout(() => {
-      setProcessing(true)
+      setProcessState({ active: true, percent: 10, stage: `Processing 1/${sourceFiles.length}...` })
       void (async () => {
         try {
           const next: ResultItem[] = []
-          for (const file of sourceFiles) {
+          for (let i = 0; i < sourceFiles.length; i++) {
+            const file = sourceFiles[i]
+            if (active) setProcessState({ active: true, percent: Math.max(10, Math.round((i / sourceFiles.length) * 90)), stage: `Processing ${i + 1}/${sourceFiles.length}: ${file.name}` })
             const origUrl = URL.createObjectURL(file)
             const img = await loadImageElement(origUrl)
             const w = targetWidth > 0 ? targetWidth : img.naturalWidth
@@ -64,7 +67,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
         } catch (err) {
           if (active) message.error(err instanceof Error ? err.message : 'Failed to process image')
         } finally {
-          if (active) setProcessing(false)
+          if (active) setProcessState(IDLE_PROCESS_STATE)
         }
       })()
     }, 180)
@@ -108,7 +111,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
 
       <Col xs={24} lg={14}>
         <Card
-          title={<Text strong>Output ({results.length}) {processing ? '— Processing...' : ''}</Text>}
+          title={<Text strong>Output ({results.length}) {processState.active ? '— Processing...' : ''}</Text>}
           extra={
             <Space size="small" wrap>
               {first && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', first.blob, first.name)}>Editor</Button>}
@@ -117,6 +120,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
             </Space>
           }
         >
+          <ImageProcessBar state={processState} />
           {!first ? (
             <div className="py-12 text-center opacity-60"><CompressOutlined style={{ fontSize: 32 }} /><div className="mt-2">Drop 1 or multiple images to compress &amp; compare</div></div>
           ) : (

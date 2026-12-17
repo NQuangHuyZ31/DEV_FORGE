@@ -2,13 +2,14 @@ import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Slider, Space, Switch, Typography } from 'antd'
 import { DownloadOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { FRAME_STYLE_OPTIONS, GRADIENT_PRESETS } from '../configs/imagePresets'
+import { FRAME_STYLE_OPTIONS, GRADIENT_PRESETS, IDLE_PROCESS_STATE } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { FrameRenderOptions, FrameStyle, ImageStudioTargetTab } from '../types/imageStudio'
 import { renderFramedImage } from '../utils/frameRenderer'
 import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
+import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
 
 const { Text } = Typography
 
@@ -25,21 +26,22 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
   })
   const debouncedOpts = useDebouncedValue(frameOpts, 150)
   const [exporting, setExporting] = useState(false)
+  const [processState, setProcessState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
   const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob } | null>(null)
 
   useEffect(() => {
     if (!srcUrl) return
     const controller = new AbortController()
+    void Promise.resolve().then(() => {
+      if (!controller.signal.aborted) setProcessState({ active: true, percent: 45, stage: 'Rendering frame preview...' })
+    })
     void renderFramedImage(srcUrl, debouncedOpts, 'image/png', { previewMaxDim: 1080, signal: controller.signal })
       .then((res) => {
-        if (controller.signal.aborted) {
-          revokeObjectUrl(res.previewUrl)
-          return
-        }
-        setPreview(res)
+        if (controller.signal.aborted) { revokeObjectUrl(res.previewUrl); return }
+        setPreview(res); setProcessState(IDLE_PROCESS_STATE)
       })
       .catch(() => {
-        if (!controller.signal.aborted) setPreview(null)
+        if (!controller.signal.aborted) { setPreview(null); setProcessState(IDLE_PROCESS_STATE) }
       })
     return () => { controller.abort() }
   }, [srcUrl, debouncedOpts])
@@ -49,13 +51,13 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
 
   const runFullResExport = async (onReady: (blob: Blob) => void) => {
     if (!srcUrl || exporting) return
-    setExporting(true)
+    setExporting(true); setProcessState({ active: true, percent: 55, stage: 'Exporting full-resolution framed PNG...' })
     try {
       const full = await renderFramedImage(srcUrl, frameOpts, 'image/png')
       revokeObjectUrl(full.previewUrl)
       onReady(full.blob)
     } finally {
-      setExporting(false)
+      setExporting(false); setProcessState(IDLE_PROCESS_STATE)
     }
   }
 
@@ -99,6 +101,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
             </Space>
           }
         >
+          <ImageProcessBar state={processState} />
           {preview ? (
             <img src={preview.previewUrl} alt="Framed preview" className="max-w-full rounded border border-black/10 dark:border-white/10" style={{ maxHeight: 440 }} />
           ) : (
