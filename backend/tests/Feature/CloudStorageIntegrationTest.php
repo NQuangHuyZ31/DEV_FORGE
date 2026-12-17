@@ -160,4 +160,54 @@ class CloudStorageIntegrationTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.url', 'https://my-assets.s3.ap-southeast-1.amazonaws.com/devforge/2026/12/photo.webp');
     }
+
+    public function test_user_can_presign_and_confirm_direct_upload_for_s3_and_cloudinary(): void
+    {
+        Http::fake([
+            'https://api.cloudinary.com/v1_1/demo-cloud/resources/image*' => Http::response(['resources' => []], 200),
+        ]);
+
+        $user = User::factory()->create();
+        $headers = $this->authHeader($user);
+
+        // Connect Cloudinary
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/integration/connect', [
+                'provider' => 'cloudinary',
+                'credentials' => ['api_key' => '1234567890', 'api_secret' => 'secret-xyz'],
+                'config' => ['cloud_name' => 'demo-cloud', 'folder' => 'devforge'],
+            ])
+            ->assertOk();
+
+        // Presign Cloudinary
+        $presign = $this->withHeaders($headers)
+            ->postJson('/api/integrations/cloud-storage/presign', [
+                'provider' => 'cloudinary',
+                'filename' => 'direct-4k.png',
+                'mime_type' => 'image/png',
+                'size_bytes' => 15_728_640,
+            ]);
+
+        $presign->assertOk()
+            ->assertJsonPath('data.method', 'POST')
+            ->assertJsonPath('data.upload_url', 'https://api.cloudinary.com/v1_1/demo-cloud/image/upload')
+            ->assertJsonStructure(['data' => ['fields' => ['api_key', 'timestamp', 'signature', 'folder']]]);
+
+        // Confirm direct upload
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/cloud-storage/confirm', [
+                'provider' => 'cloudinary',
+                'bucket' => 'demo-cloud',
+                'object_key' => 'devforge/direct-4k',
+                'url' => 'https://res.cloudinary.com/demo-cloud/image/upload/devforge/direct-4k.png',
+                'filename' => 'direct-4k.png',
+                'mime_type' => 'image/png',
+                'size_bytes' => 15_728_640,
+                'width' => 3840,
+                'height' => 2160,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.width', 3840)
+            ->assertJsonPath('data.height', 2160);
+    }
 }

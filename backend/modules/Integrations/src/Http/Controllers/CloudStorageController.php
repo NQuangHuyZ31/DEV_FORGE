@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Modules\Core\Http\Requests\ResourceIdRequest;
+use Modules\Integrations\Http\Requests\CloudStorageConfirmRequest;
+use Modules\Integrations\Http\Requests\CloudStoragePresignRequest;
 use Modules\Integrations\Http\Requests\CloudStorageUploadRequest;
 use Modules\Integrations\Services\CloudStorage\CloudStorageService;
 use RuntimeException;
@@ -35,6 +37,50 @@ class CloudStorageController extends BaseController
             );
 
             return $this->respondSuccess($items, 'Saved cloud images loaded');
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function presign(CloudStoragePresignRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            try {
+                $data = $this->cloudStorage->presignForUser(
+                    $user,
+                    (string) $request->validated('provider'),
+                    [
+                        'filename' => (string) $request->validated('filename'),
+                        'mime_type' => (string) $request->validated('mime_type'),
+                        'size_bytes' => (int) $request->validated('size_bytes'),
+                    ],
+                );
+
+                return $this->respondSuccess($data, 'Presigned upload target generated');
+            } catch (RuntimeException $e) {
+                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
+                    ? $e->getCode()
+                    : Response::HTTP_UNPROCESSABLE_ENTITY;
+
+                return $this->respondError($e->getMessage(), $code);
+            }
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function confirm(CloudStorageConfirmRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            try {
+                $saved = $this->cloudStorage->confirmForUser($user, $request->validated());
+
+                return $this->respondSuccess($saved, 'Cloud image saved', Response::HTTP_CREATED);
+            } catch (RuntimeException $e) {
+                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
+                    ? $e->getCode()
+                    : Response::HTTP_UNPROCESSABLE_ENTITY;
+
+                return $this->respondError($e->getMessage(), $code);
+            }
         });
     }
 
