@@ -6,6 +6,7 @@ namespace Modules\Integrations\Repositories\Interfaces;
 
 use Illuminate\Support\Collection;
 use Modules\Integrations\Models\PinnedIntegrationResource;
+use Modules\Integrations\Models\SavedCloudImage;
 use Modules\Integrations\Models\UserIntegration;
 
 interface IntegrationRepositoryInterface
@@ -39,4 +40,14 @@ interface IntegrationRepositoryInterface
     ): PinnedIntegrationResource;
 
     public function deletePinnedResource(int $userId, int $resourceId): bool;
+
+    /** @return Collection<int, SavedCloudImage> */
+    public function listSavedImages(int $userId, ?string $provider = null): Collection;
+
+    public function findSavedImage(int $userId, int $imageId): ?SavedCloudImage;
+
+    /** @param array<string, mixed> $attributes */
+    public function createSavedImage(int $userId, array $attributes): SavedCloudImage;
+
+    public function deleteSavedImage(int $userId, int $imageId): bool;
 }

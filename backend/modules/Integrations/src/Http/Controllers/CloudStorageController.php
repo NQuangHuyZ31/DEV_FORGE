@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Integrations\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Core\Attributes\RoutePolicy;
+use Modules\Core\Http\Controllers\BaseController;
+use Modules\Core\Http\Requests\ResourceIdRequest;
+use Modules\Integrations\Http\Requests\CloudStorageUploadRequest;
+use Modules\Integrations\Services\CloudStorage\CloudStorageService;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Handles cloud image uploads, saved URL listing, and deletion for authenticated users.
+ */
+class CloudStorageController extends BaseController
+{
+    public function __construct(
+        private readonly CloudStorageService $cloudStorage,
+    ) {}
+
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
+    public function images(Request $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            $provider = $request->query('provider');
+            $items = $this->cloudStorage->listImagesForUser(
+                $user,
+                is_string($provider) && $provider !== '' ? $provider : null,
+            );
+
+            return $this->respondSuccess($items, 'Saved cloud images loaded');
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function upload(CloudStorageUploadRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            $file = $request->file('file');
+            if ($file === null) {
+                return $this->respondError('Image file is required.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            try {
+                $width = $request->validated('width');
+                $height = $request->validated('height');
+                $saved = $this->cloudStorage->uploadForUser(
+                    $user,
+                    (string) $request->validated('provider'),
+                    $file,
+                    $width !== null ? (int) $width : null,
+                    $height !== null ? (int) $height : null,
+                );
+
+                return $this->respondSuccess($saved, 'Image uploaded to cloud storage', Response::HTTP_CREATED);
+            } catch (RuntimeException $e) {
+                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
+                    ? $e->getCode()
+                    : Response::HTTP_UNPROCESSABLE_ENTITY;
+
+                return $this->respondError($e->getMessage(), $code);
+            }
+        });
+    }
+
+    #[RoutePolicy(methods: ['DELETE', 'POST'], middleware: ['auth:api'])]
+    public function destroy(ResourceIdRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            try {
+                $deleted = $this->cloudStorage->deleteImageForUser(
+                    $user,
+                    (int) $request->validated('id'),
+                    filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
+                );
+
+                if (! $deleted) {
+                    return $this->respondError('Saved image not found.', Response::HTTP_NOT_FOUND);
+                }
+
+                return $this->respondSuccess(null, 'Saved cloud image deleted');
+            } catch (RuntimeException $e) {
+                $code = in_array($e->getCode(), [422, 502], true)
+                    ? $e->getCode()
+                    : Response::HTTP_BAD_GATEWAY;
+
+                return $this->respondError($e->getMessage(), $code);
+            }
+        });
+    }
+}
