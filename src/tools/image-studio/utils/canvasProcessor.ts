@@ -2,6 +2,7 @@ import type { CompressOptions, EditorFilterOptions } from '../types/imageStudio'
 import { CROP_RATIOS, FORMAT_OPTIONS } from '../configs/imagePresets'
 import { applyVignette, buildCanvasFilterString, drawWatermark } from './imageEffects'
 import { clipCanvasByShape, drawAlignedImage } from './imageShapeMask'
+import { runCanvasDenoise } from './denoiseRunner'
 import { assertNotAborted, releaseCanvas } from './memoryHelpers'
 import { resizeCanvasWithPica } from './picaProcessor'
 
@@ -65,16 +66,17 @@ export async function renderEditedImage(
   opts: EditorFilterOptions,
   format: CompressOptions['format'] = 'image/png',
   quality = 92,
-  options?: { previewMaxDim?: number; signal?: AbortSignal },
+  options?: { previewMaxDim?: number; signal?: AbortSignal; onProgress?: (percent: number, stage: string) => void },
 ): Promise<{ blob: Blob; width: number; height: number; previewUrl: string }> {
+  const report = options?.onProgress
+  await Promise.resolve()
+  assertNotAborted(options?.signal)
+  report?.(15, 'Decoding image...')
   const img = await loadImageElement(src)
   assertNotAborted(options?.signal)
   const isSquareShape = opts.shape === 'circle' || opts.shape === 'square' || opts.shape === 'diamond'
   const ratioDef = isSquareShape ? 1 : (CROP_RATIOS.find((r) => r.value === opts.cropRatio)?.ratio ?? null)
-  let sx = 0
-  let sy = 0
-  let sw = img.naturalWidth
-  let sh = img.naturalHeight
+  let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight
   if (ratioDef && sw / sh !== ratioDef) {
     if (sw / sh > ratioDef) {
       sw = Math.round(sh * ratioDef)
@@ -115,16 +117,29 @@ export async function renderEditedImage(
     const drawH = rotated ? baseW : baseH
     drawAlignedImage(bCtx, img, sx, sy, sw, sh, drawW, drawH, opts.zoom, opts.offsetX, opts.offsetY)
 
+    if (opts.denoise !== 'off') {
+      report?.(40, 'Denoising image...')
+      await runCanvasDenoise(baseCanvas, opts.denoise, options?.signal)
+    }
+
+    report?.(65, 'Upscaling & sharpening...')
     resized = document.createElement('canvas')
     resized.width = outW
     resized.height = outH
+    const isUpscaling = outW > baseW * 1.2 || outH > baseH * 1.2
     if (outW !== baseW || outH !== baseH || opts.sharpen > 0) {
-      await resizeCanvasWithPica(baseCanvas, resized, { sharpenPct: opts.sharpen, isUpscaling: outW > baseW || outH > baseH, signal: options?.signal })
+      await resizeCanvasWithPica(baseCanvas, resized, {
+        sharpenPct: opts.sharpen,
+        sharpenMode: opts.sharpenMode,
+        isUpscaling,
+        signal: options?.signal,
+      })
     } else {
       resized.getContext('2d')?.drawImage(baseCanvas, 0, 0)
     }
     assertNotAborted(options?.signal)
 
+    report?.(85, 'Applying effects...')
     outCanvas = document.createElement('canvas')
     outCanvas.width = outW
     outCanvas.height = outH
@@ -136,6 +151,7 @@ export async function renderEditedImage(
     applyVignette(ctx, outW, outH, opts.vignette)
     drawWatermark(ctx, outW, outH, opts)
     ctx.restore()
+    report?.(100, 'Encoding output...')
     const blob = await canvasToBlobAsync(outCanvas, format, quality)
     return { blob, width: fullW, height: fullH, previewUrl: URL.createObjectURL(blob) }
   } finally {

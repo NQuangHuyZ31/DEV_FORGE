@@ -12,6 +12,10 @@ export type WatermarkPosition = 'bottom-right' | 'bottom-left' | 'top-right' | '
 
 export type ImageStudioTargetTab = 'compress' | 'editor' | 'frame' | 'favicon'
 
+export type SharpenMode = 'photo' | 'text'
+
+export type DenoiseLevel = 'off' | 'light' | 'medium'
+
 export interface SharedStudioImage {
   file: File
   name: string
@@ -54,6 +58,8 @@ export interface EditorFilterOptions {
   hueRotate: number
   blur: number
   sharpen: number
+  sharpenMode: SharpenMode
+  denoise: DenoiseLevel
   vignette: number
   watermarkText: string
   watermarkPosition: WatermarkPosition

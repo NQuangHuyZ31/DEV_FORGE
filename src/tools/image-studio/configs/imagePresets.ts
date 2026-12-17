@@ -72,3 +72,11 @@ export const IMAGE_EFFECT_PRESETS: Array<{
   { id: 'vintage', label: 'Vintage Fade', patch: { brightness: 108, contrast: 90, saturate: 85, grayscale: 0, sepia: 45, hueRotate: 0, blur: 0, sharpen: 0, vignette: 35 } },
   { id: 'dreamy', label: 'Dreamy Glow', patch: { brightness: 112, contrast: 95, saturate: 118, grayscale: 0, sepia: 10, hueRotate: 0, blur: 1, sharpen: 0, vignette: 20 } },
 ]
+
+export const INITIAL_EDITOR_OPTS: EditorFilterOptions = {
+  rotate: 0, flipH: false, flipV: false, cropRatio: 'original', shape: 'none', targetWidth: 0,
+  zoom: 100, offsetX: 0, offsetY: 0, effectPreset: 'none',
+  brightness: 100, contrast: 100, saturate: 100, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0,
+  sharpen: 0, sharpenMode: 'photo', denoise: 'off', vignette: 0,
+  watermarkText: '', watermarkPosition: 'bottom-right', watermarkOpacity: 70, watermarkColor: '#ffffff',
+}
