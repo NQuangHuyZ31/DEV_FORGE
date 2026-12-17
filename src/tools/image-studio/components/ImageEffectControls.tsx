@@ -1,7 +1,7 @@
 import React from 'react'
-import { Button, Col, Row, Slider, Space, Typography } from 'antd'
+import { Button, Col, Row, Segmented, Slider, Space, Typography } from 'antd'
 import { IMAGE_EFFECT_PRESETS, UPSCALE_PRESETS } from '../configs/imagePresets'
-import type { EditorFilterOptions } from '../types/imageStudio'
+import type { DenoiseLevel, EditorFilterOptions, SharpenMode } from '../types/imageStudio'
 
 const { Text } = Typography
 
@@ -38,6 +38,17 @@ export const ImageEffectControls: React.FC<ImageEffectControlsProps> = ({ opts, 
         ))}
       </Space>
     </div>
+
+    <Row gutter={8}>
+      <Col span={12}>
+        <Text className="text-xs block mb-1">Sharpen Mode:</Text>
+        <Segmented size="small" block value={opts.sharpenMode} onChange={(v) => onChange({ sharpenMode: v as SharpenMode })} options={[{ label: 'Photo', value: 'photo' }, { label: 'Text / UI', value: 'text' }]} />
+      </Col>
+      <Col span={12}>
+        <Text className="text-xs block mb-1">Pre-Denoise (JPEG):</Text>
+        <Segmented size="small" block value={opts.denoise} onChange={(v) => onChange({ denoise: v as DenoiseLevel })} options={[{ label: 'Off', value: 'off' }, { label: 'Light', value: 'light' }, { label: 'Med', value: 'medium' }]} />
+      </Col>
+    </Row>
 
     <Row gutter={8}>
       <Col span={12}><Text className="text-xs">Sharpen ({opts.sharpen}%)</Text><Slider min={0} max={100} value={opts.sharpen} onChange={(v) => onChange({ sharpen: v })} /></Col>

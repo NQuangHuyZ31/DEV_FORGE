@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Input, Row, Select, Space, Switch, Tag, Typography } from 'antd'
+import { Button, Card, Col, Input, Progress, Row, Select, Space, Switch, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SendOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { CROP_RATIOS, FORMAT_OPTIONS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
+import { CROP_RATIOS, FORMAT_OPTIONS, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, ImageStudioTargetTab, WatermarkPosition } from '../types/imageStudio'
 import { renderEditedImage } from '../utils/canvasProcessor'
@@ -16,14 +16,6 @@ import { ImageEffectControls } from './ImageEffectControls'
 
 const { Text } = Typography
 
-const INITIAL_OPTS: EditorFilterOptions = {
-  rotate: 0, flipH: false, flipV: false, cropRatio: 'original', shape: 'none', targetWidth: 0,
-  zoom: 100, offsetX: 0, offsetY: 0, effectPreset: 'none',
-  brightness: 100, contrast: 100, saturate: 100, grayscale: 0, sepia: 0, hueRotate: 0, blur: 0,
-  sharpen: 0, vignette: 0,
-  watermarkText: '', watermarkPosition: 'bottom-right', watermarkOpacity: 70, watermarkColor: '#ffffff',
-}
-
 export interface ImageEditorPanelProps {
   initialFile?: File
   onSendToTab?: (tab: ImageStudioTargetTab, blob: Blob, name: string) => void
@@ -32,11 +24,12 @@ export interface ImageEditorPanelProps {
 export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile, onSendToTab }) => {
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [localFileName, setLocalFileName] = useState('')
-  const [opts, setOpts] = useState<EditorFilterOptions>(INITIAL_OPTS)
+  const [opts, setOpts] = useState<EditorFilterOptions>(INITIAL_EDITOR_OPTS)
   const debouncedOpts = useDebouncedValue(opts, 120)
   const [format, setFormat] = useState<ImageOutputFormat>('image/png')
   const [compareMode, setCompareMode] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [processState, setProcessState] = useState<{ active: boolean; percent: number; stage: string }>({ active: false, percent: 0, stage: '' })
   const [palette, setPalette] = useState<string[]>([])
   const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob; width: number; height: number } | null>(null)
 
@@ -52,16 +45,18 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
   useEffect(() => {
     if (!srcUrl) return
     const controller = new AbortController()
-    void renderEditedImage(srcUrl, debouncedOpts, format, 92, { previewMaxDim: 960, signal: controller.signal })
+    void renderEditedImage(srcUrl, debouncedOpts, format, 92, {
+      previewMaxDim: 960,
+      signal: controller.signal,
+      onProgress: (percent, stage) => { if (!controller.signal.aborted) setProcessState({ active: true, percent, stage }) },
+    })
       .then((res) => {
-        if (controller.signal.aborted) {
-          revokeObjectUrl(res.previewUrl)
-          return
-        }
+        if (controller.signal.aborted) { revokeObjectUrl(res.previewUrl); return }
         setPreview(res)
+        setProcessState({ active: false, percent: 100, stage: '' })
       })
       .catch(() => {
-        if (!controller.signal.aborted) setPreview(null)
+        if (!controller.signal.aborted) { setPreview(null); setProcessState({ active: false, percent: 0, stage: '' }) }
       })
     return () => { controller.abort() }
   }, [srcUrl, debouncedOpts, format])
@@ -74,19 +69,23 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
   const runFullResExport = async (onReady: (blob: Blob) => void) => {
     if (!srcUrl || exporting) return
     setExporting(true)
+    setProcessState({ active: true, percent: 10, stage: 'Exporting full resolution...' })
     try {
-      const full = await renderEditedImage(srcUrl, opts, format)
+      const full = await renderEditedImage(srcUrl, opts, format, 92, {
+        onProgress: (percent, stage) => setProcessState({ active: true, percent, stage }),
+      })
       revokeObjectUrl(full.previewUrl)
       onReady(full.blob)
     } finally {
       setExporting(false)
+      setProcessState({ active: false, percent: 0, stage: '' })
     }
   }
 
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
-        <Card title={<Text strong>Crop, Transform &amp; Effects</Text>} extra={<Button size="small" onClick={() => setOpts(INITIAL_OPTS)}>Reset</Button>}>
+        <Card title={<Text strong>Crop, Transform &amp; Effects</Text>} extra={<Button size="small" onClick={() => setOpts(INITIAL_EDITOR_OPTS)}>Reset</Button>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <ImageDropzone onFilesSelected={([file]) => { setLocalFileName(file.name.replace(/\.[^.]+$/, '')); setFromFile(file) }} />
             <Space wrap>
@@ -123,6 +122,15 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
             </Space>
           }
         >
+          {processState.active && (
+            <div className="mb-3" aria-live="polite">
+              <div className="flex justify-between text-xs opacity-75 mb-1">
+                <span>{processState.stage || 'Processing image...'}</span>
+                <span>{processState.percent}%</span>
+              </div>
+              <Progress percent={processState.percent} showInfo={false} size="small" status="active" />
+            </div>
+          )}
           {preview ? (
             compareMode && srcUrl ? (
               <BeforeAfterSlider beforeUrl={srcUrl} afterUrl={preview.previewUrl} beforeLabel="Original" afterLabel="Edited" />

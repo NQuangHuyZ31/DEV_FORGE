@@ -7,7 +7,7 @@ const baseOpts: EditorFilterOptions = {
   rotate: 0, flipH: false, flipV: false, cropRatio: 'original', shape: 'none', targetWidth: 0,
   zoom: 100, offsetX: 0, offsetY: 0, effectPreset: 'none',
   brightness: 105, contrast: 120, saturate: 130, grayscale: 0, sepia: 15, hueRotate: 180, blur: 1,
-  sharpen: 50, vignette: 25,
+  sharpen: 50, sharpenMode: 'photo', denoise: 'off', vignette: 25,
   watermarkText: '', watermarkPosition: 'bottom-right', watermarkOpacity: 70, watermarkColor: '#ffffff',
 }
 

@@ -13,6 +13,11 @@ describe('resolveUnsharpConfig', () => {
       unsharpRadius: 0.6,
       unsharpThreshold: 5,
     })
+    expect(resolveUnsharpConfig(50, false, 'text')).toEqual({
+      unsharpAmount: 75,
+      unsharpRadius: 0.5,
+      unsharpThreshold: 1,
+    })
   })
 
   it('applies subtle edge sharpening when upscaling with sharpen at 0', () => {
