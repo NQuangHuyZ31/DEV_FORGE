@@ -3,9 +3,12 @@ import { Link, Outlet } from 'react-router-dom'
 import { Button, Tooltip, theme } from 'antd'
 import { ArrowLeftOutlined, BulbFilled, BulbOutlined, CodeOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
 import { useTheme } from '@/core/hooks/useTheme'
 
 export const PublicLayout: React.FC = () => {
+  const { t } = useTranslation()
   const { isDarkMode, toggleTheme } = useTheme()
   const { token } = theme.useToken()
 
@@ -55,15 +58,16 @@ export const PublicLayout: React.FC = () => {
         <div className="flex items-center gap-2">
           <Link to="/json-formatter">
             <Button type="text" icon={<ArrowLeftOutlined />} className="text-slate-600 dark:text-slate-300">
-              Back to Workspace
+              {t('layout.backToWorkspace')}
             </Button>
           </Link>
-          <Tooltip title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}>
+          <LanguageSwitcher />
+          <Tooltip title={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}>
             <Button
               type="text"
               icon={isDarkMode ? <BulbFilled style={{ color: '#fadb14' }} /> : <BulbOutlined />}
               onClick={toggleTheme}
-              aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}
             />
           </Tooltip>
         </div>

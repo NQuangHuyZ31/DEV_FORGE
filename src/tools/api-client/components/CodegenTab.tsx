@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Segmented, Space, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { HttpRequest } from '@/core/types/http'
 import type { RequestCodeLang } from '../types/apiClient'
@@ -12,6 +13,7 @@ export interface CodegenTabProps {
 }
 
 export const CodegenTab: React.FC<CodegenTabProps> = ({ request }) => {
+  const { t } = useTranslation()
   const [lang, setLang] = useState<RequestCodeLang>('curl')
   const snippet = useMemo(() => generateRequestSnippet(lang, request), [lang, request])
 
@@ -30,10 +32,10 @@ export const CodegenTab: React.FC<CodegenTabProps> = ({ request }) => {
             ]}
           />
         </div>
-        <CopyButton text={snippet} size="small" label="Copy Snippet" />
+        <CopyButton text={snippet} size="small" label={t('apiClient.copySnippet')} />
       </div>
       {!request.url.trim() ? (
-        <Text type="secondary">Enter a request URL to generate code.</Text>
+        <Text type="secondary">{t('apiClient.enterUrlForCode')}</Text>
       ) : (
         <pre className="monospace-editor p-3 rounded border border-black/10 dark:border-white/10 overflow-x-auto text-xs m-0">
           {snippet}

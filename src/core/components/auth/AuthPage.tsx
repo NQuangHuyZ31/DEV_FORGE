@@ -1,6 +1,7 @@
 import React from 'react'
 import { Alert, Typography, theme } from 'antd'
 import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { AuthBrandPanel } from './AuthBrandPanel'
 import { AuthForms } from './AuthForms'
 import { AuthTwoFactorStep } from './AuthTwoFactorStep'
@@ -9,6 +10,7 @@ import { useAuthForm } from './hooks/useAuthForm'
 const { Title, Text } = Typography
 
 export const AuthPage: React.FC = () => {
+  const { t } = useTranslation()
   const { token } = theme.useToken()
   const auth = useAuthForm()
 
@@ -31,10 +33,10 @@ export const AuthPage: React.FC = () => {
       <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
         <div className="mb-2">
           <Title level={3} className="!m-0 !tracking-tight">
-            DevForge Account
+            {t('auth.accountTitle')}
           </Title>
           <Text type="secondary" className="text-sm">
-            Sign in to access your workspace, saved collections, and account settings.
+            {t('auth.accountSubtitle')}
           </Text>
         </div>
 

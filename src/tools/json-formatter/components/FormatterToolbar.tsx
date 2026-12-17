@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Radio, Space, Switch, Typography } from 'antd'
 import { CheckCircleOutlined, CodeOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { IndentOption } from '@/core/utils/json'
 
 const { Text } = Typography
@@ -27,31 +28,34 @@ export const FormatterToolbar: React.FC<FormatterToolbarProps> = ({
   onValidate,
   onTriggerImport,
   onExportFile,
-}) => (
+}) => {
+  const { t } = useTranslation()
+  return (
   <div style={{ margin: '12px 0 16px' }}>
     <Space wrap size="middle">
-      <Text strong>Indentation:</Text>
+      <Text strong>{t('jf.indentationLabel')}</Text>
       <Radio.Group value={indent} onChange={(e) => onIndentChange(e.target.value as IndentOption)}>
-        <Radio.Button value={2}>2 Spaces</Radio.Button>
-        <Radio.Button value={4}>4 Spaces</Radio.Button>
-        <Radio.Button value="minified">Minify / Compact</Radio.Button>
+        <Radio.Button value={2}>{t('jf.spaces2')}</Radio.Button>
+        <Radio.Button value={4}>{t('jf.spaces4')}</Radio.Button>
+        <Radio.Button value="minified">{t('jf.minifyCompact')}</Radio.Button>
       </Radio.Group>
       <Button type="primary" icon={<CodeOutlined />} onClick={onFormat}>
-        Format JSON
+        {t('jf.formatJsonBtn')}
       </Button>
       <Button icon={<CheckCircleOutlined />} onClick={onValidate}>
-        Validate Syntax
+        {t('jf.validateSyntaxBtn')}
       </Button>
       <Space size="small">
         <Switch checked={autoFormat} onChange={onAutoFormatChange} aria-label="Auto-format" />
-        <Text>Auto-format</Text>
+        <Text>{t('jf.autoFormat')}</Text>
       </Space>
       <Button icon={<UploadOutlined />} onClick={onTriggerImport}>
-        Import .json
+        {t('jf.importJsonBtn')}
       </Button>
       <Button icon={<DownloadOutlined />} onClick={onExportFile} disabled={!canExport}>
-        Export .json
+        {t('jf.exportJsonBtn')}
       </Button>
     </Space>
   </div>
-)
+  )
+}

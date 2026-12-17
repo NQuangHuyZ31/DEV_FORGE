@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Checkbox, Input, Select, Space, Table, Typography } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { ApiAssertionRule, ApiAssertionTarget } from '../types/apiClient'
 
 const { Paragraph, Text } = Typography
@@ -10,14 +11,16 @@ export interface TestsTabProps {
   onChange: (next: ApiAssertionRule[]) => void
 }
 
-const TARGET_OPTIONS: Array<{ value: ApiAssertionTarget; label: string }> = [
-  { value: 'status', label: 'Status Code ==' },
-  { value: 'durationMs', label: 'Duration (ms) <=' },
-  { value: 'bodyContains', label: 'Body Contains' },
-  { value: 'jsonPathExists', label: 'JSONPath Exists' },
+const TARGET_KEYS: Array<{ value: ApiAssertionTarget; key: string }> = [
+  { value: 'status', key: 'apiClient.targetStatus' },
+  { value: 'durationMs', key: 'apiClient.targetDuration' },
+  { value: 'bodyContains', key: 'apiClient.targetBodyContains' },
+  { value: 'jsonPathExists', key: 'apiClient.targetJsonPath' },
 ]
 
 export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
+  const { t } = useTranslation()
+  const targetOptions = TARGET_KEYS.map((o) => ({ value: o.value, label: t(o.key) }))
   const handleAdd = () => {
     onChange([...rules, { id: `tst-${Date.now()}`, enabled: true, target: 'status', expected: '200' }])
   }
@@ -30,10 +33,10 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
     <Space direction="vertical" style={{ width: '100%' }} size="small">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Paragraph type="secondary" style={{ margin: 0 }}>
-          Define automated response checks evaluated after each request.
+          {t('apiClient.testsDesc')}
         </Paragraph>
         <Button size="small" type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
-          Add Assertion
+          {t('apiClient.addAssertion')}
         </Button>
       </div>
 
@@ -43,10 +46,10 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
         pagination={false}
         size="small"
         scroll={{ x: true }}
-        locale={{ emptyText: <Text type="secondary">No assertions configured</Text> }}
+        locale={{ emptyText: <Text type="secondary">{t('apiClient.noAssertions')}</Text> }}
         columns={[
           {
-            title: 'On',
+            title: t('apiClient.varOnCol'),
             dataIndex: 'enabled',
             width: 52,
             render: (enabled: boolean, row) => (
@@ -54,7 +57,7 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
             ),
           },
           {
-            title: 'Check',
+            title: t('apiClient.checkCol'),
             dataIndex: 'target',
             width: 190,
             render: (target: ApiAssertionTarget, row) => (
@@ -62,13 +65,13 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
                 size="small"
                 value={target}
                 style={{ width: '100%' }}
-                options={TARGET_OPTIONS}
+                options={targetOptions}
                 onChange={(val) => handleUpdate(row.id, { target: val })}
               />
             ),
           },
           {
-            title: 'Expected Value',
+            title: t('apiClient.expectedValueCol'),
             dataIndex: 'expected',
             render: (val: string, row) => (
               <Input
@@ -80,7 +83,7 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
             ),
           },
           {
-            title: 'Action',
+            title: t('apiClient.varActionCol'),
             width: 72,
             render: (_val, row) => (
               <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => onChange(rules.filter((r) => r.id !== row.id))} />

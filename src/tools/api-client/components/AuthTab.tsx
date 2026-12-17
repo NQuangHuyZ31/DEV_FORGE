@@ -1,6 +1,7 @@
 import React from 'react'
 import { Alert, Space, Typography, Radio, Row, Col, Input } from 'antd'
 import { SafetyCertificateOutlined, EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { AuthType, ApiKeyLocation } from '@/core/types/http'
 
 const { Text } = Typography
@@ -30,20 +31,21 @@ export const AuthTab: React.FC<AuthTabProps> = ({
   apiKeyLocation,
   onApiKeyLocationChange,
 }) => {
+  const { t } = useTranslation()
   return (
     <div style={{ maxWidth: 650 }}>
       <Alert
         type="info"
         showIcon
         icon={<SafetyCertificateOutlined />}
-        message="Privacy & Credential Isolation"
-        description="Authentication tokens and keys are kept strictly in-memory during this tab session. DevForge NEVER saves credentials to localStorage, NEVER persists secrets to cookies, and NEVER sends them to analytics."
+        message={t('apiClient.authIsolationTitle')}
+        description={t('apiClient.authIsolationDesc')}
         style={{ marginBottom: 16 }}
       />
 
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <div>
-          <Text strong>Authentication Type:</Text>
+          <Text strong>{t('apiClient.authTypeLabel')}</Text>
           <div style={{ marginTop: 8 }}>
             <Radio.Group
               value={authType}
@@ -51,25 +53,25 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               buttonStyle="solid"
               className="flex flex-wrap gap-y-2"
             >
-              <Radio.Button value="none">No Auth (Public)</Radio.Button>
-              <Radio.Button value="bearer">Bearer Token</Radio.Button>
-              <Radio.Button value="apikey">API Key</Radio.Button>
+              <Radio.Button value="none">{t('apiClient.authNone')}</Radio.Button>
+              <Radio.Button value="bearer">{t('apiClient.authBearer')}</Radio.Button>
+              <Radio.Button value="apikey">{t('apiClient.authApiKey')}</Radio.Button>
             </Radio.Group>
           </div>
         </div>
 
         {authType === 'bearer' && (
           <div>
-            <Text strong>Bearer Token:</Text>
+            <Text strong>{t('apiClient.bearerTokenLabel')}</Text>
             <Input.Password
               value={bearerToken}
               onChange={(e) => onBearerTokenChange(e.target.value)}
-              placeholder="Enter Bearer token (without 'Bearer ' prefix)"
+              placeholder={t('apiClient.bearerPlaceholder')}
               iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
               style={{ marginTop: 6 }}
             />
             <Text type="secondary" style={{ fontSize: 12 }}>
-              Will be sent as Header: <Text code>Authorization: Bearer &lt;token&gt;</Text>
+              {t('apiClient.bearerHintPrefix')} <Text code>Authorization: Bearer &lt;token&gt;</Text>
             </Text>
           </div>
         )}
@@ -78,20 +80,20 @@ export const AuthTab: React.FC<AuthTabProps> = ({
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <Row gutter={[12, 12]}>
               <Col xs={24} sm={10}>
-                <Text strong>Key Name:</Text>
+                <Text strong>{t('apiClient.apiKeyNameLabel')}</Text>
                 <Input
                   value={apiKeyName}
                   onChange={(e) => onApiKeyNameChange(e.target.value)}
-                  placeholder="e.g. X-API-Key, api_key"
+                  placeholder={t('apiClient.apiKeyNamePlaceholder')}
                   style={{ marginTop: 4 }}
                 />
               </Col>
               <Col xs={24} sm={14}>
-                <Text strong>Key Value:</Text>
+                <Text strong>{t('apiClient.apiKeyValueLabel')}</Text>
                 <Input.Password
                   value={apiKeyValue}
                   onChange={(e) => onApiKeyValueChange(e.target.value)}
-                  placeholder="Secret API key value"
+                  placeholder={t('apiClient.apiKeyValuePlaceholder')}
                   iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
                   style={{ marginTop: 4 }}
                 />
@@ -99,13 +101,13 @@ export const AuthTab: React.FC<AuthTabProps> = ({
             </Row>
 
             <div style={{ marginTop: 8 }}>
-              <Text strong>Add to: </Text>
+              <Text strong>{t('apiClient.addToLabel')} </Text>
               <Radio.Group
                 value={apiKeyLocation}
                 onChange={(e) => onApiKeyLocationChange(e.target.value as ApiKeyLocation)}
               >
-                <Radio value="header">Request Headers</Radio>
-                <Radio value="query">Query Params</Radio>
+                <Radio value="header">{t('apiClient.requestHeaders')}</Radio>
+                <Radio value="query">{t('apiClient.queryParams')}</Radio>
               </Radio.Group>
             </div>
           </Space>

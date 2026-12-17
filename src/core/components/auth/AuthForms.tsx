@@ -2,6 +2,7 @@ import React from 'react'
 import { Button, Divider, Form, Input, Tabs } from 'antd'
 import { GoogleOutlined, LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { authApi } from '@/core/services/auth/authApi'
 
 interface AuthFormsProps {
@@ -10,21 +11,23 @@ interface AuthFormsProps {
   onRegister: (values: { name: string; email: string; password: string; confirm: string }) => Promise<void>
 }
 
-export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onRegister }) => (
+export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onRegister }) => {
+  const { t } = useTranslation()
+  return (
   <div>
     <Tabs
       className="mt-3"
       items={[
         {
           key: 'login',
-          label: 'Sign In',
+          label: t('auth.signIn'),
           children: (
             <Form layout="vertical" onFinish={onLogin} requiredMark={false}>
-              <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
+              <Form.Item name="email" label={t('auth.email')} rules={[{ required: true, type: 'email' }]}>
                 <Input size="large" prefix={<MailOutlined />} placeholder="you@example.com" />
               </Form.Item>
-              <Form.Item name="password" label="Password" rules={[{ required: true }]}>
-                <Input.Password size="large" prefix={<LockOutlined />} placeholder="Password" />
+              <Form.Item name="password" label={t('auth.password')} rules={[{ required: true }]}>
+                <Input.Password size="large" prefix={<LockOutlined />} placeholder={t('auth.passwordPlaceholder')} />
               </Form.Item>
               <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
                 <Button
@@ -35,7 +38,7 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
                   loading={submitting}
                   className="mt-1 !h-11 !font-semibold !border-0 !bg-gradient-to-r !from-[#1677ff] !to-[#5b46f6] shadow-md shadow-blue-500/25"
                 >
-                  Sign In
+                  {t('auth.signIn')}
                 </Button>
               </motion.div>
             </Form>
@@ -43,21 +46,21 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
         },
         {
           key: 'register',
-          label: 'Create Account',
+          label: t('auth.createAccount'),
           children: (
             <Form layout="vertical" onFinish={onRegister} requiredMark={false}>
-              <Form.Item name="name" label="Full Name" rules={[{ required: true }]}>
+              <Form.Item name="name" label={t('auth.fullName')} rules={[{ required: true }]}>
                 <Input size="large" prefix={<UserOutlined />} placeholder="Nguyen Van A" />
               </Form.Item>
-              <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
+              <Form.Item name="email" label={t('auth.email')} rules={[{ required: true, type: 'email' }]}>
                 <Input size="large" prefix={<MailOutlined />} placeholder="you@example.com" />
               </Form.Item>
-              <Form.Item name="password" label="Password" rules={[{ required: true, min: 8 }]}>
-                <Input.Password size="large" prefix={<LockOutlined />} placeholder="At least 8 characters" />
+              <Form.Item name="password" label={t('auth.password')} rules={[{ required: true, min: 8 }]}>
+                <Input.Password size="large" prefix={<LockOutlined />} placeholder={t('auth.passwordMinPlaceholder')} />
               </Form.Item>
               <Form.Item
                 name="confirm"
-                label="Confirm Password"
+                label={t('auth.confirmPassword')}
                 dependencies={['password']}
                 rules={[
                   { required: true },
@@ -65,12 +68,12 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
                     validator(_, value) {
                       return !value || getFieldValue('password') === value
                         ? Promise.resolve()
-                        : Promise.reject(new Error('Passwords do not match'))
+                        : Promise.reject(new Error(t('auth.passwordsMismatch')))
                     },
                   }),
                 ]}
               >
-                <Input.Password size="large" prefix={<LockOutlined />} placeholder="Confirm password" />
+                <Input.Password size="large" prefix={<LockOutlined />} placeholder={t('auth.confirmPlaceholder')} />
               </Form.Item>
               <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
                 <Button
@@ -81,7 +84,7 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
                   loading={submitting}
                   className="mt-1 !h-11 !font-semibold !border-0 !bg-gradient-to-r !from-[#1677ff] !to-[#5b46f6] shadow-md shadow-blue-500/25"
                 >
-                  Create Account
+                  {t('auth.createAccount')}
                 </Button>
               </motion.div>
             </Form>
@@ -91,7 +94,7 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
     />
 
     <Divider plain className="!my-4 text-xs">
-      OR
+      {t('auth.or')}
     </Divider>
 
     <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
@@ -104,8 +107,9 @@ export const AuthForms: React.FC<AuthFormsProps> = ({ submitting, onLogin, onReg
           window.location.href = authApi.getGoogleLoginUrl()
         }}
       >
-        Continue with Google
+        {t('auth.continueGoogle')}
       </Button>
     </motion.div>
   </div>
-)
+  )
+}

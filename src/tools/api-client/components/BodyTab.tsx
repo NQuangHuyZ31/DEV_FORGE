@@ -1,6 +1,7 @@
 import React from 'react'
 import { Space, Typography, Radio, Button, Alert, Empty } from 'antd'
 import { CodeOutlined, WarningOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { BodyType, HttpMethod } from '@/core/types/http'
 import { formatJson } from '@/core/utils/json'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
@@ -22,6 +23,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
   bodyContent,
   onBodyContentChange,
 }) => {
+  const { t } = useTranslation()
   const handleFormatBody = () => {
     const res = formatJson(bodyContent, 2)
     if (res.success) {
@@ -33,20 +35,20 @@ export const BodyTab: React.FC<BodyTabProps> = ({
     <div>
       <div className="mb-3">
         <Space size="middle" wrap>
-          <Text strong>Body Type:</Text>
+          <Text strong>{t('apiClient.bodyTypeLabel')}</Text>
           <Radio.Group
             value={bodyType}
             onChange={(e) => onBodyTypeChange(e.target.value as BodyType)}
             className="flex flex-wrap gap-y-2"
           >
-            <Radio.Button value="none">none</Radio.Button>
-            <Radio.Button value="json">JSON (application/json)</Radio.Button>
-            <Radio.Button value="text">Raw Text (text/plain)</Radio.Button>
+            <Radio.Button value="none">{t('apiClient.bodyNone')}</Radio.Button>
+            <Radio.Button value="json">{t('apiClient.bodyJson')}</Radio.Button>
+            <Radio.Button value="text">{t('apiClient.bodyText')}</Radio.Button>
           </Radio.Group>
 
           {bodyType === 'json' && (
             <Button size="small" icon={<CodeOutlined />} onClick={handleFormatBody}>
-              Beautify JSON
+              {t('apiClient.beautifyJson')}
             </Button>
           )}
         </Space>
@@ -57,14 +59,14 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           type="warning"
           showIcon
           icon={<WarningOutlined />}
-          message="HTTP GET with Body"
-          description="Standard HTTP GET requests do not convey body payloads. DevForge will omit the body for GET requests according to standard fetch specifications."
+          message={t('apiClient.getBodyWarningTitle')}
+          description={t('apiClient.getBodyWarningDesc')}
           className="!mb-3"
         />
       )}
 
       {bodyType === 'none' ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="This request does not have a body" />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('apiClient.noBody')} />
       ) : (
         <CodeEditor
           value={bodyContent}
@@ -75,7 +77,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           placeholder={
             bodyType === 'json'
               ? '{\n  "title": "foo",\n  "body": "bar",\n  "userId": 1\n}'
-              : 'Enter raw request body payload...'
+              : t('apiClient.rawBodyPlaceholder')
           }
         />
       )}

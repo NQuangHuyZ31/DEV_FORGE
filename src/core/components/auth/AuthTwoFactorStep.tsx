@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Alert, Button, Input, Space, Typography, theme } from 'antd'
 import { ArrowLeftOutlined, KeyOutlined, SafetyOutlined } from '@ant-design/icons'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 const { Text } = Typography
 
@@ -20,6 +21,7 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
   onVerify,
   onBack,
 }) => {
+  const { t } = useTranslation()
   const { token } = theme.useToken()
   const [useRecovery, setUseRecovery] = useState(false)
 
@@ -42,12 +44,10 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
         </div>
         <div>
           <Text strong className="block text-sm">
-            Two-Factor Verification
+            {t('auth.twoFactorTitle')}
           </Text>
           <Text type="secondary" className="text-xs">
-            {useRecovery
-              ? 'Enter one of your saved recovery codes.'
-              : 'Enter the 6-digit code from your authenticator app.'}
+            {useRecovery ? t('auth.recoverySubtitle') : t('auth.otpSubtitle')}
           </Text>
         </div>
       </div>
@@ -55,19 +55,15 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
       <Alert
         type="info"
         showIcon
-        message="Two-Factor Authentication Required"
-        description={
-          useRecovery
-            ? 'Enter an unused recovery code (e.g. XXXX-XXXX) to sign in.'
-            : 'Enter the 6-digit verification code from your authenticator app.'
-        }
+        message={t('auth.twoFactorRequired')}
+        description={useRecovery ? t('auth.recoveryAlertDesc') : t('auth.otpAlertDesc')}
       />
 
       {useRecovery ? (
         <Input
           size="large"
           prefix={<KeyOutlined />}
-          placeholder="XXXX-XXXX recovery code"
+          placeholder={t('auth.recoveryPlaceholder')}
           value={otpCode}
           onChange={(e) => onOtpCodeChange(e.target.value)}
           onPressEnter={onVerify}
@@ -88,7 +84,7 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
 
       <div className="text-center">
         <Button type="link" size="small" onClick={handleToggleMode} className="!px-0">
-          {useRecovery ? 'Use 6-digit OTP instead' : 'Use a recovery code instead'}
+          {useRecovery ? t('auth.useOtpInstead') : t('auth.useRecoveryInstead')}
         </Button>
       </div>
 
@@ -103,11 +99,11 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
             onClick={onVerify}
             className="!h-11 !font-semibold !border-0 !bg-gradient-to-r !from-[#1677ff] !to-[#5b46f6] shadow-md shadow-blue-500/25"
           >
-            Verify &amp; Sign In
+            {t('auth.verifyAndSignIn')}
           </Button>
         </motion.div>
         <Button icon={<ArrowLeftOutlined />} block onClick={onBack}>
-          Back
+          {t('auth.back')}
         </Button>
       </Space>
     </div>
