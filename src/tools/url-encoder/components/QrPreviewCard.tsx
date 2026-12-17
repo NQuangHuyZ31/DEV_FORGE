@@ -1,6 +1,7 @@
 import React, { useRef } from 'react'
 import { Button, Space, Typography } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadQrPng, downloadQrSvg, type QrErrorLevel } from '../utils/urlQr'
@@ -28,11 +29,12 @@ export const QrPreviewCard: React.FC<QrPreviewCardProps> = ({
   filenameBase = 'devforge-qr',
   showPayloadCopy = false,
 }) => {
+  const { t } = useTranslation()
   const svgRef = useRef<SVGSVGElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   if (!value.trim()) {
-    return <Text type="secondary">Enter content to generate a QR code.</Text>
+    return <Text type="secondary">{t('urlEncoder.enterQrContent')}</Text>
   }
 
   return (
@@ -63,12 +65,12 @@ export const QrPreviewCard: React.FC<QrPreviewCardProps> = ({
 
       <Space wrap size="small">
         <Button icon={<DownloadOutlined />} type="primary" size="small" onClick={() => downloadQrPng(canvasRef.current, `${filenameBase}.png`)}>
-          Download PNG
+          {t('urlEncoder.downloadPng')}
         </Button>
         <Button icon={<DownloadOutlined />} size="small" onClick={() => downloadQrSvg(svgRef.current, `${filenameBase}.svg`)}>
-          Download SVG
+          {t('urlEncoder.downloadSvg')}
         </Button>
-        {showPayloadCopy && <CopyButton text={value} size="small" label="Copy Payload" />}
+        {showPayloadCopy && <CopyButton text={value} size="small" label={t('urlEncoder.copyPayload')} />}
       </Space>
     </Space>
   )

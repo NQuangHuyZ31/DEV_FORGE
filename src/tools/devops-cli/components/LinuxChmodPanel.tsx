@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Checkbox, Col, Input, Row, Space, Switch, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { CHMOD_PRESETS, SAMPLE_LINUX_COMMANDS } from '../configs/devopsPresets'
 import { chmodToOctal, chmodToSymbolic, explainLinuxCommand, octalToChmod, type ChmodState } from '../utils/linuxUtils'
@@ -13,6 +14,7 @@ const INITIAL_CHMOD: ChmodState = {
 }
 
 export const LinuxChmodPanel: React.FC = () => {
+  const { t } = useTranslation()
   const [chmod, setChmod] = useState<ChmodState>(INITIAL_CHMOD)
   const [recursive, setRecursive] = useState(false)
   const [targetPath, setTargetPath] = useState('/var/www/html')
@@ -30,7 +32,7 @@ export const LinuxChmodPanel: React.FC = () => {
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card title={<Text strong>Linux Permission (chmod) Calculator</Text>} extra={<CopyButton text={generatedCmd} size="small" />}>
+        <Card title={<Text strong>{t('devopsCli.chmodTitle')}</Text>} extra={<CopyButton text={generatedCmd} size="small" />}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap size={4}>
               {CHMOD_PRESETS.map((p) => (
@@ -42,36 +44,36 @@ export const LinuxChmodPanel: React.FC = () => {
             <Row gutter={8}>
               {(['owner', 'group', 'public'] as const).map((scope) => (
                 <Col span={8} key={scope}>
-                  <Card size="small" title={<Text strong className="capitalize">{scope}</Text>}>
+                  <Card size="small" title={<Text strong>{t(`devopsCli.scopes.${scope}`)}</Text>}>
                     <Space direction="vertical" size={4}>
-                      <Checkbox checked={chmod[scope].r} onChange={() => toggleBit(scope, 'r')}>Read (4)</Checkbox>
-                      <Checkbox checked={chmod[scope].w} onChange={() => toggleBit(scope, 'w')}>Write (2)</Checkbox>
-                      <Checkbox checked={chmod[scope].x} onChange={() => toggleBit(scope, 'x')}>Exec (1)</Checkbox>
+                      <Checkbox checked={chmod[scope].r} onChange={() => toggleBit(scope, 'r')}>{t('devopsCli.readBit')}</Checkbox>
+                      <Checkbox checked={chmod[scope].w} onChange={() => toggleBit(scope, 'w')}>{t('devopsCli.writeBit')}</Checkbox>
+                      <Checkbox checked={chmod[scope].x} onChange={() => toggleBit(scope, 'x')}>{t('devopsCli.execBit')}</Checkbox>
                     </Space>
                   </Card>
                 </Col>
               ))}
             </Row>
             <Space wrap>
-              <Tag color="blue">Octal: {octal}</Tag>
-              <Tag color="purple">Symbolic: -{symbolic}</Tag>
-              <Space size={4}><Text className="text-xs">Recursive (-R)</Text><Switch size="small" checked={recursive} onChange={setRecursive} /></Space>
+              <Tag color="blue">{t('devopsCli.octalLabel')} {octal}</Tag>
+              <Tag color="purple">{t('devopsCli.symbolicLabel')} -{symbolic}</Tag>
+              <Space size={4}><Text className="text-xs">{t('devopsCli.recursive')}</Text><Switch size="small" checked={recursive} onChange={setRecursive} /></Space>
             </Space>
-            <Input value={targetPath} onChange={(e) => setTargetPath(e.target.value)} addonBefore="Path" />
+            <Input value={targetPath} onChange={(e) => setTargetPath(e.target.value)} addonBefore={t('devopsCli.pathAddon')} />
             <Input value={generatedCmd} readOnly className="monospace-editor" />
           </Space>
         </Card>
       </Col>
 
       <Col xs={24} lg={12}>
-        <Card title={<Text strong>Linux Command Explainer</Text>}>
+        <Card title={<Text strong>{t('devopsCli.explainerTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap size={4}>
               {SAMPLE_LINUX_COMMANDS.map((cmd) => (
                 <Button key={cmd} size="small" onClick={() => setCommandInput(cmd)}>{cmd.split(' ')[0]}</Button>
               ))}
             </Space>
-            <Input value={commandInput} onChange={(e) => setCommandInput(e.target.value)} placeholder="Paste a Linux / Docker CLI command..." className="monospace-editor" />
+            <Input value={commandInput} onChange={(e) => setCommandInput(e.target.value)} placeholder={t('devopsCli.cmdPlaceholder')} className="monospace-editor" />
             <Space direction="vertical" style={{ width: '100%' }} size="small">
               {tokens.map((t, idx) => (
                 <div key={`${t.token}-${idx}`} className="flex items-center justify-between gap-2 p-2 rounded border border-black/10 dark:border-white/10">
