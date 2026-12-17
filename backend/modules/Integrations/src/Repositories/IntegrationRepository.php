@@ -5,26 +5,35 @@ declare(strict_types=1);
 namespace Modules\Integrations\Repositories;
 
 use Illuminate\Support\Collection;
+use Modules\Core\Repositories\BaseRepository;
 use Modules\Integrations\Models\PinnedIntegrationResource;
 use Modules\Integrations\Models\UserIntegration;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
 
-class IntegrationRepository implements IntegrationRepositoryInterface
+class IntegrationRepository extends BaseRepository implements IntegrationRepositoryInterface
 {
+    public function __construct(
+        UserIntegration $model,
+        private readonly PinnedIntegrationResource $pinnedModel,
+    ) {
+        parent::__construct($model);
+    }
+
     public function listConnectionsForUser(int $userId): Collection
     {
-        return UserIntegration::query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->orderBy('provider')
             ->get();
     }
 
     public function findConnection(int $userId, string $provider): ?UserIntegration
     {
-        return UserIntegration::query()
-            ->where('user_id', $userId)
+        /** @var UserIntegration|null $conn */
+        $conn = $this->queryOwnedByUser($this->model, $userId)
             ->where('provider', $provider)
             ->first();
+
+        return $conn;
     }
 
     public function upsertConnection(
@@ -34,7 +43,8 @@ class IntegrationRepository implements IntegrationRepositoryInterface
         ?string $accountUsername = null,
         array $metadata = [],
     ): UserIntegration {
-        return UserIntegration::query()->updateOrCreate(
+        /** @var UserIntegration $conn */
+        $conn = $this->query()->updateOrCreate(
             ['user_id' => $userId, 'provider' => $provider],
             [
                 'encrypted_token' => $encryptedToken,
@@ -42,19 +52,20 @@ class IntegrationRepository implements IntegrationRepositoryInterface
                 'metadata' => $metadata,
             ],
         );
+
+        return $conn;
     }
 
     public function deleteConnection(int $userId, string $provider): bool
     {
-        return UserIntegration::query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->where('provider', $provider)
             ->delete() > 0;
     }
 
     public function listPinnedResources(int $userId, ?string $provider = null): Collection
     {
-        $query = PinnedIntegrationResource::query()->where('user_id', $userId);
+        $query = $this->queryOwnedByUser($this->pinnedModel, $userId);
         if ($provider !== null && $provider !== '') {
             $query->where('provider', $provider);
         }
@@ -69,17 +80,22 @@ class IntegrationRepository implements IntegrationRepositoryInterface
         ?string $label = null,
         array $metadata = [],
     ): PinnedIntegrationResource {
-        return PinnedIntegrationResource::query()->updateOrCreate(
+        /** @var PinnedIntegrationResource $res */
+        $res = $this->pinnedModel->newQuery()->updateOrCreate(
             ['user_id' => $userId, 'provider' => $provider, 'resource_key' => $resourceKey],
             ['label' => $label, 'metadata' => $metadata],
         );
+
+        return $res;
     }
 
     public function deletePinnedResource(int $userId, int $resourceId): bool
     {
-        return PinnedIntegrationResource::query()
-            ->where('user_id', $userId)
-            ->where('id', $resourceId)
-            ->delete() > 0;
+        $existing = $this->findOwnedByUser($this->pinnedModel, $userId, $resourceId);
+        if (! $existing instanceof PinnedIntegrationResource) {
+            return false;
+        }
+
+        return (bool) $existing->delete();
     }
 }
