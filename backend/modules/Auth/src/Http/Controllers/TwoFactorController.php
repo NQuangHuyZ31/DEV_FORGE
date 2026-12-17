@@ -26,7 +26,7 @@ class TwoFactorController extends BaseController
         private readonly AuthService $authService,
     ) {}
 
-    #[RoutePolicy(methods: ['POST'])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:5,1'])]
     public function verifyChallenge(TwoFactorVerifyRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {
@@ -68,7 +68,7 @@ class TwoFactorController extends BaseController
         return $this->respondSuccess($setup, 'Two-factor setup initialized');
     }
 
-    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:5,1'])]
     public function confirm(TwoFactorCodeRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {
@@ -91,7 +91,7 @@ class TwoFactorController extends BaseController
         ], 'Two-factor authentication enabled');
     }
 
-    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:5,1'])]
     public function disable(TwoFactorCodeRequest $request): JsonResponse
     {
         if (! $this->twoFactor->isFeatureEnabled()) {

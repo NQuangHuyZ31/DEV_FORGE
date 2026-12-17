@@ -37,7 +37,7 @@ class AuthController extends BaseController
         ], 'Auth configuration');
     }
 
-    #[RoutePolicy(methods: ['POST'])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:10,1'])]
     public function register(RegisterRequest $request): JsonResponse
     {
         $result = $this->authService->register($request->validated());
@@ -51,7 +51,7 @@ class AuthController extends BaseController
         ], 'Registered successfully', Response::HTTP_CREATED);
     }
 
-    #[RoutePolicy(methods: ['POST'])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:10,1'])]
     public function login(LoginRequest $request): JsonResponse
     {
         $result = $this->authService->login(
@@ -91,7 +91,7 @@ class AuthController extends BaseController
         return $this->respondSuccess(new UserResource($user), 'Authenticated user');
     }
 
-    #[RoutePolicy(methods: ['POST'], middleware: [])]
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:30,1'])]
     public function refresh(RefreshTokenRequest $request): JsonResponse
     {
         $result = $this->authService->refreshByToken($request->string('refresh_token')->toString());
