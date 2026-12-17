@@ -483,7 +483,8 @@
     "keyPathPlaceholder": "Key path"
   },
   "integrations": {
-    "pinnedPlaceholder": "Pinned repositories",
+    "selectRepoPlaceholder": "Select a GitHub repository...",
+    "refreshRepos": "Refresh Repos",
     "loadRepoBtn": "Load Repository",
     "pinBtn": "Pin Repo",
     "branchesTitle": "Branches ({{count}})",

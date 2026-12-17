@@ -38,6 +38,9 @@ class GitHubIntegrationTest extends TestCase
 
         Http::fake([
             'https://api.github.com/user' => Http::response(['login' => 'devforge-bot', 'name' => 'DevForge Bot'], 200),
+            'https://api.github.com/user/repos*' => Http::response([
+                ['full_name' => 'octocat/hello-world', 'name' => 'hello-world', 'private' => true, 'default_branch' => 'main', 'html_url' => 'https://github.com/octocat/hello-world'],
+            ], 200),
             'https://api.github.com/repos/octocat/hello-world' => Http::response([
                 'full_name' => 'octocat/hello-world',
                 'default_branch' => 'main',
@@ -68,6 +71,11 @@ class GitHubIntegrationTest extends TestCase
             'provider' => 'github',
             'resource_key' => 'octocat/hello-world',
         ], $headers)->assertCreated();
+
+        $this->getJson('/api/integrations/github/repos', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.full_name', 'octocat/hello-world');
 
         $this->getJson('/api/integrations/github/branches?owner=octocat&repo=hello-world', $headers)
             ->assertOk()

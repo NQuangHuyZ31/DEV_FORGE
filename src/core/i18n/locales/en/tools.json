@@ -67,9 +67,9 @@
       "ssh": "SSH Key & Config"
     },
     "integrations": {
-      "branches": "GitHub: Branches & Commits",
-      "pulls": "GitHub: PRs & Actions",
-      "connections": "Connections & Repos"
+      "branches": "Branches & Commits",
+      "pulls": "Pull Requests & Actions",
+      "connections": "GitHub Connection"
     }
   },
   "toolMeta": {
@@ -84,7 +84,7 @@
     "api-client": { "title": "REST API Client", "desc": "Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy." },
     "docker-infra": { "title": "Docker & Infra Suite", "desc": "Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines." },
     "devops-cli": { "title": "Linux, Cron & SSH Suite", "desc": "Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs." },
-    "integrations": { "title": "Integrations & GitHub Cockpit", "desc": "Connect GitHub repositories to inspect branches, commits, diffs, pull requests, and CI workflow runs." }
+    "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." }
   },
   "notes": {
     "cloudSynced": "Cloud Synced",

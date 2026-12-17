@@ -19,6 +19,16 @@ class GitHubApiService
         return $this->requestJson('GET', '/user', $token);
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function listUserRepos(string $token): array
+    {
+        return $this->requestJson('GET', '/user/repos', $token, [
+            'sort' => 'updated',
+            'per_page' => 100,
+            'affiliation' => 'owner,collaborator,organization_member',
+        ]);
+    }
+
     /** @return array<string, mixed> */
     public function getRepo(string $owner, string $repo, ?string $token = null): array
     {

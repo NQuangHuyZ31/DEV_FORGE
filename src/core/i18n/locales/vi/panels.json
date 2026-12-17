@@ -483,7 +483,8 @@
     "keyPathPlaceholder": "Đường dẫn khóa"
   },
   "integrations": {
-    "pinnedPlaceholder": "Kho mã đã ghim",
+    "selectRepoPlaceholder": "Chọn kho mã GitHub...",
+    "refreshRepos": "Làm mới danh sách Repo",
     "loadRepoBtn": "Tải kho mã",
     "pinBtn": "Ghim Repo",
     "branchesTitle": "Danh sách Branch ({{count}})",

@@ -1,3 +1,11 @@
+export interface GitHubUserRepo {
+  full_name: string
+  name: string
+  private: boolean
+  default_branch: string
+  html_url: string
+}
+
 export interface GitHubRepoInfo {
   full_name: string
   default_branch: string

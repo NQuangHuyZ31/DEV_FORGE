@@ -67,9 +67,9 @@
       "ssh": "Khóa SSH & Cấu hình"
     },
     "integrations": {
-      "branches": "GitHub: Nhánh & Commits",
-      "pulls": "GitHub: PR & Actions",
-      "connections": "Kết nối & Kho mã"
+      "branches": "Nhánh & Commits",
+      "pulls": "Pull Requests & Actions",
+      "connections": "Kết nối GitHub"
     }
   },
   "toolMeta": {
@@ -84,7 +84,7 @@
     "api-client": { "title": "REST API Client", "desc": "Công cụ test API kiểu Postman với thư mục đa cấp, biến môi trường, import cURL/Postman và proxy CORS." },
     "docker-infra": { "title": "Bộ công cụ Docker & Hạ tầng", "desc": "Sinh Dockerfile, Docker Compose, lệnh Docker CLI, cấu hình Nginx/Apache, Kubernetes YAML và CI/CD." },
     "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." },
-    "integrations": { "title": "Tích hợp & Quản lý GitHub", "desc": "Kết nối kho mã GitHub để theo dõi branch, commit, diff, pull request và trạng thái CI workflow." }
+    "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." }
   },
   "notes": {
     "cloudSynced": "Đã đồng bộ Cloud",

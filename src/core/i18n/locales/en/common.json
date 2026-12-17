@@ -12,6 +12,7 @@
       "data": "DATA UTILITIES",
       "api": "REST & APIS",
       "devops": "DEVOPS & CLI",
+      "integrations": "INTEGRATIONS",
       "integrations": "INTEGRATIONS"
     },
     "backToWorkspace": "Back to Workspace",
@@ -184,6 +185,6 @@
     "api-client": "API Client",
     "docker-infra": "Docker & Infra",
     "devops-cli": "Linux & Cron",
-    "integrations": "Integrations"
+    "integrations": "GitHub"
   }
 }
