@@ -27,14 +27,15 @@ beforeAll(() => {
 afterEach(() => { cleanup() })
 
 describe('IntegrationsTool', () => {
-  it('renders GitHub Branches & Commits view by default', () => {
+  it('prompts guests to sign in and connect GitHub on /integrations', () => {
     render(<AuthProvider><MemoryRouter initialEntries={['/integrations']}><IntegrationsTool /></MemoryRouter></AuthProvider>)
     expect(screen.getByText('Integrations & GitHub Cockpit')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Load Repository/i })).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to connect GitHub/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Load Repository/i })).not.toBeInTheDocument()
   })
 
   it('renders Connections & Repos view with login prompt for guests', () => {
     render(<AuthProvider><MemoryRouter initialEntries={['/integrations/connections']}><IntegrationsTool /></MemoryRouter></AuthProvider>)
-    expect(screen.getByText(/Sign in to save encrypted GitHub tokens/i)).toBeInTheDocument()
+    expect(screen.getByText(/Sign in to connect GitHub/i)).toBeInTheDocument()
   })
 })

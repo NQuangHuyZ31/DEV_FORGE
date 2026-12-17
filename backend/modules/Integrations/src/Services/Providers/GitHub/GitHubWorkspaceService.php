@@ -6,6 +6,7 @@ namespace Modules\Integrations\Services\Providers\GitHub;
 
 use App\Models\User;
 use Modules\Integrations\Services\IntegrationRegistryService;
+use RuntimeException;
 
 class GitHubWorkspaceService
 {
@@ -15,9 +16,9 @@ class GitHubWorkspaceService
     ) {}
 
     /** @return array<string, mixed> */
-    public function getBranchesOverview(?User $user, string $owner, string $repo): array
+    public function getBranchesOverview(User $user, string $owner, string $repo): array
     {
-        $token = $this->registry->getDecryptedToken($user, 'github');
+        $token = $this->requireToken($user);
         $repoInfo = $this->api->getRepo($owner, $repo, $token);
         $defaultBranch = (string) ($repoInfo['default_branch'] ?? 'main');
         $branches = $this->api->listBranches($owner, $repo, $token);
@@ -37,14 +38,14 @@ class GitHubWorkspaceService
                 'html_url' => $repoInfo['html_url'] ?? '',
             ],
             'branches' => $mapped,
-            'authenticated' => $token !== null,
+            'authenticated' => true,
         ];
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function getCommits(?User $user, string $owner, string $repo, string $branch, int $perPage = 25): array
+    public function getCommits(User $user, string $owner, string $repo, string $branch, int $perPage = 25): array
     {
-        $token = $this->registry->getDecryptedToken($user, 'github');
+        $token = $this->requireToken($user);
         $items = $this->api->listCommits($owner, $repo, $branch, $perPage, $token);
 
         return array_map(static fn (array $c): array => [
@@ -59,9 +60,9 @@ class GitHubWorkspaceService
     }
 
     /** @return array<string, mixed> */
-    public function getCommitDetail(?User $user, string $owner, string $repo, string $sha): array
+    public function getCommitDetail(User $user, string $owner, string $repo, string $sha): array
     {
-        $token = $this->registry->getDecryptedToken($user, 'github');
+        $token = $this->requireToken($user);
         $c = $this->api->getCommitDetail($owner, $repo, $sha, $token);
         $files = array_map(static fn (array $f): array => [
             'filename' => $f['filename'] ?? '',
@@ -82,9 +83,9 @@ class GitHubWorkspaceService
     }
 
     /** @return array<string, mixed> */
-    public function getPullsAndActions(?User $user, string $owner, string $repo, string $state = 'open'): array
+    public function getPullsAndActions(User $user, string $owner, string $repo, string $state = 'open'): array
     {
-        $token = $this->registry->getDecryptedToken($user, 'github');
+        $token = $this->requireToken($user);
         $pulls = array_map(static fn (array $p): array => [
             'number' => (int) ($p['number'] ?? 0),
             'title' => $p['title'] ?? '',
@@ -108,5 +109,15 @@ class GitHubWorkspaceService
         ], (array) ($runsRaw['workflow_runs'] ?? []));
 
         return ['pulls' => $pulls, 'workflow_runs' => $runs];
+    }
+
+    private function requireToken(User $user): string
+    {
+        $token = $this->registry->getDecryptedToken($user, 'github');
+        if ($token === null || $token === '') {
+            throw new RuntimeException('GitHub integration is required. Please connect your GitHub token first.', 403);
+        }
+
+        return $token;
     }
 }
