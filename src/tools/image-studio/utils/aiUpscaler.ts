@@ -81,7 +81,7 @@ export async function runAiUpscale(
   src: string,
   scale: 2 | 4,
   options?: { signal?: AbortSignal; onProgress?: (percent: number, stage: string) => void },
-): Promise<{ blob: Blob; width: number; height: number; backend: AiBackend; wasClamped: boolean }> {
+): Promise<{ blob: Blob; origWidth: number; origHeight: number; width: number; height: number; backend: AiBackend; wasClamped: boolean }> {
   const report = options?.onProgress
   const img = await loadImageElement(src)
   assertNotAborted(options?.signal)
@@ -128,7 +128,7 @@ export async function runAiUpscale(
 
     report?.(98, 'Encoding AI result...')
     const blob = await canvasToBlobAsync(finalCanvas, 'image/png', 100)
-    return { blob, width: finalCanvas.width, height: finalCanvas.height, backend, wasClamped }
+    return { blob, origWidth: img.naturalWidth, origHeight: img.naturalHeight, width: finalCanvas.width, height: finalCanvas.height, backend, wasClamped }
   } finally {
     releaseCanvas(inCanvas, out4xCanvas, out2xCanvas)
   }
