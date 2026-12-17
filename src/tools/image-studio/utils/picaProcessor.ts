@@ -5,7 +5,27 @@ const picaInstance = Pica()
 
 export interface PicaResizeOptions {
   sharpenPct?: number
+  isUpscaling?: boolean
   signal?: AbortSignal
+}
+
+export function resolveUnsharpConfig(sharpenPct = 0, isUpscaling = false) {
+  const sharpen = Math.min(100, Math.max(0, sharpenPct))
+  if (sharpen > 0) {
+    return {
+      unsharpAmount: Math.round(sharpen * 1.1),
+      unsharpRadius: 0.6,
+      unsharpThreshold: 5,
+    }
+  }
+  if (isUpscaling) {
+    return {
+      unsharpAmount: 25,
+      unsharpRadius: 0.6,
+      unsharpThreshold: 5,
+    }
+  }
+  return { unsharpAmount: 0, unsharpRadius: 0, unsharpThreshold: 0 }
 }
 
 export async function resizeCanvasWithPica(
@@ -14,8 +34,10 @@ export async function resizeCanvasWithPica(
   opts: PicaResizeOptions = {},
 ): Promise<HTMLCanvasElement> {
   assertNotAborted(opts.signal)
-  const sharpen = Math.min(100, Math.max(0, opts.sharpenPct ?? 0))
-  const unsharpAmount = sharpen > 0 ? Math.round(sharpen * 2) : 0
+  const { unsharpAmount, unsharpRadius, unsharpThreshold } = resolveUnsharpConfig(
+    opts.sharpenPct,
+    opts.isUpscaling,
+  )
   const cancelToken = opts.signal
     ? new Promise<void>((_, reject) => {
         opts.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
@@ -26,8 +48,8 @@ export async function resizeCanvasWithPica(
     return await picaInstance.resize(source, target, {
       filter: 'lanczos3',
       unsharpAmount,
-      unsharpRadius: unsharpAmount > 0 ? 0.8 : 0,
-      unsharpThreshold: unsharpAmount > 0 ? 2 : 0,
+      unsharpRadius,
+      unsharpThreshold,
       ...(cancelToken ? { cancelToken } : {}),
     })
   } catch (err) {
