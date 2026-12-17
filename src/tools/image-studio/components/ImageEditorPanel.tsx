@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Progress, Row, Select, Space, Switch, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SendOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
-import { CROP_RATIOS, FORMAT_OPTIONS, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
+import { CHECKERBOARD_BG_STYLE, CROP_RATIOS, FORMAT_OPTIONS, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, ImageStudioTargetTab, WatermarkPosition } from '../types/imageStudio'
 import { renderEditedImage } from '../utils/canvasProcessor'
@@ -10,7 +10,7 @@ import { extractImagePalette } from '../utils/colorPalette'
 import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
-import { ImageAiUpscaleBar } from './ImageAiUpscaleBar'
+import { ImageAiUpscaleBar, type AiUpscaleMeta } from './ImageAiUpscaleBar'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageEffectControls } from './ImageEffectControls'
@@ -24,12 +24,15 @@ export interface ImageEditorPanelProps {
 
 export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile, onSendToTab }) => {
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
+  const { srcUrl: origCompareUrl, setFromFile: setOrigCompareFile } = useManagedSrcUrl(initialFile)
   const [localFileName, setLocalFileName] = useState('')
   const [opts, setOpts] = useState<EditorFilterOptions>(INITIAL_EDITOR_OPTS)
   const debouncedOpts = useDebouncedValue(opts, 120)
   const [format, setFormat] = useState<ImageOutputFormat>('image/png')
   const [compareMode, setCompareMode] = useState(false)
+  const [inspectZoom, setInspectZoom] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [aiMeta, setAiMeta] = useState<AiUpscaleMeta | null>(null)
   const [processState, setProcessState] = useState<{ active: boolean; percent: number; stage: string }>({ active: false, percent: 0, stage: '' })
   const [palette, setPalette] = useState<string[]>([])
   const [preview, setPreview] = useState<{ previewUrl: string; blob: Blob; width: number; height: number } | null>(null)
@@ -47,7 +50,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
     if (!srcUrl) return
     const controller = new AbortController()
     void renderEditedImage(srcUrl, debouncedOpts, format, 92, {
-      previewMaxDim: 960,
+      previewMaxDim: inspectZoom ? undefined : 960,
       signal: controller.signal,
       onProgress: (percent, stage) => { if (!controller.signal.aborted) setProcessState({ active: true, percent, stage }) },
     })
@@ -60,7 +63,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
         if (!controller.signal.aborted) { setPreview(null); setProcessState({ active: false, percent: 0, stage: '' }) }
       })
     return () => { controller.abort() }
-  }, [srcUrl, debouncedOpts, format])
+  }, [srcUrl, debouncedOpts, format, inspectZoom])
 
   useEffect(() => () => revokeObjectUrl(preview?.previewUrl), [preview])
 
@@ -88,7 +91,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Crop, Transform &amp; Effects</Text>} extra={<Button size="small" onClick={() => setOpts(INITIAL_EDITOR_OPTS)}>Reset</Button>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
-            <ImageDropzone onFilesSelected={([file]) => { setLocalFileName(file.name.replace(/\.[^.]+$/, '')); setFromFile(file) }} />
+            <ImageDropzone onFilesSelected={([file]) => { setLocalFileName(file.name.replace(/\.[^.]+$/, '')); setFromFile(file); setOrigCompareFile(file); setAiMeta(null) }} />
             <Space wrap>
               <Button size="small" icon={<RotateLeftOutlined />} onClick={() => patchOpts({ rotate: (opts.rotate - 90) % 360 })}>-90°</Button>
               <Button size="small" icon={<RotateRightOutlined />} onClick={() => patchOpts({ rotate: (opts.rotate + 90) % 360 })}>+90°</Button>
@@ -100,7 +103,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
               <Col span={12}><Text strong>Crop Ratio:</Text><Select aria-label="Crop Aspect Ratio" value={opts.cropRatio} onChange={(v: CropAspectRatio) => patchOpts({ cropRatio: v })} style={{ width: '100%', marginTop: 4 }} options={CROP_RATIOS} /></Col>
             </Row>
             <ImageAlignmentControls zoom={opts.zoom} offsetX={opts.offsetX} offsetY={opts.offsetY} onChange={patchOpts} />
-            <ImageAiUpscaleBar srcUrl={srcUrl} fileName={fileName} disabled={exporting} onProgress={setProcessState} onComplete={(f) => { setLocalFileName(f.name.replace(/\.[^.]+$/, '')); setFromFile(f); patchOpts({ targetWidth: 0 }) }} />
+            <ImageAiUpscaleBar srcUrl={srcUrl} fileName={fileName} disabled={exporting} onProgress={setProcessState} onComplete={(f, meta) => { setLocalFileName(f.name.replace(/\.[^.]+$/, '')); setFromFile(f); setAiMeta(meta); patchOpts({ targetWidth: 0 }); setCompareMode(true) }} />
             <ImageEffectControls opts={opts} onChange={patchOpts} />
             <Input value={opts.watermarkText} onChange={(e) => patchOpts({ watermarkText: e.target.value })} placeholder="Watermark text (e.g. © DevForge)" />
             <Row gutter={8}>
@@ -113,9 +116,10 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
 
       <Col xs={24} lg={14}>
         <Card
-          title={<Space><Text strong>Live Editor Preview</Text>{preview && <Tag>{preview.width}×{preview.height}</Tag>}</Space>}
+          title={<Space wrap><Text strong>Live Editor Preview</Text>{preview && <Tag>{preview.width}×{preview.height}</Tag>}{aiMeta && <Tag color="purple">AI {aiMeta.scale}x: {aiMeta.origWidth}×{aiMeta.origHeight} → {aiMeta.width}×{aiMeta.height}</Tag>}</Space>}
           extra={
             <Space size="small" wrap>
+              <Space size={4}><Text className="text-xs">1:1 Zoom</Text><Switch size="small" checked={inspectZoom} onChange={setInspectZoom} aria-label="Inspect 1:1 Zoom" /></Space>
               <Space size={4}><Text className="text-xs">Compare</Text><Switch size="small" checked={compareMode} onChange={setCompareMode} aria-label="Compare Before After" /></Space>
               <Select size="small" value={format} onChange={setFormat} options={FORMAT_OPTIONS} />
               {preview && onSendToTab && <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('frame', blob, `${fileName}.${ext}`))}>Frame</Button>}
@@ -134,18 +138,14 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
             </div>
           )}
           {preview ? (
-            compareMode && srcUrl ? (
-              <BeforeAfterSlider beforeUrl={srcUrl} afterUrl={preview.previewUrl} beforeLabel="Original" afterLabel="Edited" />
+            compareMode && (origCompareUrl || srcUrl) ? (
+              <BeforeAfterSlider beforeUrl={origCompareUrl ?? srcUrl!} afterUrl={preview.previewUrl} beforeLabel="Original" afterLabel={aiMeta ? `AI ${aiMeta.scale}x` : 'Edited'} />
             ) : (
               <div
-                className="inline-flex rounded border border-black/10 dark:border-white/10 overflow-hidden"
-                style={{
-                  backgroundImage: 'linear-gradient(45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.22) 75%)',
-                  backgroundSize: '16px 16px',
-                  backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
-                }}
+                className={`${inspectZoom ? 'max-h-[420px] max-w-full overflow-auto block' : 'inline-flex overflow-hidden'} rounded border border-black/10 dark:border-white/10`}
+                style={CHECKERBOARD_BG_STYLE}
               >
-                <img src={preview.previewUrl} alt="Edited preview" className="max-w-full block" style={{ maxHeight: 420 }} />
+                <img src={preview.previewUrl} alt="Edited preview" className={inspectZoom ? 'max-w-none block' : 'max-w-full block'} style={inspectZoom ? undefined : { maxHeight: 420 }} />
               </div>
             )
           ) : (

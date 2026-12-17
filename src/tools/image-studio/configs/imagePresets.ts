@@ -80,3 +80,9 @@ export const INITIAL_EDITOR_OPTS: EditorFilterOptions = {
   sharpen: 0, sharpenMode: 'photo', denoise: 'off', vignette: 0,
   watermarkText: '', watermarkPosition: 'bottom-right', watermarkOpacity: 70, watermarkColor: '#ffffff',
 }
+
+export const CHECKERBOARD_BG_STYLE = {
+  backgroundImage: 'linear-gradient(45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,0.22) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.22) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.22) 75%)',
+  backgroundSize: '16px 16px',
+  backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
+} as const

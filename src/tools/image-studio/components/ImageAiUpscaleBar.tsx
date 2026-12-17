@@ -5,12 +5,20 @@ import { runAiUpscale, type AiBackend } from '../utils/aiUpscaler'
 
 const { Text } = Typography
 
+export interface AiUpscaleMeta {
+  origWidth: number
+  origHeight: number
+  width: number
+  height: number
+  scale: 2 | 4
+}
+
 export interface ImageAiUpscaleBarProps {
   srcUrl: string | null
   fileName: string
   disabled?: boolean
   onProgress: (state: { active: boolean; percent: number; stage: string }) => void
-  onComplete: (file: File) => void
+  onComplete: (file: File, meta: AiUpscaleMeta) => void
 }
 
 export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
@@ -37,7 +45,7 @@ export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
       })
       setBackend(res.backend)
       const outFile = new File([res.blob], `${fileName}-ai-${scale}x.png`, { type: 'image/png' })
-      onComplete(outFile)
+      onComplete(outFile, { origWidth: res.origWidth, origHeight: res.origHeight, width: res.width, height: res.height, scale })
       message.success(`AI ${scale}x ready (${res.width}×${res.height}, ${res.backend.toUpperCase()})${res.wasClamped ? ' — input capped at 1024px' : ''}`)
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
