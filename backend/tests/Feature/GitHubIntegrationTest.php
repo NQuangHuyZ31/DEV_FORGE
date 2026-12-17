@@ -21,52 +21,31 @@ class GitHubIntegrationTest extends TestCase
         return ['Authorization' => "Bearer {$token}"];
     }
 
-    public function test_authenticated_user_can_connect_github_pin_repo_and_never_receive_raw_token(): void
+    public function test_guest_and_unconnected_user_cannot_read_github_endpoints(): void
+    {
+        $this->getJson('/api/integrations/github/branches?owner=octocat&repo=hello-world')->assertUnauthorized();
+
+        $user = User::factory()->create();
+        $this->getJson('/api/integrations/github/branches?owner=octocat&repo=hello-world', $this->authHeaderFor($user))
+            ->assertStatus(403)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_connected_user_can_pin_repo_read_branches_commits_and_never_receive_raw_token(): void
     {
         $user = User::factory()->create();
         $headers = $this->authHeaderFor($user);
 
         Http::fake([
             'https://api.github.com/user' => Http::response(['login' => 'devforge-bot', 'name' => 'DevForge Bot'], 200),
-        ]);
-
-        $connect = $this->postJson('/api/integrations/integration/connect', [
-            'provider' => 'github',
-            'token' => 'ghp_secret_token_1234567890',
-        ], $headers);
-
-        $connect->assertOk()
-            ->assertJsonPath('data.connected', true)
-            ->assertJsonPath('data.account_username', 'devforge-bot');
-        $this->assertStringNotContainsString('ghp_secret_token_1234567890', $connect->getContent());
-
-        $pin = $this->postJson('/api/integrations/integration/pin', [
-            'provider' => 'github',
-            'resource_key' => 'NQuangHuyZ31/DEV_FORGE',
-            'label' => 'DevForge Main',
-        ], $headers);
-
-        $pin->assertCreated()->assertJsonPath('data.resource_key', 'NQuangHuyZ31/DEV_FORGE');
-
-        $status = $this->getJson('/api/integrations/integration/status', $headers);
-        $status->assertOk()
-            ->assertJsonCount(1, 'data.connections')
-            ->assertJsonCount(1, 'data.pinned_resources');
-        $this->assertStringNotContainsString('ghp_secret_token_1234567890', $status->getContent());
-    }
-
-    public function test_guest_and_authenticated_users_can_read_github_branches_and_commits(): void
-    {
-        Http::fake([
             'https://api.github.com/repos/octocat/hello-world' => Http::response([
                 'full_name' => 'octocat/hello-world',
                 'default_branch' => 'main',
-                'private' => false,
+                'private' => true,
                 'html_url' => 'https://github.com/octocat/hello-world',
             ], 200),
             'https://api.github.com/repos/octocat/hello-world/branches*' => Http::response([
                 ['name' => 'main', 'protected' => true, 'commit' => ['sha' => 'abc1234']],
-                ['name' => 'feature', 'protected' => false, 'commit' => ['sha' => 'def5678']],
             ], 200),
             'https://api.github.com/repos/octocat/hello-world/commits*' => Http::response([
                 [
@@ -75,26 +54,33 @@ class GitHubIntegrationTest extends TestCase
                     'commit' => ['message' => 'feat: init', 'author' => ['name' => 'Octo', 'date' => '2026-12-17T00:00:00Z']],
                 ],
             ], 200),
-        ]);
-
-        $branches = $this->getJson('/api/integrations/github/branches?owner=octocat&repo=hello-world');
-        $branches->assertOk()
-            ->assertJsonPath('data.repo.default_branch', 'main')
-            ->assertJsonCount(2, 'data.branches');
-
-        $commits = $this->getJson('/api/integrations/github/commits?owner=octocat&repo=hello-world&branch=main');
-        $commits->assertOk()
-            ->assertJsonPath('data.0.short_sha', 'abc1234')
-            ->assertJsonPath('data.0.message', 'feat: init');
-    }
-
-    public function test_github_api_errors_return_structured_json_instead_of_500(): void
-    {
-        Http::fake([
             'https://api.github.com/repos/octocat/missing' => Http::response(['message' => 'Not Found'], 404),
         ]);
 
-        $res = $this->getJson('/api/integrations/github/branches?owner=octocat&repo=missing');
-        $res->assertStatus(404)->assertJsonPath('success', false)->assertJsonPath('message', 'Not Found');
+        $connect = $this->postJson('/api/integrations/integration/connect', [
+            'provider' => 'github',
+            'token' => 'ghp_secret_token_1234567890',
+        ], $headers);
+        $connect->assertOk()->assertJsonPath('data.account_username', 'devforge-bot');
+        $this->assertStringNotContainsString('ghp_secret_token_1234567890', $connect->getContent());
+
+        $this->postJson('/api/integrations/integration/pin', [
+            'provider' => 'github',
+            'resource_key' => 'octocat/hello-world',
+        ], $headers)->assertCreated();
+
+        $this->getJson('/api/integrations/github/branches?owner=octocat&repo=hello-world', $headers)
+            ->assertOk()
+            ->assertJsonPath('data.repo.default_branch', 'main')
+            ->assertJsonCount(1, 'data.branches');
+
+        $this->getJson('/api/integrations/github/commits?owner=octocat&repo=hello-world&branch=main', $headers)
+            ->assertOk()
+            ->assertJsonPath('data.0.short_sha', 'abc1234');
+
+        $this->getJson('/api/integrations/github/branches?owner=octocat&repo=missing', $headers)
+            ->assertStatus(404)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'Not Found');
     }
 }

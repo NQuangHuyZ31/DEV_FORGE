@@ -1,7 +1,7 @@
 import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, Input, Select, Space, Tag } from 'antd'
-import { GithubOutlined, PushpinOutlined, ReloadOutlined } from '@ant-design/icons'
+import { GithubOutlined, LinkOutlined, PushpinOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { ConnectionsPanel } from './components/ConnectionsPanel'
@@ -22,6 +22,8 @@ export const IntegrationsTool: React.FC = () => {
       ? 'connections'
       : 'branches'
 
+  const isConnected = Boolean(cockpit.user && cockpit.connection)
+
   const handleSelectPinned = (slug: string) => {
     cockpit.setRepoInput(slug)
     void cockpit.loadRepository(slug)
@@ -41,42 +43,6 @@ export const IntegrationsTool: React.FC = () => {
         }
       />
 
-      {activeView !== 'connections' && (
-        <Card className="config-card" style={{ margin: '14px 0' }}>
-          <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-            <Space wrap>
-              {cockpit.pinnedRepos.length > 0 && (
-                <Select
-                  style={{ width: 220 }}
-                  placeholder={t('integrations.pinnedPlaceholder')}
-                  value={cockpit.repoInput}
-                  onChange={handleSelectPinned}
-                  options={cockpit.pinnedRepos.map((r) => ({ value: r.resource_key, label: r.resource_key }))}
-                />
-              )}
-              <Input
-                style={{ width: 280 }}
-                prefix={<GithubOutlined />}
-                value={cockpit.repoInput}
-                onChange={(e) => cockpit.setRepoInput(e.target.value)}
-                onPressEnter={() => void cockpit.loadRepository()}
-                placeholder="owner/repo"
-              />
-              <Button type="primary" icon={<ReloadOutlined />} loading={cockpit.loading} onClick={() => void cockpit.loadRepository()}>
-                {t('integrations.loadRepoBtn')}
-              </Button>
-            </Space>
-            {cockpit.user && (
-              <Button icon={<PushpinOutlined />} onClick={() => void integrationsApi.pinResource('github', cockpit.repoInput).then(cockpit.refreshStatus)}>
-                {t('integrations.pinBtn')}
-              </Button>
-            )}
-          </Space>
-        </Card>
-      )}
-
-      {cockpit.error && <Alert type="error" showIcon message={cockpit.error} style={{ marginBottom: 14 }} />}
-
       {activeView === 'connections' ? (
         <ConnectionsPanel
           isAuthenticated={Boolean(cockpit.user)}
@@ -85,18 +51,67 @@ export const IntegrationsTool: React.FC = () => {
           onRefresh={cockpit.refreshStatus}
           onSelectRepo={handleSelectPinned}
         />
-      ) : activeView === 'pulls' ? (
-        <PullsActionsPanel pulls={cockpit.pulls} runs={cockpit.runs} loading={cockpit.loading} />
-      ) : (
-        <BranchesCommitsPanel
-          repoSlug={cockpit.repoInput}
-          repoInfo={cockpit.repoInfo}
-          branches={cockpit.branches}
-          activeBranch={cockpit.activeBranch}
-          commits={cockpit.commits}
-          loading={cockpit.loading}
-          onSelectBranch={(b) => void cockpit.loadCommitsForBranch(cockpit.repoInput, b)}
+      ) : !isConnected ? (
+        <Alert
+          type="warning"
+          showIcon
+          style={{ marginTop: 14 }}
+          message={cockpit.user ? t('integrations.connectRequiredTitle') : t('integrations.loginRequiredTitle')}
+          description={cockpit.user ? t('integrations.connectRequiredDesc') : t('integrations.loginRequiredDesc')}
+          action={
+            <Button type="primary" size="small" icon={<LinkOutlined />} onClick={() => void navigate(cockpit.user ? '/integrations/connections' : '/login')}>
+              {cockpit.user ? t('integrations.goToConnections') : t('auth.signIn')}
+            </Button>
+          }
         />
+      ) : (
+        <>
+          <Card className="config-card" style={{ margin: '14px 0' }}>
+            <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
+              <Space wrap>
+                {cockpit.pinnedRepos.length > 0 && (
+                  <Select
+                    style={{ width: 220 }}
+                    placeholder={t('integrations.pinnedPlaceholder')}
+                    value={cockpit.repoInput}
+                    onChange={handleSelectPinned}
+                    options={cockpit.pinnedRepos.map((r) => ({ value: r.resource_key, label: r.resource_key }))}
+                  />
+                )}
+                <Input
+                  style={{ width: 280 }}
+                  prefix={<GithubOutlined />}
+                  value={cockpit.repoInput}
+                  onChange={(e) => cockpit.setRepoInput(e.target.value)}
+                  onPressEnter={() => void cockpit.loadRepository()}
+                  placeholder="owner/repo"
+                />
+                <Button type="primary" icon={<ReloadOutlined />} loading={cockpit.loading} onClick={() => void cockpit.loadRepository()}>
+                  {t('integrations.loadRepoBtn')}
+                </Button>
+              </Space>
+              <Button icon={<PushpinOutlined />} onClick={() => void integrationsApi.pinResource('github', cockpit.repoInput).then(cockpit.refreshStatus)}>
+                {t('integrations.pinBtn')}
+              </Button>
+            </Space>
+          </Card>
+
+          {cockpit.error && <Alert type="error" showIcon message={cockpit.error} style={{ marginBottom: 14 }} />}
+
+          {activeView === 'pulls' ? (
+            <PullsActionsPanel pulls={cockpit.pulls} runs={cockpit.runs} loading={cockpit.loading} />
+          ) : (
+            <BranchesCommitsPanel
+              repoSlug={cockpit.repoInput}
+              repoInfo={cockpit.repoInfo}
+              branches={cockpit.branches}
+              activeBranch={cockpit.activeBranch}
+              commits={cockpit.commits}
+              loading={cockpit.loading}
+              onSelectBranch={(b) => void cockpit.loadCommitsForBranch(cockpit.repoInput, b)}
+            />
+          )}
+        </>
       )}
     </div>
   )
