@@ -91,7 +91,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
   }
 
   return (
-    <Row gutter={[16, 16]} className="mt-4">
+    <Row gutter={[16, 16]} align="top" className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Crop, Transform &amp; Effects</Text>} extra={<Button size="small" onClick={() => setOpts(INITIAL_EDITOR_OPTS)}>Reset</Button>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
@@ -118,7 +118,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
         </Card>
       </Col>
 
-      <Col xs={24} lg={14}>
+      <Col xs={24} lg={14} className="lg:sticky lg:top-20 self-start">
         <Card
           title={<Space wrap><Text strong>Live Editor Preview</Text>{preview && <Tag>{preview.width}×{preview.height}</Tag>}{aiMeta && <Tag color="purple">AI {aiMeta.scale}x: {aiMeta.origWidth}×{aiMeta.origHeight} → {aiMeta.width}×{aiMeta.height}</Tag>}</Space>}
           extra={

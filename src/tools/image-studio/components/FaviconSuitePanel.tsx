@@ -50,7 +50,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
   useEffect(() => () => variants.forEach((v) => revokeObjectUrl(v.previewUrl)), [variants])
 
   return (
-    <Row gutter={[16, 16]} className="mt-4">
+    <Row gutter={[16, 16]} align="top" className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Favicon &amp; ICO Generator</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -72,7 +72,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
         </Card>
       </Col>
 
-      <Col xs={24} lg={14}>
+      <Col xs={24} lg={14} className="lg:sticky lg:top-20 self-start">
         <Card
           title={<Text strong>Generated Icon Suite ({variants.length})</Text>}
           extra={
