@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-18
+
+### Added
+- **Image Studio (`src/tools/image-studio/`):** Browser Canvas studio for batch compress/convert, crop & filters, shape masks, custom frame creator, ICO favicon suite, Base64/SVG export, Pica Lanczos3 & lazy-loaded ONNX WebGPU/WASM AI Upscale (x2/x4) with tiling, worker pre-denoise, before/after compare slider + 1:1 inspect, and direct Cloud upload / auth-gated Saved Images with multi-select & bulk delete.
+- **Integrations & Cloud Storage (`src/tools/integrations/`, `src/tools/cloud-storage/`, `backend/modules/Integrations/`):** Extensible integrations module featuring GitHub Cockpit (repo selector, branches, paginated commits/PRs, workflow actions) and Multi-Provider Cloud Storage (AWS S3 presigned & Cloudinary signed direct uploads).
+- **DevOps, Linux, Cron & SSH Suite (`src/tools/devops-cli/`):** Linux chmod/command builder, Cron schedule builder, SSH key helper, and upgraded Docker Compose presets.
+- **Bilingual EN/VI i18n (`src/core/i18n/`):** Complete English and Vietnamese translations across Core, Auth, modals, sidebar, and all tools with `LanguageSwitcher` and Ant Design locale sync.
+- **URL Encoder QR Code Generator:** QR code submenu with PNG/SVG export (`src/tools/url-encoder/`).
+- **API Client & Regex Upgrades:** Multi-level folders, multi-env profiles, Postman/DevForge import, dynamic variables, folder runner, form-data/binary file uploads, Laravel CORS proxy with SSRF protection, and Regex Tester cloud sync (`backend/modules/Regex/`).
+- **SEO & Security Hardening:** Dynamic per-route SEO metadata, `robots.txt`, `sitemap.xml`, DevForge favicons/manifest, Auth/2FA rate throttling, CORS/SSRF hardening, and `vercel.json` CSP/security headers.
+
+### Changed
+- Split Integrations & Cloud Storage into dedicated sidebar blocks and decoupled `connectProvider` via `IntegrationConnectorManager`.
+- Extracted shared Core helpers for cloud sync, auth checks, ownership queries, and `BaseRepository` query methods.
+- Updated testing rules to run affected-only tests by default during development and pre-merge gates (full suite reserved for releases and `Core`/config changes).
+
+### Fixed
+- Image Studio memory/OOM prevention (debounced slider previews, stale Pica job cancellation, canvas cleanup), WASM fallback when WebGPU Clip fails, 1:1 mask bounds, multi-file dropzone batching, and SavedCloudImagesPanel card alignment.
+- Auth-sync guest `localStorage` isolation on logout, dark/light theme class sync on `documentElement`, admin-only global theme preset selector, and mobile AntD card header wrapping.
+
 ## [1.4.0] - 2026-12-14
 
 ### Added
