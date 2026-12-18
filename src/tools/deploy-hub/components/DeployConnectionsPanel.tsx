@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Alert, Button, Card, Col, Input, Row, Space, Tag, Typography, message } from 'antd'
 import { CloudServerOutlined, DisconnectOutlined, LinkOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
 import { deployApi } from '../services/deployApi'
 import type { DeployConnection, DeployProvider } from '../types/deploy'
 
@@ -13,10 +14,41 @@ interface DeployConnectionsPanelProps {
   onRefresh: () => Promise<void>
 }
 
-const PROVIDERS: Array<{ key: DeployProvider; label: string; hintKey: string; needsTeam?: boolean; needsAccount?: boolean }> = [
-  { key: 'vercel', label: 'Vercel', hintKey: 'deployHub.vercelHint', needsTeam: true },
-  { key: 'netlify', label: 'Netlify', hintKey: 'deployHub.netlifyHint' },
-  { key: 'cloudflare_pages', label: 'Cloudflare Pages', hintKey: 'deployHub.cloudflareHint', needsAccount: true },
+const PROVIDERS: Array<{
+  key: DeployProvider
+  label: string
+  hintKey: string
+  tooltipKey: string
+  tokenUrl: string
+  extraTooltipKey?: string
+  needsTeam?: boolean
+  needsAccount?: boolean
+}> = [
+  {
+    key: 'vercel',
+    label: 'Vercel',
+    hintKey: 'deployHub.vercelHint',
+    tooltipKey: 'deployHub.vercelTooltip',
+    tokenUrl: 'https://vercel.com/account/tokens',
+    extraTooltipKey: 'deployHub.vercelTeamTooltip',
+    needsTeam: true,
+  },
+  {
+    key: 'netlify',
+    label: 'Netlify',
+    hintKey: 'deployHub.netlifyHint',
+    tooltipKey: 'deployHub.netlifyTooltip',
+    tokenUrl: 'https://app.netlify.com/user/applications#personal-access-tokens',
+  },
+  {
+    key: 'cloudflare_pages',
+    label: 'Cloudflare Pages',
+    hintKey: 'deployHub.cloudflareHint',
+    tooltipKey: 'deployHub.cloudflareTooltip',
+    tokenUrl: 'https://dash.cloudflare.com/profile/api-tokens',
+    extraTooltipKey: 'deployHub.cloudflareAccountTooltip',
+    needsAccount: true,
+  },
 ]
 
 export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
@@ -80,7 +112,13 @@ export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
         return (
           <Col xs={24} lg={8} key={p.key}>
             <Card
-              title={<Space><CloudServerOutlined /><Text strong>{p.label}</Text></Space>}
+              title={
+                <Space>
+                  <CloudServerOutlined />
+                  <Text strong>{p.label}</Text>
+                  <KeyGuideTooltip title={t(p.tooltipKey)} url={p.tokenUrl} ariaLabel={`${p.label} token guide`} />
+                </Space>
+              }
               extra={conn ? <Tag color="green">{t('deployHub.connected')}</Tag> : <Tag>{t('deployHub.notConnected')}</Tag>}
             >
               <Space orientation="vertical" size="middle" className="w-full">
@@ -108,6 +146,7 @@ export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
                     value={extras[p.key] ?? ''}
                     onChange={(e) => setExtras((prev) => ({ ...prev, [p.key]: e.target.value }))}
                     placeholder={p.needsAccount ? t('deployHub.accountIdPlaceholder') : t('deployHub.teamIdPlaceholder')}
+                    suffix={p.extraTooltipKey ? <KeyGuideTooltip title={t(p.extraTooltipKey)} /> : undefined}
                   />
                 )}
                 <Button

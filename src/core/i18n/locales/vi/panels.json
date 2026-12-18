@@ -566,7 +566,10 @@
     "cloudinaryMissingFields": "Vui lòng nhập đủ Cloud Name, API Key và API Secret.",
     "cloudinaryConnectSuccess": "Đã kết nối & mã hóa Cloudinary",
     "cloudinaryConnectError": "Thông tin Cloudinary không hợp lệ",
-    "cloudinaryDisconnectSuccess": "Đã ngắt kết nối Cloudinary"
+    "cloudinaryDisconnectSuccess": "Đã ngắt kết nối Cloudinary",
+    "githubTokenTooltip": "GitHub -> Settings -> Developer settings -> Personal access tokens -> Tạo token (quyền repo). Nhấn icon để mở nhanh.",
+    "s3KeyTooltip": "AWS Console -> IAM -> Users -> Security credentials -> Create access key (cấp quyền S3 PutObject/GetObject/DeleteObject). Nhấn icon để mở nhanh.",
+    "cloudinaryKeyTooltip": "Cloudinary Console -> Settings -> API Keys -> copy Cloud Name, API Key và API Secret. Nhấn icon để mở nhanh."
   },
   "imageStudio": {
     "uploadCloudBtn": "Lưu lên Cloud",
@@ -616,6 +619,11 @@
     "vercelHint": "Tạo token tại Vercel Account Settings -> Tokens. Team ID là tùy chọn.",
     "netlifyHint": "Tạo Personal Access Token tại Netlify User Settings -> Applications.",
     "cloudflareHint": "Tạo Custom API Token có quyền Cloudflare Pages:Edit và nhập Account ID.",
+    "vercelTooltip": "Vercel Dashboard -> Account Settings -> Tokens -> Create Token. Nhấn icon để mở nhanh trang tạo token.",
+    "vercelTeamTooltip": "Tùy chọn: Vercel Team -> Settings -> General -> Team ID (team_...). Để trống nếu dùng tài khoản cá nhân.",
+    "netlifyTooltip": "Netlify -> User Settings -> Applications -> Personal access tokens -> New access token. Nhấn icon để mở nhanh.",
+    "cloudflareTooltip": "Cloudflare -> My Profile -> API Tokens -> Create Custom Token (quyền Account -> Cloudflare Pages: Edit). Nhấn icon để mở nhanh.",
+    "cloudflareAccountTooltip": "Cloudflare Dashboard -> Workers & Pages -> copy Account ID trên thanh URL hoặc cột bên phải.",
     "tokenPlaceholder": "API Access Token...",
     "teamIdPlaceholder": "Team ID (tùy chọn, ví dụ team_...)",
     "accountIdPlaceholder": "Cloudflare Account ID (bắt buộc)",
