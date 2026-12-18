@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Modules\Auth\Http\Requests\ChangePasswordRequest;
 use Modules\Auth\Http\Requests\LoginRequest;
 use Modules\Auth\Http\Requests\RefreshTokenRequest;
 use Modules\Auth\Http\Requests\RegisterRequest;
@@ -119,5 +120,24 @@ class AuthController extends BaseController
         Auth::forgetGuards();
 
         return $this->respondSuccess(null, 'Logged out successfully');
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
+    public function changePassword(ChangePasswordRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            $current = $request->validated('current_password');
+            $result = $this->authService->changePassword(
+                $user,
+                is_string($current) ? $current : null,
+                (string) $request->validated('password'),
+            );
+
+            if (! $result['ok']) {
+                return $this->respondError($result['message'] ?? 'Unable to change password.', Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            return $this->respondSuccess(['user' => new UserResource($user->fresh() ?? $user)], 'Password updated successfully');
+        });
     }
 }
