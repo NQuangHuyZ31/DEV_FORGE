@@ -50,7 +50,7 @@ class NetlifyDeployDriver implements DeployDriverInterface
     public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
     {
         $page = max(1, (int) ($cursor ?? 1));
-        $res = $this->client($credentials)->get("/sites/{$projectId}/deploys", [
+        $res = $this->client($credentials)->get('/sites/'.rawurlencode($projectId).'/deploys', [
             'per_page' => 20,
             'page' => $page,
         ]);
@@ -78,7 +78,7 @@ class NetlifyDeployDriver implements DeployDriverInterface
 
     public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array
     {
-        $res = $this->client($credentials)->get("/deploys/{$deploymentId}");
+        $res = $this->client($credentials)->get('/deploys/'.rawurlencode($deploymentId));
         $this->assertOk($res->successful(), 'Failed to load Netlify deploy details.');
 
         $lines = [];
@@ -104,7 +104,7 @@ class NetlifyDeployDriver implements DeployDriverInterface
 
     public function redeploy(array $credentials, array $config, string $projectId, string $deploymentId): array
     {
-        $res = $this->client($credentials)->post("/deploys/{$deploymentId}/retry");
+        $res = $this->client($credentials)->post('/deploys/'.rawurlencode($deploymentId).'/retry');
         $this->assertOk($res->successful(), 'Failed to trigger Netlify redeploy.');
 
         return [
@@ -116,7 +116,7 @@ class NetlifyDeployDriver implements DeployDriverInterface
 
     public function listEnvVars(array $credentials, array $config, string $projectId): array
     {
-        $siteRes = $this->client($credentials)->get("/sites/{$projectId}");
+        $siteRes = $this->client($credentials)->get('/sites/'.rawurlencode($projectId));
         $this->assertOk($siteRes->successful(), 'Failed to load Netlify site details.');
 
         $accountId = (string) ($siteRes->json('account_id') ?? '');

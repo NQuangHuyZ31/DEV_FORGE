@@ -160,6 +160,7 @@ class AuthService
 
         $user->password = $newPassword;
         $user->save();
+        $this->jwt->revokeAllUserTokens($user);
 
         return ['ok' => true];
     }

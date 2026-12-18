@@ -85,6 +85,12 @@ class JwtTokenService
                 return null;
             }
 
+            $sub = (string) ($decoded['sub'] ?? '');
+            $revokedAt = $sub !== '' ? Cache::get("jwt_user_revoked_at:{$sub}") : null;
+            if ($revokedAt !== null && (int) ($decoded['iat'] ?? 0) <= (int) $revokedAt) {
+                return null;
+            }
+
             return $decoded;
         } catch (Throwable) {
             return null;
@@ -108,5 +114,14 @@ class JwtTokenService
         if ($jti !== '') {
             Cache::put("jwt_blacklist:{$jti}", true, $ttl);
         }
+    }
+
+    /**
+     * Invalidate all tokens issued at or before the current second for a user.
+     */
+    public function revokeAllUserTokens(User $user): void
+    {
+        $ttl = max(60, (int) config('auth_module.jwt_refresh_ttl', 10080) * 60);
+        Cache::put("jwt_user_revoked_at:{$user->getKey()}", time(), $ttl);
     }
 }

@@ -65,4 +65,30 @@ class ChangePasswordTest extends TestCase
         $user->refresh();
         $this->assertTrue(Hash::check('first-password-789', (string) $user->password));
     }
+
+    public function test_changing_password_revokes_previous_refresh_tokens(): void
+    {
+        $user = User::factory()->create([
+            'password' => 'old-password-123',
+        ]);
+
+        $loginRes = $this->postJson('/api/auth/auth/login', [
+            'email' => $user->email,
+            'password' => 'old-password-123',
+        ])->assertOk();
+
+        $oldRefreshToken = (string) $loginRes->json('data.refresh_token');
+
+        $this->actingAs($user, 'api')
+            ->postJson('/api/auth/auth/change-password', [
+                'current_password' => 'old-password-123',
+                'password' => 'new-password-456',
+                'password_confirmation' => 'new-password-456',
+            ])
+            ->assertOk();
+
+        $this->postJson('/api/auth/auth/refresh', [
+            'refresh_token' => $oldRefreshToken,
+        ])->assertStatus(401);
+    }
 }

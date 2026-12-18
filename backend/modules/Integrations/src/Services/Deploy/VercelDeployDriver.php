@@ -91,7 +91,7 @@ class VercelDeployDriver implements DeployDriverInterface
     public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array
     {
         $res = $this->client($credentials)->get(
-            "/v2/deployments/{$deploymentId}/events",
+            '/v2/deployments/'.rawurlencode($deploymentId).'/events',
             $this->teamQuery($config),
         );
         $this->assertOk($res->successful(), 'Failed to load Vercel build logs.');
@@ -135,7 +135,7 @@ class VercelDeployDriver implements DeployDriverInterface
 
     public function listEnvVars(array $credentials, array $config, string $projectId): array
     {
-        $res = $this->client($credentials)->get("/v9/projects/{$projectId}/env", $this->teamQuery($config));
+        $res = $this->client($credentials)->get('/v9/projects/'.rawurlencode($projectId).'/env', $this->teamQuery($config));
         $this->assertOk($res->successful(), 'Failed to load Vercel environment variables.');
 
         return collect($res->json('envs') ?? [])->map(fn (array $env): array => [
