@@ -186,6 +186,7 @@
     "docker-infra": "Docker & Hạ tầng",
     "devops-cli": "Linux & Cron",
     "integrations": "GitHub",
-    "cloud-storage": "Lưu trữ Cloud"
+    "cloud-storage": "Lưu trữ Cloud",
+    "deploy-hub": "Deploy Hub"
   }
 }

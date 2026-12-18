@@ -186,6 +186,7 @@
     "docker-infra": "Docker & Infra",
     "devops-cli": "Linux & Cron",
     "integrations": "GitHub",
-    "cloud-storage": "Cloud Storage"
+    "cloud-storage": "Cloud Storage",
+    "deploy-hub": "Deploy Hub"
   }
 }

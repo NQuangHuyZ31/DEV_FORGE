@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Integrations\Services\Deploy;
+
+interface DeployDriverInterface
+{
+    public function provider(): string;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{account_label: string, metadata: array<string, mixed>}
+     */
+    public function verify(array $credentials, array $config = []): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return list<array<string, mixed>>
+     */
+    public function listProjects(array $credentials, array $config = []): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return list<array<string, mixed>>
+     */
+    public function listDeployments(array $credentials, array $config, string $projectId): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return list<array<string, mixed>>
+     */
+    public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
+     */
+    public function redeploy(array $credentials, array $config, string $projectId, string $deploymentId): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return list<array<string, mixed>>
+     */
+    public function listEnvVars(array $credentials, array $config, string $projectId): array;
+}
