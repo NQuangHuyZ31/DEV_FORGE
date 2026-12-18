@@ -50,6 +50,14 @@ export const cloudStorageApi = {
     await authHttp.post('/integrations/cloud-storage/destroy', { id, delete_remote: deleteRemote })
   },
 
+  async bulkDeleteImages(ids: number[], deleteRemote = true): Promise<number> {
+    const res = await authHttp.post<ApiEnvelope<{ deleted: number }>>('/integrations/cloud-storage/bulk-destroy', {
+      ids,
+      delete_remote: deleteRemote,
+    })
+    return res.data.data.deleted
+  },
+
   async uploadDirectToCloud(
     file: File | Blob,
     filename: string,
