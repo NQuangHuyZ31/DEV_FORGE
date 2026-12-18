@@ -7,7 +7,7 @@
     "noTools": "No matching tools",
     "switchToLight": "Switch to Light Theme",
     "switchToDark": "Switch to Dark Theme",
-    "footer": "DevForge v1.4 • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design",
+    "footer": "DevForge {{version}} • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design",
     "groups": {
       "data": "DATA UTILITIES",
       "api": "REST & APIS",

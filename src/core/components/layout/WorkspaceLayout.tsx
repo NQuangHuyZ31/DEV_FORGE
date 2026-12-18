@@ -126,7 +126,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           </Content>
 
           <Footer className="text-center !py-4 !px-0 text-[13px]">
-            <Text type="secondary">{t('layout.footer')}</Text>
+            <Text type="secondary">{t('layout.footer', { version: __APP_VERSION__ })}</Text>
           </Footer>
         </Layout>
       </Layout>
