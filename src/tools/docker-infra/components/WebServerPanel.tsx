@@ -12,13 +12,18 @@ const { Text } = Typography
 export const WebServerPanel: React.FC = () => {
   const [cfg, setCfg] = useState<WebServerConfig>({
     kind: 'nginx',
-    mode: 'proxy',
-    domain: 'api.devforge.dev',
+    mode: 'hybrid',
+    domain: 'app.devforge.dev',
     upstreamPort: 8000,
     rootPath: '/var/www/html/dist',
     enableSsl: true,
     enableGzip: true,
     enableCors: false,
+    apiPrefix: '/api',
+    enableWebSocket: true,
+    enableSecurityHeaders: true,
+    enableStaticCache: true,
+    maxBodySizeMb: 25,
   })
 
   const output = useMemo(() => generateWebServerConfig(cfg), [cfg])
@@ -30,44 +35,52 @@ export const WebServerPanel: React.FC = () => {
         <Card title={<Text strong>Web Server Config</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Segmented
-              value={cfg.kind}
-              onChange={(val) => setCfg({ ...cfg, kind: val as WebServerKind })}
-              options={[
-                { label: 'Nginx', value: 'nginx' },
-                { label: 'Apache VirtualHost', value: 'apache' },
-              ]}
+              value={cfg.kind} onChange={(val) => setCfg({ ...cfg, kind: val as WebServerKind })}
+              options={[{ label: 'Nginx', value: 'nginx' }, { label: 'Apache VirtualHost', value: 'apache' }]}
             />
             <Segmented
-              value={cfg.mode}
-              onChange={(val) => setCfg({ ...cfg, mode: val as WebServerMode })}
+              value={cfg.mode} onChange={(val) => setCfg({ ...cfg, mode: val as WebServerMode })}
               options={[
+                { label: 'SPA + /api Hybrid', value: 'hybrid' },
                 { label: 'Reverse Proxy', value: 'proxy' },
                 { label: 'SPA / Static', value: 'spa' },
                 { label: 'PHP-FPM', value: 'php' },
               ]}
             />
-            <div>
-              <Text strong>Domain (server_name):</Text>
-              <Input value={cfg.domain} onChange={(e) => setCfg({ ...cfg, domain: e.target.value })} className="mt-1" />
-            </div>
+            <Row gutter={12}>
+              <Col span={14}><Text strong>Domain (server_name):</Text><Input value={cfg.domain} onChange={(e) => setCfg({ ...cfg, domain: e.target.value })} className="mt-1" /></Col>
+              {cfg.kind === 'nginx' && (
+                <Col span={10}><Text strong>Max Body (MB):</Text><InputNumber min={0} max={2048} value={cfg.maxBodySizeMb} onChange={(v) => setCfg({ ...cfg, maxBodySizeMb: v ?? 0 })} style={{ width: '100%', marginTop: 4 }} /></Col>
+              )}
+            </Row>
             {cfg.mode !== 'spa' && (
-              <div>
-                <Text strong>Upstream / FastCGI Port:</Text>
-                <InputNumber min={1} max={65535} value={cfg.upstreamPort} onChange={(v) => setCfg({ ...cfg, upstreamPort: v ?? 8000 })} style={{ width: '100%', marginTop: 4 }} />
-              </div>
+              <Row gutter={12}>
+                <Col span={cfg.mode === 'hybrid' ? 12 : 24}>
+                  <Text strong>Upstream / FastCGI Port:</Text>
+                  <InputNumber min={1} max={65535} value={cfg.upstreamPort} onChange={(v) => setCfg({ ...cfg, upstreamPort: v ?? 8000 })} style={{ width: '100%', marginTop: 4 }} />
+                </Col>
+                {cfg.mode === 'hybrid' && (
+                  <Col span={12}>
+                    <Text strong>API Path Prefix:</Text>
+                    <Input value={cfg.apiPrefix} onChange={(e) => setCfg({ ...cfg, apiPrefix: e.target.value })} className="mt-1" placeholder="/api" />
+                  </Col>
+                )}
+              </Row>
             )}
             {cfg.mode !== 'proxy' && (
-              <div>
-                <Text strong>Document Root:</Text>
-                <Input value={cfg.rootPath} onChange={(e) => setCfg({ ...cfg, rootPath: e.target.value })} className="mt-1" />
-              </div>
+              <div><Text strong>Document Root:</Text><Input value={cfg.rootPath} onChange={(e) => setCfg({ ...cfg, rootPath: e.target.value })} className="mt-1" /></div>
             )}
             <Space wrap>
               <Checkbox checked={cfg.enableSsl} onChange={(e) => setCfg({ ...cfg, enableSsl: e.target.checked })}>HTTPS / SSL</Checkbox>
-              {cfg.kind === 'nginx' && (
-                <Checkbox checked={cfg.enableGzip} onChange={(e) => setCfg({ ...cfg, enableGzip: e.target.checked })}>Gzip</Checkbox>
+              {cfg.kind === 'nginx' && <Checkbox checked={cfg.enableGzip} onChange={(e) => setCfg({ ...cfg, enableGzip: e.target.checked })}>Gzip</Checkbox>}
+              {(cfg.mode === 'proxy' || cfg.mode === 'hybrid') && cfg.kind === 'nginx' && (
+                <Checkbox checked={Boolean(cfg.enableWebSocket)} onChange={(e) => setCfg({ ...cfg, enableWebSocket: e.target.checked })}>WebSocket</Checkbox>
               )}
-              <Checkbox checked={cfg.enableCors} onChange={(e) => setCfg({ ...cfg, enableCors: e.target.checked })}>CORS Headers</Checkbox>
+              <Checkbox checked={Boolean(cfg.enableSecurityHeaders)} onChange={(e) => setCfg({ ...cfg, enableSecurityHeaders: e.target.checked })}>Security Headers</Checkbox>
+              {cfg.kind === 'nginx' && (cfg.mode === 'spa' || cfg.mode === 'hybrid') && (
+                <Checkbox checked={Boolean(cfg.enableStaticCache)} onChange={(e) => setCfg({ ...cfg, enableStaticCache: e.target.checked })}>Static Cache</Checkbox>
+              )}
+              <Checkbox checked={cfg.enableCors} onChange={(e) => setCfg({ ...cfg, enableCors: e.target.checked })}>CORS</Checkbox>
             </Space>
           </Space>
         </Card>
@@ -76,14 +89,7 @@ export const WebServerPanel: React.FC = () => {
       <Col xs={24} lg={14}>
         <Card
           title={<Text strong>{cfg.kind === 'nginx' ? 'Nginx Configuration' : 'Apache VirtualHost'}</Text>}
-          extra={
-            <Space size="small">
-              <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, fileName, 'text/plain')}>
-                Download
-              </Button>
-              <CopyButton text={output} size="small" />
-            </Space>
-          }
+          extra={<Space size="small"><Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, fileName, 'text/plain')}>Download</Button><CopyButton text={output} size="small" /></Space>}
         >
           <CodeEditor value={output} readOnly language="text" enableJsonLint={false} height="340px" />
         </Card>

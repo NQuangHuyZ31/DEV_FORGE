@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { generateDockerCommand, generateDockerCompose, generateDockerfile } from '../utils/dockerGenerators'
+import { generateComposeEnv, generateDockerCommand, generateDockerCompose, generateDockerfile, generateDockerignore } from '../utils/dockerGenerators'
 import { generateWebServerConfig } from '../utils/webServerGenerators'
 import { generateGithubActionsYaml, generateGitlabCiYaml, generateKubernetesYaml } from '../utils/k8sCiGenerators'
 
@@ -93,5 +93,73 @@ describe('Docker & Infra Generators', () => {
 
     expect(generateGithubActionsYaml('laravel')).toContain('php artisan test')
     expect(generateGitlabCiYaml('docker')).toContain('docker build')
+  })
+
+  it('generates Next.js pnpm Dockerfile, Rust Dockerfile, and .dockerignore', () => {
+    const nextDf = generateDockerfile({
+      stack: 'node', version: '22-alpine', port: 3000, workdir: '/app',
+      multiStage: true, nonRoot: true, healthcheck: false,
+      preset: 'nextjs', packageManager: 'pnpm',
+    })
+    expect(nextDf).toContain('pnpm install --frozen-lockfile')
+    expect(nextDf).toContain('.next/standalone')
+    expect(nextDf).toContain('CMD ["node", "server.js"]')
+
+    const rustDf = generateDockerfile({
+      stack: 'rust', version: '1.83-slim', port: 8080, workdir: '/app',
+      multiStage: true, nonRoot: true, healthcheck: false,
+    })
+    expect(rustDf).toContain('cargo build --release')
+    expect(generateDockerignore('node')).toContain('node_modules')
+  })
+
+  it('generates Compose with MongoDB, MinIO, service_healthy depends_on, and .env file', () => {
+    const compose = generateDockerCompose({
+      projectName: 'stack', appImage: 'stack:1.0', appPort: 3000,
+      services: ['app', 'postgres', 'mongodb', 'minio'], restartPolicy: 'unless-stopped',
+      includeHealthchecks: true, useEnvFile: true,
+    })
+    expect(compose).toContain('condition: service_healthy')
+    expect(compose).toContain('mongo:7')
+    expect(compose).toContain('minio/minio:latest')
+    const env = generateComposeEnv({
+      projectName: 'stack', appImage: 'stack:1.0', appPort: 3000,
+      services: ['app', 'postgres', 'mongodb', 'minio'], restartPolicy: 'unless-stopped',
+    })
+    expect(env).toContain('DB_PASSWORD=')
+    expect(env).toContain('MINIO_USER=')
+  })
+
+  it('generates Nginx hybrid SPA+API with WebSocket, Security Headers, and K8s HPA/Probes/TLS', () => {
+    const nginx = generateWebServerConfig({
+      kind: 'nginx', mode: 'hybrid', domain: 'app.dev', upstreamPort: 8000,
+      rootPath: '/var/www/dist', enableSsl: true, enableGzip: true, enableCors: false,
+      apiPrefix: '/api', enableWebSocket: true, enableSecurityHeaders: true, maxBodySizeMb: 25,
+    })
+    expect(nginx).toContain('location /api/ {')
+    expect(nginx).toContain('proxy_set_header Upgrade $http_upgrade;')
+    expect(nginx).toContain('client_max_body_size 25M;')
+    expect(nginx).toContain('Strict-Transport-Security')
+
+    const k8s = generateKubernetesYaml({
+      appName: 'api', namespace: 'prod', image: 'api:1.0', replicas: 2, port: 8000,
+      host: 'api.dev', includeIngress: true, includeProbes: true, includeResources: true,
+      includeHpa: true, includeConfigMap: true, enableTls: true,
+    })
+    expect(k8s).toContain('kind: HorizontalPodAutoscaler')
+    expect(k8s).toContain('kind: ConfigMap')
+    expect(k8s).toContain('livenessProbe')
+    expect(k8s).toContain('cert-manager.io/cluster-issuer')
+
+    const gh = generateGithubActionsYaml({ stack: 'node', branch: 'release', nodeManager: 'pnpm', deployTarget: 'ssh' })
+    expect(gh).toContain('branches: [release]')
+    expect(gh).toContain('pnpm run build')
+    expect(gh).toContain('Deploy via SSH')
+
+    expect(generateDockerCommand({
+      action: 'compose-up', imageOrContainer: '', tag: '', containerName: '',
+      hostPort: '', containerPort: '', volume: '', envPair: '',
+      detached: true, removeOnExit: false, interactive: false,
+    })).toBe('docker compose up -d --build')
   })
 })
