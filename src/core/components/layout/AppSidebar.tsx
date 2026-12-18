@@ -2,6 +2,7 @@ import React from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '@/core/hooks/useAuth'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import { buildSidebarBlocks } from './sidebarConfig'
 
@@ -40,6 +41,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 }) => {
   const { token } = theme.useToken()
   const { t } = useTranslation()
+  const { user } = useAuth()
 
   const filteredTools = tools.filter((tool) => {
     if (!searchQuery.trim()) return true
@@ -54,7 +56,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   })
 
   const hideBadges = isMobile ? false : collapsed
-  const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges, t)
+  const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges, t, Boolean(user))
 
   const activeTool = tools.find((t) => t.id === selectedToolId)
   const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)

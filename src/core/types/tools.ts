@@ -23,6 +23,7 @@ export interface ToolSubMenuItem {
   key: string
   path: string
   label: string
+  requiresAuth?: boolean
 }
 
 export interface ToolMetadata {

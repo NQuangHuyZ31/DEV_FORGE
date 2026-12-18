@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Slider, Space, Switch, Typography } from 'antd'
 import { DownloadOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
+import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
 import { FRAME_STYLE_OPTIONS, GRADIENT_PRESETS, IDLE_PROCESS_STATE } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { FrameRenderOptions, FrameStyle, ImageStudioTargetTab } from '../types/imageStudio'
@@ -10,15 +11,17 @@ import { revokeObjectUrl } from '../utils/memoryHelpers'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
+import { UploadToCloudButton } from './UploadToCloudButton'
 
 const { Text } = Typography
 
 export interface FrameCreatorPanelProps {
   initialFile?: File
   onSendToTab?: (tab: ImageStudioTargetTab, blob: Blob, name: string) => void
+  cloudProviders?: CloudStorageProvider[]
 }
 
-export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFile, onSendToTab }) => {
+export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFile, onSendToTab, cloudProviders = [] }) => {
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [frameOpts, setFrameOpts] = useState<FrameRenderOptions>({
     style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value,
@@ -97,6 +100,15 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
               {preview && onSendToTab && (
                 <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>Compress</Button>
               )}
+              <UploadToCloudButton
+                providers={cloudProviders}
+                disabled={!preview || exporting}
+                onGetPayload={async () => {
+                  let payload: { blob: Blob; filename: string } | null = null
+                  await runFullResExport((blob) => { payload = { blob, filename: 'devforge-framed.png' } })
+                  return payload
+                }}
+              />
               <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, 'devforge-framed.png', 'image/png'))}>Download PNG</Button>
             </Space>
           }
