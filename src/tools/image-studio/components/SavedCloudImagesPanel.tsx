@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, Col, Empty, Popconfirm, Row, Select, Space, Spin, Tag, Typography, message } from 'antd'
 import { CopyOutlined, DeleteOutlined, ExportOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
@@ -24,6 +24,7 @@ export const SavedCloudImagesPanel: React.FC = () => {
   const [images, setImages] = useState<SavedCloudImageItem[]>([])
   const [loading, setLoading] = useState(false)
   const [uploadState, setUploadState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
+  const uploadingRef = useRef(false)
 
   const activeProvider = providers.includes(targetProvider) ? targetProvider : providers[0]
 
@@ -47,30 +48,35 @@ export const SavedCloudImagesPanel: React.FC = () => {
   }, [filterProvider, isAuthenticated])
 
   const handleDirectUpload = async (files: File[]) => {
-    if (!activeProvider || files.length === 0) return
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i]
-      setUploadState({ active: true, percent: 10, stage: `${i + 1}/${files.length}: ${file.name}` })
-      const objUrl = URL.createObjectURL(file)
-      try {
-        const img = await loadImageElement(objUrl).catch(() => null)
-        await cloudStorageApi.uploadDirectToCloud(
-          file,
-          file.name,
-          activeProvider,
-          img ? { width: img.naturalWidth, height: img.naturalHeight } : undefined,
-          (percent) => setUploadState({ active: true, percent, stage: `${i + 1}/${files.length}: ${file.name}` }),
-        )
-        message.success(t('imageStudio.uploadCloudSuccess', { provider: PROVIDER_LABELS[activeProvider] }))
-      } catch (err) {
-        const msg = isAxiosError<{ message?: string }>(err) ? err.response?.data?.message : undefined
-        message.error(msg || t('imageStudio.uploadCloudError'))
-      } finally {
-        URL.revokeObjectURL(objUrl)
+    if (!activeProvider || files.length === 0 || uploadingRef.current) return
+    uploadingRef.current = true
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i]
+        setUploadState({ active: true, percent: 10, stage: `${i + 1}/${files.length}: ${file.name}` })
+        const objUrl = URL.createObjectURL(file)
+        try {
+          const img = await loadImageElement(objUrl).catch(() => null)
+          await cloudStorageApi.uploadDirectToCloud(
+            file,
+            file.name,
+            activeProvider,
+            img ? { width: img.naturalWidth, height: img.naturalHeight } : undefined,
+            (percent) => setUploadState({ active: true, percent, stage: `${i + 1}/${files.length}: ${file.name}` }),
+          )
+          message.success(t('imageStudio.uploadCloudSuccess', { provider: PROVIDER_LABELS[activeProvider] }))
+        } catch (err) {
+          const msg = isAxiosError<{ message?: string }>(err) ? err.response?.data?.message : undefined
+          message.error(msg || t('imageStudio.uploadCloudError'))
+        } finally {
+          URL.revokeObjectURL(objUrl)
+        }
       }
+      setUploadState(IDLE_PROCESS_STATE)
+      await loadImages()
+    } finally {
+      uploadingRef.current = false
     }
-    setUploadState(IDLE_PROCESS_STATE)
-    await loadImages()
   }
 
   const handleDelete = async (id: number) => {
