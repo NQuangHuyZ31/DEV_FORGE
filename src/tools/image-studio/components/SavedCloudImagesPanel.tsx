@@ -145,10 +145,16 @@ export const SavedCloudImagesPanel: React.FC = () => {
           ) : (
             <Row gutter={[16, 16]}>
               {images.map((item) => (
-                <Col key={item.id} xs={24} sm={12} md={8} xl={6}>
+                <Col key={item.id} xs={24} sm={12} md={8} xl={6} className="flex">
                   <Card
                     size="small"
-                    cover={<img src={item.url} alt={item.filename} className="h-40 w-full object-cover bg-slate-900/20" loading="lazy" />}
+                    className="w-full h-full flex flex-col"
+                    styles={{ body: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' } }}
+                    cover={
+                      <div className="h-40 w-full overflow-hidden bg-slate-900/20">
+                        <img src={item.url} alt={item.filename} className="h-full w-full object-cover block" loading="lazy" />
+                      </div>
+                    }
                     actions={[
                       <Button key="copy" type="text" size="small" icon={<CopyOutlined />} onClick={() => { void navigator.clipboard.writeText(item.url); message.success(t('imageStudio.urlCopied')) }}>{t('imageStudio.copyUrl')}</Button>,
                       <Button key="open" type="text" size="small" icon={<ExportOutlined />} onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')} />,
@@ -157,8 +163,8 @@ export const SavedCloudImagesPanel: React.FC = () => {
                       </Popconfirm>,
                     ]}
                   >
-                    <Text strong ellipsis={{ tooltip: item.filename }} className="block">{item.filename}</Text>
-                    <Space size={4} wrap className="mt-1">
+                    <div className="w-full truncate font-semibold mb-1.5" title={item.filename}>{item.filename}</div>
+                    <Space size={4} wrap>
                       <Tag color={item.provider === 'aws_s3' ? 'orange' : 'blue'} className="!m-0">{PROVIDER_LABELS[item.provider]}</Tag>
                       {item.width && item.height && <Tag className="!m-0">{item.width}×{item.height}</Tag>}
                       <Tag className="!m-0">{formatBytes(item.size_bytes)}</Tag>
