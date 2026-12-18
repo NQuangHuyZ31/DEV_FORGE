@@ -50,21 +50,24 @@ export const DeployHubTool: React.FC = () => {
       ) : (
         <Space orientation="vertical" size="middle" className="w-full mt-3">
           <Card size="small" className="config-card">
-            <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-              <Segmented
-                value={hub.provider}
-                onChange={(v) => hub.setProvider(v as DeployProvider)}
-                options={[
-                  { label: 'Vercel', value: 'vercel' },
-                  { label: 'Netlify', value: 'netlify' },
-                  { label: 'Cloudflare Pages', value: 'cloudflare_pages' },
-                ]}
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="overflow-x-auto max-w-full">
+                <Segmented
+                  value={hub.provider}
+                  onChange={(v) => hub.setProvider(v as DeployProvider)}
+                  options={[
+                    { label: 'Vercel', value: 'vercel' },
+                    { label: 'Netlify', value: 'netlify' },
+                    { label: 'Cloudflare Pages', value: 'cloudflare_pages' },
+                  ]}
+                />
+              </div>
               {isConnected && (
-                <Space wrap>
+                <Space wrap className="w-full sm:w-auto">
                   <Select
                     showSearch
-                    style={{ width: 260 }}
+                    className="w-full sm:w-64"
+                    style={{ minWidth: 200 }}
                     loading={hub.projectsLoading}
                     value={hub.selectedProject || undefined}
                     onChange={hub.setSelectedProject}
@@ -81,7 +84,7 @@ export const DeployHubTool: React.FC = () => {
                   </Button>
                 </Space>
               )}
-            </Space>
+            </div>
           </Card>
 
           {!isConnected ? (
