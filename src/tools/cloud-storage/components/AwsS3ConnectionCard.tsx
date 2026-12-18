@@ -3,6 +3,7 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from
 import { CloudUploadOutlined, CopyOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
+import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import type { CloudConnection } from '../types'
 
@@ -71,7 +72,19 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
   }
 
   return (
-    <Card title={<Space><CloudUploadOutlined /><Text strong>{t('integrations.s3CardTitle')}</Text></Space>}>
+    <Card
+      title={
+        <Space>
+          <CloudUploadOutlined />
+          <Text strong>{t('integrations.s3CardTitle')}</Text>
+          <KeyGuideTooltip
+            title={t('integrations.s3KeyTooltip')}
+            url="https://console.aws.amazon.com/iam/home#/security_credentials"
+            ariaLabel="AWS S3 key guide"
+          />
+        </Space>
+      }
+    >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {connection ? (
           <Alert
