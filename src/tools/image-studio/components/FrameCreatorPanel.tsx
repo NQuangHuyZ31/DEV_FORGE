@@ -65,7 +65,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
   }
 
   return (
-    <Row gutter={[16, 16]} align="top" className="mt-4">
+    <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Add Frame to Image</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -92,7 +92,8 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
         </Card>
       </Col>
 
-      <Col xs={24} lg={14} className="lg:sticky lg:top-20 self-start">
+      <Col xs={24} lg={14}>
+        <div className="lg:sticky lg:top-20">
         <Card
           title={<Text strong>Framed Image Preview</Text>}
           extra={
@@ -123,6 +124,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
             <div className="py-16 text-center opacity-60">Upload an image to wrap it in a macOS, Browser, Phone, Polaroid, or custom frame</div>
           )}
         </Card>
+        </div>
       </Col>
     </Row>
   )
