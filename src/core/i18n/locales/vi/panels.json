@@ -585,5 +585,12 @@
     "deleteSelectedBtn": "Xóa đã chọn ({{count}})",
     "confirmBulkDelete": "Xóa {{count}} ảnh đã chọn khỏi danh sách đã lưu và Cloud Storage?",
     "bulkDeleteSuccess": "Đã xóa {{count}} ảnh"
+  },
+  "dockerInfra": {
+    "editBtn": "Sửa",
+    "doneBtn": "Xong",
+    "resetBtn": "Khôi phục",
+    "editedTag": "Đã sửa",
+    "downloadBtn": "Tải xuống"
   }
 }

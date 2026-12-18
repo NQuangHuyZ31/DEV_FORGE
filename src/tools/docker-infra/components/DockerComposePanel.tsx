@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Checkbox, Col, Input, InputNumber, Row, Select, Space, Switch, Tabs, Typography } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
-import { CodeEditor } from '@/core/components/common/CodeEditor'
-import { CopyButton } from '@/core/components/common/CopyButton'
-import { downloadBlob } from '@/core/utils/file'
 import { COMPOSE_SERVICE_OPTIONS } from '../configs/infraPresets'
 import type { ComposeConfig, ComposeServiceKey } from '../types/infra'
 import { generateComposeEnv, generateDockerCompose } from '../utils/dockerGenerators'
+import { EditableInfraOutput } from './EditableInfraOutput'
 
 const { Text } = Typography
 
@@ -75,30 +72,8 @@ export const DockerComposePanel: React.FC = () => {
           <Tabs
             size="small"
             items={[
-              {
-                key: 'compose', label: 'docker-compose.yml',
-                children: (
-                  <>
-                    <Space size="small" className="mb-2">
-                      <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, 'docker-compose.yml', 'text/yaml')}>Download</Button>
-                      <CopyButton text={output} size="small" />
-                    </Space>
-                    <CodeEditor value={output} readOnly language="text" enableJsonLint={false} height="340px" />
-                  </>
-                ),
-              },
-              {
-                key: 'env', label: '.env.example',
-                children: (
-                  <>
-                    <Space size="small" className="mb-2">
-                      <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(envOutput, '.env.example', 'text/plain')}>Download</Button>
-                      <CopyButton text={envOutput} size="small" />
-                    </Space>
-                    <CodeEditor value={envOutput} readOnly language="text" enableJsonLint={false} height="340px" />
-                  </>
-                ),
-              },
+              { key: 'compose', label: 'docker-compose.yml', children: <EditableInfraOutput value={output} filename="docker-compose.yml" mimeType="text/yaml" /> },
+              { key: 'env', label: '.env.example', children: <EditableInfraOutput value={envOutput} filename=".env.example" /> },
             ]}
           />
         </Card>
