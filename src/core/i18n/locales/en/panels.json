@@ -492,7 +492,17 @@
     "hostAlias": "Host alias",
     "ipDomain": "IP / Domain",
     "userPlaceholder": "User",
-    "keyPathPlaceholder": "Key path"
+    "keyPathPlaceholder": "Key path",
+    "editBtn": "Edit",
+    "doneBtn": "Done",
+    "resetBtn": "Reset",
+    "editedTag": "Edited",
+    "downloadBtn": "Download",
+    "crontabLineLabel": "Crontab Entry",
+    "cronCommandLabel": "Command",
+    "cronLogLabel": "Log",
+    "sshCopyIdLabel": "Copy Public Key (ssh-copy-id)",
+    "proxyJumpPlaceholder": "ProxyJump (bastion)"
   },
   "integrations": {
     "selectRepoPlaceholder": "Select a GitHub repository...",

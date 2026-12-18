@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseCronExpression } from '../utils/cronUtils'
 import { chmodToOctal, chmodToSymbolic, explainLinuxCommand, octalToChmod } from '../utils/linuxUtils'
-import { buildSshConfigSnippet, buildSshKeygenCommand } from '../utils/sshUtils'
+import { buildSshConfigSnippet, buildSshCopyIdCommand, buildSshKeygenCommand } from '../utils/sshUtils'
 
 describe('devops-cli utils', () => {
   it('parses valid cron expressions and computes upcoming UTC runs', () => {
@@ -30,6 +30,21 @@ describe('devops-cli utils', () => {
     expect(tokens[0].explanation).toContain('permissions')
     expect(tokens[2].explanation).toContain('755')
     expect(buildSshKeygenCommand('huy@dev.io', 'ed25519')).toContain('ssh-keygen -t ed25519 -C "huy@dev.io"')
-    expect(buildSshConfigSnippet({ alias: 'api', hostName: '1.2.3.4', user: 'root', port: 2222, identityFile: '~/.ssh/id_ed25519' })).toContain('Port 2222')
+    const snippet = buildSshConfigSnippet({
+      alias: 'api',
+      hostName: '1.2.3.4',
+      user: 'root',
+      port: 2222,
+      identityFile: '~/.ssh/id_ed25519',
+      proxyJump: 'bastion',
+      forwardAgent: true,
+      serverAliveInterval: 60,
+    })
+    expect(snippet).toContain('Port 2222')
+    expect(snippet).toContain('ProxyJump bastion')
+    expect(snippet).toContain('ForwardAgent yes')
+    expect(snippet).toContain('ServerAliveInterval 60')
+    expect(buildSshCopyIdCommand('ubuntu', '10.0.0.5', 2222, '~/.ssh/id_ed25519')).toBe('ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 2222 ubuntu@10.0.0.5')
+    expect(buildSshCopyIdCommand('ubuntu', '10.0.0.5', 22, '~/.ssh/id_ed25519')).toBe('ssh-copy-id -i ~/.ssh/id_ed25519.pub ubuntu@10.0.0.5')
   })
 })

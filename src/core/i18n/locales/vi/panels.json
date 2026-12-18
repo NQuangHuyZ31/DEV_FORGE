@@ -492,7 +492,17 @@
     "hostAlias": "Tên gợi nhớ (Host alias)",
     "ipDomain": "IP / Tên miền",
     "userPlaceholder": "Người dùng (User)",
-    "keyPathPlaceholder": "Đường dẫn khóa"
+    "keyPathPlaceholder": "Đường dẫn khóa",
+    "editBtn": "Sửa",
+    "doneBtn": "Xong",
+    "resetBtn": "Đặt lại",
+    "editedTag": "Đã sửa",
+    "downloadBtn": "Tải xuống",
+    "crontabLineLabel": "Dòng cấu hình Crontab",
+    "cronCommandLabel": "Lệnh chạy",
+    "cronLogLabel": "Ghi log",
+    "sshCopyIdLabel": "Chép khóa công khai (ssh-copy-id)",
+    "proxyJumpPlaceholder": "ProxyJump (máy chủ trung gian)"
   },
   "integrations": {
     "selectRepoPlaceholder": "Chọn kho mã GitHub...",
