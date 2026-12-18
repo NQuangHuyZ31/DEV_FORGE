@@ -15,6 +15,7 @@ import {
   SafetyCertificateOutlined,
   GithubOutlined,
   CloudOutlined,
+  RocketOutlined,
 } from '@ant-design/icons'
 import type { ToolCategory, ToolMetadata } from '@/core/types/tools'
 
@@ -33,6 +34,7 @@ export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   SafetyCertificateOutlined: <SafetyCertificateOutlined />,
   GithubOutlined: <GithubOutlined />,
   CloudOutlined: <CloudOutlined />,
+  RocketOutlined: <RocketOutlined />,
 }
 
 export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{
