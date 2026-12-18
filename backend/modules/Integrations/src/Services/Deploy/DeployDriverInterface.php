@@ -25,9 +25,9 @@ interface DeployDriverInterface
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config
-     * @return list<array<string, mixed>>
+     * @return array{items: list<array<string, mixed>>, next_cursor: string|null, has_more: bool}
      */
-    public function listDeployments(array $credentials, array $config, string $projectId): array;
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array;
 
     /**
      * @param  array<string, mixed>  $credentials

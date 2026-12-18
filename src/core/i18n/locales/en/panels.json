@@ -648,6 +648,7 @@
     "envListMode": "Variables",
     "envCompareMode": "Compare",
     "allTargets": "All Targets",
-    "maskedByProvider": "Secret (masked by provider)"
+    "maskedByProvider": "Secret (masked by provider)",
+    "loadMoreBtn": "Load More Deployments"
   }
 }

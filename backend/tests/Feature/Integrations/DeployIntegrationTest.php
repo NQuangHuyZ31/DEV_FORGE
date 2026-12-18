@@ -29,6 +29,7 @@ class DeployIntegrationTest extends TestCase
             ], 200),
             'https://api.vercel.com/v6/deployments*' => Http::response([
                 'deployments' => [['uid' => 'dpl_1', 'readyState' => 'READY', 'target' => 'production', 'url' => 'devforge.vercel.app', 'created' => 1730000000000, 'meta' => ['githubCommitRef' => 'main', 'githubCommitMessage' => 'feat: deploy', 'githubCommitSha' => 'abc123456']]],
+                'pagination' => ['next' => 1729999000000],
             ], 200),
             'https://api.vercel.com/v2/deployments/dpl_1/events*' => Http::response([
                 ['type' => 'stdout', 'created' => 1730000000000, 'payload' => ['text' => 'Build completed']],
@@ -53,7 +54,9 @@ class DeployIntegrationTest extends TestCase
         $this->actingAs($user, 'api')
             ->getJson('/api/integrations/deploy/deployments?provider=vercel&project_id=prj_1')
             ->assertOk()
-            ->assertJsonPath('data.0.status', 'ready');
+            ->assertJsonPath('data.items.0.status', 'ready')
+            ->assertJsonPath('data.has_more', true)
+            ->assertJsonPath('data.next_cursor', '1729999000000');
 
         $this->actingAs($user, 'api')
             ->getJson('/api/integrations/deploy/logs?provider=vercel&project_id=prj_1&deployment_id=dpl_1')

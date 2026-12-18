@@ -23,12 +23,12 @@ class DeployService
         return $this->manager->driver($provider)->listProjects($credentials, $config);
     }
 
-    /** @return list<array<string, mixed>> */
-    public function listDeployments(User $user, string $provider, string $projectId): array
+    /** @return array{items: list<array<string, mixed>>, next_cursor: string|null, has_more: bool} */
+    public function listDeployments(User $user, string $provider, string $projectId, ?string $cursor = null): array
     {
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
-        return $this->manager->driver($provider)->listDeployments($credentials, $config, $projectId);
+        return $this->manager->driver($provider)->listDeployments($credentials, $config, $projectId, $cursor);
     }
 
     /** @return list<array<string, mixed>> */

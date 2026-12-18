@@ -27,6 +27,12 @@ export interface DeploymentItem {
   created_at: string | null
 }
 
+export interface DeploymentsPage {
+  items: DeploymentItem[]
+  next_cursor: string | null
+  has_more: boolean
+}
+
 export interface DeployLogLine {
   timestamp: string
   level: 'info' | 'warn' | 'error'

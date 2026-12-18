@@ -44,13 +44,17 @@ class CloudflarePagesDriver implements DeployDriverInterface
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
     {
         $accountId = $this->requireAccountId($config);
-        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects/{$projectId}/deployments", ['per_page' => 20]);
+        $page = max(1, (int) ($cursor ?? 1));
+        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects/{$projectId}/deployments", [
+            'per_page' => 20,
+            'page' => $page,
+        ]);
         $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages deployments.');
 
-        return collect($res->json('result') ?? [])->map(function (array $d): array {
+        $items = collect($res->json('result') ?? [])->map(function (array $d): array {
             $trigger = (array) ($d['deployment_trigger']['metadata'] ?? []);
             $stageStatus = strtolower((string) ($d['latest_stage']['status'] ?? 'unknown'));
 
@@ -65,6 +69,15 @@ class CloudflarePagesDriver implements DeployDriverInterface
                 'created_at' => $d['created_on'] ?? null,
             ];
         })->values()->all();
+
+        $totalPages = (int) ($res->json('result_info.total_pages') ?? 0);
+        $hasMore = $totalPages > 0 ? $page < $totalPages : count($items) === 20;
+
+        return [
+            'items' => $items,
+            'next_cursor' => $hasMore ? (string) ($page + 1) : null,
+            'has_more' => $hasMore,
+        ];
     }
 
     public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array

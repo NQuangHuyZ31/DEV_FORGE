@@ -14,7 +14,10 @@ interface DeploymentsPanelProps {
   projectId: string
   deployments: DeploymentItem[]
   loading: boolean
+  hasMore?: boolean
+  loadingMore?: boolean
   onReload: () => Promise<void>
+  onLoadMore?: () => Promise<void>
 }
 
 function statusColor(status: string): string {
@@ -29,7 +32,10 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
   projectId,
   deployments,
   loading,
+  hasMore = false,
+  loadingMore = false,
   onReload,
+  onLoadMore,
 }) => {
   const { t } = useTranslation()
   const screens = useBreakpoint()
@@ -122,7 +128,7 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
           rowKey="id"
           loading={loading}
           dataSource={deployments}
-          pagination={{ pageSize: 10, hideOnSinglePage: true }}
+          pagination={false}
           scroll={{ x: 760 }}
           columns={[
             {
@@ -164,6 +170,13 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
             },
           ]}
         />
+      )}
+      {hasMore && onLoadMore && (
+        <div className="flex justify-center mt-4">
+          <Button loading={loadingMore} onClick={() => void onLoadMore()}>
+            {t('deployHub.loadMoreBtn')}
+          </Button>
+        </div>
       )}
       <DeploymentLogsDrawer
         open={drawerOpen}

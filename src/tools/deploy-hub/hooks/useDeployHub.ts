@@ -10,6 +10,9 @@ export function useDeployHub() {
   const [projects, setProjects] = useState<DeployProject[]>([])
   const [selectedProject, setSelectedProject] = useState<string>('')
   const [deployments, setDeployments] = useState<DeploymentItem[]>([])
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [envVars, setEnvVars] = useState<DeployEnvVar[]>([])
   const [loading, setLoading] = useState(false)
   const [projectsLoading, setProjectsLoading] = useState(false)
@@ -71,14 +74,18 @@ export function useDeployHub() {
     if (!user || !projectId) return
     setLoading(true)
     try {
-      const [deploys, envs] = await Promise.all([
+      const [deploysPage, envs] = await Promise.all([
         deployApi.listDeployments(targetProvider, projectId),
         deployApi.listEnvVars(targetProvider, projectId),
       ])
-      setDeployments(deploys)
+      setDeployments(deploysPage.items)
+      setNextCursor(deploysPage.next_cursor)
+      setHasMore(deploysPage.has_more)
       setEnvVars(envs)
     } catch {
       setDeployments([])
+      setNextCursor(null)
+      setHasMore(false)
       setEnvVars([])
     } finally {
       setLoading(false)
@@ -91,17 +98,21 @@ export function useDeployHub() {
       if (!user || !activeConnection || !selectedProject) return
       setLoading(true)
       try {
-        const [deploys, envs] = await Promise.all([
+        const [deploysPage, envs] = await Promise.all([
           deployApi.listDeployments(provider, selectedProject),
           deployApi.listEnvVars(provider, selectedProject),
         ])
         if (active) {
-          setDeployments(deploys)
+          setDeployments(deploysPage.items)
+          setNextCursor(deploysPage.next_cursor)
+          setHasMore(deploysPage.has_more)
           setEnvVars(envs)
         }
       } catch {
         if (active) {
           setDeployments([])
+          setNextCursor(null)
+          setHasMore(false)
           setEnvVars([])
         }
       } finally {
@@ -112,11 +123,30 @@ export function useDeployHub() {
     return () => { active = false }
   }, [user, activeConnection, provider, selectedProject])
 
+  const loadMoreDeployments = useCallback(async () => {
+    if (!user || !selectedProject || !nextCursor || loadingMore) return
+    setLoadingMore(true)
+    try {
+      const page = await deployApi.listDeployments(provider, selectedProject, nextCursor)
+      setDeployments((prev) => {
+        const seen = new Set(prev.map((d) => d.id))
+        const appended = page.items.filter((d) => !seen.has(d.id))
+        return [...prev, ...appended]
+      })
+      setNextCursor(page.next_cursor)
+      setHasMore(page.has_more)
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [user, provider, selectedProject, nextCursor, loadingMore])
+
   const handleSetProvider = (next: DeployProvider) => {
     setProvider(next)
     setProjects([])
     setSelectedProject('')
     setDeployments([])
+    setNextCursor(null)
+    setHasMore(false)
     setEnvVars([])
   }
 
@@ -130,10 +160,13 @@ export function useDeployHub() {
     selectedProject,
     setSelectedProject,
     deployments,
+    hasMore,
+    loadingMore,
     envVars,
     loading,
     projectsLoading,
     refreshConnections,
     reloadProjectData: () => loadProjectData(provider, selectedProject),
+    loadMoreDeployments,
   }
 }

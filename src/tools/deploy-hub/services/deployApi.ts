@@ -4,7 +4,7 @@ import type {
   DeployConnection,
   DeployEnvVar,
   DeployLogLine,
-  DeploymentItem,
+  DeploymentsPage,
   DeployProject,
   DeployProvider,
 } from '../types/deploy'
@@ -36,9 +36,9 @@ export const deployApi = {
     return res.data.data
   },
 
-  async listDeployments(provider: DeployProvider, projectId: string): Promise<DeploymentItem[]> {
-    const res = await authHttp.get<ApiEnvelope<DeploymentItem[]>>('/integrations/deploy/deployments', {
-      params: { provider, project_id: projectId },
+  async listDeployments(provider: DeployProvider, projectId: string, cursor?: string | null): Promise<DeploymentsPage> {
+    const res = await authHttp.get<ApiEnvelope<DeploymentsPage>>('/integrations/deploy/deployments', {
+      params: { provider, project_id: projectId, ...(cursor ? { cursor } : {}) },
     })
     return res.data.data
   },
