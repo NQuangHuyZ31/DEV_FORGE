@@ -18,7 +18,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     public function verify(array $credentials, array $config = []): array
     {
         $accountId = $this->requireAccountId($config);
-        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects", ['per_page' => 5]);
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects', ['per_page' => 5]);
         if ($res->failed() || ! (bool) $res->json('success')) {
             throw new RuntimeException('Invalid Cloudflare API token or Account ID.', 422);
         }
@@ -32,7 +32,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     public function listProjects(array $credentials, array $config = []): array
     {
         $accountId = $this->requireAccountId($config);
-        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects");
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects');
         $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages projects.');
 
         return collect($res->json('result') ?? [])->map(fn (array $p): array => [
@@ -48,7 +48,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     {
         $accountId = $this->requireAccountId($config);
         $page = max(1, (int) ($cursor ?? 1));
-        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects/{$projectId}/deployments", [
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments', [
             'per_page' => 20,
             'page' => $page,
         ]);
@@ -84,7 +84,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     {
         $accountId = $this->requireAccountId($config);
         $res = $this->client($credentials)->get(
-            "/accounts/{$accountId}/pages/projects/{$projectId}/deployments/{$deploymentId}/history/logs",
+            '/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments/'.rawurlencode($deploymentId).'/history/logs',
         );
         $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages build logs.');
 
@@ -105,7 +105,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     {
         $accountId = $this->requireAccountId($config);
         $res = $this->client($credentials)->post(
-            "/accounts/{$accountId}/pages/projects/{$projectId}/deployments/{$deploymentId}/retry",
+            '/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments/'.rawurlencode($deploymentId).'/retry',
         );
         $this->assertOk($res->successful(), 'Failed to trigger Cloudflare Pages redeploy.');
 
@@ -119,7 +119,7 @@ class CloudflarePagesDriver implements DeployDriverInterface
     public function listEnvVars(array $credentials, array $config, string $projectId): array
     {
         $accountId = $this->requireAccountId($config);
-        $res = $this->client($credentials)->get("/accounts/{$accountId}/pages/projects/{$projectId}");
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId));
         $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages environment variables.');
 
         $configs = (array) ($res->json('result.deployment_configs') ?? []);

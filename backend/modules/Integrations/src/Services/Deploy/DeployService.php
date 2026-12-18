@@ -26,6 +26,7 @@ class DeployService
     /** @return array{items: list<array<string, mixed>>, next_cursor: string|null, has_more: bool} */
     public function listDeployments(User $user, string $provider, string $projectId, ?string $cursor = null): array
     {
+        $this->assertSafeSegment($projectId, 'project_id');
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
         return $this->manager->driver($provider)->listDeployments($credentials, $config, $projectId, $cursor);
@@ -34,6 +35,8 @@ class DeployService
     /** @return list<array<string, mixed>> */
     public function getDeploymentLogs(User $user, string $provider, string $projectId, string $deploymentId): array
     {
+        $this->assertSafeSegment($projectId, 'project_id');
+        $this->assertSafeSegment($deploymentId, 'deployment_id');
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
         return $this->manager->driver($provider)->getDeploymentLogs($credentials, $config, $projectId, $deploymentId);
@@ -42,6 +45,8 @@ class DeployService
     /** @return array<string, mixed> */
     public function redeploy(User $user, string $provider, string $projectId, string $deploymentId): array
     {
+        $this->assertSafeSegment($projectId, 'project_id');
+        $this->assertSafeSegment($deploymentId, 'deployment_id');
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
         return $this->manager->driver($provider)->redeploy($credentials, $config, $projectId, $deploymentId);
@@ -50,6 +55,7 @@ class DeployService
     /** @return list<array<string, mixed>> */
     public function listEnvVars(User $user, string $provider, string $projectId): array
     {
+        $this->assertSafeSegment($projectId, 'project_id');
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
         return $this->manager->driver($provider)->listEnvVars($credentials, $config, $projectId);
@@ -73,5 +79,12 @@ class DeployService
         }
 
         return [(array) ($decoded['credentials'] ?? []), (array) ($decoded['config'] ?? [])];
+    }
+
+    private function assertSafeSegment(string $value, string $field): void
+    {
+        if ($value === '' || ! preg_match('/^[a-zA-Z0-9._-]+$/', $value)) {
+            throw new RuntimeException("Invalid {$field} parameter.", 422);
+        }
     }
 }

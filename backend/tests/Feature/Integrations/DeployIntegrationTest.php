@@ -121,5 +121,17 @@ class DeployIntegrationTest extends TestCase
             ->getJson('/api/integrations/deploy/projects?provider=cloudflare_pages')
             ->assertOk()
             ->assertJsonPath('data.0.name', 'cf-web');
+
+        $this->actingAs($user, 'api')
+            ->getJson('/api/integrations/deploy/deployments?provider=netlify&project_id=../../secret')
+            ->assertStatus(422);
+
+        $this->actingAs($user, 'api')
+            ->postJson('/api/integrations/integration/connect', [
+                'provider' => 'aws_s3',
+                'credentials' => ['access_key_id' => 'AKIA123456', 'secret_access_key' => 'secret123456'],
+                'config' => ['region' => 'us-east-1', 'bucket' => 'my-bucket', 'endpoint' => 'http://127.0.0.1:9000'],
+            ])
+            ->assertStatus(422);
     }
 }
