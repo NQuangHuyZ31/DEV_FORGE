@@ -35,11 +35,14 @@ class DeployController extends BaseController
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function deployments(Request $request): JsonResponse
     {
+        $cursor = $request->query('cursor');
+
         return $this->handle($request, fn (User $user) => $this->respondSuccess(
             $this->deploy->listDeployments(
                 $user,
                 (string) $request->query('provider', 'vercel'),
                 (string) $request->query('project_id', ''),
+                is_string($cursor) && $cursor !== '' ? $cursor : null,
             ),
             'Deployments loaded',
         ));

@@ -47,12 +47,16 @@ class NetlifyDeployDriver implements DeployDriverInterface
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
     {
-        $res = $this->client($credentials)->get("/sites/{$projectId}/deploys", ['per_page' => 20]);
+        $page = max(1, (int) ($cursor ?? 1));
+        $res = $this->client($credentials)->get("/sites/{$projectId}/deploys", [
+            'per_page' => 20,
+            'page' => $page,
+        ]);
         $this->assertOk($res->successful(), 'Failed to load Netlify deployments.');
 
-        return collect($res->json() ?? [])->map(fn (array $d): array => [
+        $items = collect($res->json() ?? [])->map(fn (array $d): array => [
             'id' => (string) ($d['id'] ?? ''),
             'status' => strtolower((string) ($d['state'] ?? 'unknown')),
             'target' => (string) ($d['context'] ?? 'production'),
@@ -62,6 +66,14 @@ class NetlifyDeployDriver implements DeployDriverInterface
             'url' => $d['deploy_ssl_url'] ?? $d['ssl_url'] ?? null,
             'created_at' => $d['created_at'] ?? null,
         ])->values()->all();
+
+        $hasMore = count($items) === 20;
+
+        return [
+            'items' => $items,
+            'next_cursor' => $hasMore ? (string) ($page + 1) : null,
+            'has_more' => $hasMore,
+        ];
     }
 
     public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array

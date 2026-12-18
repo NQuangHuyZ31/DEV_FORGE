@@ -49,15 +49,20 @@ class VercelDeployDriver implements DeployDriverInterface
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
     {
-        $res = $this->client($credentials)->get('/v6/deployments', $this->teamQuery($config, [
+        $query = [
             'projectId' => $projectId,
             'limit' => 20,
-        ]));
+        ];
+        if ($cursor !== null && $cursor !== '' && ctype_digit($cursor)) {
+            $query['until'] = (int) $cursor;
+        }
+
+        $res = $this->client($credentials)->get('/v6/deployments', $this->teamQuery($config, $query));
         $this->assertOk($res->successful(), 'Failed to load Vercel deployments.');
 
-        return collect($res->json('deployments') ?? [])->map(function (array $d): array {
+        $items = collect($res->json('deployments') ?? [])->map(function (array $d): array {
             $meta = (array) ($d['meta'] ?? []);
             $created = isset($d['created']) ? (int) ($d['created'] / 1000) : null;
 
@@ -72,6 +77,15 @@ class VercelDeployDriver implements DeployDriverInterface
                 'created_at' => $created ? date('c', $created) : null,
             ];
         })->values()->all();
+
+        $next = $res->json('pagination.next');
+        $nextCursor = $next !== null && $next !== '' ? (string) $next : null;
+
+        return [
+            'items' => $items,
+            'next_cursor' => $nextCursor,
+            'has_more' => $nextCursor !== null,
+        ];
     }
 
     public function getDeploymentLogs(array $credentials, array $config, string $projectId, string $deploymentId): array

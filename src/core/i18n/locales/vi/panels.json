@@ -648,6 +648,7 @@
     "envListMode": "Danh sách",
     "envCompareMode": "So sánh",
     "allTargets": "Tất cả môi trường",
-    "maskedByProvider": "Secret (được ẩn bởi nhà cung cấp)"
+    "maskedByProvider": "Secret (được ẩn bởi nhà cung cấp)",
+    "loadMoreBtn": "Tải thêm Deployments"
   }
 }

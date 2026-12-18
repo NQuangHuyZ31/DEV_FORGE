@@ -107,7 +107,10 @@ export const DeployHubTool: React.FC = () => {
               projectId={hub.selectedProject}
               deployments={hub.deployments}
               loading={hub.loading}
+              hasMore={hub.hasMore}
+              loadingMore={hub.loadingMore}
               onReload={hub.reloadProjectData}
+              onLoadMore={hub.loadMoreDeployments}
             />
           )}
         </Space>
