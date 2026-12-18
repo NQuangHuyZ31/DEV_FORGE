@@ -91,7 +91,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
   }
 
   return (
-    <Row gutter={[16, 16]} className="mt-4">
+    <Row gutter={[16, 16]} align="top" className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Compression &amp; Resize Settings</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -116,7 +116,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
         </Card>
       </Col>
 
-      <Col xs={24} lg={14}>
+      <Col xs={24} lg={14} className="lg:sticky lg:top-20 self-start">
         <Card
           title={<Text strong>Output ({results.length}) {processState.active ? '— Processing...' : ''}</Text>}
           extra={
