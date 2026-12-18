@@ -15,6 +15,7 @@ export function useWorkspaceLayout(tools: ToolMetadata[]) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState<boolean>(false)
   const [corsModalOpen, setCorsModalOpen] = useState<boolean>(false)
   const [twoFactorOpen, setTwoFactorOpen] = useState<boolean>(false)
+  const [changePasswordOpen, setChangePasswordOpen] = useState<boolean>(false)
   const [pendingApiRequest, setPendingApiRequest] = useState<HttpRequest | undefined>(undefined)
 
   const activeTool =
@@ -51,6 +52,8 @@ export function useWorkspaceLayout(tools: ToolMetadata[]) {
     setCorsModalOpen,
     twoFactorOpen,
     setTwoFactorOpen,
+    changePasswordOpen,
+    setChangePasswordOpen,
     pendingApiRequest,
     selectedToolId,
     handleSelectTool,

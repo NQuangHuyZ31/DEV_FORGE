@@ -10,6 +10,7 @@ import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
 import { useRouteSeo } from '@/core/hooks/useRouteSeo'
 import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
+import { ChangePasswordModal } from '@/core/components/auth/ChangePasswordModal'
 import { ThemeControl } from '@/core/components/theme/ThemeControl'
 import { ThemeOverlay } from '@/core/components/theme/ThemeOverlay'
 import { AppHeader } from './AppHeader'
@@ -54,6 +55,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         authLoading={authLoading}
         onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)}
+        onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
         onLogout={() => void logout()}
         effectsControl={
           <ThemeControl
@@ -132,6 +134,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
       </Layout>
 
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
+      <ChangePasswordModal open={ws.changePasswordOpen} onClose={() => ws.setChangePasswordOpen(false)} />
     </Layout>
   )
 }

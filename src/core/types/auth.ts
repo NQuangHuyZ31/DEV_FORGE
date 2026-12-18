@@ -7,6 +7,7 @@ export interface AuthUser {
   two_factor_enabled: boolean
   two_factor_feature_enabled: boolean
   has_google: boolean
+  has_password?: boolean
 }
 
 export interface AuthConfig {
