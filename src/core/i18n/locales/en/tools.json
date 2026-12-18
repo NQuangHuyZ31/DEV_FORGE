@@ -46,7 +46,8 @@
       "editor": "Crop & Filters",
       "frame": "Add Frame",
       "favicon": "Favicon & ICO",
-      "base64": "Base64 & SVG"
+      "base64": "Base64 & SVG",
+      "saved": "Saved Images"
     },
     "api-client": {
       "workbench": "Request Workbench",

@@ -90,4 +90,24 @@ describe('buildSidebarGroupItems', () => {
     expect(blocks.map((b) => b.category)).toEqual(['data', 'integrations', 'workspace'])
     expect(blocks.map((b) => b.label)).toEqual(['DATA & ENCODING', 'INTEGRATIONS', 'MEDIA & NOTES'])
   })
+
+  it('hides requiresAuth submenus when unauthenticated and shows them when authenticated', () => {
+    const toolsWithAuthSubmenu: ToolMetadata[] = [
+      {
+        ...MOCK_TOOLS[0],
+        children: [
+          { key: 'public', label: 'Public', path: '/json-formatter' },
+          { key: 'saved', label: 'Saved Images', path: '/json-formatter/saved', requiresAuth: true },
+        ],
+      },
+    ]
+
+    const guestItems = buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, false)[0]?.children ?? []
+    const guestSubLabels = (guestItems[0] as { children?: Array<{ label: string }> })?.children?.map((c) => c.label) ?? []
+    expect(guestSubLabels).toEqual(['Public'])
+
+    const authItems = buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, true)[0]?.children ?? []
+    const authSubLabels = (authItems[0] as { children?: Array<{ label: string }> })?.children?.map((c) => c.label) ?? []
+    expect(authSubLabels).toEqual(['Public', 'Saved Images'])
+  })
 })

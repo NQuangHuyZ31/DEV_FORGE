@@ -54,6 +54,7 @@ export const buildSidebarGroupItems = (
   color: string,
   collapsed: boolean,
   translate?: (key: string, opts: { defaultValue: string }) => string,
+  isAuthenticated = false,
 ) => {
   if (tools.length === 0) return []
   return [
@@ -78,11 +79,12 @@ export const buildSidebarGroupItems = (
         )
 
         if (tool.children?.length) {
+          const visibleChildren = tool.children.filter((sub) => !sub.requiresAuth || isAuthenticated)
           return {
             key: tool.id,
             icon: SIDEBAR_ICON_MAP[tool.icon],
             label: labelNode,
-            children: tool.children.map((sub) => ({
+            children: visibleChildren.map((sub) => ({
               key: sub.path,
               label: translate ? translate(`submenus.${tool.id}.${sub.key}`, { defaultValue: sub.label }) : sub.label,
             })),
@@ -103,6 +105,7 @@ export const buildSidebarBlocks = (
   tools: ToolMetadata[],
   collapsed: boolean,
   translate?: (key: string, opts: { defaultValue: string }) => string,
+  isAuthenticated = false,
 ) =>
   SIDEBAR_CATEGORY_BLOCKS.flatMap((block) => {
     const groupTools = tools.filter((t) => t.category === block.category)
@@ -114,7 +117,7 @@ export const buildSidebarBlocks = (
       {
         category: block.category,
         label: groupLabel,
-        items: buildSidebarGroupItems(groupLabel, groupTools, block.color, collapsed, translate),
+        items: buildSidebarGroupItems(groupLabel, groupTools, block.color, collapsed, translate, isAuthenticated),
       },
     ]
   })

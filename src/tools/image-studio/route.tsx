@@ -23,6 +23,7 @@ export const imageStudioRoute: ToolRouteModule = {
       { key: 'frame', path: '/image-studio/frame', label: 'Add Frame' },
       { key: 'favicon', path: '/image-studio/favicon', label: 'Favicon & ICO' },
       { key: 'base64', path: '/image-studio/base64', label: 'Base64 & SVG' },
+      { key: 'saved', path: '/image-studio/saved', label: 'Saved Images', requiresAuth: true },
     ],
   },
   render: () => renderImageStudio(),
