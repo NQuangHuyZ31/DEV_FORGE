@@ -55,7 +55,7 @@ Every task MUST follow this sequence:
 | **2. Explore** | *Context map* | Read-only inspection: check `git status` & current branch, locate affected modules (`Core` / `src/tools/` / `modules/`), check reusable components, and evaluate existing/candidate libraries (Library-First). **NEVER modify files during Define/Explore.** If unrelated uncommitted changes exist, STOP and ask. |
 | **3. Plan** | *Reviewed plan* | Present a proportional plan with: **Objective, Current State, Solution, Files (Create/Modify/Delete), Libraries/Abstractions & Justification, Risks, Verification**. **STOP and wait for explicit user approval.** A task request or silence is NOT approval. |
 | **4. Implement** | *Reviewable diff* | Switch to the target category branch if needed. Implement strictly within the approved scope, applying modular boundaries and Library-First. If unexpected scope changes arise, STOP and request approval. |
-| **5. Verify** | *Test evidence* | Write/update unit & component tests; run all applicable quality gates (`npm run lint`, `npm run build`, `npm test`, and `php artisan test` when backend is present). |
+| **5. Verify** | *Test evidence* | Write/update unit & component tests; run applicable quality gates (`npm run lint`, `npm run build`, and affected-only tests via `npx vitest run <affected>` / `php artisan test --filter <Affected>`). Run full test suite only for releases, shared `Core`/config changes, or explicit user request. |
 | **6. Review** | *Approved change* | Inspect complete `git diff` for correctness, security, complexity, and module boundaries; remove dead code; sync `README.md` and `DEVFORGE.md` if applicable; present changes for user review. |
 | **7. Ship** | *Release evidence* | Report implementation summary, files changed, reused/installed libraries, test evidence, and doc status. Follow `.agents/rules/git-workflow.md` to sync `origin/main`, commit, push, merge into `main`, and sync clean worktrees. Only tag releases or deploy when explicitly requested (`.agents/rules/release-and-deploy.md`). |
 
@@ -73,21 +73,17 @@ Every task MUST follow this sequence:
 
 ## 4. Quality Gates
 
-**During development (filtered tests only — avoid repeated full-suite runs):**
+**During development & pre-merge gate (affected files/modules only):**
 ```powershell
-npx vitest run <test-file-or-dir>       # Frontend
-php artisan test --filter <TestName>    # Backend (from backend/)
-```
-
-**Final gate (run once before merging into `main`, only for affected side):**
-```powershell
-# Frontend (from repo root)
+# Frontend (from repo root, only when frontend files changed)
 npm run lint
 npm run build
-npm test
+npx vitest run <affected-test-file-or-dir>   # or: npx vitest related --run <changed-files>
 
-# Backend (from backend/)
-php artisan test
+# Backend (from backend/, only when backend files changed)
+php artisan test --filter <AffectedTestOrModule>   # or: php artisan test <path-to-test-file>
 ```
+
+**Full suite (`npm test` / `php artisan test`):** Run ONLY when preparing a release/tag/deploy, changing shared `Core` or global config (`src/core/`, `modules/Core/`, `package.json`, `vite.config.ts`, `tsconfig*.json`), or explicitly requested by the user.
 
 Run only applicable checks (skip build/test for docs/rules-only edits). Report actual observed results, never assumptions.

@@ -32,7 +32,7 @@ src/tools/<tool-name>/
    - Add `<tool-id>` to `ToolId` union in `src/core/types/tools.ts`.
    - Export `<name>Route` in `src/tools/<tool-name>/route.tsx` and register it in `src/tools/routes.ts`.
    - Register any new Ant Design icon in `src/core/components/layout/sidebarConfig.tsx` and add `en`/`vi` translations in `src/core/i18n/`.
-4. **Tests & Quality Gates:** Add tests in `__tests__/` and run `npm run lint`, `npm run build`, `npm test`.
+4. **Tests & Quality Gates:** Add tests in `__tests__/` and run `npm run lint`, `npm run build`, and `npx vitest run src/tools/<tool-name>/`.
 
 ---
 

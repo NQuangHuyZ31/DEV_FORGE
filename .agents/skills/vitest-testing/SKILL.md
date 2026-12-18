@@ -26,12 +26,13 @@ Rules: `.agents/rules/testing.md`
 
 ## 3. Commands
 ```powershell
-# Run all tests once
-npm test
-
-# Run a single test file
+# Run tests for a single file or affected module (default)
 npx vitest run src/core/utils/__tests__/json.test.ts
+npx vitest related --run <changed-source-files>
 
 # Watch mode during development
 npm run test:watch
+
+# Full suite (only for releases, shared Core/config changes, or explicit request)
+npm test
 ```
