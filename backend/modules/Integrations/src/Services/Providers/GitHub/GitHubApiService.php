@@ -11,8 +11,6 @@ use RuntimeException;
 
 class GitHubApiService
 {
-    private const BASE_URL = 'https://api.github.com';
-
     /** @return array<string, mixed> */
     public function verifyToken(string $token): array
     {
@@ -88,8 +86,8 @@ class GitHubApiService
         $cacheKey = 'gh_api_'.sha1($method.'|'.$path.'|'.json_encode($query).'|'.($token ?? 'anon'));
 
         return Cache::remember($cacheKey, 60, function () use ($method, $path, $token, $query): array {
-            $client = Http::baseUrl(self::BASE_URL)
-                ->timeout(12)
+            $client = Http::baseUrl((string) config('integrations.github.base_url', 'https://api.github.com'))
+                ->timeout((int) config('integrations.http_timeout', 15))
                 ->withHeaders([
                     'Accept' => 'application/vnd.github+json',
                     'X-GitHub-Api-Version' => '2022-11-28',
