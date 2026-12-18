@@ -10,8 +10,6 @@ use RuntimeException;
 
 class NetlifyDeployDriver implements DeployDriverInterface
 {
-    private const BASE_URL = 'https://api.netlify.com/api/v1';
-
     public function provider(): string
     {
         return 'netlify';
@@ -150,10 +148,10 @@ class NetlifyDeployDriver implements DeployDriverInterface
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {
-        return Http::baseUrl(self::BASE_URL)
+        return Http::baseUrl((string) config('integrations.deploy.netlify_base_url', 'https://api.netlify.com/api/v1'))
             ->withToken((string) ($credentials['token'] ?? ''))
             ->acceptJson()
-            ->timeout(15);
+            ->timeout((int) config('integrations.http_timeout', 15));
     }
 
     private function assertOk(bool $ok, string $message): void

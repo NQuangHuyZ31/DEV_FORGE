@@ -10,8 +10,6 @@ use RuntimeException;
 
 class VercelDeployDriver implements DeployDriverInterface
 {
-    private const BASE_URL = 'https://api.vercel.com';
-
     public function provider(): string
     {
         return 'vercel';
@@ -138,10 +136,10 @@ class VercelDeployDriver implements DeployDriverInterface
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {
-        return Http::baseUrl(self::BASE_URL)
+        return Http::baseUrl((string) config('integrations.deploy.vercel_base_url', 'https://api.vercel.com'))
             ->withToken((string) ($credentials['token'] ?? ''))
             ->acceptJson()
-            ->timeout(15);
+            ->timeout((int) config('integrations.http_timeout', 15));
     }
 
     /**

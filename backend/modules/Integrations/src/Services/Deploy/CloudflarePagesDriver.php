@@ -10,8 +10,6 @@ use RuntimeException;
 
 class CloudflarePagesDriver implements DeployDriverInterface
 {
-    private const BASE_URL = 'https://api.cloudflare.com/client/v4';
-
     public function provider(): string
     {
         return 'cloudflare_pages';
@@ -133,10 +131,10 @@ class CloudflarePagesDriver implements DeployDriverInterface
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {
-        return Http::baseUrl(self::BASE_URL)
+        return Http::baseUrl((string) config('integrations.deploy.cloudflare_base_url', 'https://api.cloudflare.com/client/v4'))
             ->withToken((string) ($credentials['token'] ?? ''))
             ->acceptJson()
-            ->timeout(15);
+            ->timeout((int) config('integrations.http_timeout', 15));
     }
 
     /** @param array<string, mixed> $config */
