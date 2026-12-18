@@ -30,16 +30,21 @@ export const DockerCommandPanel: React.FC = () => {
           <Segmented
             value={cfg.action}
             onChange={(val) => setCfg({ ...cfg, action: val as DockerCliAction })}
+            className="flex flex-wrap"
             options={[
               { label: 'docker run', value: 'run' },
               { label: 'docker build', value: 'build' },
               { label: 'docker exec', value: 'exec' },
               { label: 'docker logs', value: 'logs' },
+              { label: 'docker cp', value: 'cp' },
+              { label: 'compose up', value: 'compose-up' },
+              { label: 'compose down', value: 'compose-down' },
+              { label: 'compose logs', value: 'compose-logs' },
               { label: 'system prune', value: 'prune' },
             ]}
           />
 
-          {cfg.action !== 'prune' && (
+          {cfg.action !== 'prune' && cfg.action !== 'compose-up' && cfg.action !== 'compose-down' && (
             <Row gutter={[12, 12]}>
               <Col xs={24} sm={8}>
                 <Text strong>Image / Target:</Text>
