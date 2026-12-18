@@ -137,6 +137,10 @@ export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
                   <Text type="secondary" className="text-xs">{t(p.hintKey)}</Text>
                 )}
                 <Input.Password
+                  name={`deploy-token-${p.key}`}
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   value={tokens[p.key] ?? ''}
                   onChange={(e) => setTokens((prev) => ({ ...prev, [p.key]: e.target.value }))}
                   placeholder={t('deployHub.tokenPlaceholder')}

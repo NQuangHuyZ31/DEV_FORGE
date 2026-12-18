@@ -101,7 +101,15 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
             <Input value={accessKeyId} onChange={(e) => setAccessKeyId(e.target.value)} placeholder="Access Key ID (AKIA...)" />
           </Col>
           <Col xs={24} sm={12}>
-            <Input.Password value={secretAccessKey} onChange={(e) => setSecretAccessKey(e.target.value)} placeholder="Secret Access Key" />
+            <Input.Password
+              name="aws-secret-access-key"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              value={secretAccessKey}
+              onChange={(e) => setSecretAccessKey(e.target.value)}
+              placeholder="Secret Access Key"
+            />
           </Col>
           <Col xs={24} sm={12}>
             <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Region (e.g. ap-southeast-1)" />

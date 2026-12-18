@@ -76,7 +76,15 @@ export const ConnectionsPanel: React.FC<ConnectionsPanelProps> = ({
           <Text type="secondary">{t('integrations.tokenHint')}</Text>
         )}
         <Space.Compact style={{ width: '100%' }}>
-          <Input.Password value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="github_pat_... / ghp_..." />
+          <Input.Password
+            name="github-pat-token"
+            autoComplete="new-password"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            value={tokenInput}
+            onChange={(e) => setTokenInput(e.target.value)}
+            placeholder="github_pat_... / ghp_..."
+          />
           <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>{t('integrations.connectBtn')}</Button>
         </Space.Compact>
       </Space>
