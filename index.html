@@ -55,10 +55,21 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100vh;background:#0b1120;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column">
+        <header style="height:64px;padding:0 24px;display:flex;align-items:center;border-bottom:1px solid #1f2937;background:#111827">
+          <span style="font-weight:700;font-size:18px;letter-spacing:-0.02em;color:#f8fafc">DevForge</span>
+        </header>
+        <main style="padding:24px;max-width:960px">
+          <h1 style="margin:0 0 8px;font-size:20px;font-weight:600;color:#f8fafc">DevForge — Developer Utilities &amp; API Cockpit</h1>
+          <p style="margin:0;font-size:14px;color:#94a3b8">Loading workspace...</p>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useRoutes } from 'react-router-dom'
 import { Layout, Typography, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
@@ -12,12 +12,14 @@ import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
 import { ChangePasswordModal } from '@/core/components/auth/ChangePasswordModal'
 import { ThemeControl } from '@/core/components/theme/ThemeControl'
-import { ThemeOverlay } from '@/core/components/theme/ThemeOverlay'
 import { AppHeader } from './AppHeader'
 import { AppSidebar } from './AppSidebar'
 
 const { Content, Footer } = Layout
 const { Text } = Typography
+const LazyThemeOverlay = lazy(() =>
+  import('@/core/components/theme/ThemeOverlay').then((m) => ({ default: m.ThemeOverlay })),
+)
 
 interface WorkspaceLayoutProps {
   tools: ToolMetadata[]
@@ -31,6 +33,20 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const themeFx = useThemeEffects()
   const ws = useWorkspaceLayout(tools)
   const activeTool = tools.find((item) => item.id === ws.selectedToolId)
+  const [overlayReady, setOverlayReady] = useState(false)
+
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
+      cancelIdleCallback?: (id: number) => void
+    }
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => setOverlayReady(true), { timeout: 1200 })
+      return () => win.cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(() => setOverlayReady(true), 600)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useRouteSeo({ pathname: ws.pathname, tool: activeTool })
 
@@ -84,17 +100,21 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           />
         }
       />
-      <ThemeOverlay
-        activeTheme={themeFx.effective.activeTheme}
-        enabled={themeFx.effective.enabled}
-        clickBurst={themeFx.effective.clickBurst}
-        clickRipple={themeFx.effective.clickRipple}
-        cursorTrail={themeFx.effective.cursorTrail}
-        cardSpotlight={themeFx.effective.cardSpotlight}
-        ambientParticles={themeFx.effective.ambientParticles}
-        intensity={themeFx.effective.intensity}
-        customConfig={themeFx.effective.customConfig}
-      />
+      {overlayReady && (
+        <Suspense fallback={null}>
+          <LazyThemeOverlay
+            activeTheme={themeFx.effective.activeTheme}
+            enabled={themeFx.effective.enabled}
+            clickBurst={themeFx.effective.clickBurst}
+            clickRipple={themeFx.effective.clickRipple}
+            cursorTrail={themeFx.effective.cursorTrail}
+            cardSpotlight={themeFx.effective.cardSpotlight}
+            ambientParticles={themeFx.effective.ambientParticles}
+            intensity={themeFx.effective.intensity}
+            customConfig={themeFx.effective.customConfig}
+          />
+        </Suspense>
+      )}
 
       <Layout>
         <AppSidebar
