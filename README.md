@@ -8,9 +8,9 @@
 [![Ant Design](https://img.shields.io/badge/Ant%20Design-6-1677ff.svg)](https://ant.design/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4.svg)](https://tailwindcss.com/)
 [![Laravel](https://img.shields.io/badge/Laravel-12%20(PHP%208.3%2B)-ff2d20.svg)](https://laravel.com/)
-[![Vitest](https://img.shields.io/badge/Vitest-146%20passed-brightgreen.svg)](https://vitest.dev/)
-[![PHPUnit](https://img.shields.io/badge/PHPUnit-27%20passed-brightgreen.svg)](https://phpunit.de/)
-[![Version](https://img.shields.io/badge/Version-1.4.0-blue.svg)](./CHANGELOG.md)
+[![Vitest](https://img.shields.io/badge/Vitest-200%20passed-brightgreen.svg)](https://vitest.dev/)
+[![PHPUnit](https://img.shields.io/badge/PHPUnit-48%20passed-brightgreen.svg)](https://phpunit.de/)
+[![Version](https://img.shields.io/badge/Version-1.5.0-blue.svg)](./CHANGELOG.md)
 
 ---
 
@@ -44,7 +44,9 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 - **Timestamp Converter (`F-04`):** Unix epoch (seconds/ms) ↔ UTC, ISO 8601, Local, and relative time converter; World Timezones matrix; Date math & diff calculator.
 - **URL Encoder / Decoder (`F-05`):** Component (`encodeURIComponent`) and Full URL (`encodeURI`) modes, URL parser, query parameter builder, UTM & QR code builder, and batch/form encoding.
 - **Regex Tester & Builder (`F-15`):** Real-time regex testing (`g`, `i`, `m`, `s`, `u` flags), match highlighting, capture/named groups, substitution playground, split & batch test tabs, multi-block visual Quick Builder, token explainer, and multi-language codegen.
-- **Docker & Infra Suite:** Generators for `Dockerfile`, `docker-compose.yml`, Docker CLI commands, Nginx/Apache configs, Kubernetes manifests, and CI/CD pipelines.
+- **Docker & Infra / DevOps CLI Suites:** Generators for `Dockerfile`, `docker-compose.yml`, Docker CLI, Nginx/Apache, Kubernetes, CI/CD, Linux chmod, Cron, and SSH keys (`src/tools/docker-infra/`, `src/tools/devops-cli/`).
+- **Image Studio (`src/tools/image-studio/`):** Browser Canvas & ONNX WebGPU/WASM AI Upscale (x2/x4) studio for batch compression, crop/filters, shape masks, custom frames, ICO favicons, before/after comparison, and direct cloud image storage.
+- **Integrations & Cloud Storage (`src/tools/integrations/`, `src/tools/cloud-storage/`):** GitHub Cockpit (repos, branches, commits, PRs, Actions) and multi-provider Cloud Storage (AWS S3 presigned & Cloudinary signed direct uploads).
 - **Developer Notes & Folders:** CodeMirror Markdown editor with sanitized live preview (`marked` + `DOMPurify`), folder organization, and PostgreSQL cloud sync.
 
 ### 2. REST API Cockpit (`F-09`)
@@ -55,7 +57,7 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 ### 3. Auth, Theme & Workspace Experience
 - **Authentication (`backend/modules/Auth/`):** JWT authentication with refresh token rotation & automatic 401 retry, registration, Google OAuth, and env-toggleable Two-Factor Authentication (`Input.OTP` + recovery codes).
 - **Theme Module (`backend/modules/Theme/`):** Light/Dark mode, Ant Design primary color sync, local preview, intensity levels, and admin-managed global presets with Framer Motion & `canvas-confetti` effects.
-- **Responsive Cockpit UI:** Sticky collapsible sidebar on desktop, drawer navigation on mobile, live tool search, and unified clipboard utilities.
+- **Responsive Bilingual Cockpit UI (EN/VI):** Full English & Vietnamese `i18n` with `LanguageSwitcher`, sticky collapsible sidebar on desktop, drawer navigation on mobile, live tool search, and unified clipboard utilities.
 
 ---
 
