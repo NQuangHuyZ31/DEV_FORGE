@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Col, Input, InputNumber, Row, Segmented, Space, Typography, message } from 'antd'
+import { Button, Card, Col, Input, InputNumber, Row, Segmented, Space, Switch, Typography, message } from 'antd'
 import { DownloadOutlined, KeyOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
-import { buildSshConfigSnippet, buildSshKeygenCommand, generateWebCryptoPemKeypair } from '../utils/sshUtils'
+import { buildSshConfigSnippet, buildSshCopyIdCommand, buildSshKeygenCommand, generateWebCryptoPemKeypair } from '../utils/sshUtils'
+import { EditableCliOutput } from './EditableCliOutput'
 
 const { Text } = Typography
 
@@ -19,9 +20,16 @@ export const SshKeyPanel: React.FC = () => {
   const [user, setUser] = useState('ubuntu')
   const [port, setPort] = useState(22)
   const [identityFile, setIdentityFile] = useState('~/.ssh/id_ed25519')
+  const [proxyJump, setProxyJump] = useState('')
+  const [forwardAgent, setForwardAgent] = useState(false)
+  const [serverAliveInterval, setServerAliveInterval] = useState(60)
 
-  const sshConfig = useMemo(() => buildSshConfigSnippet({ alias, hostName, user, port, identityFile }), [alias, hostName, user, port, identityFile])
+  const sshConfig = useMemo(
+    () => buildSshConfigSnippet({ alias, hostName, user, port, identityFile, proxyJump, forwardAgent, serverAliveInterval }),
+    [alias, hostName, user, port, identityFile, proxyJump, forwardAgent, serverAliveInterval]
+  )
   const keygenCmd = useMemo(() => buildSshKeygenCommand(email, algo === 'ECDSA' ? 'ed25519' : 'rsa'), [email, algo])
+  const copyIdCmd = useMemo(() => buildSshCopyIdCommand(user, hostName, port, identityFile), [user, hostName, port, identityFile])
 
   const handleGenerate = async () => {
     setGenerating(true)
@@ -45,9 +53,13 @@ export const SshKeyPanel: React.FC = () => {
               <Button type="primary" icon={<KeyOutlined />} loading={generating} onClick={() => void handleGenerate()}>{t('devopsCli.generateKeypair')}</Button>
             </Space>
             <div>
-              <div className="flex justify-between items-center mb-1"><Text type="secondary" className="text-xs">{t('devopsCli.cliEquivalent')}</Text><CopyButton text={keygenCmd} size="small" /></div>
-              <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('devopsCli.commentEmailPlaceholder')} className="mb-1" />
-              <Input value={keygenCmd} readOnly className="monospace-editor text-xs" />
+              <Text type="secondary" className="text-xs block mb-1">{t('devopsCli.cliEquivalent')}</Text>
+              <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('devopsCli.commentEmailPlaceholder')} className="mb-2" />
+              <EditableCliOutput value={keygenCmd} rows={2} />
+            </div>
+            <div>
+              <Text type="secondary" className="text-xs block mb-1">{t('devopsCli.sshCopyIdLabel', { defaultValue: 'Copy Public Key (ssh-copy-id)' })}</Text>
+              <EditableCliOutput value={copyIdCmd} rows={2} />
             </div>
             {keys && (
               <>
@@ -66,7 +78,7 @@ export const SshKeyPanel: React.FC = () => {
       </Col>
 
       <Col xs={24} lg={12}>
-        <Card title={<Text strong>{t('devopsCli.sshConfigTitle')}</Text>} extra={<CopyButton text={sshConfig} size="small" />}>
+        <Card title={<Text strong>{t('devopsCli.sshConfigTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="small">
             <Row gutter={8}>
               <Col span={12}><Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder={t('devopsCli.hostAlias')} /></Col>
@@ -77,7 +89,15 @@ export const SshKeyPanel: React.FC = () => {
               <Col span={6}><InputNumber min={1} max={65535} value={port} onChange={(v) => setPort(v ?? 22)} style={{ width: '100%' }} /></Col>
               <Col span={8}><Input value={identityFile} onChange={(e) => setIdentityFile(e.target.value)} placeholder={t('devopsCli.keyPathPlaceholder')} /></Col>
             </Row>
-            <Input.TextArea rows={7} value={sshConfig} readOnly className="monospace-editor text-xs" />
+            <Row gutter={8} align="middle">
+              <Col span={10}><Input value={proxyJump} onChange={(e) => setProxyJump(e.target.value)} placeholder={t('devopsCli.proxyJumpPlaceholder', { defaultValue: 'ProxyJump (bastion)' })} /></Col>
+              <Col span={7}><InputNumber min={0} max={3600} value={serverAliveInterval} onChange={(v) => setServerAliveInterval(v ?? 0)} style={{ width: '100%' }} addonAfter="s" /></Col>
+              <Col span={7} className="flex items-center gap-2">
+                <Switch size="small" checked={forwardAgent} onChange={setForwardAgent} />
+                <Text className="text-xs">ForwardAgent</Text>
+              </Col>
+            </Row>
+            <EditableCliOutput value={sshConfig} rows={9} filename="ssh_config" />
           </Space>
         </Card>
       </Col>

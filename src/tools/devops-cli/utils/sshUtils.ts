@@ -4,17 +4,37 @@ export interface SshConfigInput {
   user: string
   port: number
   identityFile: string
+  proxyJump?: string
+  forwardAgent?: boolean
+  serverAliveInterval?: number
 }
 
 export function buildSshConfigSnippet(cfg: SshConfigInput): string {
-  return [
+  const lines = [
     `Host ${cfg.alias.trim() || 'prod-server'}`,
     `  HostName ${cfg.hostName.trim() || '203.0.113.10'}`,
     `  User ${cfg.user.trim() || 'ubuntu'}`,
     `  Port ${cfg.port || 22}`,
     `  IdentityFile ${cfg.identityFile.trim() || '~/.ssh/id_ed25519'}`,
     '  IdentitiesOnly yes',
-  ].join('\n')
+  ]
+  if (cfg.proxyJump?.trim()) {
+    lines.push(`  ProxyJump ${cfg.proxyJump.trim()}`)
+  }
+  if (cfg.forwardAgent) {
+    lines.push('  ForwardAgent yes')
+  }
+  if (cfg.serverAliveInterval && cfg.serverAliveInterval > 0) {
+    lines.push(`  ServerAliveInterval ${cfg.serverAliveInterval}`)
+    lines.push('  ServerAliveCountMax 3')
+  }
+  return lines.join('\n')
+}
+
+export function buildSshCopyIdCommand(user: string, hostName: string, port: number, identityFile: string): string {
+  const pubKey = `${identityFile.trim() || '~/.ssh/id_ed25519'}.pub`
+  const portFlag = port && port !== 22 ? `-p ${port} ` : ''
+  return `ssh-copy-id -i ${pubKey} ${portFlag}${user.trim() || 'ubuntu'}@${hostName.trim() || '203.0.113.10'}`
 }
 
 export function buildSshKeygenCommand(email: string, algo: 'ed25519' | 'rsa'): string {
