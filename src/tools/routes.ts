@@ -14,6 +14,7 @@ import { dockerInfraRoute } from './docker-infra/route'
 import { devopsCliRoute } from './devops-cli/route'
 import { integrationsRoute } from './integrations/route'
 import { cloudStorageRoute } from './cloud-storage/route'
+import { deployHubRoute } from './deploy-hub/route'
 import { notesRoute } from './notes/route'
 import { imageStudioRoute } from './image-studio/route'
 
@@ -33,6 +34,7 @@ export const toolRouteModules: ToolRouteModule[] = [
   devopsCliRoute,
   integrationsRoute,
   cloudStorageRoute,
+  deployHubRoute,
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {

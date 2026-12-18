@@ -1,0 +1,67 @@
+import { authHttp } from '@/core/services/auth/authApi'
+import type {
+  ConnectDeployPayload,
+  DeployConnection,
+  DeployEnvVar,
+  DeployLogLine,
+  DeploymentItem,
+  DeployProject,
+  DeployProvider,
+} from '../types/deploy'
+
+interface ApiEnvelope<T> {
+  success: boolean
+  message: string
+  data: T
+}
+
+export const deployApi = {
+  async getConnections(): Promise<DeployConnection[]> {
+    const res = await authHttp.get<ApiEnvelope<{ connections: DeployConnection[] }>>('/integrations/integration/status')
+    const allowed = new Set<string>(['vercel', 'netlify', 'cloudflare_pages'])
+    return res.data.data.connections.filter((c) => allowed.has(c.provider))
+  },
+
+  async connect(payload: ConnectDeployPayload): Promise<DeployConnection> {
+    const res = await authHttp.post<ApiEnvelope<DeployConnection>>('/integrations/integration/connect', payload)
+    return res.data.data
+  },
+
+  async disconnect(provider: DeployProvider): Promise<void> {
+    await authHttp.post('/integrations/integration/disconnect', { provider })
+  },
+
+  async listProjects(provider: DeployProvider): Promise<DeployProject[]> {
+    const res = await authHttp.get<ApiEnvelope<DeployProject[]>>('/integrations/deploy/projects', { params: { provider } })
+    return res.data.data
+  },
+
+  async listDeployments(provider: DeployProvider, projectId: string): Promise<DeploymentItem[]> {
+    const res = await authHttp.get<ApiEnvelope<DeploymentItem[]>>('/integrations/deploy/deployments', {
+      params: { provider, project_id: projectId },
+    })
+    return res.data.data
+  },
+
+  async getLogs(provider: DeployProvider, projectId: string, deploymentId: string): Promise<DeployLogLine[]> {
+    const res = await authHttp.get<ApiEnvelope<DeployLogLine[]>>('/integrations/deploy/logs', {
+      params: { provider, project_id: projectId, deployment_id: deploymentId },
+    })
+    return res.data.data
+  },
+
+  async redeploy(provider: DeployProvider, projectId: string, deploymentId: string): Promise<void> {
+    await authHttp.post('/integrations/deploy/redeploy', {
+      provider,
+      project_id: projectId,
+      deployment_id: deploymentId,
+    })
+  },
+
+  async listEnvVars(provider: DeployProvider, projectId: string): Promise<DeployEnvVar[]> {
+    const res = await authHttp.get<ApiEnvelope<DeployEnvVar[]>>('/integrations/deploy/env', {
+      params: { provider, project_id: projectId },
+    })
+    return res.data.data
+  },
+}
