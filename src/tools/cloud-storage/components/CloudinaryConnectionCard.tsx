@@ -92,7 +92,15 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
             <Input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="API Key" />
           </Col>
           <Col xs={24} sm={12}>
-            <Input.Password value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} placeholder="API Secret" />
+            <Input.Password
+              name="cloudinary-api-secret"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              value={apiSecret}
+              onChange={(e) => setApiSecret(e.target.value)}
+              placeholder="API Secret"
+            />
           </Col>
         </Row>
         <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>
