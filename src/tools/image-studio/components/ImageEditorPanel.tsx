@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Space, Switch, Tag, Typography } from 'antd'
 import { DownloadOutlined, RotateLeftOutlined, RotateRightOutlined, SendOutlined, SwapOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
+import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
 import { CHECKERBOARD_BG_STYLE, CROP_RATIOS, FORMAT_OPTIONS, IDLE_PROCESS_STATE, INITIAL_EDITOR_OPTS, SHAPE_MASK_OPTIONS } from '../configs/imagePresets'
 import { useDebouncedValue, useManagedSrcUrl } from '../hooks/useDebouncedObjectUrl'
 import type { CropAspectRatio, EditorFilterOptions, ImageOutputFormat, ImageShapeMask, ImageStudioTargetTab, WatermarkPosition } from '../types/imageStudio'
@@ -15,15 +16,17 @@ import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
 import { ImageAlignmentControls } from './ImageAlignmentControls'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageEffectControls } from './ImageEffectControls'
+import { UploadToCloudButton } from './UploadToCloudButton'
 
 const { Text } = Typography
 
 export interface ImageEditorPanelProps {
   initialFile?: File
   onSendToTab?: (tab: ImageStudioTargetTab, blob: Blob, name: string) => void
+  cloudProviders?: CloudStorageProvider[]
 }
 
-export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile, onSendToTab }) => {
+export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile, onSendToTab, cloudProviders = [] }) => {
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const { srcUrl: origCompareUrl, setFromFile: setOrigCompareFile } = useManagedSrcUrl(initialFile)
   const [localFileName, setLocalFileName] = useState('')
@@ -125,6 +128,17 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
               <Select size="small" value={format} onChange={setFormat} options={FORMAT_OPTIONS} />
               {preview && onSendToTab && <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('frame', blob, `${fileName}.${ext}`))}>Frame</Button>}
               {preview && onSendToTab && <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, `${fileName}.${ext}`))}>Compress</Button>}
+              <UploadToCloudButton
+                providers={cloudProviders}
+                disabled={!preview || exporting}
+                onGetPayload={async () => {
+                  let payload: { blob: Blob; filename: string; width?: number; height?: number } | null = null
+                  await runFullResExport((blob) => {
+                    payload = { blob, filename: `${fileName}.${ext}`, width: preview?.width, height: preview?.height }
+                  })
+                  return payload
+                }}
+              />
               <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, `${fileName}.${ext}`, format))}>Export</Button>
             </Space>
           }

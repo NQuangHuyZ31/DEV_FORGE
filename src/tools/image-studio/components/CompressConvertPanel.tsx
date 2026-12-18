@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, InputNumber, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
 import { CompressOutlined, DownloadOutlined, FileZipOutlined, SendOutlined } from '@ant-design/icons'
 import { downloadBlob } from '@/core/utils/file'
+import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
 import { FORMAT_OPTIONS, IDLE_PROCESS_STATE, WIDTH_PRESETS } from '../configs/imagePresets'
 import type { CompressedResult, ImageOutputFormat, ImageStudioTargetTab } from '../types/imageStudio'
 import { compressAndResizeImage, formatBytes, loadImageElement, replaceFileExt } from '../utils/canvasProcessor'
@@ -11,6 +12,7 @@ import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { ColorPaletteStrip } from './ColorPaletteStrip'
 import { ImageDropzone } from './ImageDropzone'
 import { ImageProcessBar, type ImageProcessState } from './ImageProcessBar'
+import { UploadToCloudButton } from './UploadToCloudButton'
 
 const { Text } = Typography
 type ResultItem = CompressedResult & { origUrl: string; keptOriginal?: boolean }
@@ -18,9 +20,10 @@ type ResultItem = CompressedResult & { origUrl: string; keptOriginal?: boolean }
 export interface CompressConvertPanelProps {
   initialFile?: File
   onSendToTab?: (tab: ImageStudioTargetTab, blob: Blob, name: string) => void
+  cloudProviders?: CloudStorageProvider[]
 }
 
-export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ initialFile, onSendToTab }) => {
+export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ initialFile, onSendToTab, cloudProviders = [] }) => {
   const [localFiles, setLocalFiles] = useState<File[] | null>(null)
   const [format, setFormat] = useState<ImageOutputFormat>('image/webp')
   const [quality, setQuality] = useState(82)
@@ -133,6 +136,10 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
                     <div><Text strong>{r.name}</Text><div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div></div>
                     <Space>
                       {r.keptOriginal ? <Tag color="blue">Kept Original</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
+                      <UploadToCloudButton
+                        providers={cloudProviders}
+                        onGetPayload={async () => ({ blob: r.blob, filename: r.name, width: r.width, height: r.height })}
+                      />
                       <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(r.blob, r.name, r.blob.type)}>Save</Button>
                     </Space>
                   </div>

@@ -557,5 +557,25 @@
     "cloudinaryConnectSuccess": "Đã kết nối & mã hóa Cloudinary",
     "cloudinaryConnectError": "Thông tin Cloudinary không hợp lệ",
     "cloudinaryDisconnectSuccess": "Đã ngắt kết nối Cloudinary"
+  },
+  "imageStudio": {
+    "uploadCloudBtn": "Lưu lên Cloud",
+    "uploadCloudSuccess": "Đã upload lên {{provider}} & copy URL",
+    "uploadCloudError": "Upload ảnh lên Cloud thất bại",
+    "directUploadTitle": "Upload ảnh trực tiếp lên Cloud",
+    "targetCloudLabel": "Đích lưu trữ",
+    "directUploadHint": "Kéo thả hoặc nhấp chọn nhiều ảnh để upload thẳng lên Cloud Storage đã kết nối (Presigned / Signed)",
+    "noCloudConnectedTitle": "Chưa kết nối dịch vụ Cloud Storage nào",
+    "noCloudConnectedDesc": "Hãy kết nối AWS S3 (hoặc R2/MinIO) hoặc Cloudinary tại mục Lưu trữ Cloud để upload và quản lý ảnh tại đây.",
+    "connectCloudBtn": "Kết nối Lưu trữ Cloud",
+    "savedGalleryTitle": "Thư viện ảnh đã lưu",
+    "filterAll": "Tất cả Cloud",
+    "refreshBtn": "Làm mới",
+    "noSavedImages": "Chưa có ảnh nào được lưu trên Cloud",
+    "copyUrl": "Copy URL",
+    "urlCopied": "Đã copy link ảnh",
+    "confirmDeleteCloud": "Xóa ảnh này khỏi danh sách đã lưu và Cloud Storage?",
+    "deleteCloudSuccess": "Đã xóa ảnh",
+    "deleteCloudError": "Xóa ảnh thất bại"
   }
 }

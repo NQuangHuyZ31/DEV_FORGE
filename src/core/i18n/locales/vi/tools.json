@@ -46,7 +46,8 @@
       "editor": "Cắt, Lọc & Làm nét",
       "frame": "Ghép khung ảnh",
       "favicon": "Favicon & Bộ ICO",
-      "base64": "Base64 & SVG"
+      "base64": "Base64 & SVG",
+      "saved": "Ảnh đã lưu"
     },
     "api-client": {
       "workbench": "Gửi Request API",

@@ -557,5 +557,25 @@
     "cloudinaryConnectSuccess": "Cloudinary connected & encrypted",
     "cloudinaryConnectError": "Invalid Cloudinary credentials or cloud name",
     "cloudinaryDisconnectSuccess": "Cloudinary disconnected"
+  },
+  "imageStudio": {
+    "uploadCloudBtn": "Upload Cloud",
+    "uploadCloudSuccess": "Uploaded to {{provider}} & copied URL",
+    "uploadCloudError": "Failed to upload image to cloud storage",
+    "directUploadTitle": "Direct Cloud Upload",
+    "targetCloudLabel": "Target Cloud",
+    "directUploadHint": "Drag & drop or click to upload images directly to your connected Cloud Storage (Presigned / Signed)",
+    "noCloudConnectedTitle": "No Cloud Storage Connected",
+    "noCloudConnectedDesc": "Connect AWS S3 (or R2/MinIO) or Cloudinary in Cloud Storage Integrations to upload and manage images here.",
+    "connectCloudBtn": "Connect Cloud Storage",
+    "savedGalleryTitle": "Saved Cloud Images",
+    "filterAll": "All Clouds",
+    "refreshBtn": "Refresh",
+    "noSavedImages": "No saved cloud images yet",
+    "copyUrl": "Copy URL",
+    "urlCopied": "Image URL copied",
+    "confirmDeleteCloud": "Delete this image from saved list and cloud storage?",
+    "deleteCloudSuccess": "Image deleted",
+    "deleteCloudError": "Failed to delete image"
   }
 }
