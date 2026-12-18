@@ -576,6 +576,14 @@
     "urlCopied": "Image URL copied",
     "confirmDeleteCloud": "Delete this image from saved list and cloud storage?",
     "deleteCloudSuccess": "Image deleted",
-    "deleteCloudError": "Failed to delete image"
+    "deleteCloudError": "Failed to delete image",
+    "selectMultipleBtn": "Select Multiple",
+    "cancelSelectBtn": "Cancel",
+    "selectAllBtn": "Select All",
+    "deselectAllBtn": "Deselect All",
+    "selectedCountLabel": "{{count}} selected",
+    "deleteSelectedBtn": "Delete Selected ({{count}})",
+    "confirmBulkDelete": "Delete {{count}} selected images from saved list and cloud storage?",
+    "bulkDeleteSuccess": "Deleted {{count}} images"
   }
 }

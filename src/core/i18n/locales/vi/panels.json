@@ -576,6 +576,14 @@
     "urlCopied": "Đã copy link ảnh",
     "confirmDeleteCloud": "Xóa ảnh này khỏi danh sách đã lưu và Cloud Storage?",
     "deleteCloudSuccess": "Đã xóa ảnh",
-    "deleteCloudError": "Xóa ảnh thất bại"
+    "deleteCloudError": "Xóa ảnh thất bại",
+    "selectMultipleBtn": "Chọn nhiều",
+    "cancelSelectBtn": "Hủy chọn",
+    "selectAllBtn": "Chọn tất cả",
+    "deselectAllBtn": "Bỏ chọn",
+    "selectedCountLabel": "Đã chọn {{count}} ảnh",
+    "deleteSelectedBtn": "Xóa đã chọn ({{count}})",
+    "confirmBulkDelete": "Xóa {{count}} ảnh đã chọn khỏi danh sách đã lưu và Cloud Storage?",
+    "bulkDeleteSuccess": "Đã xóa {{count}} ảnh"
   }
 }

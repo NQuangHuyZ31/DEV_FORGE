@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Modules\Core\Http\Requests\ResourceIdRequest;
+use Modules\Integrations\Http\Requests\CloudStorageBulkDestroyRequest;
 use Modules\Integrations\Http\Requests\CloudStorageConfirmRequest;
 use Modules\Integrations\Http\Requests\CloudStoragePresignRequest;
 use Modules\Integrations\Http\Requests\CloudStorageUploadRequest;
@@ -131,6 +132,29 @@ class CloudStorageController extends BaseController
                 }
 
                 return $this->respondSuccess(null, 'Saved cloud image deleted');
+            } catch (RuntimeException $e) {
+                $code = in_array($e->getCode(), [422, 502], true)
+                    ? $e->getCode()
+                    : Response::HTTP_BAD_GATEWAY;
+
+                return $this->respondError($e->getMessage(), $code);
+            }
+        });
+    }
+
+    #[RoutePolicy(methods: ['DELETE', 'POST'], middleware: ['auth:api'])]
+    public function bulkDestroy(CloudStorageBulkDestroyRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            try {
+                $ids = array_map('intval', (array) $request->validated('ids'));
+                $deleted = $this->cloudStorage->bulkDeleteImagesForUser(
+                    $user,
+                    $ids,
+                    filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
+                );
+
+                return $this->respondSuccess(['deleted' => $deleted], 'Saved cloud images deleted');
             } catch (RuntimeException $e) {
                 $code = in_array($e->getCode(), [422, 502], true)
                     ? $e->getCode()

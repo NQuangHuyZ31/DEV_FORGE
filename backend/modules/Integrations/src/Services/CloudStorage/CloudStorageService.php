@@ -130,6 +130,21 @@ class CloudStorageService
         return $this->repository->deleteSavedImage((int) $user->id, $imageId);
     }
 
+    /**
+     * @param  list<int>  $imageIds
+     */
+    public function bulkDeleteImagesForUser(User $user, array $imageIds, bool $deleteRemote = true): int
+    {
+        $deletedCount = 0;
+        foreach (array_values(array_unique($imageIds)) as $id) {
+            if ($this->deleteImageForUser($user, (int) $id, $deleteRemote)) {
+                $deletedCount++;
+            }
+        }
+
+        return $deletedCount;
+    }
+
     /** @return array<string, mixed> */
     private function formatImage(SavedCloudImage $image): array
     {
