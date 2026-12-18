@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, Col, Empty, Popconfirm, Row, Select, Space, Spin, Tag, Typography, message } from 'antd'
-import { CopyOutlined, DeleteOutlined, ExportOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CopyOutlined, DeleteOutlined, DownloadOutlined, ExportOutlined, LinkOutlined, ReloadOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { downloadBlob } from '@/core/utils/file'
 import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
 import { IDLE_PROCESS_STATE } from '../configs/imagePresets'
 import { useCloudStorageProviders } from '../hooks/useCloudStorageProviders'
@@ -23,6 +24,7 @@ export const SavedCloudImagesPanel: React.FC = () => {
   const [filterProvider, setFilterProvider] = useState<'all' | CloudStorageProvider>('all')
   const [images, setImages] = useState<SavedCloudImageItem[]>([])
   const [loading, setLoading] = useState(false)
+  const [downloadingId, setDownloadingId] = useState<number | null>(null)
   const [uploadState, setUploadState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
   const uploadingRef = useRef(false)
 
@@ -86,6 +88,20 @@ export const SavedCloudImagesPanel: React.FC = () => {
       message.success(t('imageStudio.deleteCloudSuccess'))
     } catch {
       message.error(t('imageStudio.deleteCloudError'))
+    }
+  }
+
+  const handleDownload = async (item: SavedCloudImageItem) => {
+    setDownloadingId(item.id)
+    try {
+      const res = await fetch(item.url)
+      if (!res.ok) throw new Error('Download failed')
+      const blob = await res.blob()
+      downloadBlob(blob, item.filename, blob.type || item.mime_type)
+    } catch {
+      window.open(item.url, '_blank', 'noopener,noreferrer')
+    } finally {
+      setDownloadingId(null)
     }
   }
 
@@ -157,6 +173,7 @@ export const SavedCloudImagesPanel: React.FC = () => {
                     }
                     actions={[
                       <Button key="copy" type="text" size="small" icon={<CopyOutlined />} onClick={() => { void navigator.clipboard.writeText(item.url); message.success(t('imageStudio.urlCopied')) }}>{t('imageStudio.copyUrl')}</Button>,
+                      <Button key="download" type="text" size="small" icon={<DownloadOutlined />} loading={downloadingId === item.id} onClick={() => void handleDownload(item)} />,
                       <Button key="open" type="text" size="small" icon={<ExportOutlined />} onClick={() => window.open(item.url, '_blank', 'noopener,noreferrer')} />,
                       <Popconfirm key="del" title={t('imageStudio.confirmDeleteCloud')} onConfirm={() => void handleDelete(item.id)}>
                         <Button type="text" danger size="small" icon={<DeleteOutlined />} />
