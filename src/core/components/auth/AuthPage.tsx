@@ -2,6 +2,7 @@ import React from 'react'
 import { Alert, Typography, theme } from 'antd'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { useRouteSeo } from '@/core/hooks/useRouteSeo'
 import { AuthBrandPanel } from './AuthBrandPanel'
 import { AuthForms } from './AuthForms'
 import { AuthTwoFactorStep } from './AuthTwoFactorStep'
@@ -13,6 +14,13 @@ export const AuthPage: React.FC = () => {
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const auth = useAuthForm()
+
+  useRouteSeo({
+    pathname: '/login',
+    title: `${t('auth.accountTitle')} — DevForge`,
+    description: t('auth.accountSubtitle'),
+    noIndex: true,
+  })
 
   return (
     <motion.div
