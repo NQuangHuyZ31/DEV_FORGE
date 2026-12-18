@@ -1,11 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Checkbox, Col, Input, InputNumber, Radio, Row, Segmented, Space, Typography } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
-import { CodeEditor } from '@/core/components/common/CodeEditor'
-import { CopyButton } from '@/core/components/common/CopyButton'
-import { downloadBlob } from '@/core/utils/file'
+import { Card, Checkbox, Col, Input, InputNumber, Radio, Row, Segmented, Space, Typography } from 'antd'
 import type { WebServerConfig, WebServerKind, WebServerMode } from '../types/infra'
 import { generateWebServerConfig } from '../utils/webServerGenerators'
+import { EditableInfraOutput } from './EditableInfraOutput'
 
 const { Text } = Typography
 
@@ -92,11 +89,8 @@ export const WebServerPanel: React.FC = () => {
       </Col>
 
       <Col xs={24} lg={14}>
-        <Card
-          title={<Text strong>{cfg.kind === 'nginx' ? 'Nginx Configuration' : 'Apache VirtualHost'}</Text>}
-          extra={<Space size="small"><Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, fileName, 'text/plain')}>Download</Button><CopyButton text={output} size="small" /></Space>}
-        >
-          <CodeEditor value={output} readOnly language="text" enableJsonLint={false} height="340px" />
+        <Card title={<Text strong>{cfg.kind === 'nginx' ? 'Nginx Configuration' : 'Apache VirtualHost'}</Text>}>
+          <EditableInfraOutput value={output} filename={fileName} />
         </Card>
       </Col>
     </Row>

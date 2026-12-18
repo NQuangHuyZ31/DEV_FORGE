@@ -1,11 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Checkbox, Col, Collapse, Input, InputNumber, Row, Segmented, Select, Space, Typography } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
-import { CodeEditor } from '@/core/components/common/CodeEditor'
-import { CopyButton } from '@/core/components/common/CopyButton'
-import { downloadBlob } from '@/core/utils/file'
+import { Card, Checkbox, Col, Collapse, Input, InputNumber, Row, Segmented, Select, Space, Typography } from 'antd'
 import type { CiPipelineConfig, CiStack, K8sCiKind, K8sConfig, K8sServiceType } from '../types/infra'
 import { generateGithubActionsYaml, generateGitlabCiYaml, generateKubernetesYaml } from '../utils/k8sCiGenerators'
+import { EditableInfraOutput } from './EditableInfraOutput'
 
 const { Text } = Typography
 
@@ -113,11 +110,8 @@ export const K8sCiPanel: React.FC = () => {
       </Col>
 
       <Col xs={24} lg={14}>
-        <Card
-          title={<Text strong>{kind === 'k8s' ? 'Kubernetes Manifests' : kind === 'github' ? 'GitHub Actions Workflow' : 'GitLab CI Pipeline'}</Text>}
-          extra={<Space size="small"><Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, fileName, 'text/yaml')}>Download</Button><CopyButton text={output} size="small" /></Space>}
-        >
-          <CodeEditor value={output} readOnly language="text" enableJsonLint={false} height="340px" />
+        <Card title={<Text strong>{kind === 'k8s' ? 'Kubernetes Manifests' : kind === 'github' ? 'GitHub Actions Workflow' : 'GitLab CI Pipeline'}</Text>}>
+          <EditableInfraOutput value={output} filename={fileName} mimeType="text/yaml" />
         </Card>
       </Col>
     </Row>

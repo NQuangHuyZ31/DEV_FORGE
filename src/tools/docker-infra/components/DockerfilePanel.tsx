@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Checkbox, Col, Collapse, Input, InputNumber, Row, Select, Space, Tabs, Typography } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
-import { CodeEditor } from '@/core/components/common/CodeEditor'
-import { CopyButton } from '@/core/components/common/CopyButton'
-import { downloadBlob } from '@/core/utils/file'
+import { Card, Checkbox, Col, Collapse, Input, InputNumber, Row, Select, Space, Tabs, Typography } from 'antd'
 import { DOCKERFILE_PRESET_OPTIONS, DOCKERFILE_STACK_DEFAULTS } from '../configs/infraPresets'
 import type { DockerfileConfig, DockerfileStack, PackageManagerOption } from '../types/infra'
 import { generateDockerfile, generateDockerignore } from '../utils/dockerGenerators'
+import { EditableInfraOutput } from './EditableInfraOutput'
 
 const { Text } = Typography
 
@@ -95,30 +92,8 @@ export const DockerfilePanel: React.FC = () => {
           <Tabs
             size="small"
             items={[
-              {
-                key: 'dockerfile', label: 'Dockerfile',
-                children: (
-                  <>
-                    <Space size="small" className="mb-2">
-                      <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(output, 'Dockerfile', 'text/plain')}>Download</Button>
-                      <CopyButton text={output} size="small" />
-                    </Space>
-                    <CodeEditor value={output} readOnly language="text" enableJsonLint={false} height="340px" />
-                  </>
-                ),
-              },
-              {
-                key: 'dockerignore', label: '.dockerignore',
-                children: (
-                  <>
-                    <Space size="small" className="mb-2">
-                      <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(dockerignore, '.dockerignore', 'text/plain')}>Download</Button>
-                      <CopyButton text={dockerignore} size="small" />
-                    </Space>
-                    <CodeEditor value={dockerignore} readOnly language="text" enableJsonLint={false} height="340px" />
-                  </>
-                ),
-              },
+              { key: 'dockerfile', label: 'Dockerfile', children: <EditableInfraOutput value={output} filename="Dockerfile" /> },
+              { key: 'dockerignore', label: '.dockerignore', children: <EditableInfraOutput value={dockerignore} filename=".dockerignore" /> },
             ]}
           />
         </Card>

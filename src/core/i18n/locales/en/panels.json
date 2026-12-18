@@ -585,5 +585,12 @@
     "deleteSelectedBtn": "Delete Selected ({{count}})",
     "confirmBulkDelete": "Delete {{count}} selected images from saved list and cloud storage?",
     "bulkDeleteSuccess": "Deleted {{count}} images"
+  },
+  "dockerInfra": {
+    "editBtn": "Edit",
+    "doneBtn": "Done",
+    "resetBtn": "Reset",
+    "editedTag": "Edited",
+    "downloadBtn": "Download"
   }
 }
