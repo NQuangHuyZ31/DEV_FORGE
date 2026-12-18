@@ -15,11 +15,12 @@ Scope: Frontend (`src/**/*.test.{ts,tsx}`) and Backend (`tests/**/*.php` when in
 - Write **Unit tests** for isolated Service business logic (mocking Repository Interfaces).
 - Run against isolated test DB (`:memory:` SQLite or dedicated test DB); never touch real data.
 
-## 3. Quality Gate Enforcement (Filtered During Dev, Full Once Before Merge)
-- **During Development / Iteration (Filtered Only):** Avoid running the full test suite repeatedly while coding or debugging (keeps logs concise and saves time/tokens). Run only targeted tests for affected files/modules:
-  - Frontend: `npx vitest run <path-to-test-file-or-dir>`
-  - Backend: `php artisan test --filter <TestName>`
-- **Final Gate Before Merge / Ship (Run Once):** Run the full applicable Quality Gates **once** after implementation is complete (skip test runs for docs/rules-only changes):
-  - Frontend (when frontend files changed): `npm run lint`, `npm run build`, `npm test`
-  - Backend (when backend files changed): `php artisan test`
-  - **Rule-Compliance Audit:** Verify modified `.ts`/`.tsx` files are `<= 150` lines, `Core` does not import `src/tools/*`, tools do not cross-import each other, and `en`/`vi` i18n keys stay in sync.
+## 3. Quality Gate Enforcement (Affected Files/Modules Only)
+- **Default Policy (Dev & Pre-Merge Gate):** NEVER run the full test suite by default (slow and consumes excessive tokens). Run tests **only for affected files or modules** (skip build/test runs for docs/rules-only changes):
+  - Frontend (when frontend files changed): `npm run lint`, `npm run build`, and `npx vitest run <affected-test-file-or-dir>` (or `npx vitest related --run <changed-files>`).
+  - Backend (when backend files changed): `php artisan test <path-to-test-file>` or `php artisan test --filter <AffectedTestOrModule>`.
+- **Full Suite Exception:** Run full `npm test` / `php artisan test` **only** when:
+  1. Preparing a **Release / Tag / Deploy** (`.agents/rules/release-and-deploy.md`),
+  2. Modifying shared `Core` or global config (`src/core/`, `modules/Core/`, `package.json`, `vite.config.ts`, `tsconfig*.json`), or
+  3. Explicitly requested by the user.
+- **Rule-Compliance Audit:** Verify modified `.ts`/`.tsx` files are `<= 150` lines, `Core` does not import `src/tools/*`, tools do not cross-import each other, and `en`/`vi` i18n keys stay in sync.

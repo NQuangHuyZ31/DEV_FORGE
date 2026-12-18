@@ -29,17 +29,18 @@ git checkout fix              # or: git checkout -b fix origin/main
 # NEVER use git checkout -B, reset --hard, clean -fd, or force-push
 ```
 
-## 2. Quality Gates (Run Before Review / Commit)
+## 2. Quality Gates (Run Before Review / Commit — Affected Only)
 
 ```powershell
-# Frontend (from repo root)
+# Frontend (from repo root, only when frontend files changed)
 npm run lint
 npm run build
-npm test
+npx vitest run <affected-test-file-or-dir>   # or: npx vitest related --run <changed-files>
 
-# Backend (from Laravel root, when integrated)
-php artisan test
+# Backend (from backend/, only when backend files changed)
+php artisan test --filter <AffectedTestOrModule>   # or: php artisan test <path-to-test-file>
 ```
+*(Run full `npm test` / `php artisan test` only for releases, shared `Core`/config changes, or explicit user request; skip for docs/rules-only edits.)*
 
 ## 3. Auto-Ship & Sync Flow (After Quality Gates Pass)
 
@@ -75,6 +76,6 @@ php artisan test
 ## 4. Pre-Commit Checklist
 
 1. No `.env`, secrets, `node_modules/`, `dist/`, or `vendor/` staged.
-2. `npm run lint`, `npm run build`, and `npm test` pass with 0 errors.
-3. `php artisan test` passes (if backend files changed).
+2. `npm run lint`, `npm run build`, and affected `vitest` tests pass with 0 errors (if frontend files changed).
+3. Affected `php artisan test` tests pass (if backend files changed).
 4. `README.md` and `DEVFORGE.md` reviewed/updated if behavior or architecture changed.

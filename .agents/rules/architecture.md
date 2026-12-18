@@ -25,8 +25,8 @@ DevForge/
 - **API-Only Communication:** `frontend/` and `backend/` MUST communicate exclusively via documented HTTP/JSON API contracts (and `VITE_API_BASE_URL` configuration).
 - **No Cross-Boundary Imports:** NEVER import files, types, configs, or helpers directly across `frontend/` and `backend/`.
 - **Independent Build & Test Gates:**
-  - Frontend: `npm run lint`, `npm run build`, `npm test` (run inside `frontend/`, or repo root prior to migration).
-  - Backend: `php artisan test` (run inside `backend/`).
+  - Frontend: `npm run lint`, `npm run build`, `npx vitest run <affected-test-file-or-dir>` (run inside `frontend/`, or repo root prior to migration; full `npm test` only for release or `Core`/config changes).
+  - Backend: `php artisan test --filter <AffectedTestOrModule>` (run inside `backend/`; full `php artisan test` only for release or `Core`/config changes).
 
 ## 3. Modular Structure Within Both Sides
 
