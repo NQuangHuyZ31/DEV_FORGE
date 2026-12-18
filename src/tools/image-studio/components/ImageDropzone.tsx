@@ -19,7 +19,10 @@ export const ImageDropzone: React.FC<ImageDropzoneProps> = ({
     accept="image/*"
     multiple={multiple}
     showUploadList={false}
-    beforeUpload={(_, fileList) => {
+    beforeUpload={(file, fileList) => {
+      if (fileList.length > 0 && file !== fileList[fileList.length - 1]) {
+        return false
+      }
       const files = multiple ? fileList : [fileList[0]]
       const valid = files.filter(Boolean)
       if (valid.length > 0) onFilesSelected(valid)

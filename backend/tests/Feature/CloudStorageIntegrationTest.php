@@ -210,4 +210,46 @@ class CloudStorageIntegrationTest extends TestCase
             ->assertJsonPath('data.width', 3840)
             ->assertJsonPath('data.height', 2160);
     }
+
+    public function test_user_can_bulk_delete_own_saved_cloud_images(): void
+    {
+        Http::fake([
+            'https://api.cloudinary.com/v1_1/demo-cloud/resources/image*' => Http::response(['resources' => []], 200),
+            'https://api.cloudinary.com/v1_1/demo-cloud/image/destroy' => Http::response(['result' => 'ok'], 200),
+        ]);
+
+        $user = User::factory()->create();
+        $headers = $this->authHeader($user);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/integration/connect', [
+                'provider' => 'cloudinary',
+                'credentials' => ['api_key' => '1234567890', 'api_secret' => 'secret-xyz'],
+                'config' => ['cloud_name' => 'demo-cloud', 'folder' => 'devforge'],
+            ])
+            ->assertOk();
+
+        $ids = [];
+        foreach (['one.png', 'two.png'] as $name) {
+            $res = $this->withHeaders($headers)
+                ->postJson('/api/integrations/cloud-storage/confirm', [
+                    'provider' => 'cloudinary',
+                    'bucket' => 'demo-cloud',
+                    'object_key' => "devforge/{$name}",
+                    'url' => "https://res.cloudinary.com/demo-cloud/image/upload/devforge/{$name}",
+                    'filename' => $name,
+                    'mime_type' => 'image/png',
+                    'size_bytes' => 1024,
+                ])
+                ->assertCreated();
+            $ids[] = (int) $res->json('data.id');
+        }
+
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/cloud-storage/bulk-destroy', ['ids' => $ids])
+            ->assertOk()
+            ->assertJsonPath('data.deleted', 2);
+
+        $this->assertDatabaseCount('saved_cloud_images', 0);
+    }
 }

@@ -9,16 +9,13 @@ use Illuminate\Support\Facades\Crypt;
 use Modules\Integrations\Models\PinnedIntegrationResource;
 use Modules\Integrations\Models\UserIntegration;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
-use Modules\Integrations\Services\CloudStorage\CloudStorageManager;
-use Modules\Integrations\Services\Providers\GitHub\GitHubApiService;
-use RuntimeException;
+use Modules\Integrations\Services\Connectors\IntegrationConnectorManager;
 
 class IntegrationRegistryService
 {
     public function __construct(
         private readonly IntegrationRepositoryInterface $repository,
-        private readonly GitHubApiService $githubApi,
-        private readonly CloudStorageManager $cloudStorage,
+        private readonly IntegrationConnectorManager $connectors,
     ) {}
 
     /** @return array<string, mixed> */
@@ -56,35 +53,14 @@ class IntegrationRegistryService
      */
     public function connectProvider(User $user, string $provider, array $payload): array
     {
-        if ($provider === 'github') {
-            $token = (string) ($payload['token'] ?? '');
-            $profile = $this->githubApi->verifyToken($token);
-            $saved = $this->repository->upsertConnection(
-                (int) $user->id,
-                $provider,
-                Crypt::encryptString($token),
-                $profile['login'] ?? null,
-                ['avatar_url' => $profile['avatar_url'] ?? null, 'name' => $profile['name'] ?? null],
-            );
+        $prepared = $this->connectors->resolve($provider)->connect($provider, $payload);
 
-            return $this->formatConnection($saved);
-        }
-
-        if (! $this->cloudStorage->supports($provider)) {
-            throw new RuntimeException('Unsupported integration provider.', 422);
-        }
-
-        $credentials = (array) ($payload['credentials'] ?? []);
-        $config = (array) ($payload['config'] ?? []);
-        $verified = $this->cloudStorage->driver($provider)->verify($credentials, $config);
-
-        $encodedCredentials = json_encode($credentials, JSON_THROW_ON_ERROR);
         $saved = $this->repository->upsertConnection(
             (int) $user->id,
             $provider,
-            Crypt::encryptString($encodedCredentials),
-            $verified['account_label'],
-            $verified['metadata'],
+            Crypt::encryptString($prepared['secret']),
+            $prepared['account_username'],
+            $prepared['metadata'],
         );
 
         return $this->formatConnection($saved);

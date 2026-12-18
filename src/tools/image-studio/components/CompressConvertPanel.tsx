@@ -33,9 +33,11 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
   const [keepSmaller, setKeepSmaller] = useState(true)
   const [palette, setPalette] = useState<string[]>([])
   const [results, setResults] = useState<ResultItem[]>([])
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [processState, setProcessState] = useState<ImageProcessState>(IDLE_PROCESS_STATE)
 
   const sourceFiles = useMemo(() => localFiles ?? (initialFile ? [initialFile] : []), [localFiles, initialFile])
+  const activeItem = useMemo(() => results.find((r) => r.id === selectedId) ?? results[0], [results, selectedId])
 
   useEffect(() => {
     if (sourceFiles.length === 0) return
@@ -57,16 +59,13 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
             const useOrig = keepSmaller && sameFormat && out.blob.size >= file.size
             const finalBlob = useOrig ? file : out.blob
             next.push({
-              id: `${file.name}-${file.lastModified}`, name: useOrig ? file.name : replaceFileExt(file.name, format),
+              id: `${file.name}-${file.lastModified}-${i}`, name: useOrig ? file.name : replaceFileExt(file.name, format),
               originalSize: file.size, outputSize: finalBlob.size,
               width: useOrig ? img.naturalWidth : out.width, height: useOrig ? img.naturalHeight : out.height,
               blob: finalBlob, previewUrl: URL.createObjectURL(finalBlob), origUrl, keptOriginal: useOrig,
             })
           }
-          if (active) {
-            setResults(next)
-            if (next[0]) void extractImagePalette(next[0].origUrl).then((c) => active && setPalette(c))
-          }
+          if (active) setResults(next)
         } catch (err) {
           if (active) message.error(err instanceof Error ? err.message : 'Failed to process image')
         } finally {
@@ -77,14 +76,19 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
     return () => { active = false; window.clearTimeout(timer) }
   }, [sourceFiles, format, quality, targetWidth, targetHeight, lockRatio, keepSmaller])
 
+  useEffect(() => {
+    if (!activeItem) return
+    let active = true
+    void extractImagePalette(activeItem.origUrl).then((c) => active && setPalette(c))
+    return () => { active = false }
+  }, [activeItem])
+
   useEffect(() => () => results.forEach((r) => { URL.revokeObjectURL(r.origUrl); URL.revokeObjectURL(r.previewUrl) }), [results])
 
   const handleDownloadAllZip = async () => {
     const zip = await buildZipFromFiles(results.map((r) => ({ name: r.name, blob: r.blob })))
     downloadBlob(zip, 'devforge-images.zip', 'application/zip')
   }
-
-  const first = results[0]
 
   return (
     <Row gutter={[16, 16]} className="mt-4">
@@ -117,24 +121,35 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
           title={<Text strong>Output ({results.length}) {processState.active ? '— Processing...' : ''}</Text>}
           extra={
             <Space size="small" wrap>
-              {first && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', first.blob, first.name)}>Editor</Button>}
-              {first && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', first.blob, first.name)}>Frame</Button>}
+              {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', activeItem.blob, activeItem.name)}>Editor</Button>}
+              {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', activeItem.blob, activeItem.name)}>Frame</Button>}
               {results.length > 1 && <Button size="small" type="primary" icon={<FileZipOutlined />} onClick={() => void handleDownloadAllZip()}>Download All (.zip)</Button>}
             </Space>
           }
         >
           <ImageProcessBar state={processState} />
-          {!first ? (
+          {!activeItem ? (
             <div className="py-12 text-center opacity-60"><CompressOutlined style={{ fontSize: 32 }} /><div className="mt-2">Drop 1 or multiple images to compress &amp; compare</div></div>
           ) : (
             <Space direction="vertical" style={{ width: '100%' }} size="middle">
-              <BeforeAfterSlider beforeUrl={first.origUrl} afterUrl={first.previewUrl} />
+              <BeforeAfterSlider beforeUrl={activeItem.origUrl} afterUrl={activeItem.previewUrl} />
               {results.map((r) => {
                 const savedPct = Math.round(((r.originalSize - r.outputSize) / Math.max(1, r.originalSize)) * 100)
+                const isSelected = activeItem.id === r.id
                 return (
-                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border border-black/10 dark:border-white/10">
-                    <div><Text strong>{r.name}</Text><div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div></div>
-                    <Space>
+                  <div
+                    key={r.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedId(r.id)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(r.id) } }}
+                    className={`flex flex-wrap items-center justify-between gap-2 p-2.5 rounded border cursor-pointer transition-colors ${isSelected ? 'border-blue-500 bg-blue-500/5' : 'border-black/10 dark:border-white/10 hover:border-blue-400/60'}`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img src={r.previewUrl} alt={r.name} className="w-12 h-12 rounded object-cover shrink-0 bg-black/5" />
+                      <div className="min-w-0"><Text strong className="block truncate">{r.name}</Text><div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div></div>
+                    </div>
+                    <Space onClick={(e) => e.stopPropagation()}>
                       {r.keptOriginal ? <Tag color="blue">Kept Original</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
                       <UploadToCloudButton
                         providers={cloudProviders}
