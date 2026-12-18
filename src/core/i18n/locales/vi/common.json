@@ -7,7 +7,7 @@
     "noTools": "Không tìm thấy công cụ phù hợp",
     "switchToLight": "Chuyển sang giao diện Sáng",
     "switchToDark": "Chuyển sang giao diện Tối",
-    "footer": "DevForge v1.4 • Ưu tiên quyền riêng tư (Xử lý tại trình duyệt) • React, TypeScript & Ant Design",
+    "footer": "DevForge {{version}} • Ưu tiên quyền riêng tư (Xử lý tại trình duyệt) • React, TypeScript & Ant Design",
     "groups": {
       "data": "TIỆN ÍCH DỮ LIỆU",
       "api": "REST & APIS",
