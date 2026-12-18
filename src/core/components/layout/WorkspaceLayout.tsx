@@ -7,6 +7,8 @@ import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
+import { useRouteSeo } from '@/core/hooks/useRouteSeo'
+import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
 import { ThemeControl } from '@/core/components/theme/ThemeControl'
 import { ThemeOverlay } from '@/core/components/theme/ThemeOverlay'
@@ -27,6 +29,9 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const { user, loading: authLoading, logout } = useAuth()
   const themeFx = useThemeEffects()
   const ws = useWorkspaceLayout(tools)
+  const activeTool = tools.find((item) => item.id === ws.selectedToolId)
+
+  useRouteSeo({ pathname: ws.pathname, tool: activeTool })
 
   const routeElement = useRoutes(
     buildRoutes({
@@ -117,6 +122,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
             >
               {routeElement}
             </Suspense>
+            <ToolSeoSummary tool={activeTool} />
           </Content>
 
           <Footer className="text-center !py-4 !px-0 text-[13px]">

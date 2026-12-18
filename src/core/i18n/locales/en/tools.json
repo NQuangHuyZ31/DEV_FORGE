@@ -93,5 +93,20 @@
     "savedToast": "Note saved",
     "untitled": "Untitled Note",
     "newNote": "New Note"
+  },
+  "seo": {
+    "json-formatter": { "title": "JSON Formatter, Tree Viewer & Diff — DevForge", "description": "Format, minify, validate, query with JSONPath, convert to TypeScript/YAML/CSV, and compare JSON diffs 100% in your browser." },
+    "base64": { "title": "Base64 Encoder, Decoder, Hex & JWT Inspector — DevForge", "description": "Encode and decode Base64 strings, files, images, hex bytes, and inspect JWT tokens locally without uploading data." },
+    "uuid": { "title": "UUID v4/v7, NanoID, ULID & CUID2 Generator — DevForge", "description": "Generate bulk UUID v4/v7, ULID, NanoID, and namespace v3/v5 identifiers with instant validation and timestamp inspection." },
+    "timestamp": { "title": "Unix Epoch Timestamp & Timezone Converter — DevForge", "description": "Convert Unix timestamps in seconds/ms/ns to ISO-8601, compare world timezones, and calculate date durations in real time." },
+    "url-encoder": { "title": "URL Encoder, Query Parser, UTM & QR Builder — DevForge", "description": "Encode/decode URLs, parse and edit query parameters, build UTM campaign links, and export custom PNG/SVG QR codes." },
+    "regex-tester": { "title": "Regex Tester, Explainer & Pattern Builder — DevForge", "description": "Test regular expressions live with match highlighting, token explanations, code generation, and visual regex presets." },
+    "notes": { "title": "Developer Markdown Notes & Snippets — DevForge", "description": "Organize technical Markdown notes and code snippets in folders with optional encrypted Cloud Sync or local storage." },
+    "image-studio": { "title": "Image Compressor, Resizer, Filters & ICO Studio — DevForge", "description": "Compress WebP/PNG/JPEG images, upscale with Lanczos3, crop, add custom frames, and generate multi-size ICO favicons in-browser." },
+    "api-client": { "title": "REST API Client, Collections & cURL Workbench — DevForge", "description": "Test HTTP APIs with JSON, form-data, and binary uploads, environments, assertions, cURL import, and optional CORS proxy." },
+    "docker-infra": { "title": "Dockerfile, Compose, Nginx & K8s Generator — DevForge", "description": "Generate production-ready Dockerfiles, Docker Compose stacks, Nginx/Apache configs, Kubernetes manifests, and CI/CD pipelines." },
+    "devops-cli": { "title": "Cron Parser, Linux chmod & SSH Key Generator — DevForge", "description": "Build Cron expressions, calculate Linux chmod permissions, explain CLI commands, and generate Ed25519/RSA SSH keys locally." },
+    "integrations": { "title": "GitHub Cockpit — Branches, Commits & PRs — DevForge", "description": "Connect GitHub to browse repositories, branches, commits, file diffs, pull requests, and CI workflow status." },
+    "cloud-storage": { "title": "AWS S3 & Cloudinary Cloud Storage — DevForge", "description": "Connect AWS S3, Cloudflare R2, MinIO, or Cloudinary using encrypted credentials for presigned direct image uploads." }
   }
 }

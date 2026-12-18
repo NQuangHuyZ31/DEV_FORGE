@@ -93,5 +93,20 @@
     "savedToast": "Đã lưu ghi chú",
     "untitled": "Ghi chú chưa đặt tên",
     "newNote": "Ghi chú mới"
+  },
+  "seo": {
+    "json-formatter": { "title": "Định dạng JSON, Cây dữ liệu & So sánh Diff — DevForge", "description": "Format, nén, kiểm tra cú pháp JSON, truy vấn JSONPath, chuyển đổi TypeScript/YAML/CSV và so sánh Diff ngay trên trình duyệt." },
+    "base64": { "title": "Mã hóa Base64, Hex & Kiểm tra JWT Token — DevForge", "description": "Mã hóa và giải mã Base64 cho văn bản, tệp, hình ảnh, Hex bytes và phân tích JWT token an toàn 100% trên trình duyệt." },
+    "uuid": { "title": "Tạo UUID v4/v7, NanoID, ULID & CUID2 — DevForge", "description": "Tạo hàng loạt UUID v4/v7, ULID, NanoID và UUID v3/v5 theo namespace kèm công cụ kiểm tra và giải mã timestamp." },
+    "timestamp": { "title": "Chuyển đổi Epoch Timestamp & Múi giờ — DevForge", "description": "Đổi Unix timestamp (giây/ms/ns) sang ISO-8601, so sánh múi giờ quốc tế và tính khoảng cách ngày giờ theo thời gian thực." },
+    "url-encoder": { "title": "Mã hóa URL, Tạo link UTM & Mã QR PNG/SVG — DevForge", "description": "Mã hóa/giải mã URL, phân tích query params, tạo link chiến dịch UTM và xuất mã QR tùy chỉnh chất lượng cao." },
+    "regex-tester": { "title": "Kiểm thử Regex, Giải thích & Tạo mẫu — DevForge", "description": "Kiểm tra biểu thức chính quy trực tiếp, highlight kết quả, giải thích từng token và sinh code cho nhiều ngôn ngữ." },
+    "notes": { "title": "Ghi chú Markdown & Code Snippet cho Dev — DevForge", "description": "Lưu trữ ghi chú kỹ thuật Markdown và đoạn mã theo thư mục, hỗ trợ đồng bộ Cloud hoặc lưu cục bộ trên trình duyệt." },
+    "image-studio": { "title": "Nén ảnh WebP, Làm nét, Ghép khung & Favicon ICO — DevForge", "description": "Nén giảm dung lượng ảnh, đổi kích thước 2K/4K với Pica Lanczos3, cắt/lọc, gắn khung và tạo bộ Favicon ICO trực tiếp." },
+    "api-client": { "title": "REST API Client, Upload File & Test Endpoint — DevForge", "description": "Công cụ gọi API hỗ trợ JSON, form-data, binary file, biến môi trường, import cURL, assertions và CORS proxy." },
+    "docker-infra": { "title": "Tạo Dockerfile, Compose, Nginx & Kubernetes — DevForge", "description": "Sinh cấu hình Dockerfile, Docker Compose, Nginx/Apache, Kubernetes YAML và pipeline CI/CD nhanh chóng, chuẩn thực tế." },
+    "devops-cli": { "title": "Tạo lịch Cron, Tính Chmod Linux & Khóa SSH — DevForge", "description": "Xây dựng biểu thức Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo cặp khóa SSH Ed25519/RSA ngay trên trình duyệt." },
+    "integrations": { "title": "Quản lý GitHub — Branch, Commit & PR — DevForge", "description": "Kết nối tài khoản GitHub để xem danh sách repo, nhánh, lịch sử commit, diff code, pull request và CI workflow." },
+    "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." }
   }
 }
