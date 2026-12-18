@@ -98,7 +98,10 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
           extra={
             <Space size="small" wrap>
               {preview && onSendToTab && (
-                <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>Compress</Button>
+                <>
+                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('editor', blob, 'framed.png'))}>Crop &amp; Filters</Button>
+                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>Compress</Button>
+                </>
               )}
               <UploadToCloudButton
                 providers={cloudProviders}
