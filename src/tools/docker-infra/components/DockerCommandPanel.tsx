@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Card, Checkbox, Col, Input, Row, Segmented, Space, Typography } from 'antd'
+import { Card, Checkbox, Col, Input, Radio, Row, Space, Typography } from 'antd'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { DockerCliAction, DockerCommandConfig } from '../types/infra'
 import { generateDockerCommand } from '../utils/dockerGenerators'
@@ -27,10 +27,13 @@ export const DockerCommandPanel: React.FC = () => {
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Card title={<Text strong>Docker CLI Builder</Text>}>
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <Segmented
+          <Radio.Group
             value={cfg.action}
-            onChange={(val) => setCfg({ ...cfg, action: val as DockerCliAction })}
-            className="flex flex-wrap"
+            onChange={(e) => setCfg({ ...cfg, action: e.target.value as DockerCliAction })}
+            optionType="button"
+            buttonStyle="solid"
+            size="small"
+            className="flex flex-wrap gap-y-1.5"
             options={[
               { label: 'docker run', value: 'run' },
               { label: 'docker build', value: 'build' },

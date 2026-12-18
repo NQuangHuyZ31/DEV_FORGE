@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Button, Card, Checkbox, Col, Input, InputNumber, Row, Segmented, Space, Typography } from 'antd'
+import { Button, Card, Checkbox, Col, Input, InputNumber, Radio, Row, Segmented, Space, Typography } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { CopyButton } from '@/core/components/common/CopyButton'
@@ -38,8 +38,13 @@ export const WebServerPanel: React.FC = () => {
               value={cfg.kind} onChange={(val) => setCfg({ ...cfg, kind: val as WebServerKind })}
               options={[{ label: 'Nginx', value: 'nginx' }, { label: 'Apache VirtualHost', value: 'apache' }]}
             />
-            <Segmented
-              value={cfg.mode} onChange={(val) => setCfg({ ...cfg, mode: val as WebServerMode })}
+            <Radio.Group
+              value={cfg.mode}
+              onChange={(e) => setCfg({ ...cfg, mode: e.target.value as WebServerMode })}
+              optionType="button"
+              buttonStyle="solid"
+              size="small"
+              className="flex flex-wrap gap-y-1.5"
               options={[
                 { label: 'SPA + /api Hybrid', value: 'hybrid' },
                 { label: 'Reverse Proxy', value: 'proxy' },

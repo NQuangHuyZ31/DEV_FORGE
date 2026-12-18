@@ -35,10 +35,12 @@ export const K8sCiPanel: React.FC = () => {
       <Col xs={24} lg={10}>
         <Card title={<Text strong>Kubernetes &amp; CI/CD Generator</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <Segmented
-              value={kind} onChange={(val) => setKind(val as K8sCiKind)}
-              options={[{ label: 'Kubernetes YAML', value: 'k8s' }, { label: 'GitHub Actions', value: 'github' }, { label: 'GitLab CI', value: 'gitlab' }]}
-            />
+            <div className="overflow-x-auto max-w-full">
+              <Segmented
+                value={kind} onChange={(val) => setKind(val as K8sCiKind)}
+                options={[{ label: 'Kubernetes YAML', value: 'k8s' }, { label: 'GitHub Actions', value: 'github' }, { label: 'GitLab CI', value: 'gitlab' }]}
+              />
+            </div>
             {kind === 'k8s' ? (
               <>
                 <Row gutter={12}>
