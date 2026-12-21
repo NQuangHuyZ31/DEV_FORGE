@@ -59,35 +59,36 @@ export const BranchesCommitsPanel: React.FC<BranchesCommitsPanelProps> = ({
     <>
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={8}>
-          <Card
-            className="lg:sticky lg:top-20"
-            title={<Space><BranchesOutlined /><Text strong>{t('integrations.branchesTitle', { count: branches.length })}</Text></Space>}
-            extra={repoInfo && <Tag color={repoInfo.private ? 'gold' : 'green'}>{repoInfo.private ? <><LockOutlined /> Private</> : 'Public'}</Tag>}
-          >
-            {branches.length === 0 ? (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.loadRepoHint')} />
-            ) : (
-              <div className="lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto">
-                <List
-                  size="small"
-                  loading={loading}
-                  dataSource={branches}
-                  renderItem={(b) => (
-                    <List.Item
-                      className={`cursor-pointer rounded px-2 ${b.name === activeBranch ? 'bg-blue-500/10' : ''}`}
-                      onClick={() => onSelectBranch(b.name)}
-                    >
-                      <Space wrap>
-                        <Text strong={b.name === activeBranch}>{b.name}</Text>
-                        {b.is_default && <Tag color="blue">{t('integrations.defaultTag')}</Tag>}
-                        {b.protected && <Tag color="orange">{t('integrations.protectedTag')}</Tag>}
-                      </Space>
-                    </List.Item>
-                  )}
-                />
-              </div>
-            )}
-          </Card>
+          <div className="lg:sticky lg:top-20">
+            <Card
+              title={<Space><BranchesOutlined /><Text strong>{t('integrations.branchesTitle', { count: branches.length })}</Text></Space>}
+              extra={repoInfo && <Tag color={repoInfo.private ? 'gold' : 'green'}>{repoInfo.private ? <><LockOutlined /> Private</> : 'Public'}</Tag>}
+            >
+              {branches.length === 0 ? (
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('integrations.loadRepoHint')} />
+              ) : (
+                <div className="lg:max-h-[calc(100vh-180px)] lg:overflow-y-auto">
+                  <List
+                    size="small"
+                    loading={loading}
+                    dataSource={branches}
+                    renderItem={(b) => (
+                      <List.Item
+                        className={`cursor-pointer rounded px-2 ${b.name === activeBranch ? 'bg-blue-500/10' : ''}`}
+                        onClick={() => onSelectBranch(b.name)}
+                      >
+                        <Space wrap>
+                          <Text strong={b.name === activeBranch}>{b.name}</Text>
+                          {b.is_default && <Tag color="blue">{t('integrations.defaultTag')}</Tag>}
+                          {b.protected && <Tag color="orange">{t('integrations.protectedTag')}</Tag>}
+                        </Space>
+                      </List.Item>
+                    )}
+                  />
+                </div>
+              )}
+            </Card>
+          </div>
         </Col>
 
         <Col xs={24} lg={16}>
