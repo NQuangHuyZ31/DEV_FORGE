@@ -14,10 +14,14 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { NoteFolder, SheetTabData, WorkbookData } from '../types/notes'
 import {
+  MAX_COL_WIDTH,
+  MIN_COL_WIDTH,
+  computeAutoColWidths,
   createEmptySheet,
   exportSheetToCsv,
   exportWorkbookToXlsx,
   importExcelFile,
+  isLightHexColor,
   parseWorkbook,
   serializeWorkbook,
 } from '../utils/excelIo'
@@ -65,8 +69,52 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
   }
 
   const colCount = Math.max(1, ...activeSheet.rows.map((r) => r.length))
+  const colWidths = useMemo(() => {
+    const base = activeSheet.colWidths && activeSheet.colWidths.length >= colCount
+      ? activeSheet.colWidths.slice(0, colCount)
+      : computeAutoColWidths(activeSheet.rows, activeSheet.colWidths?.map((w) => (w - 16) / 7.5))
+    return Array.from({ length: colCount }, (_, i) => base[i] ?? 120)
+  }, [activeSheet.colWidths, activeSheet.rows, colCount])
+
+  const { mergeMap, coveredSet } = useMemo(() => {
+    const map = new Map<string, { rowSpan: number; colSpan: number }>()
+    const covered = new Set<string>()
+    for (const m of activeSheet.merges ?? []) {
+      const rSpan = m.endRow - m.startRow + 1
+      const cSpan = m.endCol - m.startCol + 1
+      if (rSpan <= 1 && cSpan <= 1) continue
+      map.set(`${m.startRow}:${m.startCol}`, { rowSpan: rSpan, colSpan: cSpan })
+      for (let r = m.startRow; r <= m.endRow; r++) {
+        for (let c = m.startCol; c <= m.endCol; c++) {
+          if (r !== m.startRow || c !== m.startCol) covered.add(`${r}:${c}`)
+        }
+      }
+    }
+    return { mergeMap: map, coveredSet: covered }
+  }, [activeSheet.merges])
+
+  const startColumnResize = (e: React.MouseEvent, cIdx: number) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const startX = e.clientX
+    const startW = colWidths[cIdx]
+    const onMove = (ev: MouseEvent) => {
+      const nextW = Math.max(MIN_COL_WIDTH, Math.min(MAX_COL_WIDTH, Math.round(startW + (ev.clientX - startX))))
+      const updated = [...colWidths]
+      updated[cIdx] = nextW
+      updateActiveSheet((sheet) => ({ ...sheet, colWidths: updated }))
+    }
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
   const activeRaw = activeSheet.rows[activeCell.row]?.[activeCell.col] ?? ''
   const activeRef = `${colIndexToLabel(activeCell.col)}${activeCell.row + 1}`
+  const wrapText = Boolean(activeSheet.wrapText)
 
   const setCellValue = (row: number, col: number, val: string) => {
     updateActiveSheet((sheet) => {
@@ -203,6 +251,14 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
               className="w-36"
             />
             <Space size={4}>
+              <Text className="text-xs">{t('notesSheet.wrapText')}</Text>
+              <Switch
+                size="small"
+                checked={wrapText}
+                onChange={(v) => updateActiveSheet((s) => ({ ...s, wrapText: v }))}
+              />
+            </Space>
+            <Space size={4}>
               <Text className="text-xs">{t('notesSheet.freezeHeader')}</Text>
               <Switch
                 size="small"
@@ -227,8 +283,14 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
           />
         </Space.Compact>
 
-        <div className="overflow-auto max-h-[430px] rounded border border-black/15 dark:border-white/15">
-          <table className="w-full border-separate border-spacing-0 text-xs">
+        <div className="overflow-auto max-h-[480px] rounded border border-black/15 dark:border-white/15">
+          <table className="table-fixed border-separate border-spacing-0 text-xs" style={{ width: 40 + colWidths.reduce((a, b) => a + b, 0) }}>
+            <colgroup>
+              <col style={{ width: 40 }} />
+              {colWidths.map((w, cIdx) => (
+                <col key={cIdx} style={{ width: w }} />
+              ))}
+            </colgroup>
             <thead>
               <tr>
                 <th className="sticky top-0 left-0 z-20 w-10 h-7 bg-slate-100 dark:bg-slate-800 border-b border-r border-black/15 dark:border-white/15 p-1 text-center opacity-80">
@@ -237,9 +299,13 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
                 {Array.from({ length: colCount }).map((_, cIdx) => (
                   <th
                     key={cIdx}
-                    className="sticky top-0 z-10 min-w-[110px] h-7 bg-slate-100 dark:bg-slate-800 border-b border-r border-black/15 dark:border-white/15 p-1 text-center font-mono"
+                    className="relative sticky top-0 z-10 h-7 bg-slate-100 dark:bg-slate-800 border-b border-r border-black/15 dark:border-white/15 p-1 text-center font-mono select-none"
                   >
                     {colIndexToLabel(cIdx)}
+                    <div
+                      onMouseDown={(e) => startColumnResize(e, cIdx)}
+                      className="absolute top-0 right-0 h-full w-1.5 cursor-col-resize hover:bg-blue-500/60"
+                    />
                   </th>
                 ))}
               </tr>
@@ -255,37 +321,71 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
                       {rIdx + 1}
                     </td>
                     {Array.from({ length: colCount }).map((_, cIdx) => {
+                      const coordKey = `${rIdx}:${cIdx}`
+                      if (coveredSet.has(coordKey)) return null
+                      const span = mergeMap.get(coordKey)
                       const raw = row[cIdx] ?? ''
                       const isActive = activeCell.row === rIdx && activeCell.col === cIdx
                       const display = isActive ? raw : evaluateCellValue(raw, activeSheet.rows)
                       const isMatch = q !== '' && display.toLowerCase().includes(q)
+                      const cellStyle = activeSheet.styles?.[coordKey]
+                      const inlineStyle: React.CSSProperties = {}
+                      if (cellStyle?.bgColor) {
+                        inlineStyle.backgroundColor = cellStyle.bgColor
+                        if (!cellStyle.color && isLightHexColor(cellStyle.bgColor)) {
+                          inlineStyle.color = '#111827'
+                        }
+                      }
+                      if (cellStyle?.color) inlineStyle.color = cellStyle.color
+                      if (cellStyle?.align) inlineStyle.textAlign = cellStyle.align
+                      if (cellStyle?.bold) inlineStyle.fontWeight = 600
+                      if (cellStyle?.italic) inlineStyle.fontStyle = 'italic'
+
                       return (
                         <td
                           key={cIdx}
-                          className={`border-b border-r border-black/10 dark:border-white/10 p-0 ${
+                          rowSpan={span?.rowSpan}
+                          colSpan={span?.colSpan}
+                          style={inlineStyle}
+                          className={`border-b border-r border-black/10 dark:border-white/10 p-0 align-middle ${
                             isHeader ? 'sticky top-7 z-[5] bg-slate-100 dark:bg-slate-800' : 'bg-white dark:bg-slate-950'
                           } ${isMatch ? '!bg-amber-200 dark:!bg-amber-900/60' : ''} ${
                             isActive ? 'outline outline-2 outline-blue-500 -outline-offset-1' : ''
                           }`}
                         >
-                          <input
-                            type="text"
-                            value={display}
-                            title={raw !== display ? raw : undefined}
-                            onFocus={() => setActiveCell({ row: rIdx, col: cIdx })}
-                            onChange={(e) => setCellValue(rIdx, cIdx, e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') {
-                                e.preventDefault()
-                                setActiveCell({ row: Math.min(activeSheet.rows.length - 1, rIdx + 1), col: cIdx })
-                              } else if (e.key === 'Tab') {
-                                e.preventDefault()
-                                const nextCol = e.shiftKey ? Math.max(0, cIdx - 1) : Math.min(colCount - 1, cIdx + 1)
-                                setActiveCell({ row: rIdx, col: nextCol })
-                              }
-                            }}
-                            className="w-full px-2 py-1 bg-transparent border-0 outline-none text-xs font-mono text-inherit"
-                          />
+                          {wrapText && !isActive ? (
+                            <div
+                              tabIndex={0}
+                              title={raw !== display ? raw : undefined}
+                              onFocus={() => setActiveCell({ row: rIdx, col: cIdx })}
+                              onClick={() => setActiveCell({ row: rIdx, col: cIdx })}
+                              className="w-full min-h-[26px] px-2 py-1 text-xs font-mono whitespace-pre-wrap break-words cursor-text"
+                              style={{ textAlign: cellStyle?.align }}
+                            >
+                              {display || '\u00A0'}
+                            </div>
+                          ) : (
+                            <input
+                              type="text"
+                              autoFocus={wrapText && isActive}
+                              value={display}
+                              title={raw !== display ? raw : undefined}
+                              onFocus={() => setActiveCell({ row: rIdx, col: cIdx })}
+                              onChange={(e) => setCellValue(rIdx, cIdx, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault()
+                                  setActiveCell({ row: Math.min(activeSheet.rows.length - 1, rIdx + 1), col: cIdx })
+                                } else if (e.key === 'Tab') {
+                                  e.preventDefault()
+                                  const nextCol = e.shiftKey ? Math.max(0, cIdx - 1) : Math.min(colCount - 1, cIdx + 1)
+                                  setActiveCell({ row: rIdx, col: nextCol })
+                                }
+                              }}
+                              className="w-full px-2 py-1 bg-transparent border-0 outline-none text-xs font-mono text-inherit"
+                              style={{ textAlign: cellStyle?.align }}
+                            />
+                          )}
                         </td>
                       )
                     })}

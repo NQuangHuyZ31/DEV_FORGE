@@ -110,6 +110,7 @@
     "addCol": "Col",
     "searchSheet": "Search cells...",
     "freezeHeader": "Freeze row 1",
+    "wrapText": "Wrap text",
     "formulaPlaceholder": "Value or formula (e.g. =SUM(A1:A5))",
     "addSheet": "Sheet",
     "renameSheetTitle": "Rename Worksheet"
