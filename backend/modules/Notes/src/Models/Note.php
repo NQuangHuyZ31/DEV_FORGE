@@ -18,6 +18,7 @@ class Note extends Model
         'user_id',
         'folder_id',
         'title',
+        'type',
         'content',
         'tags',
         'is_pinned',

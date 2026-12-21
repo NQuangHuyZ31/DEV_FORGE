@@ -98,6 +98,22 @@
     "titlePlaceholder": "Tiêu đề ghi chú...",
     "tagsPlaceholder": "Thẻ tag (cách nhau dấu phẩy)"
   },
+  "notesSheet": {
+    "newMarkdown": "Ghi chú Markdown",
+    "newSheet": "Bảng tính (Excel)",
+    "sheetBadge": "BẢNG TÍNH",
+    "sheetPreview": "Bảng tính Excel",
+    "importBtn": "Nhập file",
+    "importSuccess": "Đã nhập {{count}} worksheet",
+    "importError": "Không thể nhập file. Vui lòng chọn file .xlsx hoặc .csv hợp lệ.",
+    "addRow": "Dòng",
+    "addCol": "Cột",
+    "searchSheet": "Tìm ô...",
+    "freezeHeader": "Cố định dòng 1",
+    "formulaPlaceholder": "Giá trị hoặc công thức (vd: =SUM(A1:A5))",
+    "addSheet": "Sheet",
+    "renameSheetTitle": "Đổi tên Worksheet"
+  },
   "apiClient": {
     "urlPlaceholder": "Nhập URL request (vd: {{baseUrl}}/posts/1)",
     "send": "Gửi",

@@ -26,6 +26,7 @@
     "dayjs": "^1.11.23",
     "diff": "^9.0.0",
     "dompurify": "^3.5.1",
+    "exceljs": "^4.4.0",
     "fast-xml-parser": "^5.12.1",
     "framer-motion": "^15.0.2",
     "i18next": "^27.2.13",

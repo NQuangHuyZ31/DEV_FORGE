@@ -29,7 +29,7 @@ export const createNoteFolder = createAsyncThunk<
 
 export const saveCloudNote = createAsyncThunk<
   NoteItem,
-  { id?: number; folderId: number; title: string; content: string; tags: string[]; isPinned: boolean },
+  { id?: number; folderId: number; title: string; type?: 'markdown' | 'document' | 'sheet'; content: string; tags: string[]; isPinned: boolean },
   { rejectValue: string }
 >('notes/saveNote', async (payload, { rejectWithValue }) => {
   try {

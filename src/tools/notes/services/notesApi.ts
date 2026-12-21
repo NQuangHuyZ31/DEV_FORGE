@@ -26,6 +26,7 @@ export const notesApi = {
     id?: number
     folderId: number
     title: string
+    type?: 'markdown' | 'document' | 'sheet'
     content: string
     tags: string[]
     isPinned: boolean
@@ -34,6 +35,7 @@ export const notesApi = {
       id: payload.id,
       folder_id: payload.folderId,
       title: payload.title,
+      type: payload.type ?? 'markdown',
       content: payload.content,
       tags: payload.tags,
       is_pinned: payload.isPinned,

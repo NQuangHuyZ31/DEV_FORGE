@@ -73,6 +73,7 @@ export function useNotes() {
         id: numericId,
         folderId: Number(payload.folderId),
         title: payload.title,
+        type: payload.type ?? 'markdown',
         content: payload.content,
         tags: payload.tags,
         isPinned: payload.isPinned,
