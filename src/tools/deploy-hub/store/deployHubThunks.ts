@@ -6,6 +6,7 @@ import type {
   DeployEnvVar,
   DeploymentsPage,
   DeployProject,
+  DeployProjectSettings,
   DeployProvider,
 } from '../types/deploy'
 
@@ -34,16 +35,17 @@ export const fetchDeployProjects = createAsyncThunk<
 })
 
 export const fetchDeployProjectData = createAsyncThunk<
-  { deployments: DeploymentsPage; envVars: DeployEnvVar[] },
+  { deployments: DeploymentsPage; envVars: DeployEnvVar[]; settings: DeployProjectSettings | null },
   { provider: DeployProvider; projectId: string },
   { rejectValue: string }
 >('deployHub/fetchProjectData', async ({ provider, projectId }, { rejectWithValue }) => {
   try {
-    const [deployments, envVars] = await Promise.all([
+    const [deployments, envVars, settings] = await Promise.all([
       deployApi.listDeployments(provider, projectId),
       deployApi.listEnvVars(provider, projectId),
+      deployApi.getProjectSettings(provider, projectId).catch(() => null),
     ])
-    return { deployments, envVars }
+    return { deployments, envVars, settings }
   } catch (err) {
     return rejectWithValue(extractApiErrorMessage(err, 'Failed to load project data'))
   }

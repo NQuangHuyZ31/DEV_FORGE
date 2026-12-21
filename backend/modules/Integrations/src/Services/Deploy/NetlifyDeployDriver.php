@@ -156,6 +156,48 @@ class NetlifyDeployDriver extends AbstractDeployDriver
         return $rows;
     }
 
+    public function getProjectSettings(array $credentials, array $config, string $projectId): array
+    {
+        $res = $this->client($credentials)->get('/sites/'.rawurlencode($projectId));
+        $this->assertOk($res->successful(), 'Failed to load Netlify site settings.');
+
+        $s = (array) $res->json();
+        $build = (array) ($s['build_settings'] ?? []);
+        $hasSsl = isset($s['ssl']) ? (bool) $s['ssl'] : null;
+
+        $domains = [];
+        $defaultDomain = (string) ($s['default_domain'] ?? '');
+        if ($defaultDomain !== '') {
+            $domains[] = ['name' => $defaultDomain, 'type' => 'subdomain', 'verified' => true, 'ssl' => $hasSsl, 'redirect' => null];
+        }
+        $customDomain = (string) ($s['custom_domain'] ?? '');
+        if ($customDomain !== '') {
+            $domains[] = ['name' => $customDomain, 'type' => 'primary', 'verified' => true, 'ssl' => $hasSsl, 'redirect' => null];
+        }
+        foreach ((array) ($s['domain_aliases'] ?? []) as $alias) {
+            if (is_string($alias) && $alias !== '') {
+                $domains[] = ['name' => $alias, 'type' => 'alias', 'verified' => true, 'ssl' => $hasSsl, 'redirect' => null];
+            }
+        }
+
+        return [
+            'id' => (string) ($s['id'] ?? $projectId),
+            'name' => (string) ($s['name'] ?? $projectId),
+            'framework' => $build['framework'] ?? null,
+            'node_version' => $build['env']['NODE_VERSION'] ?? null,
+            'build_command' => $build['cmd'] ?? null,
+            'install_command' => null,
+            'output_directory' => $build['dir'] ?? null,
+            'root_directory' => $build['base'] ?? null,
+            'production_branch' => $build['repo_branch'] ?? null,
+            'repo' => $build['repo_path'] ?? null,
+            'primary_url' => $s['ssl_url'] ?? $s['url'] ?? null,
+            'created_at' => $s['created_at'] ?? null,
+            'updated_at' => $s['updated_at'] ?? null,
+            'domains' => $domains,
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

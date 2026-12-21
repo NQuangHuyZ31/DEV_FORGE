@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
+import { ProjectSettingsPanel } from '../components/ProjectSettingsPanel'
 
 vi.mock('@/core/hooks/useAuth', () => ({
   useAuth: () => ({ user: null }),
@@ -41,5 +42,36 @@ describe('DeployHubTool', () => {
     expect(screen.getByText('VITE_API_URL')).toBeTruthy()
     expect(screen.getByText('SECRET_KEY')).toBeTruthy()
     expect(screen.getByText(/masked by provider/i)).toBeTruthy()
+  })
+
+  it('renders build config and domains in ProjectSettingsPanel', () => {
+    render(
+      <ProjectSettingsPanel
+        loading={false}
+        settings={{
+          id: 'prj_1',
+          name: 'devforge-web',
+          framework: 'vite',
+          node_version: '20.x',
+          build_command: 'npm run build',
+          install_command: 'npm ci',
+          output_directory: 'dist',
+          root_directory: null,
+          production_branch: 'main',
+          repo: 'NQuangHuyZ31/DEV_FORGE',
+          primary_url: 'https://devforge.app',
+          created_at: null,
+          updated_at: null,
+          domains: [
+            { name: 'devforge.app', type: 'custom', verified: true, ssl: true, redirect: null },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.getByText('devforge-web')).toBeTruthy()
+    expect(screen.getByText('npm run build')).toBeTruthy()
+    expect(screen.getByText('devforge.app')).toBeTruthy()
+    expect(screen.getByText('SSL')).toBeTruthy()
   })
 })

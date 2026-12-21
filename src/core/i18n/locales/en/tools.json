@@ -75,6 +75,7 @@
     "deploy-hub": {
       "deployments": "Deployments & Logs",
       "env": "Environment Variables",
+      "settings": "Settings & Domains",
       "connections": "Provider Connections"
     }
   },

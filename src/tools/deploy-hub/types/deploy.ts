@@ -55,3 +55,28 @@ export interface ConnectDeployPayload {
     account_id?: string
   }
 }
+
+export interface DeployDomain {
+  name: string
+  type: 'primary' | 'custom' | 'alias' | 'subdomain' | string
+  verified: boolean
+  ssl: boolean | null
+  redirect: string | null
+}
+
+export interface DeployProjectSettings {
+  id: string
+  name: string
+  framework: string | null
+  node_version: string | null
+  build_command: string | null
+  install_command: string | null
+  output_directory: string | null
+  root_directory: string | null
+  production_branch: string | null
+  repo: string | null
+  primary_url: string | null
+  created_at: string | null
+  updated_at: string | null
+  domains: DeployDomain[]
+}

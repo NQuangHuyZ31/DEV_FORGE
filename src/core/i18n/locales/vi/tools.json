@@ -75,6 +75,7 @@
     "deploy-hub": {
       "deployments": "Deployments & Logs",
       "env": "Biến môi trường",
+      "settings": "Cấu hình & Domain",
       "connections": "Kết nối nền tảng"
     }
   },

@@ -61,6 +61,15 @@ class DeployService
         return $this->manager->driver($provider)->listEnvVars($credentials, $config, $projectId);
     }
 
+    /** @return array<string, mixed> */
+    public function getProjectSettings(User $user, string $provider, string $projectId): array
+    {
+        $this->assertSafeSegment($projectId, 'project_id');
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        return $this->manager->driver($provider)->getProjectSettings($credentials, $config, $projectId);
+    }
+
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */
     private function resolveCredentials(User $user, string $provider): array
     {
