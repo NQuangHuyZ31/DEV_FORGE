@@ -73,6 +73,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
       </Col>
 
       <Col xs={24} lg={14}>
+        <div className="lg:sticky lg:top-20">
         <Card
           title={<Text strong>Generated Icon Suite ({variants.length})</Text>}
           extra={
@@ -97,6 +98,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
             </div>
           )}
         </Card>
+        </div>
       </Col>
     </Row>
   )

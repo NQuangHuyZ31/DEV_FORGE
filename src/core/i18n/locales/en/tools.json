@@ -71,6 +71,11 @@
       "branches": "Branches & Commits",
       "pulls": "Pull Requests & Actions",
       "connections": "GitHub Connection"
+    },
+    "deploy-hub": {
+      "deployments": "Deployments & Logs",
+      "env": "Environment Variables",
+      "connections": "Provider Connections"
     }
   },
   "toolMeta": {
@@ -86,7 +91,8 @@
     "docker-infra": { "title": "Docker & Infra Suite", "desc": "Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines." },
     "devops-cli": { "title": "Linux, Cron & SSH Suite", "desc": "Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs." },
     "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." },
-    "cloud-storage": { "title": "Cloud Storage Integrations", "desc": "Connect AWS S3 (or R2/MinIO) and Cloudinary with encrypted credentials for direct browser image uploads." }
+    "cloud-storage": { "title": "Cloud Storage Integrations", "desc": "Connect AWS S3 (or R2/MinIO) and Cloudinary with encrypted credentials for direct browser image uploads." },
+    "deploy-hub": { "title": "Deploy & Hosting Hub", "desc": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare env vars across Vercel, Netlify, and Cloudflare Pages." }
   },
   "notes": {
     "cloudSynced": "Cloud Synced",
@@ -108,6 +114,7 @@
     "docker-infra": { "title": "Dockerfile, Compose, Nginx & K8s Generator — DevForge", "description": "Generate production-ready Dockerfiles, Docker Compose stacks, Nginx/Apache configs, Kubernetes manifests, and CI/CD pipelines." },
     "devops-cli": { "title": "Cron Parser, Linux chmod & SSH Key Generator — DevForge", "description": "Build Cron expressions, calculate Linux chmod permissions, explain CLI commands, and generate Ed25519/RSA SSH keys locally." },
     "integrations": { "title": "GitHub Cockpit — Branches, Commits & PRs — DevForge", "description": "Connect GitHub to browse repositories, branches, commits, file diffs, pull requests, and CI workflow status." },
-    "cloud-storage": { "title": "AWS S3 & Cloudinary Cloud Storage — DevForge", "description": "Connect AWS S3, Cloudflare R2, MinIO, or Cloudinary using encrypted credentials for presigned direct image uploads." }
+    "cloud-storage": { "title": "AWS S3 & Cloudinary Cloud Storage — DevForge", "description": "Connect AWS S3, Cloudflare R2, MinIO, or Cloudinary using encrypted credentials for presigned direct image uploads." },
+    "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare environment variables across hosting providers." }
   }
 }

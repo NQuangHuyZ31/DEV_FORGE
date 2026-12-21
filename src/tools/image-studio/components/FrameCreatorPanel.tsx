@@ -93,6 +93,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
       </Col>
 
       <Col xs={24} lg={14}>
+        <div className="lg:sticky lg:top-20">
         <Card
           title={<Text strong>Framed Image Preview</Text>}
           extra={
@@ -123,6 +124,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
             <div className="py-16 text-center opacity-60">Upload an image to wrap it in a macOS, Browser, Phone, Polaroid, or custom frame</div>
           )}
         </Card>
+        </div>
       </Col>
     </Row>
   )

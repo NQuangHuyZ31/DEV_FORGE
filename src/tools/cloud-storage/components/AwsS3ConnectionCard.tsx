@@ -3,6 +3,7 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from
 import { CloudUploadOutlined, CopyOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
+import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import type { CloudConnection } from '../types'
 
@@ -71,7 +72,19 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
   }
 
   return (
-    <Card title={<Space><CloudUploadOutlined /><Text strong>{t('integrations.s3CardTitle')}</Text></Space>}>
+    <Card
+      title={
+        <Space>
+          <CloudUploadOutlined />
+          <Text strong>{t('integrations.s3CardTitle')}</Text>
+          <KeyGuideTooltip
+            title={t('integrations.s3KeyTooltip')}
+            url="https://console.aws.amazon.com/iam/home#/security_credentials"
+            ariaLabel="AWS S3 key guide"
+          />
+        </Space>
+      }
+    >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {connection ? (
           <Alert
@@ -88,7 +101,15 @@ export const AwsS3ConnectionCard: React.FC<AwsS3ConnectionCardProps> = ({ connec
             <Input value={accessKeyId} onChange={(e) => setAccessKeyId(e.target.value)} placeholder="Access Key ID (AKIA...)" />
           </Col>
           <Col xs={24} sm={12}>
-            <Input.Password value={secretAccessKey} onChange={(e) => setSecretAccessKey(e.target.value)} placeholder="Secret Access Key" />
+            <Input.Password
+              name="aws-secret-access-key"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              value={secretAccessKey}
+              onChange={(e) => setSecretAccessKey(e.target.value)}
+              placeholder="Secret Access Key"
+            />
           </Col>
           <Col xs={24} sm={12}>
             <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Region (e.g. ap-southeast-1)" />

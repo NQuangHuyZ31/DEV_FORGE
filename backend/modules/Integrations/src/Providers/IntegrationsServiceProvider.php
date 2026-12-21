@@ -12,6 +12,7 @@ class IntegrationsServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../../config/integrations.php', 'integrations');
         $this->app->bind(IntegrationRepositoryInterface::class, IntegrationRepository::class);
     }
 

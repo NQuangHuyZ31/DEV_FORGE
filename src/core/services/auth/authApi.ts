@@ -87,4 +87,13 @@ export const authApi = {
   async disableTwoFactor(code: string): Promise<void> {
     await apiClient.post('/auth/two-factor/disable', { code })
   },
+
+  async changePassword(payload: {
+    current_password?: string
+    password: string
+    password_confirmation: string
+  }): Promise<{ user: AuthUser }> {
+    const res = await apiClient.post<ApiEnvelope<{ user: AuthUser }>>('/auth/auth/change-password', payload)
+    return res.data.data
+  },
 }

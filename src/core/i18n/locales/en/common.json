@@ -7,7 +7,7 @@
     "noTools": "No matching tools",
     "switchToLight": "Switch to Light Theme",
     "switchToDark": "Switch to Dark Theme",
-    "footer": "DevForge v1.4 • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design",
+    "footer": "DevForge {{version}} • Privacy First (In-Browser Execution Only) • Built with React, TypeScript & Ant Design",
     "groups": {
       "data": "DATA UTILITIES",
       "api": "REST & APIS",
@@ -42,6 +42,19 @@
     "signOut": "Sign Out",
     "manage2fa": "Manage 2FA",
     "enable2fa": "Enable 2FA",
+    "changePassword": "Change Password",
+    "setPassword": "Set Password",
+    "setPasswordHint": "Your account uses Google Sign-In and has no password yet. Set one below to enable email + password login.",
+    "currentPassword": "Current Password",
+    "currentPasswordRequired": "Please enter your current password",
+    "newPassword": "New Password",
+    "newPasswordRequired": "Please enter a new password",
+    "confirmNewPassword": "Confirm New Password",
+    "confirmPasswordRequired": "Please confirm your new password",
+    "passwordMinLength": "Password must be at least 8 characters",
+    "passwordMismatch": "Passwords do not match",
+    "changePasswordSuccess": "Password updated successfully",
+    "changePasswordError": "Failed to update password",
     "accountTitle": "DevForge Account",
     "accountSubtitle": "Sign in to access your workspace, saved collections, and account settings.",
     "privacyBadge": "Privacy-First Workspace",
@@ -186,6 +199,7 @@
     "docker-infra": "Docker & Infra",
     "devops-cli": "Linux & Cron",
     "integrations": "GitHub",
-    "cloud-storage": "Cloud Storage"
+    "cloud-storage": "Cloud Storage",
+    "deploy-hub": "Deploy Hub"
   }
 }

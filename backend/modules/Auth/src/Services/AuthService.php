@@ -148,6 +148,24 @@ class AuthService
     }
 
     /**
+     * @return array{ok: bool, message?: string}
+     */
+    public function changePassword(User $user, ?string $currentPassword, string $newPassword): array
+    {
+        if (is_string($user->password) && $user->password !== '') {
+            if ($currentPassword === null || $currentPassword === '' || ! Hash::check($currentPassword, $user->password)) {
+                return ['ok' => false, 'message' => 'Current password is incorrect.'];
+            }
+        }
+
+        $user->password = $newPassword;
+        $user->save();
+        $this->jwt->revokeAllUserTokens($user);
+
+        return ['ok' => true];
+    }
+
+    /**
      * @return array{access_token: string, refresh_token: string, token_type: string, expires_in: int, user: User}
      */
     private function issueTokenPair(User $user): array

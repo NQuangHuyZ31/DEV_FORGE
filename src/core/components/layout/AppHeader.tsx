@@ -25,6 +25,7 @@ interface AppHeaderProps {
   authLoading?: boolean
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
+  onOpenChangePassword: () => void
   onLogout: () => void
   effectsControl?: React.ReactNode
 }
@@ -40,6 +41,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   authLoading = false,
   onOpenLogin,
   onOpenTwoFactor,
+  onOpenChangePassword,
   onLogout,
   effectsControl,
 }) => {
@@ -111,6 +113,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             compact={isMobile}
             onOpenLogin={onOpenLogin}
             onOpenTwoFactor={onOpenTwoFactor}
+            onOpenChangePassword={onOpenChangePassword}
             onLogout={onLogout}
           />
         </Space>

@@ -1,0 +1,120 @@
+import React from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Alert, Button, Card, Segmented, Select, Space, Tag } from 'antd'
+import { LinkOutlined, ReloadOutlined, RocketOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { ToolHeader } from '@/core/components/common/ToolHeader'
+import { DeployConnectionsPanel } from './components/DeployConnectionsPanel'
+import { DeploymentsPanel } from './components/DeploymentsPanel'
+import { EnvVarsPanel } from './components/EnvVarsPanel'
+import { useDeployHub } from './hooks/useDeployHub'
+import type { DeployProvider } from './types/deploy'
+
+export const DeployHubTool: React.FC = () => {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { t } = useTranslation()
+  const hub = useDeployHub()
+
+  const activeView = pathname === '/deploy-hub/env'
+    ? 'env'
+    : pathname === '/deploy-hub/connections'
+      ? 'connections'
+      : 'deployments'
+
+  const isConnected = Boolean(hub.user && hub.activeConnection)
+
+  return (
+    <div className="tool-container">
+      <ToolHeader
+        title={t('toolMeta.deploy-hub.title')}
+        description={t('toolMeta.deploy-hub.desc')}
+        extra={
+          <Space wrap>
+            <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t(`submenus.deploy-hub.${activeView}`)}</Tag>
+            {hub.activeConnection && (
+              <Tag color="green" style={{ marginInlineEnd: 0 }}>
+                <RocketOutlined /> {hub.activeConnection.account_username ?? hub.provider}
+              </Tag>
+            )}
+          </Space>
+        }
+      />
+
+      {activeView === 'connections' ? (
+        <DeployConnectionsPanel
+          isAuthenticated={Boolean(hub.user)}
+          connections={hub.connections}
+          onRefresh={hub.refreshConnections}
+        />
+      ) : (
+        <Space orientation="vertical" size="middle" className="w-full mt-3">
+          <Card size="small" className="config-card">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="overflow-x-auto max-w-full">
+                <Segmented
+                  value={hub.provider}
+                  onChange={(v) => hub.setProvider(v as DeployProvider)}
+                  options={[
+                    { label: 'Vercel', value: 'vercel' },
+                    { label: 'Netlify', value: 'netlify' },
+                    { label: 'Cloudflare Pages', value: 'cloudflare_pages' },
+                  ]}
+                />
+              </div>
+              {isConnected && (
+                <Space wrap className="w-full sm:w-auto">
+                  <Select
+                    showSearch
+                    className="w-full sm:w-64"
+                    style={{ minWidth: 200 }}
+                    loading={hub.projectsLoading}
+                    value={hub.selectedProject || undefined}
+                    onChange={hub.setSelectedProject}
+                    placeholder={t('deployHub.selectProject')}
+                    options={hub.projects.map((p) => ({ value: p.id, label: p.name }))}
+                  />
+                  <Button
+                    icon={<ReloadOutlined />}
+                    loading={hub.loading}
+                    disabled={!hub.selectedProject}
+                    onClick={() => void hub.reloadProjectData()}
+                  >
+                    {t('deployHub.refreshBtn')}
+                  </Button>
+                </Space>
+              )}
+            </div>
+          </Card>
+
+          {!isConnected ? (
+            <Alert
+              type="warning"
+              showIcon
+              title={hub.user ? t('deployHub.connectRequiredTitle') : t('deployHub.loginRequiredTitle')}
+              description={hub.user ? t('deployHub.connectRequiredDesc') : t('deployHub.loginRequiredDesc')}
+              action={
+                <Button type="primary" size="small" icon={<LinkOutlined />} onClick={() => void navigate(hub.user ? '/deploy-hub/connections' : '/login')}>
+                  {hub.user ? t('deployHub.goToConnections') : t('auth.signIn')}
+                </Button>
+              }
+            />
+          ) : activeView === 'env' ? (
+            <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
+          ) : (
+            <DeploymentsPanel
+              provider={hub.provider}
+              projectId={hub.selectedProject}
+              deployments={hub.deployments}
+              loading={hub.loading}
+              hasMore={hub.hasMore}
+              loadingMore={hub.loadingMore}
+              onReload={hub.reloadProjectData}
+              onLoadMore={hub.loadMoreDeployments}
+            />
+          )}
+        </Space>
+      )}
+    </div>
+  )
+}

@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react'
-import { Card, Checkbox, Col, Input, Row, Segmented, Space, Typography } from 'antd'
+import { Button, Card, Checkbox, Col, Input, Radio, Row, Space, Typography } from 'antd'
+import { CheckOutlined, EditOutlined, UndoOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { DockerCliAction, DockerCommandConfig } from '../types/infra'
 import { generateDockerCommand } from '../utils/dockerGenerators'
@@ -7,6 +9,7 @@ import { generateDockerCommand } from '../utils/dockerGenerators'
 const { Text } = Typography
 
 export const DockerCommandPanel: React.FC = () => {
+  const { t } = useTranslation()
   const [cfg, setCfg] = useState<DockerCommandConfig>({
     action: 'run',
     imageOrContainer: 'nginx',
@@ -22,15 +25,23 @@ export const DockerCommandPanel: React.FC = () => {
   })
 
   const command = useMemo(() => generateDockerCommand(cfg), [cfg])
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState<string | null>(null)
+  const [prevCmd, setPrevCmd] = useState(command)
+  if (command !== prevCmd) { setPrevCmd(command); setDraft(null); setEditing(false) }
+  const activeCommand = draft ?? command
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Card title={<Text strong>Docker CLI Builder</Text>}>
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
-          <Segmented
+          <Radio.Group
             value={cfg.action}
-            onChange={(val) => setCfg({ ...cfg, action: val as DockerCliAction })}
-            className="flex flex-wrap"
+            onChange={(e) => setCfg({ ...cfg, action: e.target.value as DockerCliAction })}
+            optionType="button"
+            buttonStyle="solid"
+            size="small"
+            className="flex flex-wrap gap-y-1.5"
             options={[
               { label: 'docker run', value: 'run' },
               { label: 'docker build', value: 'build' },
@@ -89,10 +100,29 @@ export const DockerCommandPanel: React.FC = () => {
         </Space>
       </Card>
 
-      <Card title={<Text strong>Generated Command</Text>} extra={<CopyButton text={command} size="small" label="Copy Command" />}>
-        <pre className="monospace-editor p-3 rounded border border-black/10 dark:border-white/10 overflow-x-auto text-sm m-0">
-          {command}
-        </pre>
+      <Card
+        title={<Text strong>Generated Command</Text>}
+        extra={
+          <Space size="small" wrap>
+            <Button size="small" type={editing ? 'primary' : 'default'} icon={editing ? <CheckOutlined /> : <EditOutlined />} onClick={() => { if (!editing && draft === null) setDraft(command); setEditing((p) => !p) }}>
+              {editing ? t('dockerInfra.doneBtn', { defaultValue: 'Done' }) : t('dockerInfra.editBtn', { defaultValue: 'Edit' })}
+            </Button>
+            {draft !== null && draft !== command && (
+              <Button size="small" icon={<UndoOutlined />} onClick={() => { setDraft(null); setEditing(false) }}>
+                {t('dockerInfra.resetBtn', { defaultValue: 'Reset' })}
+              </Button>
+            )}
+            <CopyButton text={activeCommand} size="small" label="Copy Command" />
+          </Space>
+        }
+      >
+        {editing ? (
+          <Input.TextArea rows={2} value={activeCommand} onChange={(e) => setDraft(e.target.value)} className="monospace-editor" />
+        ) : (
+          <pre className="monospace-editor p-3 rounded border border-black/10 dark:border-white/10 overflow-x-auto text-sm m-0">
+            {activeCommand}
+          </pre>
+        )}
       </Card>
     </Space>
   )

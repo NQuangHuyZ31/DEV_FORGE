@@ -17,10 +17,12 @@ class IntegrationConnectorManager
     public function __construct(
         GitHubConnector $githubConnector,
         CloudStorageConnector $cloudStorageConnector,
+        DeployProviderConnector $deployConnector,
     ) {
         $this->connectors = [
             $githubConnector,
             $cloudStorageConnector,
+            $deployConnector,
         ];
     }
 

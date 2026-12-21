@@ -3,6 +3,7 @@ import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from
 import { CloudOutlined, LinkOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
+import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import type { CloudConnection } from '../types'
 
@@ -56,7 +57,19 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
   }
 
   return (
-    <Card title={<Space><CloudOutlined /><Text strong>{t('integrations.cloudinaryCardTitle')}</Text></Space>}>
+    <Card
+      title={
+        <Space>
+          <CloudOutlined />
+          <Text strong>{t('integrations.cloudinaryCardTitle')}</Text>
+          <KeyGuideTooltip
+            title={t('integrations.cloudinaryKeyTooltip')}
+            url="https://console.cloudinary.com/settings/api-keys"
+            ariaLabel="Cloudinary key guide"
+          />
+        </Space>
+      }
+    >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {connection ? (
           <Alert
@@ -79,7 +92,15 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
             <Input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="API Key" />
           </Col>
           <Col xs={24} sm={12}>
-            <Input.Password value={apiSecret} onChange={(e) => setApiSecret(e.target.value)} placeholder="API Secret" />
+            <Input.Password
+              name="cloudinary-api-secret"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              value={apiSecret}
+              onChange={(e) => setApiSecret(e.target.value)}
+              placeholder="API Secret"
+            />
           </Col>
         </Row>
         <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>

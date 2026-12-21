@@ -64,6 +64,10 @@ export const AuthTab: React.FC<AuthTabProps> = ({
           <div>
             <Text strong>{t('apiClient.bearerTokenLabel')}</Text>
             <Input.Password
+              name="api-bearer-token"
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
               value={bearerToken}
               onChange={(e) => onBearerTokenChange(e.target.value)}
               placeholder={t('apiClient.bearerPlaceholder')}
@@ -91,6 +95,10 @@ export const AuthTab: React.FC<AuthTabProps> = ({
               <Col xs={24} sm={14}>
                 <Text strong>{t('apiClient.apiKeyValueLabel')}</Text>
                 <Input.Password
+                  name="api-key-secret"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
                   value={apiKeyValue}
                   onChange={(e) => onApiKeyValueChange(e.target.value)}
                   placeholder={t('apiClient.apiKeyValuePlaceholder')}

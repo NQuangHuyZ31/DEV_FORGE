@@ -117,6 +117,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
       </Col>
 
       <Col xs={24} lg={14}>
+        <div className="lg:sticky lg:top-20">
         <Card
           title={<Text strong>Output ({results.length}) {processState.active ? '— Processing...' : ''}</Text>}
           extra={
@@ -164,6 +165,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({ init
             </Space>
           )}
         </Card>
+        </div>
       </Col>
     </Row>
   )

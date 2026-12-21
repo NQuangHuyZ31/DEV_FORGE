@@ -7,6 +7,7 @@ namespace Modules\Integrations\Services\CloudStorage;
 use Aws\S3\S3Client;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -34,8 +35,11 @@ class AwsS3Driver implements CloudStorageDriverInterface
             $disk = $this->buildDisk($credentials, $config);
             $prefix = $this->normalizePrefix((string) ($config['prefix'] ?? ''));
             $disk->files($prefix);
+        } catch (RuntimeException $e) {
+            throw $e;
         } catch (Throwable $e) {
-            throw new RuntimeException('Unable to connect to AWS S3 bucket: '.$e->getMessage(), 422, $e);
+            Log::warning('AWS S3 bucket verification failed', ['message' => $e->getMessage()]);
+            throw new RuntimeException('Unable to connect to AWS S3 bucket. Please verify credentials, region, bucket, and endpoint.', 422);
         }
 
         return [
@@ -159,6 +163,7 @@ class AwsS3Driver implements CloudStorageDriverInterface
         ];
 
         if ($endpoint !== null) {
+            $this->assertSafeEndpoint($endpoint);
             $diskConfig['endpoint'] = $endpoint;
             $diskConfig['use_path_style_endpoint'] = true;
         }
@@ -189,6 +194,7 @@ class AwsS3Driver implements CloudStorageDriverInterface
 
         $endpoint = $this->nullableTrim($config['endpoint'] ?? null);
         if ($endpoint !== null) {
+            $this->assertSafeEndpoint($endpoint);
             $clientConfig['endpoint'] = $endpoint;
             $clientConfig['use_path_style_endpoint'] = true;
         }
@@ -231,5 +237,47 @@ class AwsS3Driver implements CloudStorageDriverInterface
         $trimmed = trim((string) $value);
 
         return $trimmed === '' ? null : $trimmed;
+    }
+
+    private function assertSafeEndpoint(string $endpoint): void
+    {
+        $parts = parse_url($endpoint);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            throw new RuntimeException('Invalid custom S3 endpoint URL.', 422);
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            $this->assertPublicIp($host);
+            return;
+        }
+
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records) && $records !== []) {
+            foreach ($records as $record) {
+                $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
+                if ($ip !== '') {
+                    $this->assertPublicIp($ip);
+                }
+            }
+            return;
+        }
+
+        $ipv4s = @gethostbynamel($host);
+        if (is_array($ipv4s)) {
+            foreach ($ipv4s as $ip) {
+                $this->assertPublicIp($ip);
+            }
+        }
+    }
+
+    private function assertPublicIp(string $ip): void
+    {
+        $valid = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+        if ($valid === false) {
+            throw new RuntimeException('Custom S3 endpoint must resolve to a public IP address.', 422);
+        }
     }
 }

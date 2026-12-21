@@ -29,8 +29,8 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         }
 
         $response = Http::withBasicAuth($apiKey, $apiSecret)
-            ->timeout(15)
-            ->get("https://api.cloudinary.com/v1_1/{$cloudName}/resources/image", [
+            ->timeout((int) config('integrations.http_timeout', 15))
+            ->get($this->baseUrl()."/{$cloudName}/resources/image", [
                 'max_results' => 1,
             ]);
 
@@ -72,7 +72,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
         return [
             'method' => 'POST',
-            'upload_url' => "https://api.cloudinary.com/v1_1/{$cloudName}/image/upload",
+            'upload_url' => $this->baseUrl()."/{$cloudName}/image/upload",
             'headers' => [],
             'fields' => $fields,
             'bucket' => $cloudName,
@@ -115,7 +115,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
             $response = Http::timeout(30)
                 ->attach('file', $stream, $file->getClientOriginalName() ?: 'image.png')
-                ->post("https://api.cloudinary.com/v1_1/{$cloudName}/image/upload", $payload);
+                ->post($this->baseUrl()."/{$cloudName}/image/upload", $payload);
         } finally {
             if (is_resource($stream)) {
                 fclose($stream);
@@ -151,8 +151,8 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         ], $apiSecret);
 
         $response = Http::asForm()
-            ->timeout(15)
-            ->post("https://api.cloudinary.com/v1_1/{$cloudName}/image/destroy", [
+            ->timeout((int) config('integrations.http_timeout', 15))
+            ->post($this->baseUrl()."/{$cloudName}/image/destroy", [
                 'public_id' => $objectKey,
                 'api_key' => $apiKey,
                 'timestamp' => (string) $timestamp,
@@ -174,5 +174,10 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         }
 
         return sha1(implode('&', $pairs).$apiSecret);
+    }
+
+    private function baseUrl(): string
+    {
+        return rtrim((string) config('integrations.cloudinary.base_url', 'https://api.cloudinary.com/v1_1'), '/');
     }
 }

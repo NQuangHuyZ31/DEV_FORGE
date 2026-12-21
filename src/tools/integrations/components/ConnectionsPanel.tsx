@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Alert, Button, Card, Input, Space, Typography, message } from 'antd'
 import { GithubOutlined, LinkOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
 import { integrationsApi } from '../services/integrationsApi'
 import type { IntegrationConnection } from '../types/integration'
 
@@ -49,7 +50,20 @@ export const ConnectionsPanel: React.FC<ConnectionsPanelProps> = ({
   }
 
   return (
-    <Card title={<Space><GithubOutlined /><Text strong>{t('integrations.githubTokenCard')}</Text></Space>} style={{ maxWidth: 640 }}>
+    <Card
+      title={
+        <Space>
+          <GithubOutlined />
+          <Text strong>{t('integrations.githubTokenCard')}</Text>
+          <KeyGuideTooltip
+            title={t('integrations.githubTokenTooltip')}
+            url="https://github.com/settings/tokens"
+            ariaLabel="GitHub token guide"
+          />
+        </Space>
+      }
+      style={{ maxWidth: 640 }}
+    >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {connection ? (
           <Alert
@@ -62,7 +76,15 @@ export const ConnectionsPanel: React.FC<ConnectionsPanelProps> = ({
           <Text type="secondary">{t('integrations.tokenHint')}</Text>
         )}
         <Space.Compact style={{ width: '100%' }}>
-          <Input.Password value={tokenInput} onChange={(e) => setTokenInput(e.target.value)} placeholder="github_pat_... / ghp_..." />
+          <Input.Password
+            name="github-pat-token"
+            autoComplete="new-password"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            value={tokenInput}
+            onChange={(e) => setTokenInput(e.target.value)}
+            placeholder="github_pat_... / ghp_..."
+          />
           <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>{t('integrations.connectBtn')}</Button>
         </Space.Compact>
       </Space>

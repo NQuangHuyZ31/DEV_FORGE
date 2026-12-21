@@ -16,6 +16,7 @@ export type ToolId =
   | 'image-studio'
   | 'integrations'
   | 'cloud-storage'
+  | 'deploy-hub'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'integrations' | 'workspace'
 

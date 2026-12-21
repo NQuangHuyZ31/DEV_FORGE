@@ -65,7 +65,7 @@ export const UrlQrPanel: React.FC = () => {
                 {wifiEncryption !== 'nopass' && (
                   <Col xs={24} sm={12}>
                     <Text strong>{t('urlEncoder.wifiPassword')}</Text>
-                    <Input.Password value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} placeholder={t('urlEncoder.wifiPasswordPlaceholder')} className="mt-1" />
+                    <Input.Password name="qr-wifi-password" autoComplete="new-password" data-lpignore="true" data-1p-ignore="true" value={wifiPassword} onChange={(e) => setWifiPassword(e.target.value)} placeholder={t('urlEncoder.wifiPasswordPlaceholder')} className="mt-1" />
                   </Col>
                 )}
                 <Col xs={24} sm={12} className="flex items-end pb-1">

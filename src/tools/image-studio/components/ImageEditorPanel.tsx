@@ -119,6 +119,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
       </Col>
 
       <Col xs={24} lg={14}>
+        <div className="lg:sticky lg:top-20">
         <Card
           title={<Space wrap><Text strong>Live Editor Preview</Text>{preview && <Tag>{preview.width}×{preview.height}</Tag>}{aiMeta && <Tag color="purple">AI {aiMeta.scale}x: {aiMeta.origWidth}×{aiMeta.origHeight} → {aiMeta.width}×{aiMeta.height}</Tag>}</Space>}
           extra={
@@ -160,6 +161,7 @@ export const ImageEditorPanel: React.FC<ImageEditorPanelProps> = ({ initialFile,
           )}
           <ColorPaletteStrip colors={palette} />
         </Card>
+        </div>
       </Col>
     </Row>
   )

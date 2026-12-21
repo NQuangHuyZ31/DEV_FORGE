@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Checkbox, Col, Input, Row, Space, Switch, Tag, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { CopyButton } from '@/core/components/common/CopyButton'
 import { CHMOD_PRESETS, SAMPLE_LINUX_COMMANDS } from '../configs/devopsPresets'
 import { chmodToOctal, chmodToSymbolic, explainLinuxCommand, octalToChmod, type ChmodState } from '../utils/linuxUtils'
+import { EditableCliOutput } from './EditableCliOutput'
 
 const { Text } = Typography
 
@@ -18,25 +18,44 @@ export const LinuxChmodPanel: React.FC = () => {
   const [chmod, setChmod] = useState<ChmodState>(INITIAL_CHMOD)
   const [recursive, setRecursive] = useState(false)
   const [targetPath, setTargetPath] = useState('/var/www/html')
+  const [owner, setOwner] = useState('')
+  const [octalDraft, setOctalDraft] = useState<string | null>(null)
   const [commandInput, setCommandInput] = useState(SAMPLE_LINUX_COMMANDS[0])
 
   const octal = useMemo(() => chmodToOctal(chmod), [chmod])
   const symbolic = useMemo(() => chmodToSymbolic(chmod), [chmod])
-  const generatedCmd = `chmod ${recursive ? '-R ' : ''}${octal} ${targetPath.trim() || '.'}`
+  const generatedCmd = useMemo(() => {
+    const target = targetPath.trim() || '.'
+    const flag = recursive ? '-R ' : ''
+    const chmodLine = `chmod ${flag}${octal} ${target}`
+    return owner.trim() ? `${chmodLine}\nchown ${flag}${owner.trim()} ${target}` : chmodLine
+  }, [recursive, octal, targetPath, owner])
   const tokens = useMemo(() => explainLinuxCommand(commandInput), [commandInput])
 
   const toggleBit = (scope: keyof ChmodState, bit: 'r' | 'w' | 'x') => {
+    setOctalDraft(null)
     setChmod((prev) => ({ ...prev, [scope]: { ...prev[scope], [bit]: !prev[scope][bit] } }))
+  }
+
+  const handleOctalInput = (raw: string) => {
+    const cleaned = raw.replace(/[^0-7]/g, '').slice(0, 3)
+    if (cleaned.length === 3) {
+      const parsed = octalToChmod(cleaned)
+      if (parsed) setChmod(parsed)
+      setOctalDraft(null)
+      return
+    }
+    setOctalDraft(cleaned)
   }
 
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card title={<Text strong>{t('devopsCli.chmodTitle')}</Text>} extra={<CopyButton text={generatedCmd} size="small" />}>
+        <Card title={<Text strong>{t('devopsCli.chmodTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap size={4}>
               {CHMOD_PRESETS.map((p) => (
-                <Button key={p.octal} size="small" type={octal === p.octal ? 'primary' : 'default'} onClick={() => { const next = octalToChmod(p.octal); if (next) setChmod(next) }}>
+                <Button key={p.octal} size="small" type={octal === p.octal ? 'primary' : 'default'} onClick={() => { const next = octalToChmod(p.octal); if (next) setChmod(next); setOctalDraft(null) }}>
                   {p.label}
                 </Button>
               ))}
@@ -54,13 +73,29 @@ export const LinuxChmodPanel: React.FC = () => {
                 </Col>
               ))}
             </Row>
-            <Space wrap>
+            <Space wrap align="center">
               <Tag color="blue">{t('devopsCli.octalLabel')} {octal}</Tag>
               <Tag color="purple">{t('devopsCli.symbolicLabel')} -{symbolic}</Tag>
+              <Input
+                size="small"
+                style={{ width: 96 }}
+                value={octalDraft ?? octal}
+                onChange={(e) => handleOctalInput(e.target.value)}
+                onBlur={() => setOctalDraft(null)}
+                addonBefore="Octal"
+                className="monospace-editor"
+              />
               <Space size={4}><Text className="text-xs">{t('devopsCli.recursive')}</Text><Switch size="small" checked={recursive} onChange={setRecursive} /></Space>
             </Space>
-            <Input value={targetPath} onChange={(e) => setTargetPath(e.target.value)} addonBefore={t('devopsCli.pathAddon')} />
-            <Input value={generatedCmd} readOnly className="monospace-editor" />
+            <Row gutter={8}>
+              <Col xs={24} sm={12}>
+                <Input value={targetPath} onChange={(e) => setTargetPath(e.target.value)} addonBefore={t('devopsCli.pathAddon')} />
+              </Col>
+              <Col xs={24} sm={12}>
+                <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="www-data:www-data" addonBefore="chown" />
+              </Col>
+            </Row>
+            <EditableCliOutput value={generatedCmd} rows={owner.trim() ? 3 : 2} filename="permissions.sh" />
           </Space>
         </Card>
       </Col>

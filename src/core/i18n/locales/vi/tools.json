@@ -71,6 +71,11 @@
       "branches": "Nhánh & Commits",
       "pulls": "Pull Requests & Actions",
       "connections": "Kết nối GitHub"
+    },
+    "deploy-hub": {
+      "deployments": "Deployments & Logs",
+      "env": "Biến môi trường",
+      "connections": "Kết nối nền tảng"
     }
   },
   "toolMeta": {
@@ -86,7 +91,8 @@
     "docker-infra": { "title": "Bộ công cụ Docker & Hạ tầng", "desc": "Sinh Dockerfile, Docker Compose, lệnh Docker CLI, cấu hình Nginx/Apache, Kubernetes YAML và CI/CD." },
     "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." },
     "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." },
-    "cloud-storage": { "title": "Tích hợp Lưu trữ Cloud", "desc": "Kết nối AWS S3 (hoặc R2/MinIO) và Cloudinary với thông tin mã hóa để upload ảnh trực tiếp từ trình duyệt." }
+    "cloud-storage": { "title": "Tích hợp Lưu trữ Cloud", "desc": "Kết nối AWS S3 (hoặc R2/MinIO) và Cloudinary với thông tin mã hóa để upload ảnh trực tiếp từ trình duyệt." },
+    "deploy-hub": { "title": "Quản lý Deploy & Hosting", "desc": "Theo dõi dự án, trạng thái deploy, đọc build logs, redeploy 1 click và so sánh biến môi trường trên Vercel, Netlify, Cloudflare Pages." }
   },
   "notes": {
     "cloudSynced": "Đã đồng bộ Cloud",
@@ -108,6 +114,7 @@
     "docker-infra": { "title": "Tạo Dockerfile, Compose, Nginx & Kubernetes — DevForge", "description": "Sinh cấu hình Dockerfile, Docker Compose, Nginx/Apache, Kubernetes YAML và pipeline CI/CD nhanh chóng, chuẩn thực tế." },
     "devops-cli": { "title": "Tạo lịch Cron, Tính Chmod Linux & Khóa SSH — DevForge", "description": "Xây dựng biểu thức Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo cặp khóa SSH Ed25519/RSA ngay trên trình duyệt." },
     "integrations": { "title": "Quản lý GitHub — Branch, Commit & PR — DevForge", "description": "Kết nối tài khoản GitHub để xem danh sách repo, nhánh, lịch sử commit, diff code, pull request và CI workflow." },
-    "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." }
+    "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." },
+    "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Theo dõi trạng thái deploy, xem build logs, kích hoạt redeploy 1 click và so sánh biến môi trường." }
   }
 }
