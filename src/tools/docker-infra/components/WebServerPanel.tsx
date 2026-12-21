@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { Card, Checkbox, Col, Input, InputNumber, Radio, Row, Segmented, Space, Typography } from 'antd'
 import type { WebServerConfig, WebServerKind, WebServerMode } from '../types/infra'
 import { generateWebServerConfig } from '../utils/webServerGenerators'
-import { EditableInfraOutput } from './EditableInfraOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -90,7 +90,7 @@ export const WebServerPanel: React.FC = () => {
 
       <Col xs={24} lg={14}>
         <Card title={<Text strong>{cfg.kind === 'nginx' ? 'Nginx Configuration' : 'Apache VirtualHost'}</Text>}>
-          <EditableInfraOutput value={output} filename={fileName} />
+          <EditableOutput variant="code" value={output} filename={fileName} />
         </Card>
       </Col>
     </Row>

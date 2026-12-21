@@ -1,11 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type { RegexPreset } from '../configs/regexPresets'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
 
 export const regexPresetApi = {
   async list(): Promise<RegexPreset[]> {

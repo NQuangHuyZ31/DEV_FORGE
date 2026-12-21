@@ -1,13 +1,11 @@
 import React, { useState } from 'react'
-import { Alert, Button, Card, Col, Input, Row, Space, Typography, message } from 'antd'
-import { CloudOutlined, LinkOutlined } from '@ant-design/icons'
-import { isAxiosError } from 'axios'
+import { Col, Input, Row, message } from 'antd'
+import { CloudOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
+import { ProviderConnectionCard } from '@/core/components/common/ProviderConnectionCard'
+import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import type { CloudConnection } from '../types'
-
-const { Text } = Typography
 
 export interface CloudinaryConnectionCardProps {
   connection: CloudConnection | null
@@ -42,9 +40,10 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
       await onRefresh()
       message.success(t('integrations.cloudinaryConnectSuccess'))
     } catch (err) {
-      const msg = isAxiosError<{ message?: string }>(err) ? err.response?.data?.message : undefined
-      message.error(msg || t('integrations.cloudinaryConnectError'))
-    } finally { setSaving(false) }
+      message.error(extractApiErrorMessage(err, t('integrations.cloudinaryConnectError')))
+    } finally {
+      setSaving(false)
+    }
   }
 
   const handleDisconnect = async () => {
@@ -53,60 +52,52 @@ export const CloudinaryConnectionCard: React.FC<CloudinaryConnectionCardProps> =
       await cloudConnectionsApi.disconnect('cloudinary')
       await onRefresh()
       message.success(t('integrations.cloudinaryDisconnectSuccess'))
-    } finally { setSaving(false) }
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
-    <Card
-      title={
-        <Space>
-          <CloudOutlined />
-          <Text strong>{t('integrations.cloudinaryCardTitle')}</Text>
-          <KeyGuideTooltip
-            title={t('integrations.cloudinaryKeyTooltip')}
-            url="https://console.cloudinary.com/settings/api-keys"
-            ariaLabel="Cloudinary key guide"
-          />
-        </Space>
-      }
+    <ProviderConnectionCard
+      title={t('integrations.cloudinaryCardTitle')}
+      icon={<CloudOutlined />}
+      connected={Boolean(connection)}
+      connectedLabel={t('integrations.cloudinaryConnectedAs', { cloud: connection?.account_username ?? 'Cloudinary' })}
+      disconnectLabel={t('integrations.disconnect')}
+      connectLabel={t('integrations.connectBtn')}
+      connecting={saving}
+      disconnecting={saving}
+      hint={!connection ? t('integrations.cloudinaryHint') : undefined}
+      keyGuide={{
+        title: t('integrations.cloudinaryKeyTooltip'),
+        url: 'https://console.cloudinary.com/settings/api-keys',
+        ariaLabel: 'Cloudinary key guide',
+      }}
+      onConnect={() => void handleConnect()}
+      onDisconnect={() => void handleDisconnect()}
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
-        {connection ? (
-          <Alert
-            type="success"
-            showIcon
-            message={t('integrations.cloudinaryConnectedAs', { cloud: connection.account_username ?? 'Cloudinary' })}
-            action={<Button size="small" danger loading={saving} onClick={() => void handleDisconnect()}>{t('integrations.disconnect')}</Button>}
+      <Row gutter={[10, 10]}>
+        <Col xs={24} sm={12}>
+          <Input value={cloudName} onChange={(e) => setCloudName(e.target.value)} placeholder="Cloud Name" />
+        </Col>
+        <Col xs={24} sm={12}>
+          <Input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Folder (devforge)" />
+        </Col>
+        <Col xs={24} sm={12}>
+          <Input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="API Key" />
+        </Col>
+        <Col xs={24} sm={12}>
+          <Input.Password
+            name="cloudinary-api-secret"
+            autoComplete="new-password"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            value={apiSecret}
+            onChange={(e) => setApiSecret(e.target.value)}
+            placeholder="API Secret"
           />
-        ) : (
-          <Text type="secondary">{t('integrations.cloudinaryHint')}</Text>
-        )}
-        <Row gutter={[10, 10]}>
-          <Col xs={24} sm={12}>
-            <Input value={cloudName} onChange={(e) => setCloudName(e.target.value)} placeholder="Cloud Name" />
-          </Col>
-          <Col xs={24} sm={12}>
-            <Input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="Folder (devforge)" />
-          </Col>
-          <Col xs={24} sm={12}>
-            <Input value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="API Key" />
-          </Col>
-          <Col xs={24} sm={12}>
-            <Input.Password
-              name="cloudinary-api-secret"
-              autoComplete="new-password"
-              data-lpignore="true"
-              data-1p-ignore="true"
-              value={apiSecret}
-              onChange={(e) => setApiSecret(e.target.value)}
-              placeholder="API Secret"
-            />
-          </Col>
-        </Row>
-        <Button type="primary" icon={<LinkOutlined />} loading={saving} onClick={() => void handleConnect()}>
-          {t('integrations.connectBtn')}
-        </Button>
-      </Space>
-    </Card>
+        </Col>
+      </Row>
+    </ProviderConnectionCard>
   )
 }

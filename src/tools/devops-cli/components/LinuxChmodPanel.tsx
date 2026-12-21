@@ -3,7 +3,7 @@ import { Button, Card, Checkbox, Col, Input, Row, Space, Switch, Tag, Typography
 import { useTranslation } from 'react-i18next'
 import { CHMOD_PRESETS, SAMPLE_LINUX_COMMANDS } from '../configs/devopsPresets'
 import { chmodToOctal, chmodToSymbolic, explainLinuxCommand, octalToChmod, type ChmodState } from '../utils/linuxUtils'
-import { EditableCliOutput } from './EditableCliOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -95,7 +95,7 @@ export const LinuxChmodPanel: React.FC = () => {
                 <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="www-data:www-data" addonBefore="chown" />
               </Col>
             </Row>
-            <EditableCliOutput value={generatedCmd} rows={owner.trim() ? 3 : 2} filename="permissions.sh" />
+            <EditableOutput value={generatedCmd} rows={owner.trim() ? 3 : 2} filename="permissions.sh" />
           </Space>
         </Card>
       </Col>

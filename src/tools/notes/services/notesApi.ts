@@ -1,11 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type { NoteFolder, NoteItem, NotesStore } from '../types/notes'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
 
 export const notesApi = {
   async getStore(): Promise<NotesStore> {

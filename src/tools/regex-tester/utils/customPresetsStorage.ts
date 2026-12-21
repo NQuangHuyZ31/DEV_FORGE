@@ -1,21 +1,15 @@
-import { getStorageItem, setStorageItem } from '@/core/utils/storage'
+import { getJsonStorageItem, setJsonStorageItem } from '@/core/utils/storage'
 import type { RegexPreset } from '../configs/regexPresets'
 
 const STORAGE_KEY = 'devforge:regex-tester:custom-presets:v1'
 
 export function loadCustomPresets(): RegexPreset[] {
-  const raw = getStorageItem(STORAGE_KEY)
-  if (!raw) return []
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as RegexPreset[]) : []
-  } catch {
-    return []
-  }
+  const parsed = getJsonStorageItem<unknown>(STORAGE_KEY, [])
+  return Array.isArray(parsed) ? (parsed as RegexPreset[]) : []
 }
 
 export function saveCustomPresets(presets: RegexPreset[]): void {
-  setStorageItem(STORAGE_KEY, JSON.stringify(presets))
+  setJsonStorageItem(STORAGE_KEY, presets)
 }
 
 export function upsertCustomPreset(

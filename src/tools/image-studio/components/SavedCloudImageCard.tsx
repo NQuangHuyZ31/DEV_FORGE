@@ -2,7 +2,7 @@ import React from 'react'
 import { Button, Card, Checkbox, Col, Popconfirm, Space, Tag, message } from 'antd'
 import { CopyOutlined, DeleteOutlined, DownloadOutlined, ExportOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
+import type { CloudStorageProvider } from '@/core/types/integration'
 import type { SavedCloudImageItem } from '../services/cloudStorageApi'
 import { formatBytes } from '../utils/canvasProcessor'
 

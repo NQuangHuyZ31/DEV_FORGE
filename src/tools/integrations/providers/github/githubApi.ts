@@ -1,4 +1,5 @@
 import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type {
   GitHubBranchesResponse,
   GitHubCommitDetail,
@@ -6,12 +7,6 @@ import type {
   GitHubPullsActionsResponse,
   GitHubUserRepo,
 } from './types'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
 
 export const githubApi = {
   async getUserRepos(): Promise<GitHubUserRepo[]> {

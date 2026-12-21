@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { CRON_PRESETS } from '../configs/devopsPresets'
 import { parseCronExpression } from '../utils/cronUtils'
-import { EditableCliOutput } from './EditableCliOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -84,7 +84,7 @@ export const CronPanel: React.FC = () => {
                 placeholder=">> /var/log/cron.log 2>&1"
                 className="monospace-editor"
               />
-              <EditableCliOutput value={crontabLine} rows={2} filename="crontab.txt" />
+              <EditableOutput value={crontabLine} rows={2} filename="crontab.txt" />
             </Space>
           </Card>
 

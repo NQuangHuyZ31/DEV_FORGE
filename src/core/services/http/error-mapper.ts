@@ -93,3 +93,15 @@ export function mapHttpError(
     message: errMsg || 'An unknown network error occurred.',
   }
 }
+
+/**
+ * Extract a user-facing error message from an Axios/unknown error.
+ */
+export function extractApiErrorMessage(err: unknown, fallback: string): string {
+  if (isAxiosError<{ message?: string }>(err)) {
+    const msg = err.response?.data?.message
+    if (typeof msg === 'string' && msg.trim()) return msg
+  }
+  if (err instanceof Error && err.message.trim()) return err.message
+  return fallback
+}

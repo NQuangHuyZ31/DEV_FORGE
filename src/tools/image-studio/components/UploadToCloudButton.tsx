@@ -3,7 +3,7 @@ import { Button, Dropdown, message } from 'antd'
 import { CloudUploadOutlined, DownOutlined } from '@ant-design/icons'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
-import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
+import type { CloudStorageProvider } from '@/core/types/integration'
 import { cloudStorageApi } from '../services/cloudStorageApi'
 
 export interface CloudUploadPayload {
