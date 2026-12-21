@@ -33,7 +33,7 @@ export const DockerCommandPanel: React.FC = () => {
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
-      <Card title={<Text strong>Docker CLI Builder</Text>}>
+      <Card title={<Text strong>{t('dockerInfra.cliBuilderTitle')}</Text>}>
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
           <Radio.Group
             value={cfg.action}
@@ -58,33 +58,33 @@ export const DockerCommandPanel: React.FC = () => {
           {cfg.action !== 'prune' && cfg.action !== 'compose-up' && cfg.action !== 'compose-down' && (
             <Row gutter={[12, 12]}>
               <Col xs={24} sm={8}>
-                <Text strong>Image / Target:</Text>
+                <Text strong>{t('dockerInfra.imageTargetLabel')}</Text>
                 <Input value={cfg.imageOrContainer} onChange={(e) => setCfg({ ...cfg, imageOrContainer: e.target.value })} className="mt-1" />
               </Col>
               <Col xs={24} sm={8}>
-                <Text strong>Tag:</Text>
+                <Text strong>{t('dockerInfra.tagLabel')}</Text>
                 <Input value={cfg.tag} onChange={(e) => setCfg({ ...cfg, tag: e.target.value })} className="mt-1" />
               </Col>
               <Col xs={24} sm={8}>
-                <Text strong>Container Name:</Text>
+                <Text strong>{t('dockerInfra.containerNameLabel')}</Text>
                 <Input value={cfg.containerName} onChange={(e) => setCfg({ ...cfg, containerName: e.target.value })} className="mt-1" />
               </Col>
               {cfg.action === 'run' && (
                 <>
                   <Col xs={12} sm={6}>
-                    <Text strong>Host Port:</Text>
+                    <Text strong>{t('dockerInfra.hostPortLabel')}</Text>
                     <Input value={cfg.hostPort} onChange={(e) => setCfg({ ...cfg, hostPort: e.target.value })} className="mt-1" />
                   </Col>
                   <Col xs={12} sm={6}>
-                    <Text strong>Container Port:</Text>
+                    <Text strong>{t('dockerInfra.containerPortLabel')}</Text>
                     <Input value={cfg.containerPort} onChange={(e) => setCfg({ ...cfg, containerPort: e.target.value })} className="mt-1" />
                   </Col>
                   <Col xs={24} sm={6}>
-                    <Text strong>Volume (-v):</Text>
+                    <Text strong>{t('dockerInfra.volumeLabel')}</Text>
                     <Input value={cfg.volume} onChange={(e) => setCfg({ ...cfg, volume: e.target.value })} className="mt-1" />
                   </Col>
                   <Col xs={24} sm={6}>
-                    <Text strong>Env (-e):</Text>
+                    <Text strong>{t('dockerInfra.envLabel')}</Text>
                     <Input value={cfg.envPair} onChange={(e) => setCfg({ ...cfg, envPair: e.target.value })} className="mt-1" />
                   </Col>
                 </>
@@ -93,15 +93,15 @@ export const DockerCommandPanel: React.FC = () => {
           )}
 
           <Space wrap>
-            <Checkbox checked={cfg.detached} onChange={(e) => setCfg({ ...cfg, detached: e.target.checked })}>Detached (-d)</Checkbox>
-            <Checkbox checked={cfg.removeOnExit} onChange={(e) => setCfg({ ...cfg, removeOnExit: e.target.checked })}>Auto-remove (--rm)</Checkbox>
-            <Checkbox checked={cfg.interactive} onChange={(e) => setCfg({ ...cfg, interactive: e.target.checked })}>Interactive (-it)</Checkbox>
+            <Checkbox checked={cfg.detached} onChange={(e) => setCfg({ ...cfg, detached: e.target.checked })}>{t('dockerInfra.detachedLabel')}</Checkbox>
+            <Checkbox checked={cfg.removeOnExit} onChange={(e) => setCfg({ ...cfg, removeOnExit: e.target.checked })}>{t('dockerInfra.autoRemoveLabel')}</Checkbox>
+            <Checkbox checked={cfg.interactive} onChange={(e) => setCfg({ ...cfg, interactive: e.target.checked })}>{t('dockerInfra.interactiveLabel')}</Checkbox>
           </Space>
         </Space>
       </Card>
 
       <Card
-        title={<Text strong>Generated Command</Text>}
+        title={<Text strong>{t('dockerInfra.generatedCmdTitle')}</Text>}
         extra={
           <Space size="small" wrap>
             <Button size="small" type={editing ? 'primary' : 'default'} icon={editing ? <CheckOutlined /> : <EditOutlined />} onClick={() => { if (!editing && draft === null) setDraft(command); setEditing((p) => !p) }}>
@@ -112,7 +112,7 @@ export const DockerCommandPanel: React.FC = () => {
                 {t('dockerInfra.resetBtn', { defaultValue: 'Reset' })}
               </Button>
             )}
-            <CopyButton text={activeCommand} size="small" label="Copy Command" />
+            <CopyButton text={activeCommand} size="small" label={t('dockerInfra.copyCmdLabel')} />
           </Space>
         }
       >
