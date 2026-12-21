@@ -48,9 +48,14 @@ Scope: `frontend/src/` (currently root `src/` prior to `frontend/` migration). R
 - **Path Alias:** Always use `@/` (mapped to `./src/`) for cross-directory imports (e.g., `@/core/components/common/CopyButton`, `@/core/services/http/http-client`). Sibling relative imports (`./`) are allowed within the same module. Avoid `../../` or deeper.
 - **Hooks & Exports:** Satisfy `oxlint` rules (`react/rules-of-hooks`, `react/only-export-components`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`).
 
-## 6. Frontend API & State Rules (Axios + Hooks / Context)
+## 6. Frontend API & State Rules (Axios + Redux Toolkit Thunk & Slice)
 - **Axios HTTP Transport:** All backend and external API calls MUST use `axios` via the shared `Core` HTTP layer (`src/core/services/http/`, configured with `VITE_API_BASE_URL` and shared interceptors/error mapping). NEVER use raw `fetch()` or ad-hoc `axios.create()` inside components.
-- **State Management:**
-  - **Shared / Cross-Module State:** Manage via React Context + typed hooks in `src/core/context/` and `src/core/hooks/` (e.g., `useAuth`, `useThemeEffects`).
-  - **Tool-Local State & Async:** Encapsulate API calls in `src/tools/<tool-name>/services/*.ts` and manage state/loading/error in `src/tools/<tool-name>/hooks/use*.ts` (never call `axios` directly inside JSX components).
-  - **Redux Toolkit (Opt-in Only):** Only introduce `@reduxjs/toolkit` + `react-redux` (`createAsyncThunk` + `createSlice`) if explicitly proposed and approved in **Plan**.
+- **Thunk & Slice Architecture (`@reduxjs/toolkit` + `react-redux`):**
+  - **Store Layout:**
+    - System-wide/shared store and typed hooks: `src/core/store/` (`store.ts`, `hooks.ts` exporting `useAppDispatch`/`useAppSelector`, and shared slices).
+    - Tool-local slices and async thunks: `src/tools/<tool-name>/store/` (`<name>Slice.ts`, `<name>Thunks.ts`).
+  - **Async API Flows (`createAsyncThunk`):** Wrap `src/tools/<tool-name>/services/*.ts` Axios calls inside `createAsyncThunk` (with `rejectWithValue` for typed error messages). Handle `pending` / `fulfilled` / `rejected` (`loading`, `error`, `data`) centrally in the slice's `extraReducers`.
+  - **Minimize `useState` (Slice-First State):**
+    - Avoid scattering multiple `useState` calls inside components or hooks for API data, loading/error flags, filters, pagination, selections, or state shared across child components — move them into a `slice`.
+    - Reserve `useState` strictly for tiny, ephemeral UI-only state (e.g., single modal/drawer visibility, unsubmitted draft input, hover/focus).
+  - **Rollout & Library Rule:** Before adding the first slice/thunk in code, propose installing `@reduxjs/toolkit` + `react-redux` in the **Plan** step. Apply to new API modules/features and targeted refactors without forcing unrelated bulk rewrites of existing legacy hooks.

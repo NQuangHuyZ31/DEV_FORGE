@@ -137,7 +137,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           <Content className="py-4 md:py-6 min-h-[480px]">
             <Suspense
               fallback={
-                <div className="flex justify-center items-center py-16">
+                <div className="flex justify-center items-center py-16 min-h-screen">
                   <Spin size="large" />
                 </div>
               }

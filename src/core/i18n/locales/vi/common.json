@@ -186,7 +186,9 @@
     "add": "Thêm",
     "create": "Tạo",
     "export": "Xuất",
-    "import": "Nhập"
+    "import": "Nhập",
+    "codeEditorInput": "Trình soạn thảo {{lang}}",
+    "codeEditorReadOnly": "Kết quả {{lang}} chỉ đọc"
   },
   "tools": {
     "json-formatter": "Định dạng JSON",

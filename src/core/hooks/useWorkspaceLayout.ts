@@ -1,14 +1,27 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Grid } from 'antd'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import type { HttpRequest } from '@/core/types/http'
+
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)'
+
+const getInitialIsMobile = (): boolean =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia(MOBILE_MEDIA_QUERY).matches
+    : false
 
 export function useWorkspaceLayout(tools: ToolMetadata[]) {
   const location = useLocation()
   const navigate = useNavigate()
-  const screens = Grid.useBreakpoint()
-  const isMobile = screens.md === false
+  const [isMobile, setIsMobile] = useState<boolean>(getInitialIsMobile)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY)
+    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
 
   const [searchQuery, setSearchQuery] = useState<string>('')
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false)

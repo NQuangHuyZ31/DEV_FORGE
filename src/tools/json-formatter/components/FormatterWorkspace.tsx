@@ -102,7 +102,7 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
             extra={<Button size="small" onClick={props.onUseFormattedAsInput} disabled={!props.output}>{t('jf.useFormatted')}</Button>}
             className="editor-card"
           >
-            <JsonCodeEditor value={props.input} onChange={props.onInputChange} placeholder={t('jf.pasteRaw')} />
+            <JsonCodeEditor value={props.input} onChange={props.onInputChange} placeholder={t('jf.pasteRaw')} ariaLabel={t('jf.inputJson')} />
           </Card>
         </Col>
         <Col xs={24} lg={12}>
@@ -125,7 +125,7 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
             className="editor-card"
           >
             {props.viewMode === 'code' ? (
-              <JsonCodeEditor value={props.output} readOnly enableJsonLint={false} placeholder={t('jf.outputPlaceholder')} />
+              <JsonCodeEditor value={props.output} readOnly enableJsonLint={false} placeholder={t('jf.outputPlaceholder')} ariaLabel={t('jf.formattedResult')} />
             ) : (
               <JsonTreePanel jsonText={props.output || props.input} />
             )}
