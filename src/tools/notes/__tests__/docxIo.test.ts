@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { sanitizeDocumentHtml, stripHtmlPreview } from '../utils/docxIo'
+import { isValidImageUrl, sanitizeDocumentHtml, stripHtmlPreview } from '../utils/docxIo'
 
 describe('docxIo helpers', () => {
   it('sanitizes dangerous scripts while preserving safe formatting', () => {
@@ -15,5 +15,14 @@ describe('docxIo helpers', () => {
   it('strips html tags for note list preview text', () => {
     expect(stripHtmlPreview('<h1>Hello</h1><p>World   test</p>')).toBe('Hello World test')
     expect(stripHtmlPreview('<p></p>')).toBe('')
+  })
+
+  it('validates image URLs and preserves base64 image tags when sanitizing', () => {
+    expect(isValidImageUrl('https://example.com/photo.png')).toBe(true)
+    expect(isValidImageUrl('data:image/png;base64,iVBORw0KGgo=')).toBe(true)
+    expect(isValidImageUrl('javascript:alert(1)')).toBe(false)
+
+    const sanitized = sanitizeDocumentHtml('<p><img src="data:image/png;base64,iVBORw0KGgo=" alt="pic" /></p>')
+    expect(sanitized).toContain('data:image/png;base64,iVBORw0KGgo=')
   })
 })
