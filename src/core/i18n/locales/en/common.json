@@ -184,7 +184,9 @@
     "add": "Add",
     "create": "Create",
     "export": "Export",
-    "import": "Import"
+    "import": "Import",
+    "codeEditorInput": "{{lang}} code editor",
+    "codeEditorReadOnly": "{{lang}} read-only output"
   },
   "tools": {
     "json-formatter": "JSON Formatter",

@@ -1,0 +1,22 @@
+# DevForge
+
+> DevForge is a privacy-first, in-browser developer utilities suite and REST API client cockpit built with React, TypeScript, and Ant Design. Most tools run 100% locally in the browser without sending payloads to external servers.
+
+## Core Tools
+
+- [JSON Formatter & Diff](https://dev-forge-pied.vercel.app/json-formatter): Format, validate, repair, query (JSONPath), convert (YAML/XML/CSV), generate JSON Schema, and compare JSON diffs.
+- [Base64 & Token Inspector](https://dev-forge-pied.vercel.app/base64): Encode/decode Base64 text/files and inspect JWT / Basic Auth tokens locally.
+- [UUID & IDs Generator](https://dev-forge-pied.vercel.app/uuid): Generate UUID v4/v7, ULID, and namespace UUIDs.
+- [Timestamp Converter](https://dev-forge-pied.vercel.app/timestamp): Convert Unix epoch timestamps, ISO-8601 dates, and timezones.
+- [URL Tool & QR Builder](https://dev-forge-pied.vercel.app/url-encoder): Encode/decode URLs, parse query parameters, build UTM links, and generate QR codes.
+- [Regex Tester](https://dev-forge-pied.vercel.app/regex-tester): Test regular expressions, explain patterns, and generate code snippets.
+- [Markdown Notes](https://dev-forge-pied.vercel.app/notes): Privacy-first Markdown notes with live preview and optional cloud sync.
+- [Image Studio](https://dev-forge-pied.vercel.app/image-studio): In-browser image editor, compression, format conversion, device framing, and favicon generator.
+- [REST API Client](https://dev-forge-pied.vercel.app/api-client): Postman-style HTTP workbench with folders, environments, cURL/Postman import, and optional backend CORS proxy.
+- [Docker & Infra](https://dev-forge-pied.vercel.app/docker-infra): Compose, Dockerfile, and Kubernetes YAML helpers.
+- [Linux & Cron CLI](https://dev-forge-pied.vercel.app/devops-cli): Crontab builder, chmod calculator, and Linux CLI reference.
+
+## Discovery & Metadata
+
+- [Sitemap](https://dev-forge-pied.vercel.app/sitemap.xml): XML sitemap of public tool routes.
+- [Agentic Resource Discovery](https://dev-forge-pied.vercel.app/.well-known/ard.json): Machine-readable JSON manifest of DevForge resources.
