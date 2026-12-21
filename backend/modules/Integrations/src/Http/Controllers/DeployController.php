@@ -102,6 +102,18 @@ class DeployController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
+    public function usage(Request $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->getUsage(
+                $user,
+                (string) $request->query('provider', 'vercel'),
+            ),
+            'Provider usage loaded',
+        ));
+    }
+
     private function handle(Request $request, callable $callback): JsonResponse
     {
         return $this->withAuthenticatedUser(

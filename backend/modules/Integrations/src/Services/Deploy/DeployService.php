@@ -70,6 +70,14 @@ class DeployService
         return $this->manager->driver($provider)->getProjectSettings($credentials, $config, $projectId);
     }
 
+    /** @return array<string, mixed> */
+    public function getUsage(User $user, string $provider): array
+    {
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        return $this->manager->driver($provider)->getUsage($credentials, $config);
+    }
+
     /** @return array{0: array<string, mixed>, 1: array<string, mixed>} */
     private function resolveCredentials(User $user, string $provider): array
     {

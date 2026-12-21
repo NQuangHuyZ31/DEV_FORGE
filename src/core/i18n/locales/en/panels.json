@@ -841,7 +841,9 @@
     "domainsTitle": "Domains & SSL ({{count}})",
     "noDomains": "No domains configured",
     "domainVerified": "Verified",
-    "domainPending": "Pending"
+    "domainPending": "Pending",
+    "usageTitle": "Plan & Usage",
+    "planLabel": "Plan"
   },
   "regexTester": {
     "batchHint": "One test case per line:",

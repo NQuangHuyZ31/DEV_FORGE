@@ -195,6 +195,47 @@ class CloudflarePagesDriver extends AbstractDeployDriver
         ];
     }
 
+    public function getUsage(array $credentials, array $config = []): array
+    {
+        $accountId = $this->requireAccountId($config);
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects', ['per_page' => 50]);
+        $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages usage.');
+
+        $projects = (array) ($res->json('result') ?? []);
+        $projectCount = count($projects);
+        $domainCount = 0;
+        foreach ($projects as $p) {
+            if (is_array($p) && isset($p['domains']) && is_array($p['domains'])) {
+                $domainCount += count($p['domains']);
+            }
+        }
+
+        return [
+            'provider' => $this->provider(),
+            'plan' => null,
+            'account_name' => $accountId,
+            'metrics' => [
+                [
+                    'key' => 'projects',
+                    'label' => 'Projects',
+                    'used' => $projectCount,
+                    'limit' => null,
+                    'unit' => 'count',
+                    'note' => null,
+                ],
+                [
+                    'key' => 'domains',
+                    'label' => 'Domains',
+                    'used' => $domainCount,
+                    'limit' => null,
+                    'unit' => 'count',
+                    'note' => null,
+                ],
+            ],
+            'note' => 'Detailed request and bandwidth quotas require Cloudflare GraphQL Analytics API (Account Analytics: Read permission).',
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

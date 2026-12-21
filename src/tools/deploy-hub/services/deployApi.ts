@@ -9,6 +9,7 @@ import type {
   DeployProject,
   DeployProjectSettings,
   DeployProvider,
+  DeployUsage,
 } from '../types/deploy'
 
 export const deployApi = {
@@ -64,6 +65,13 @@ export const deployApi = {
   async getProjectSettings(provider: DeployProvider, projectId: string): Promise<DeployProjectSettings> {
     const res = await authHttp.get<ApiEnvelope<DeployProjectSettings>>('/integrations/deploy/settings', {
       params: { provider, project_id: projectId },
+    })
+    return res.data.data
+  },
+
+  async getUsage(provider: DeployProvider): Promise<DeployUsage> {
+    const res = await authHttp.get<ApiEnvelope<DeployUsage>>('/integrations/deploy/usage', {
+      params: { provider },
     })
     return res.data.data
   },

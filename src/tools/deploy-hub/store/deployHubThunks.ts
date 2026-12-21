@@ -8,6 +8,7 @@ import type {
   DeployProject,
   DeployProjectSettings,
   DeployProvider,
+  DeployUsage,
 } from '../types/deploy'
 
 export const fetchDeployConnections = createAsyncThunk<
@@ -60,5 +61,16 @@ export const fetchMoreDeployments = createAsyncThunk<
     return await deployApi.listDeployments(provider, projectId, cursor)
   } catch (err) {
     return rejectWithValue(extractApiErrorMessage(err, 'Failed to load more deployments'))
+  }
+})
+
+export const fetchDeployUsage = createAsyncThunk<
+  DeployUsage | null,
+  DeployProvider
+>('deployHub/fetchUsage', async (provider) => {
+  try {
+    return await deployApi.getUsage(provider)
+  } catch {
+    return null
   }
 })

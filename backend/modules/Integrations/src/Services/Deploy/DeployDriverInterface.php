@@ -56,4 +56,11 @@ interface DeployDriverInterface
      * @return array<string, mixed>
      */
     public function getProjectSettings(array $credentials, array $config, string $projectId): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
+     */
+    public function getUsage(array $credentials, array $config = []): array;
 }

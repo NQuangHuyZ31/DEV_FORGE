@@ -841,7 +841,9 @@
     "domainsTitle": "Tên miền & SSL ({{count}})",
     "noDomains": "Chưa có tên miền nào",
     "domainVerified": "Đã xác minh",
-    "domainPending": "Đang chờ"
+    "domainPending": "Đang chờ",
+    "usageTitle": "Gói & Hạn mức",
+    "planLabel": "Gói"
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",

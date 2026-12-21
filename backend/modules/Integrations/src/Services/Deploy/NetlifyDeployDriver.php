@@ -198,6 +198,74 @@ class NetlifyDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function getUsage(array $credentials, array $config = []): array
+    {
+        $client = $this->client($credentials);
+        $accountsRes = $client->get('/accounts');
+        $this->assertOk($accountsRes->successful(), 'Failed to load Netlify account usage.');
+
+        $accounts = (array) $accountsRes->json();
+        $account = is_array($accounts[0] ?? null) ? $accounts[0] : [];
+        $slug = (string) ($account['slug'] ?? '');
+        $plan = (string) ($account['type_name'] ?? $account['type_slug'] ?? '');
+        $name = (string) ($account['name'] ?? $slug);
+        $caps = (array) ($account['capabilities'] ?? []);
+
+        $metrics = [];
+
+        if ($slug !== '') {
+            $bwRes = $client->get('/accounts/'.rawurlencode($slug).'/bandwidth');
+            if ($bwRes->successful() && is_array($bwRes->json())) {
+                $used = isset($bwRes->json()['used']) ? (float) $bwRes->json()['used'] : null;
+                $included = isset($bwRes->json()['included']) ? (float) $bwRes->json()['included'] : null;
+                if ($used !== null || $included !== null) {
+                    $metrics[] = [
+                        'key' => 'bandwidth',
+                        'label' => 'Bandwidth',
+                        'used' => $used,
+                        'limit' => $included,
+                        'unit' => 'bytes',
+                        'note' => null,
+                    ];
+                }
+            }
+        }
+
+        $buildUsed = isset($caps['build_minutes']['used']) ? (float) $caps['build_minutes']['used'] : null;
+        $buildIncluded = isset($caps['build_minutes']['included']) ? (float) $caps['build_minutes']['included'] : null;
+        if ($buildUsed !== null || $buildIncluded !== null) {
+            $metrics[] = [
+                'key' => 'build_minutes',
+                'label' => 'Build Minutes',
+                'used' => $buildUsed,
+                'limit' => $buildIncluded,
+                'unit' => 'minutes',
+                'note' => null,
+            ];
+        }
+
+        $sitesUsed = isset($caps['sites']['used']) ? (float) $caps['sites']['used'] : null;
+        $sitesIncluded = isset($caps['sites']['included']) ? (float) $caps['sites']['included'] : null;
+        if ($sitesUsed !== null || $sitesIncluded !== null) {
+            $metrics[] = [
+                'key' => 'sites',
+                'label' => 'Sites',
+                'used' => $sitesUsed,
+                'limit' => $sitesIncluded,
+                'unit' => 'count',
+                'note' => null,
+            ];
+        }
+
+        return [
+            'provider' => $this->provider(),
+            'plan' => $plan !== '' ? $plan : null,
+            'account_name' => $name !== '' ? $name : null,
+            'metrics' => $metrics,
+            'note' => count($metrics) === 0 ? 'Account capabilities and bandwidth metrics were not returned by Netlify API.' : null,
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

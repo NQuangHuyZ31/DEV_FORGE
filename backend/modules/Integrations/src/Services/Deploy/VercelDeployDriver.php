@@ -188,6 +188,52 @@ class VercelDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function getUsage(array $credentials, array $config = []): array
+    {
+        $client = $this->client($credentials);
+        $teamId = trim((string) ($config['team_id'] ?? ''));
+
+        $plan = null;
+        $accountName = null;
+        if ($teamId !== '') {
+            $teamRes = $client->get('/v2/teams/'.rawurlencode($teamId));
+            if ($teamRes->successful()) {
+                $plan = $teamRes->json('billing.plan');
+                $accountName = $teamRes->json('name') ?? $teamRes->json('slug') ?? $teamId;
+            }
+        } else {
+            $userRes = $client->get('/v2/user');
+            if ($userRes->successful()) {
+                $user = (array) ($userRes->json('user') ?? []);
+                $plan = $user['billing']['plan'] ?? $user['defaultTeamId'] ?? null;
+                $accountName = $user['username'] ?? $user['name'] ?? $user['email'] ?? null;
+            }
+        }
+
+        $projRes = $client->get('/v9/projects', $this->teamQuery($config, ['limit' => 50]));
+        $projectCount = $projRes->successful() ? count((array) ($projRes->json('projects') ?? [])) : null;
+
+        $metrics = [];
+        if ($projectCount !== null) {
+            $metrics[] = [
+                'key' => 'projects',
+                'label' => 'Projects',
+                'used' => $projectCount,
+                'limit' => null,
+                'unit' => 'count',
+                'note' => null,
+            ];
+        }
+
+        return [
+            'provider' => $this->provider(),
+            'plan' => is_string($plan) && $plan !== '' ? $plan : null,
+            'account_name' => is_string($accountName) && $accountName !== '' ? $accountName : null,
+            'metrics' => $metrics,
+            'note' => 'Vercel REST API does not expose detailed bandwidth or edge usage for standard tokens / Hobby plans.',
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

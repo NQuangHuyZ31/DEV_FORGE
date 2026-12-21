@@ -7,6 +7,7 @@ import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
 import { ProjectSettingsPanel } from '../components/ProjectSettingsPanel'
+import { UsagePlanCard } from '../components/UsagePlanCard'
 
 vi.mock('@/core/hooks/useAuth', () => ({
   useAuth: () => ({ user: null }),
@@ -73,5 +74,27 @@ describe('DeployHubTool', () => {
     expect(screen.getByText('npm run build')).toBeTruthy()
     expect(screen.getByText('devforge.app')).toBeTruthy()
     expect(screen.getByText('SSL')).toBeTruthy()
+  })
+
+  it('renders plan, formatted metrics, and note in UsagePlanCard', () => {
+    render(
+      <UsagePlanCard
+        usage={{
+          provider: 'netlify',
+          plan: 'Starter',
+          account_name: 'my-team',
+          metrics: [
+            { key: 'bandwidth', label: 'Bandwidth', used: 2 * 1024 ** 3, limit: 100 * 1024 ** 3, unit: 'bytes', note: null },
+            { key: 'build_minutes', label: 'Build Minutes', used: 45, limit: 300, unit: 'minutes', note: null },
+          ],
+          note: 'Sample quota note',
+        }}
+      />,
+    )
+
+    expect(screen.getByText(/Starter/)).toBeTruthy()
+    expect(screen.getByText('2.00 GB / 100.00 GB')).toBeTruthy()
+    expect(screen.getByText('45 min / 300 min')).toBeTruthy()
+    expect(screen.getByText('Sample quota note')).toBeTruthy()
   })
 })
