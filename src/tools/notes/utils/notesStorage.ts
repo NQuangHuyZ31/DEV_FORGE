@@ -51,6 +51,7 @@ export function upsertNoteInStore(
     id: existingIdx >= 0 ? (payload.id as string) : `note-${Date.now()}`,
     folderId: payload.folderId,
     title: payload.title.trim() || 'Untitled Note',
+    type: payload.type ?? 'markdown',
     content: payload.content,
     tags: payload.tags,
     isPinned: payload.isPinned,

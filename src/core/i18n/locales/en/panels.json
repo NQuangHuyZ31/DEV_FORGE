@@ -98,6 +98,22 @@
     "titlePlaceholder": "Note title...",
     "tagsPlaceholder": "Tags (comma separated)"
   },
+  "notesSheet": {
+    "newMarkdown": "Markdown Note",
+    "newSheet": "Spreadsheet (Excel)",
+    "sheetBadge": "SHEET",
+    "sheetPreview": "Spreadsheet workbook",
+    "importBtn": "Import",
+    "importSuccess": "Imported {{count}} worksheet(s)",
+    "importError": "Failed to import file. Please use a valid .xlsx or .csv file.",
+    "addRow": "Row",
+    "addCol": "Col",
+    "searchSheet": "Search cells...",
+    "freezeHeader": "Freeze row 1",
+    "formulaPlaceholder": "Value or formula (e.g. =SUM(A1:A5))",
+    "addSheet": "Sheet",
+    "renameSheetTitle": "Rename Worksheet"
+  },
   "apiClient": {
     "urlPlaceholder": "Enter request URL (e.g. {{baseUrl}}/posts/1)",
     "send": "Send",

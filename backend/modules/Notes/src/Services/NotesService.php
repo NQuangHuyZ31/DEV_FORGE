@@ -93,6 +93,7 @@ class NotesService
             [
                 'folder_id' => $folderId,
                 'title' => trim((string) $validated['title']),
+                'type' => in_array($validated['type'] ?? 'markdown', ['markdown', 'document', 'sheet'], true) ? (string) ($validated['type'] ?? 'markdown') : 'markdown',
                 'content' => (string) ($validated['content'] ?? ''),
                 'tags' => array_values(array_filter(array_map('strval', $validated['tags'] ?? []))),
                 'is_pinned' => (bool) ($validated['is_pinned'] ?? false),
@@ -136,6 +137,7 @@ class NotesService
             'id' => (string) $note->id,
             'folderId' => (string) $note->folder_id,
             'title' => $note->title,
+            'type' => is_string($note->type) && $note->type !== '' ? $note->type : 'markdown',
             'content' => $note->content ?? '',
             'tags' => is_array($note->tags) ? $note->tags : [],
             'isPinned' => (bool) $note->is_pinned,
