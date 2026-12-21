@@ -1,11 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type { CloudConnection, CloudStorageProvider, ConnectCloudPayload } from '../types'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
 
 export const cloudConnectionsApi = {
   async listConnections(): Promise<CloudConnection[]> {

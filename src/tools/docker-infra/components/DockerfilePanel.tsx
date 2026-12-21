@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { DOCKERFILE_PRESET_OPTIONS, DOCKERFILE_STACK_DEFAULTS } from '../configs/infraPresets'
 import type { DockerfileConfig, DockerfileStack, PackageManagerOption } from '../types/infra'
 import { generateDockerfile, generateDockerignore } from '../utils/dockerGenerators'
-import { EditableInfraOutput } from './EditableInfraOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -94,8 +94,8 @@ export const DockerfilePanel: React.FC = () => {
           <Tabs
             size="small"
             items={[
-              { key: 'dockerfile', label: 'Dockerfile', children: <EditableInfraOutput value={output} filename="Dockerfile" /> },
-              { key: 'dockerignore', label: '.dockerignore', children: <EditableInfraOutput value={dockerignore} filename=".dockerignore" /> },
+              { key: 'dockerfile', label: 'Dockerfile', children: <EditableOutput variant="code" value={output} filename="Dockerfile" /> },
+              { key: 'dockerignore', label: '.dockerignore', children: <EditableOutput variant="code" value={dockerignore} filename=".dockerignore" /> },
             ]}
           />
         </Card>

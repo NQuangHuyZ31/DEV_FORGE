@@ -1,60 +1,38 @@
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect } from 'react'
 import { AuthContext } from '@/core/context/authContextDef'
-import { authHttp } from '@/core/services/auth/authApi'
-import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
-
-interface StatusConnection {
-  provider: string
-  connected: boolean
-}
+import { useAppDispatch, useAppSelector } from '@/core/store/hooks'
+import { clearIntegrations } from '@/core/store/integrationSlice'
+import { fetchIntegrationStatus } from '@/core/store/integrationThunks'
+import type { CloudStorageProvider } from '@/core/types/integration'
 
 export function useCloudStorageProviders() {
   const user = useContext(AuthContext)?.user ?? null
-  const [providers, setProviders] = useState<CloudStorageProvider[]>([])
-  const [loading, setLoading] = useState(false)
+  const dispatch = useAppDispatch()
+  const connections = useAppSelector((s) => s.integrations.connections)
+  const loading = useAppSelector((s) => s.integrations.loading)
 
   const refresh = useCallback(async () => {
     if (!user) {
-      setProviders([])
+      dispatch(clearIntegrations())
       return
     }
-    setLoading(true)
-    try {
-      const res = await authHttp.get<{ data: { connections: StatusConnection[] } }>(
-        '/integrations/integration/status',
-      )
-      const list = (res.data.data.connections ?? [])
-        .map((c) => c.provider)
-        .filter((p): p is CloudStorageProvider => p === 'aws_s3' || p === 'cloudinary')
-      setProviders(list)
-    } catch {
-      setProviders([])
-    } finally {
-      setLoading(false)
-    }
-  }, [user])
+    await dispatch(fetchIntegrationStatus(undefined))
+  }, [dispatch, user])
 
   useEffect(() => {
     if (!user) return
-    let active = true
-    void authHttp
-      .get<{ data: { connections: StatusConnection[] } }>('/integrations/integration/status')
-      .then((res) => {
-        if (!active) return
-        const list = (res.data.data.connections ?? [])
-          .map((c) => c.provider)
-          .filter((p): p is CloudStorageProvider => p === 'aws_s3' || p === 'cloudinary')
-        setProviders(list)
-      })
-      .catch(() => {
-        if (active) setProviders([])
-      })
-    return () => { active = false }
-  }, [user])
+    void dispatch(fetchIntegrationStatus(undefined))
+  }, [dispatch, user])
+
+  const providers = user
+    ? connections
+        .map((c) => c.provider)
+        .filter((p): p is CloudStorageProvider => p === 'aws_s3' || p === 'cloudinary')
+    : []
 
   return {
     isAuthenticated: Boolean(user),
-    providers: user ? providers : [],
+    providers,
     loading,
     refresh,
   }

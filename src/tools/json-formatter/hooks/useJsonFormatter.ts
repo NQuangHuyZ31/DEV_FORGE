@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { downloadBlob, readTextFile } from '@/core/utils/file'
 import { formatJson, validateJson, type IndentOption } from '@/core/utils/json'
 import { SAMPLE_JSON } from '../configs/sampleJson'
-import { downloadTextFile, readJsonFile } from '../utils/jsonFile'
 import {
   escapeJsonString,
   repairJsonText,
@@ -41,15 +41,25 @@ export function useJsonFormatter() {
 
   const applyFormatResult = (raw: string, selectedIndent: IndentOption) => {
     const res = formatJson(raw, selectedIndent)
-    if (res.success) {
-      setOutput(res.result)
-      setErrorInfo(null)
-      setIsValid(true)
-    } else {
-      setOutput(res.result)
-      setErrorInfo({ message: res.error || 'Syntax Error', line: res.line, column: res.column })
-      setIsValid(false)
+    setOutput(res.result)
+    setIsValid(res.success)
+    setErrorInfo(res.success ? null : { message: res.error || 'Syntax Error', line: res.line, column: res.column })
+  }
+
+  const applyTransform = (
+    res: { success: boolean; result: string; error?: string },
+    fallbackErr: string,
+    opts?: { syncInput?: boolean; markValid?: boolean },
+  ) => {
+    if (!res.success) {
+      setErrorInfo({ message: res.error || fallbackErr })
+      if (opts?.markValid) setIsValid(false)
+      return
     }
+    if (opts?.syncInput) setInput(res.result)
+    setOutput(res.result)
+    setErrorInfo(null)
+    if (opts?.markValid) setIsValid(true)
   }
 
   const handleInputChange = (nextInput: string) => {
@@ -57,9 +67,7 @@ export function useJsonFormatter() {
     clearDebounce()
     if (!autoFormat) return
     if (!nextInput.trim()) {
-      setOutput('')
-      setErrorInfo(null)
-      setIsValid(null)
+      setOutput(''); setErrorInfo(null); setIsValid(null)
       return
     }
     debounceRef.current = window.setTimeout(() => applyFormatResult(nextInput, indent), 250)
@@ -71,52 +79,10 @@ export function useJsonFormatter() {
     if (enabled && input.trim()) applyFormatResult(input, indent)
   }
 
-  const handleFormat = (overrideIndent?: IndentOption) => applyFormatResult(input, overrideIndent ?? indent)
-
   const handleValidate = () => {
     const res = validateJson(input)
-    if (res.isValid) {
-      setIsValid(true)
-      setErrorInfo(null)
-    } else {
-      setIsValid(false)
-      setErrorInfo({ message: res.error || 'Invalid JSON syntax', line: res.line, column: res.column })
-    }
-  }
-
-  const handleRepair = () => {
-    const res = repairJsonText(input, indent)
-    if (res.success) {
-      setInput(res.result)
-      setOutput(res.result)
-      setErrorInfo(null)
-      setIsValid(true)
-    } else {
-      setErrorInfo({ message: res.error || 'Could not repair JSON' })
-      setIsValid(false)
-    }
-  }
-
-  const handleSortKeys = (direction: SortDirection) => {
-    const res = sortJsonKeys(input, direction, indent)
-    if (res.success) {
-      setOutput(res.result)
-      setErrorInfo(null)
-      setIsValid(true)
-    } else {
-      setErrorInfo({ message: res.error || 'Cannot sort invalid JSON' })
-      setIsValid(false)
-    }
-  }
-
-  const handleEscape = () => {
-    const res = escapeJsonString(output || input)
-    if (res.success) {
-      setOutput(res.result)
-      setErrorInfo(null)
-    } else {
-      setErrorInfo({ message: res.error || 'Cannot escape input' })
-    }
+    setIsValid(res.isValid)
+    setErrorInfo(res.isValid ? null : { message: res.error || 'Invalid JSON syntax', line: res.line, column: res.column })
   }
 
   const handleUnescape = () => {
@@ -129,27 +95,9 @@ export function useJsonFormatter() {
     }
   }
 
-  const handleIndentChange = (nextIndent: IndentOption) => {
-    setIndent(nextIndent)
-    if (input) applyFormatResult(input, nextIndent)
-  }
-
-  const handleLoadSample = () => {
-    setInput(SAMPLE_JSON)
-    applyFormatResult(SAMPLE_JSON, indent)
-  }
-
-  const handleClear = () => {
-    setInput('')
-    setOutput('')
-    setErrorInfo(null)
-    setIsValid(null)
-    setClearSeq((seq) => seq + 1)
-  }
-
   const handleImportFile = async (file: File) => {
     try {
-      const content = await readJsonFile(file)
+      const content = await readTextFile(file)
       setInput(content)
       setImportSeq((seq) => seq + 1)
       applyFormatResult(content, indent)
@@ -159,34 +107,32 @@ export function useJsonFormatter() {
     }
   }
 
-  const handleExportFile = (customContent?: string, filename = 'formatted.json') => {
-    const content = customContent ?? (output || input)
-    if (content.trim()) downloadTextFile(content, filename, 'text/plain;charset=utf-8')
-  }
-
   return {
     input,
     importSeq,
     clearSeq,
-    handleInputChange,
     output,
     indent,
     autoFormat,
-    handleAutoFormatChange,
     viewMode,
-    setViewMode,
     errorInfo,
     isValid,
-    handleFormat,
+    setViewMode,
+    handleInputChange,
+    handleAutoFormatChange,
+    handleFormat: (overrideIndent?: IndentOption) => applyFormatResult(input, overrideIndent ?? indent),
     handleValidate,
-    handleRepair,
-    handleSortKeys,
-    handleEscape,
+    handleRepair: () => applyTransform(repairJsonText(input, indent), 'Could not repair JSON', { syncInput: true, markValid: true }),
+    handleSortKeys: (dir: SortDirection) => applyTransform(sortJsonKeys(input, dir, indent), 'Cannot sort invalid JSON', { markValid: true }),
+    handleEscape: () => applyTransform(escapeJsonString(output || input), 'Cannot escape input'),
     handleUnescape,
-    handleIndentChange,
-    handleLoadSample,
-    handleClear,
+    handleIndentChange: (nextIndent: IndentOption) => { setIndent(nextIndent); if (input) applyFormatResult(input, nextIndent) },
+    handleLoadSample: () => { setInput(SAMPLE_JSON); applyFormatResult(SAMPLE_JSON, indent) },
+    handleClear: () => { setInput(''); setOutput(''); setErrorInfo(null); setIsValid(null); setClearSeq((s) => s + 1) },
     handleImportFile,
-    handleExportFile,
+    handleExportFile: (customContent?: string, filename = 'formatted.json') => {
+      const content = customContent ?? (output || input)
+      if (content.trim()) downloadBlob(content, filename, 'text/plain;charset=utf-8')
+    },
   }
 }

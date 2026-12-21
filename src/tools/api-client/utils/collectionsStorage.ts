@@ -1,5 +1,5 @@
 import type { HttpRequest } from '@/core/types/http'
-import { getStorageItem, setStorageItem } from '@/core/utils/storage'
+import { getJsonStorageItem, setJsonStorageItem } from '@/core/utils/storage'
 import type { ApiCollectionStore, ApiEnvVar, ApiEnvironmentProfile, ApiHistoryItem } from '../types/apiClient'
 
 const COLLECTIONS_KEY = 'devforge:api-client:collections:v1'
@@ -13,21 +13,15 @@ const DEFAULT_STORE: ApiCollectionStore = {
 }
 
 export function loadCollections(): ApiCollectionStore {
-  const raw = getStorageItem(COLLECTIONS_KEY)
-  if (!raw) return DEFAULT_STORE
-  try {
-    const parsed = JSON.parse(raw) as Partial<ApiCollectionStore>
-    return {
-      folders: Array.isArray(parsed.folders) && parsed.folders.length > 0 ? parsed.folders : DEFAULT_STORE.folders,
-      requests: Array.isArray(parsed.requests) ? parsed.requests : [],
-    }
-  } catch {
-    return DEFAULT_STORE
+  const parsed = getJsonStorageItem<Partial<ApiCollectionStore>>(COLLECTIONS_KEY, DEFAULT_STORE)
+  return {
+    folders: Array.isArray(parsed.folders) && parsed.folders.length > 0 ? parsed.folders : DEFAULT_STORE.folders,
+    requests: Array.isArray(parsed.requests) ? parsed.requests : [],
   }
 }
 
 export function saveCollections(store: ApiCollectionStore): void {
-  setStorageItem(COLLECTIONS_KEY, JSON.stringify(store))
+  setJsonStorageItem(COLLECTIONS_KEY, store)
 }
 
 export function createFolderInStore(store: ApiCollectionStore, name: string, parentId?: string | null): ApiCollectionStore {
@@ -60,50 +54,32 @@ export function upsertRequestInStore(
 }
 
 export function loadHistory(): ApiHistoryItem[] {
-  const raw = getStorageItem(HISTORY_KEY)
-  if (!raw) return []
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as ApiHistoryItem[]) : []
-  } catch {
-    return []
-  }
+  const parsed = getJsonStorageItem<unknown>(HISTORY_KEY, [])
+  return Array.isArray(parsed) ? (parsed as ApiHistoryItem[]) : []
 }
 
 export function saveHistory(items: ApiHistoryItem[]): void {
-  setStorageItem(HISTORY_KEY, JSON.stringify(items.slice(0, 50)))
+  setJsonStorageItem(HISTORY_KEY, items.slice(0, 50))
 }
 
 export function loadEnvVars(): ApiEnvVar[] {
-  const raw = getStorageItem(ENV_KEY)
-  if (!raw) return [{ id: 'env-1', key: 'baseUrl', value: 'https://jsonplaceholder.typicode.com', enabled: true }]
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as ApiEnvVar[]) : []
-  } catch {
-    return []
-  }
+  const fallback: ApiEnvVar[] = [{ id: 'env-1', key: 'baseUrl', value: 'https://jsonplaceholder.typicode.com', enabled: true }]
+  const parsed = getJsonStorageItem<unknown>(ENV_KEY, fallback)
+  return Array.isArray(parsed) ? (parsed as ApiEnvVar[]) : []
 }
 
 export function saveEnvVars(vars: ApiEnvVar[]): void {
-  setStorageItem(ENV_KEY, JSON.stringify(vars))
+  setJsonStorageItem(ENV_KEY, vars)
 }
 
 export function loadEnvProfiles(): ApiEnvironmentProfile[] {
-  const raw = getStorageItem(ENV_PROFILES_KEY)
-  if (!raw) {
-    return [{ id: 'env-default', name: 'Default', variables: loadEnvVars(), isActive: true }]
-  }
-  try {
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) && parsed.length > 0
-      ? (parsed as ApiEnvironmentProfile[])
-      : [{ id: 'env-default', name: 'Default', variables: [], isActive: true }]
-  } catch {
-    return [{ id: 'env-default', name: 'Default', variables: [], isActive: true }]
-  }
+  const fallback: ApiEnvironmentProfile[] = [{ id: 'env-default', name: 'Default', variables: loadEnvVars(), isActive: true }]
+  const parsed = getJsonStorageItem<unknown>(ENV_PROFILES_KEY, fallback)
+  return Array.isArray(parsed) && parsed.length > 0
+    ? (parsed as ApiEnvironmentProfile[])
+    : [{ id: 'env-default', name: 'Default', variables: [], isActive: true }]
 }
 
 export function saveEnvProfiles(profiles: ApiEnvironmentProfile[]): void {
-  setStorageItem(ENV_PROFILES_KEY, JSON.stringify(profiles))
+  setJsonStorageItem(ENV_PROFILES_KEY, profiles)
 }

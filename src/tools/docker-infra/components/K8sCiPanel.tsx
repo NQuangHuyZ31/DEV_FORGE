@@ -3,7 +3,7 @@ import { Card, Checkbox, Col, Collapse, Input, InputNumber, Row, Segmented, Sele
 import { useTranslation } from 'react-i18next'
 import type { CiPipelineConfig, CiStack, K8sCiKind, K8sConfig, K8sServiceType } from '../types/infra'
 import { generateGithubActionsYaml, generateGitlabCiYaml, generateKubernetesYaml } from '../utils/k8sCiGenerators'
-import { EditableInfraOutput } from './EditableInfraOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -113,7 +113,7 @@ export const K8sCiPanel: React.FC = () => {
 
       <Col xs={24} lg={14}>
         <Card title={<Text strong>{kind === 'k8s' ? t('dockerInfra.k8sManifestsTitle') : kind === 'github' ? t('dockerInfra.githubActionsTitle') : t('dockerInfra.gitlabCiTitle')}</Text>}>
-          <EditableInfraOutput value={output} filename={fileName} mimeType="text/yaml" />
+          <EditableOutput variant="code" value={output} filename={fileName} mimeType="text/yaml" />
         </Card>
       </Col>
     </Row>

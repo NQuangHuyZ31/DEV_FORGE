@@ -2,8 +2,10 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthContext, type AuthContextValue } from '@/core/context/authContextDef'
+import { createAppStore } from '@/core/store/store'
 import { collectionApi } from '../services/collectionApi'
 import { ApiClientTool } from '../ApiClientTool'
 
@@ -39,9 +41,11 @@ afterEach(() => {
 
 const renderWithRoute = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <ApiClientTool />
-    </MemoryRouter>,
+    <Provider store={createAppStore()}>
+      <MemoryRouter initialEntries={[path]}>
+        <ApiClientTool />
+      </MemoryRouter>
+    </Provider>,
   )
 
 describe('ApiClientTool', () => {
@@ -98,12 +102,15 @@ describe('ApiClientTool', () => {
     const authedCtx = { user: { id: 1, name: 'Huy', email: 'huy@dev.local', role: 'user' } } as unknown as AuthContextValue
     const guestCtx = { user: null } as unknown as AuthContextValue
 
+    const testStore = createAppStore()
     const { rerender } = render(
-      <AuthContext.Provider value={authedCtx}>
-        <MemoryRouter initialEntries={['/api-client/collections']}>
-          <ApiClientTool />
-        </MemoryRouter>
-      </AuthContext.Provider>,
+      <Provider store={testStore}>
+        <AuthContext.Provider value={authedCtx}>
+          <MemoryRouter initialEntries={['/api-client/collections']}>
+            <ApiClientTool />
+          </MemoryRouter>
+        </AuthContext.Provider>
+      </Provider>,
     )
 
     await waitFor(() => {
@@ -111,11 +118,13 @@ describe('ApiClientTool', () => {
     })
 
     rerender(
-      <AuthContext.Provider value={guestCtx}>
-        <MemoryRouter initialEntries={['/api-client/collections']}>
-          <ApiClientTool />
-        </MemoryRouter>
-      </AuthContext.Provider>,
+      <Provider store={testStore}>
+        <AuthContext.Provider value={guestCtx}>
+          <MemoryRouter initialEntries={['/api-client/collections']}>
+            <ApiClientTool />
+          </MemoryRouter>
+        </AuthContext.Provider>
+      </Provider>,
     )
 
     expect(screen.queryByText('Secret Cloud Folder')).not.toBeInTheDocument()

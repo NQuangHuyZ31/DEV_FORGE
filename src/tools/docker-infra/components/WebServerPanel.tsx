@@ -3,7 +3,7 @@ import { Card, Checkbox, Col, Input, InputNumber, Radio, Row, Segmented, Space, 
 import { useTranslation } from 'react-i18next'
 import type { WebServerConfig, WebServerKind, WebServerMode } from '../types/infra'
 import { generateWebServerConfig } from '../utils/webServerGenerators'
-import { EditableInfraOutput } from './EditableInfraOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -92,7 +92,7 @@ export const WebServerPanel: React.FC = () => {
 
       <Col xs={24} lg={14}>
         <Card title={<Text strong>{cfg.kind === 'nginx' ? t('dockerInfra.nginxConfigTitle') : t('dockerInfra.apacheConfigTitle')}</Text>}>
-          <EditableInfraOutput value={output} filename={fileName} />
+          <EditableOutput variant="code" value={output} filename={fileName} />
         </Card>
       </Col>
     </Row>

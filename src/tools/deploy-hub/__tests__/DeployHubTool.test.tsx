@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
 
@@ -12,9 +14,11 @@ vi.mock('@/core/hooks/useAuth', () => ({
 describe('DeployHubTool', () => {
   it('shows login prompt when user is not authenticated on /deploy-hub', () => {
     render(
-      <MemoryRouter initialEntries={['/deploy-hub']}>
-        <DeployHubTool />
-      </MemoryRouter>,
+      <Provider store={createAppStore()}>
+        <MemoryRouter initialEntries={['/deploy-hub']}>
+          <DeployHubTool />
+        </MemoryRouter>
+      </Provider>,
     )
 
     expect(screen.getByText('Vercel')).toBeTruthy()

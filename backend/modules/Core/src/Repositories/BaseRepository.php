@@ -88,4 +88,44 @@ abstract class BaseRepository implements BaseRepositoryInterface
     {
         return $this->queryOwnedByUser($model, $userId, $column)->find($id);
     }
+
+    /**
+     * Create or update a record scoped to the given user ID.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    protected function saveOwnedByUser(
+        Model $model,
+        int $userId,
+        array $attributes,
+        int|string|null $id = null,
+        string $column = 'user_id',
+    ): Model {
+        if ($id !== null) {
+            $existing = $this->findOwnedByUser($model, $userId, $id, $column);
+            if ($existing !== null) {
+                $existing->update($attributes);
+
+                return $existing->refresh();
+            }
+        }
+
+        return $model->newQuery()->create([
+            ...$attributes,
+            $column => $userId,
+        ]);
+    }
+
+    /**
+     * Delete a single record scoped to the given user ID.
+     */
+    protected function deleteOwnedByUser(Model $model, int $userId, int|string $id, string $column = 'user_id'): bool
+    {
+        $record = $this->findOwnedByUser($model, $userId, $id, $column);
+        if ($record === null) {
+            return false;
+        }
+
+        return (bool) $record->delete();
+    }
 }

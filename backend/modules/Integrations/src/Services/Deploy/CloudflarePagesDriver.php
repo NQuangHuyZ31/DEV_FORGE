@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Modules\Integrations\Services\Deploy;
 
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-class CloudflarePagesDriver implements DeployDriverInterface
+class CloudflarePagesDriver extends AbstractDeployDriver
 {
     public function provider(): string
     {
@@ -144,10 +143,10 @@ class CloudflarePagesDriver implements DeployDriverInterface
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {
-        return Http::baseUrl((string) config('integrations.deploy.cloudflare_base_url', 'https://api.cloudflare.com/client/v4'))
-            ->withToken((string) ($credentials['token'] ?? ''))
-            ->acceptJson()
-            ->timeout((int) config('integrations.http_timeout', 15));
+        return $this->bearerClient(
+            (string) config('integrations.deploy.cloudflare_base_url', 'https://api.cloudflare.com/client/v4'),
+            $credentials,
+        );
     }
 
     /** @param array<string, mixed> $config */
@@ -159,12 +158,5 @@ class CloudflarePagesDriver implements DeployDriverInterface
         }
 
         return $accountId;
-    }
-
-    private function assertOk(bool $ok, string $message): void
-    {
-        if (! $ok) {
-            throw new RuntimeException($message, 422);
-        }
     }
 }

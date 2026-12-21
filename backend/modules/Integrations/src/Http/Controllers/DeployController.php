@@ -91,14 +91,13 @@ class DeployController extends BaseController
 
     private function handle(Request $request, callable $callback): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($callback): JsonResponse {
-            try {
-                return $callback($user);
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [401, 403, 422], true) ? $e->getCode() : Response::HTTP_UNPROCESSABLE_ENTITY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
-        });
+        return $this->withAuthenticatedUser(
+            $request,
+            fn (User $user): JsonResponse => $this->handleServiceException(
+                fn (): JsonResponse => $callback($user),
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                [401, 403, 422],
+            ),
+        );
     }
 }

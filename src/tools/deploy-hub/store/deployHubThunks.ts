@@ -1,0 +1,62 @@
+import { createAsyncThunk } from '@reduxjs/toolkit'
+import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { deployApi } from '../services/deployApi'
+import type {
+  DeployConnection,
+  DeployEnvVar,
+  DeploymentsPage,
+  DeployProject,
+  DeployProvider,
+} from '../types/deploy'
+
+export const fetchDeployConnections = createAsyncThunk<
+  DeployConnection[],
+  void,
+  { rejectValue: string }
+>('deployHub/fetchConnections', async (_, { rejectWithValue }) => {
+  try {
+    return await deployApi.getConnections()
+  } catch (err) {
+    return rejectWithValue(extractApiErrorMessage(err, 'Failed to load deploy connections'))
+  }
+})
+
+export const fetchDeployProjects = createAsyncThunk<
+  DeployProject[],
+  DeployProvider,
+  { rejectValue: string }
+>('deployHub/fetchProjects', async (provider, { rejectWithValue }) => {
+  try {
+    return await deployApi.listProjects(provider)
+  } catch (err) {
+    return rejectWithValue(extractApiErrorMessage(err, 'Failed to load projects'))
+  }
+})
+
+export const fetchDeployProjectData = createAsyncThunk<
+  { deployments: DeploymentsPage; envVars: DeployEnvVar[] },
+  { provider: DeployProvider; projectId: string },
+  { rejectValue: string }
+>('deployHub/fetchProjectData', async ({ provider, projectId }, { rejectWithValue }) => {
+  try {
+    const [deployments, envVars] = await Promise.all([
+      deployApi.listDeployments(provider, projectId),
+      deployApi.listEnvVars(provider, projectId),
+    ])
+    return { deployments, envVars }
+  } catch (err) {
+    return rejectWithValue(extractApiErrorMessage(err, 'Failed to load project data'))
+  }
+})
+
+export const fetchMoreDeployments = createAsyncThunk<
+  DeploymentsPage,
+  { provider: DeployProvider; projectId: string; cursor: string },
+  { rejectValue: string }
+>('deployHub/fetchMoreDeployments', async ({ provider, projectId, cursor }, { rejectWithValue }) => {
+  try {
+    return await deployApi.listDeployments(provider, projectId, cursor)
+  } catch (err) {
+    return rejectWithValue(extractApiErrorMessage(err, 'Failed to load more deployments'))
+  }
+})

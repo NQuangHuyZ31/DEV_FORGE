@@ -29,84 +29,76 @@ class TwoFactorController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['throttle:5,1'])]
     public function verifyChallenge(TwoFactorVerifyRequest $request): JsonResponse
     {
-        if (! $this->twoFactor->isFeatureEnabled()) {
-            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
-        }
+        return $this->whenEnabled(function () use ($request): JsonResponse {
+            $result = $this->authService->verifyTwoFactorChallenge(
+                $request->string('challenge_token')->toString(),
+                $request->string('code')->toString(),
+            );
 
-        $result = $this->authService->verifyTwoFactorChallenge(
-            $request->string('challenge_token')->toString(),
-            $request->string('code')->toString(),
-        );
+            if (! $result['ok']) {
+                return $this->respondError('Invalid or expired 2FA verification code.', Response::HTTP_UNAUTHORIZED);
+            }
 
-        if (! $result['ok']) {
-            return $this->respondError('Invalid or expired 2FA verification code.', Response::HTTP_UNAUTHORIZED);
-        }
-
-        return $this->respondSuccess([
-            'access_token' => $result['access_token'],
-            'refresh_token' => $result['refresh_token'],
-            'token_type' => $result['token_type'],
-            'expires_in' => $result['expires_in'],
-            'user' => new UserResource($result['user']),
-        ], 'Two-factor authentication verified');
+            return $this->respondSuccess([
+                'access_token' => $result['access_token'],
+                'refresh_token' => $result['refresh_token'],
+                'token_type' => $result['token_type'],
+                'expires_in' => $result['expires_in'],
+                'user' => new UserResource($result['user']),
+            ], 'Two-factor authentication verified');
+        });
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
     public function setup(Request $request): JsonResponse
     {
-        if (! $this->twoFactor->isFeatureEnabled()) {
-            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
-        }
-
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
-        }
-
-        $setup = $this->twoFactor->setup($user);
-
-        return $this->respondSuccess($setup, 'Two-factor setup initialized');
+        return $this->whenEnabled(fn (): JsonResponse => $this->withAuthenticatedUser(
+            $request,
+            fn (User $user): JsonResponse => $this->respondSuccess(
+                $this->twoFactor->setup($user),
+                'Two-factor setup initialized',
+            ),
+        ));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:5,1'])]
     public function confirm(TwoFactorCodeRequest $request): JsonResponse
     {
-        if (! $this->twoFactor->isFeatureEnabled()) {
-            return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
-        }
+        return $this->whenEnabled(fn (): JsonResponse => $this->withAuthenticatedUser(
+            $request,
+            function (User $user) use ($request): JsonResponse {
+                $recoveryCodes = $this->twoFactor->confirm($user, $request->string('code')->toString());
+                if ($recoveryCodes === null) {
+                    return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
 
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
-        }
-
-        $recoveryCodes = $this->twoFactor->confirm($user, $request->string('code')->toString());
-
-        if ($recoveryCodes === null) {
-            return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return $this->respondSuccess([
-            'recovery_codes' => $recoveryCodes,
-        ], 'Two-factor authentication enabled');
+                return $this->respondSuccess(['recovery_codes' => $recoveryCodes], 'Two-factor authentication enabled');
+            },
+        ));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:5,1'])]
     public function disable(TwoFactorCodeRequest $request): JsonResponse
     {
+        return $this->whenEnabled(fn (): JsonResponse => $this->withAuthenticatedUser(
+            $request,
+            function (User $user) use ($request): JsonResponse {
+                if (! $this->twoFactor->disable($user, $request->string('code')->toString())) {
+                    return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
+
+                return $this->respondSuccess(null, 'Two-factor authentication disabled');
+            },
+        ));
+    }
+
+    /** @param callable(): JsonResponse $callback */
+    private function whenEnabled(callable $callback): JsonResponse
+    {
         if (! $this->twoFactor->isFeatureEnabled()) {
             return $this->respondError('Two-factor authentication is disabled by server configuration.', Response::HTTP_FORBIDDEN);
         }
 
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
-        }
-
-        if (! $this->twoFactor->disable($user, $request->string('code')->toString())) {
-            return $this->respondError('Invalid verification code.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return $this->respondSuccess(null, 'Two-factor authentication disabled');
+        return $callback();
     }
 }

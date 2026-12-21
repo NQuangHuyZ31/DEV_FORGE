@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { COMPOSE_SERVICE_OPTIONS } from '../configs/infraPresets'
 import type { ComposeConfig, ComposeServiceKey } from '../types/infra'
 import { generateComposeEnv, generateDockerCompose } from '../utils/dockerGenerators'
-import { EditableInfraOutput } from './EditableInfraOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -74,8 +74,8 @@ export const DockerComposePanel: React.FC = () => {
           <Tabs
             size="small"
             items={[
-              { key: 'compose', label: 'docker-compose.yml', children: <EditableInfraOutput value={output} filename="docker-compose.yml" mimeType="text/yaml" /> },
-              { key: 'env', label: '.env.example', children: <EditableInfraOutput value={envOutput} filename=".env.example" /> },
+              { key: 'compose', label: 'docker-compose.yml', children: <EditableOutput variant="code" value={output} filename="docker-compose.yml" mimeType="text/yaml" /> },
+              { key: 'env', label: '.env.example', children: <EditableOutput variant="code" value={envOutput} filename=".env.example" /> },
             ]}
           />
         </Card>

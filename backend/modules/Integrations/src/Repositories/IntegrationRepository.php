@@ -93,12 +93,7 @@ class IntegrationRepository extends BaseRepository implements IntegrationReposit
 
     public function deletePinnedResource(int $userId, int $resourceId): bool
     {
-        $existing = $this->findOwnedByUser($this->pinnedModel, $userId, $resourceId);
-        if (! $existing instanceof PinnedIntegrationResource) {
-            return false;
-        }
-
-        return (bool) $existing->delete();
+        return $this->deleteOwnedByUser($this->pinnedModel, $userId, $resourceId);
     }
 
     public function listSavedImages(int $userId, ?string $provider = null): Collection
@@ -134,11 +129,6 @@ class IntegrationRepository extends BaseRepository implements IntegrationReposit
 
     public function deleteSavedImage(int $userId, int $imageId): bool
     {
-        $existing = $this->findOwnedByUser($this->savedImageModel, $userId, $imageId);
-        if (! $existing instanceof SavedCloudImage) {
-            return false;
-        }
-
-        return (bool) $existing->delete();
+        return $this->deleteOwnedByUser($this->savedImageModel, $userId, $imageId);
     }
 }

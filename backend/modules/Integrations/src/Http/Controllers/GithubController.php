@@ -102,13 +102,10 @@ class GithubController extends BaseController
 
     private function handleGitHubCall(callable $fn): JsonResponse
     {
-        try {
-            return $fn();
-        } catch (RuntimeException $e) {
-            $code = $e->getCode();
-            $status = ($code >= 400 && $code < 600) ? $code : Response::HTTP_BAD_GATEWAY;
-
-            return $this->respondError($e->getMessage(), $status);
-        }
+        return $this->handleServiceException(
+            $fn,
+            Response::HTTP_BAD_GATEWAY,
+            range(400, 599),
+        );
     }
 }

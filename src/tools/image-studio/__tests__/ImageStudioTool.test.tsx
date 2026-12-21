@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { createAppStore } from '@/core/store/store'
 import { ImageStudioTool } from '../ImageStudioTool'
 
 beforeAll(() => {
@@ -33,9 +35,11 @@ afterEach(() => {
 
 const renderWithRoute = (path: string) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
-      <ImageStudioTool />
-    </MemoryRouter>,
+    <Provider store={createAppStore()}>
+      <MemoryRouter initialEntries={[path]}>
+        <ImageStudioTool />
+      </MemoryRouter>
+    </Provider>,
   )
 
 describe('ImageStudioTool', () => {
