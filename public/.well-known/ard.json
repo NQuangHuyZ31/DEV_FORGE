@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "name": "DevForge",
+  "description": "Privacy-first developer utilities suite and in-browser REST API client cockpit.",
+  "url": "https://dev-forge-pied.vercel.app",
+  "documentation": {
+    "llms_txt": "https://dev-forge-pied.vercel.app/llms.txt",
+    "sitemap": "https://dev-forge-pied.vercel.app/sitemap.xml"
+  },
+  "resources": [
+    {
+      "id": "json-formatter",
+      "name": "JSON Formatter & Diff",
+      "url": "https://dev-forge-pied.vercel.app/json-formatter",
+      "type": "text/html",
+      "description": "Format, validate, repair, query, convert, and diff JSON locally."
+    },
+    {
+      "id": "base64",
+      "name": "Base64 & Token Inspector",
+      "url": "https://dev-forge-pied.vercel.app/base64",
+      "type": "text/html",
+      "description": "Encode/decode Base64 and inspect JWT/Basic Auth tokens."
+    },
+    {
+      "id": "uuid",
+      "name": "UUID & IDs Generator",
+      "url": "https://dev-forge-pied.vercel.app/uuid",
+      "type": "text/html",
+      "description": "Generate UUID v4, v7, ULID, and namespace identifiers."
+    },
+    {
+      "id": "timestamp",
+      "name": "Timestamp Converter",
+      "url": "https://dev-forge-pied.vercel.app/timestamp",
+      "type": "text/html",
+      "description": "Convert Unix timestamps and ISO-8601 dates across timezones."
+    },
+    {
+      "id": "url-encoder",
+      "name": "URL Tool & QR Builder",
+      "url": "https://dev-forge-pied.vercel.app/url-encoder",
+      "type": "text/html",
+      "description": "Encode/decode URLs, parse queries, build UTM links, and generate QR codes."
+    },
+    {
+      "id": "regex-tester",
+      "name": "Regex Tester",
+      "url": "https://dev-forge-pied.vercel.app/regex-tester",
+      "type": "text/html",
+      "description": "Test and debug regular expressions with presets and codegen."
+    },
+    {
+      "id": "image-studio",
+      "name": "Image Studio",
+      "url": "https://dev-forge-pied.vercel.app/image-studio",
+      "type": "text/html",
+      "description": "In-browser image editor, compressor, converter, and favicon suite."
+    },
+    {
+      "id": "api-client",
+      "name": "REST API Client",
+      "url": "https://dev-forge-pied.vercel.app/api-client",
+      "type": "text/html",
+      "description": "In-browser HTTP request workbench with collections and cURL import."
+    }
+  ]
+}

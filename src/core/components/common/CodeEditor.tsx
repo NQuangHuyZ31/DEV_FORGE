@@ -5,6 +5,7 @@ import { markdown } from '@codemirror/lang-markdown'
 import { linter, lintGutter } from '@codemirror/lint'
 import { EditorView } from '@codemirror/view'
 import { theme } from 'antd'
+import { useTranslation } from 'react-i18next'
 
 export interface CodeEditorProps {
   value: string
@@ -14,6 +15,7 @@ export interface CodeEditorProps {
   enableJsonLint?: boolean
   height?: string
   placeholder?: string
+  ariaLabel?: string
 }
 
 const isDarkHex = (hexColor: string): boolean => {
@@ -33,9 +35,17 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   enableJsonLint = true,
   height = '360px',
   placeholder,
+  ariaLabel,
 }) => {
+  const { t } = useTranslation()
   const { token } = theme.useToken()
   const isDark = isDarkHex(token.colorBgContainer)
+  const resolvedAriaLabel =
+    ariaLabel ||
+    placeholder ||
+    (readOnly
+      ? t('common.codeEditorReadOnly', { lang: language.toUpperCase(), defaultValue: `${language.toUpperCase()} read-only output` })
+      : t('common.codeEditorInput', { lang: language.toUpperCase(), defaultValue: `${language.toUpperCase()} code editor` }))
 
   const extensions = useMemo(() => {
     const editorTheme = EditorView.theme(
@@ -67,7 +77,11 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       { dark: isDark }
     )
 
-    const base = [editorTheme, EditorView.lineWrapping]
+    const base = [
+      editorTheme,
+      EditorView.lineWrapping,
+      EditorView.contentAttributes.of({ 'aria-label': resolvedAriaLabel }),
+    ]
     if (language === 'json') {
       base.unshift(json())
       if (enableJsonLint && !readOnly) {
@@ -77,7 +91,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       base.unshift(markdown())
     }
     return base
-  }, [enableJsonLint, isDark, language, readOnly, token])
+  }, [enableJsonLint, isDark, language, readOnly, resolvedAriaLabel, token])
 
   return (
     <div
