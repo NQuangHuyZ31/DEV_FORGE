@@ -1,112 +1,83 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useAuth } from '@/core/hooks/useAuth'
-import { useAsyncData } from '@/core/hooks/useAsyncData'
-import { deployApi } from '../services/deployApi'
-import type { DeployConnection, DeployEnvVar, DeploymentItem, DeployProject, DeployProvider } from '../types/deploy'
-
-interface ProjectData {
-  deployments: DeploymentItem[]
-  nextCursor: string | null
-  hasMore: boolean
-  envVars: DeployEnvVar[]
-}
-
-const EMPTY_PROJECT_DATA: ProjectData = {
-  deployments: [],
-  nextCursor: null,
-  hasMore: false,
-  envVars: [],
-}
+import { useAppDispatch, useAppSelector } from '@/core/store/hooks'
+import {
+  resetDeployHub,
+  setDeployProvider,
+  setSelectedDeployProject,
+} from '../store/deployHubSlice'
+import {
+  fetchDeployConnections,
+  fetchDeployProjectData,
+  fetchDeployProjects,
+  fetchMoreDeployments,
+} from '../store/deployHubThunks'
+import type { DeployProvider } from '../types/deploy'
 
 export function useDeployHub() {
   const { user } = useAuth()
-  const [provider, setProvider] = useState<DeployProvider>('vercel')
-  const [selectedProject, setSelectedProject] = useState<string>('')
-  const [loadingMore, setLoadingMore] = useState(false)
+  const dispatch = useAppDispatch()
+  const state = useAppSelector((s) => s.deployHub)
 
-  const { data: connections, refresh: refreshConnections } = useAsyncData<DeployConnection[]>({
-    enabled: Boolean(user),
-    initialData: [],
-    fetcher: () => deployApi.getConnections(),
-  })
-
+  const provider = state?.provider ?? 'vercel'
+  const connections = state?.connections ?? []
+  const projects = state?.projects ?? []
+  const selectedProject = state?.selectedProject ?? ''
+  const nextCursor = state?.nextCursor ?? null
+  const loadingMore = state?.loadingMore ?? false
   const activeConnection = connections.find((c) => c.provider === provider) ?? null
 
-  const { data: projects, loading: projectsLoading } = useAsyncData<DeployProject[]>({
-    enabled: Boolean(user && activeConnection),
-    initialData: [],
-    deps: [provider, activeConnection?.provider],
-    fetcher: () => deployApi.listProjects(provider),
-  })
+  const refreshConnections = useCallback(async () => {
+    if (!user) {
+      dispatch(resetDeployHub())
+      return
+    }
+    await dispatch(fetchDeployConnections())
+  }, [dispatch, user])
 
-  const effectiveProject = projects.some((p) => p.id === selectedProject)
-    ? selectedProject
-    : (projects[0]?.id ?? '')
+  useEffect(() => {
+    if (!user) {
+      dispatch(resetDeployHub())
+      return
+    }
+    void dispatch(fetchDeployConnections())
+  }, [dispatch, user])
 
-  const {
-    data: projectData,
-    setData: setProjectData,
-    loading,
-    refresh: reloadProjectData,
-  } = useAsyncData<ProjectData>({
-    enabled: Boolean(user && activeConnection && effectiveProject),
-    initialData: EMPTY_PROJECT_DATA,
-    deps: [provider, effectiveProject, activeConnection?.provider],
-    fetcher: async () => {
-      const [deploysPage, envs] = await Promise.all([
-        deployApi.listDeployments(provider, effectiveProject),
-        deployApi.listEnvVars(provider, effectiveProject),
-      ])
-      return {
-        deployments: deploysPage.items,
-        nextCursor: deploysPage.next_cursor,
-        hasMore: deploysPage.has_more,
-        envVars: envs,
-      }
-    },
-  })
+  useEffect(() => {
+    if (!user || !activeConnection) return
+    void dispatch(fetchDeployProjects(provider))
+  }, [dispatch, user, activeConnection, provider])
+
+  const reloadProjectData = useCallback(async () => {
+    if (!user || !selectedProject) return
+    await dispatch(fetchDeployProjectData({ provider, projectId: selectedProject }))
+  }, [dispatch, user, provider, selectedProject])
+
+  useEffect(() => {
+    if (!user || !activeConnection || !selectedProject) return
+    void dispatch(fetchDeployProjectData({ provider, projectId: selectedProject }))
+  }, [dispatch, user, activeConnection, provider, selectedProject])
 
   const loadMoreDeployments = useCallback(async () => {
-    if (!user || !effectiveProject || !projectData.nextCursor || loadingMore) return
-    setLoadingMore(true)
-    try {
-      const page = await deployApi.listDeployments(provider, effectiveProject, projectData.nextCursor)
-      setProjectData((prev) => {
-        const seen = new Set(prev.deployments.map((d) => d.id))
-        const appended = page.items.filter((d) => !seen.has(d.id))
-        return {
-          ...prev,
-          deployments: [...prev.deployments, ...appended],
-          nextCursor: page.next_cursor,
-          hasMore: page.has_more,
-        }
-      })
-    } finally {
-      setLoadingMore(false)
-    }
-  }, [user, provider, effectiveProject, projectData.nextCursor, loadingMore, setProjectData])
-
-  const handleSetProvider = (next: DeployProvider) => {
-    setProvider(next)
-    setSelectedProject('')
-    setProjectData(EMPTY_PROJECT_DATA)
-  }
+    if (!user || !selectedProject || !nextCursor || loadingMore) return
+    await dispatch(fetchMoreDeployments({ provider, projectId: selectedProject, cursor: nextCursor }))
+  }, [dispatch, user, provider, selectedProject, nextCursor, loadingMore])
 
   return {
     user,
     provider,
-    setProvider: handleSetProvider,
+    setProvider: (next: DeployProvider) => dispatch(setDeployProvider(next)),
     connections,
     activeConnection,
     projects,
-    selectedProject: effectiveProject,
-    setSelectedProject,
-    deployments: projectData.deployments,
-    hasMore: projectData.hasMore,
+    selectedProject,
+    setSelectedProject: (id: string) => dispatch(setSelectedDeployProject(id)),
+    deployments: state?.deployments ?? [],
+    hasMore: state?.hasMore ?? false,
     loadingMore,
-    envVars: projectData.envVars,
-    loading,
-    projectsLoading,
+    envVars: state?.envVars ?? [],
+    loading: state?.loading ?? false,
+    projectsLoading: state?.projectsLoading ?? false,
     refreshConnections,
     reloadProjectData,
     loadMoreDeployments,
