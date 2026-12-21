@@ -1,68 +1,106 @@
 {
-  "version": "1.0",
-  "name": "DevForge",
-  "description": "Privacy-first developer utilities suite and in-browser REST API client cockpit.",
-  "url": "https://dev-forge-pied.vercel.app",
-  "documentation": {
-    "llms_txt": "https://dev-forge-pied.vercel.app/llms.txt",
-    "sitemap": "https://dev-forge-pied.vercel.app/sitemap.xml"
+  "specVersion": "0.91",
+  "host": {
+    "displayName": "DevForge",
+    "identifier": "dev-forge-pied.vercel.app"
   },
-  "resources": [
+  "entries": [
     {
-      "id": "json-formatter",
-      "name": "JSON Formatter & Diff",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:json-formatter",
+      "displayName": "JSON Formatter & Diff",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/json-formatter",
-      "type": "text/html",
-      "description": "Format, validate, repair, query, convert, and diff JSON locally."
+      "description": "Format, validate, repair, query (JSONPath), convert (YAML/XML/CSV), generate JSON Schema, and compare JSON diffs locally in the browser.",
+      "tags": ["json", "formatter", "diff", "schema", "developer-tools"],
+      "representativeQueries": [
+        "format and validate JSON online",
+        "compare two JSON files diff",
+        "convert JSON to YAML or CSV"
+      ]
     },
     {
-      "id": "base64",
-      "name": "Base64 & Token Inspector",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:base64",
+      "displayName": "Base64 & Token Inspector",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/base64",
-      "type": "text/html",
-      "description": "Encode/decode Base64 and inspect JWT/Basic Auth tokens."
+      "description": "Encode/decode Base64 text and files, view hex bytes, and inspect JWT or Basic Auth tokens locally.",
+      "tags": ["base64", "jwt", "token", "encoder", "decoder"],
+      "representativeQueries": [
+        "encode and decode Base64 string",
+        "inspect JWT token payload locally"
+      ]
     },
     {
-      "id": "uuid",
-      "name": "UUID & IDs Generator",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:uuid",
+      "displayName": "UUID & IDs Generator",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/uuid",
-      "type": "text/html",
-      "description": "Generate UUID v4, v7, ULID, and namespace identifiers."
+      "description": "Generate UUID v4, v7, ULID, and namespace identifiers in the browser.",
+      "tags": ["uuid", "ulid", "id-generator"],
+      "representativeQueries": [
+        "generate UUID v4 or v7 online",
+        "generate ULID identifiers"
+      ]
     },
     {
-      "id": "timestamp",
-      "name": "Timestamp Converter",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:timestamp",
+      "displayName": "Timestamp Converter",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/timestamp",
-      "type": "text/html",
-      "description": "Convert Unix timestamps and ISO-8601 dates across timezones."
+      "description": "Convert Unix epoch timestamps, ISO-8601 dates, and timezones.",
+      "tags": ["timestamp", "epoch", "date", "timezone"],
+      "representativeQueries": [
+        "convert Unix epoch timestamp to date",
+        "convert ISO-8601 date across timezones"
+      ]
     },
     {
-      "id": "url-encoder",
-      "name": "URL Tool & QR Builder",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:url-encoder",
+      "displayName": "URL Tool & QR Builder",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/url-encoder",
-      "type": "text/html",
-      "description": "Encode/decode URLs, parse queries, build UTM links, and generate QR codes."
+      "description": "Encode/decode URLs, parse query parameters, build UTM links, and generate QR codes.",
+      "tags": ["url", "encoder", "utm", "qr-code"],
+      "representativeQueries": [
+        "encode and decode URL query parameters",
+        "build UTM link and generate QR code"
+      ]
     },
     {
-      "id": "regex-tester",
-      "name": "Regex Tester",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:regex-tester",
+      "displayName": "Regex Tester",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/regex-tester",
-      "type": "text/html",
-      "description": "Test and debug regular expressions with presets and codegen."
+      "description": "Test regular expressions, inspect matches, explain patterns, and generate code snippets.",
+      "tags": ["regex", "regular-expressions", "testing"],
+      "representativeQueries": [
+        "test and debug regular expression online",
+        "explain regex pattern and generate code"
+      ]
     },
     {
-      "id": "image-studio",
-      "name": "Image Studio",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:image-studio",
+      "displayName": "Image Studio",
+      "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/image-studio",
-      "type": "text/html",
-      "description": "In-browser image editor, compressor, converter, and favicon suite."
+      "description": "In-browser image editor, compressor, format converter, device frame builder, and favicon suite.",
+      "tags": ["image", "compress", "convert", "favicon"],
+      "representativeQueries": [
+        "compress and convert images in browser",
+        "generate favicon suite from image"
+      ]
     },
     {
-      "id": "api-client",
-      "name": "REST API Client",
-      "url": "https://dev-forge-pied.vercel.app/api-client",
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:api-client",
+      "displayName": "REST API Client",
       "type": "text/html",
-      "description": "In-browser HTTP request workbench with collections and cURL import."
+      "url": "https://dev-forge-pied.vercel.app/api-client",
+      "description": "Postman-style HTTP request workbench with collections, environments, and cURL import.",
+      "tags": ["api-client", "http", "rest", "curl"],
+      "representativeQueries": [
+        "test REST API requests in browser",
+        "import cURL command into HTTP client"
+      ]
     }
   ]
 }
