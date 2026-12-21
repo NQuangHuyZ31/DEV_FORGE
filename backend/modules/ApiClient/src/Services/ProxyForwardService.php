@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
+use Modules\Core\Support\SafeUrlValidator;
 use RuntimeException;
 
 class ProxyForwardService
@@ -95,77 +96,7 @@ class ProxyForwardService
 
     public function assertSafeTargetUrl(string $url): void
     {
-        $parts = parse_url($url);
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        $host = trim(strtolower((string) ($parts['host'] ?? '')), '[]');
-
-        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
-            throw new RuntimeException('Only valid http:// and https:// URLs are allowed.', 422);
-        }
-
-        if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local')) {
-            throw new RuntimeException('Requests to local or internal hostnames are blocked.', 403);
-        }
-
-        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            $this->assertPublicIp($host);
-
-            return;
-        }
-
-        foreach ($this->resolveHostIps($host) as $ip) {
-            $this->assertPublicIp($ip);
-        }
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function resolveHostIps(string $host): array
-    {
-        $resolved = [];
-
-        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
-        if (is_array($records)) {
-            foreach ($records as $record) {
-                $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-                if (is_string($ip) && $ip !== '') {
-                    $resolved[] = $ip;
-                }
-            }
-        }
-
-        $ips = @gethostbynamel($host);
-        if (is_array($ips)) {
-            foreach ($ips as $ip) {
-                $resolved[] = $ip;
-            }
-        }
-
-        return array_values(array_unique($resolved));
-    }
-
-    private function assertPublicIp(string $ip): void
-    {
-        $packed = @inet_pton($ip);
-        if ($packed !== false && strlen($packed) === 16 && str_starts_with($packed, "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff")) {
-            $mappedIpv4 = inet_ntop(substr($packed, 12, 4));
-            if (is_string($mappedIpv4)) {
-                $this->assertPublicIp($mappedIpv4);
-
-                return;
-            }
-        }
-
-        $isPublic = filter_var(
-            $ip,
-            FILTER_VALIDATE_IP,
-            FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE,
-        );
-
-        if ($isPublic === false) {
-            throw new RuntimeException('Requests to private, loopback, or reserved IP addresses are blocked.', 403);
-        }
+        SafeUrlValidator::assertSafeUrl($url, 403);
     }
 
     /**

@@ -37,21 +37,22 @@ class IntegrationController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
     public function connect(ConnectIntegrationRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
-            try {
-                $data = $this->registry->connectProvider(
-                    $user,
-                    (string) $request->validated('provider'),
-                    $request->validated(),
-                );
+        return $this->withAuthenticatedUser(
+            $request,
+            fn (User $user): JsonResponse => $this->handleServiceException(
+                function () use ($user, $request): JsonResponse {
+                    $data = $this->registry->connectProvider(
+                        $user,
+                        (string) $request->validated('provider'),
+                        $request->validated(),
+                    );
 
-                return $this->respondSuccess($data, 'Provider connected');
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [401, 403, 422], true) ? $e->getCode() : Response::HTTP_UNPROCESSABLE_ENTITY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
-        });
+                    return $this->respondSuccess($data, 'Provider connected');
+                },
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                [401, 403, 422],
+            ),
+        );
     }
 
     #[RoutePolicy(methods: ['DELETE', 'POST'], middleware: ['auth:api'])]

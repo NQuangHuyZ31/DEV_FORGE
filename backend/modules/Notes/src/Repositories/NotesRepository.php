@@ -79,19 +79,10 @@ class NotesRepository extends BaseRepository implements NotesRepositoryInterface
 
     public function saveNote(int $userId, array $attributes, ?int $noteId = null): Note
     {
-        if ($noteId !== null) {
-            $existing = $this->findNoteForUser($userId, $noteId);
-            if ($existing instanceof Note) {
-                $existing->update($attributes);
+        /** @var Note $saved */
+        $saved = $this->saveOwnedByUser($this->noteModel, $userId, $attributes, $noteId);
 
-                return $existing->refresh();
-            }
-        }
-
-        /** @var Note $created */
-        $created = $this->noteModel->newQuery()->create([...$attributes, 'user_id' => $userId]);
-
-        return $created;
+        return $saved;
     }
 
     public function deleteNote(Note $note): void
