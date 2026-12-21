@@ -1,8 +1,9 @@
 import React from 'react'
 import { Button, Card, Dropdown, Empty, Input, Space, Tag, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { FileExcelOutlined, FileTextOutlined, PlusOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons'
+import { FileExcelOutlined, FileTextOutlined, FileWordOutlined, PlusOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons'
 import type { NoteItem, NoteType } from '../types/notes'
+import { stripHtmlPreview } from '../utils/docxIo'
 
 const { Text } = Typography
 
@@ -33,6 +34,7 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
           menu={{
             items: [
               { key: 'markdown', icon: <FileTextOutlined />, label: t('notesSheet.newMarkdown'), onClick: () => onNewNote('markdown') },
+              { key: 'document', icon: <FileWordOutlined style={{ color: '#1677ff' }} />, label: t('notesDoc.newDoc'), onClick: () => onNewNote('document') },
               { key: 'sheet', icon: <FileExcelOutlined style={{ color: '#52c41a' }} />, label: t('notesSheet.newSheet'), onClick: () => onNewNote('sheet') },
             ],
           }}
@@ -60,6 +62,7 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
             {notes.map((note) => {
               const active = note.id === selectedNoteId
               const isSheet = note.type === 'sheet'
+              const isDoc = note.type === 'document'
               return (
                 <div
                   key={note.id}
@@ -70,13 +73,23 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Space size={4} className="min-w-0">
-                      {isSheet ? <FileExcelOutlined style={{ color: '#52c41a' }} /> : <FileTextOutlined className="opacity-60" />}
+                      {isSheet ? (
+                        <FileExcelOutlined style={{ color: '#52c41a' }} />
+                      ) : isDoc ? (
+                        <FileWordOutlined style={{ color: '#1677ff' }} />
+                      ) : (
+                        <FileTextOutlined className="opacity-60" />
+                      )}
                       <Text strong className="truncate">{note.title}</Text>
                     </Space>
                     {note.isPinned && <PushpinFilled style={{ color: '#faad14' }} />}
                   </div>
                   <div className="text-xs opacity-65 truncate mt-0.5">
-                    {isSheet ? t('notesSheet.sheetPreview') : (note.content || t('notesPanel.empty'))}
+                    {isSheet
+                      ? t('notesSheet.sheetPreview')
+                      : isDoc
+                        ? (stripHtmlPreview(note.content) || t('notesDoc.docPreview'))
+                        : (note.content || t('notesPanel.empty'))}
                   </div>
                   {note.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">

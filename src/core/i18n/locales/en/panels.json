@@ -115,6 +115,16 @@
     "addSheet": "Sheet",
     "renameSheetTitle": "Rename Worksheet"
   },
+  "notesDoc": {
+    "newDoc": "Rich Document (Word)",
+    "docBadge": "DOC",
+    "docPreview": "Rich text document",
+    "importDocx": "Import .docx",
+    "importSuccess": "Word document imported",
+    "importError": "Failed to import .docx file. Please select a valid Word document.",
+    "paragraph": "Paragraph",
+    "clearFormat": "Clear formatting"
+  },
   "apiClient": {
     "urlPlaceholder": "Enter request URL (e.g. {{baseUrl}}/posts/1)",
     "send": "Send",
