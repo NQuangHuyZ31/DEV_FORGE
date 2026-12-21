@@ -1,6 +1,6 @@
 # DevForge
 
-> **DevForge** is a fullstack Developer Utilities & API Cockpit combining fast, privacy-first in-browser developer tools with a modular **Laravel 12 + PostgreSQL** backend for authentication, cloud-synced API collections, developer notes, and admin-managed themes.
+> **DevForge** is a fullstack Developer Utilities & API Cockpit combining fast, privacy-first in-browser developer tools with a modular **Laravel 12 + PostgreSQL** backend for authentication, cloud-synced API collections, developer notes, regex presets, integrations, deployments, and admin-managed themes.
 
 [![React](https://img.shields.io/badge/React-19-blue.svg)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-blue.svg)](https://www.typescriptlang.org/)
@@ -30,8 +30,8 @@
 
 DevForge is organized into two cleanly separated parts with modular **Core + Feature/Tool** architecture on both sides:
 
-- **Frontend SPA (`src/`):** React 19 + TypeScript + Vite 8 + Ant Design 6 + Tailwind CSS 4. Data utilities execute locally in the browser for instant feedback, with lazy-loaded tool routes and Rolldown vendor chunk splitting.
-- **Backend API (`backend/`):** PHP 8.3+ / Laravel 12 + PostgreSQL using modular packages (`modules/Core/`, `modules/Auth/`, `modules/ApiClient/`, `modules/Notes/`, `modules/Theme/`) and strict `Controller → Service → Repository` layering.
+- **Frontend SPA (`src/`):** React 19 + TypeScript + Vite 8 + Ant Design 6 + Tailwind CSS 4 + Redux Toolkit (thunks & slices). Data utilities execute locally in the browser for instant feedback, with lazy-loaded tool routes and Rolldown vendor chunk splitting.
+- **Backend API (`backend/`):** PHP 8.3+ / Laravel 12 + PostgreSQL using modular packages (`modules/Core/`, `modules/Auth/`, `modules/ApiClient/`, `modules/Integrations/`, `modules/Notes/`, `modules/Regex/`, `modules/Theme/`) and strict `Controller → Service → Repository` layering.
 
 ---
 
@@ -44,9 +44,9 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 - **Timestamp Converter (`F-04`):** Unix epoch (seconds/ms) ↔ UTC, ISO 8601, Local, and relative time converter; World Timezones matrix; Date math & diff calculator.
 - **URL Encoder / Decoder (`F-05`):** Component (`encodeURIComponent`) and Full URL (`encodeURI`) modes, URL parser, query parameter builder, UTM & QR code builder, and batch/form encoding.
 - **Regex Tester & Builder (`F-15`):** Real-time regex testing (`g`, `i`, `m`, `s`, `u` flags), match highlighting, capture/named groups, substitution playground, split & batch test tabs, multi-block visual Quick Builder, token explainer, and multi-language codegen.
-- **Docker & Infra / DevOps CLI Suites:** Generators for `Dockerfile`, `docker-compose.yml`, Docker CLI, Nginx/Apache, Kubernetes, CI/CD, Linux chmod, Cron, and SSH keys (`src/tools/docker-infra/`, `src/tools/devops-cli/`).
-- **Image Studio (`src/tools/image-studio/`):** Browser Canvas & ONNX WebGPU/WASM AI Upscale (x2/x4) studio for batch compression, crop/filters, shape masks, custom frames, ICO favicons, before/after comparison, and direct cloud image storage.
-- **Integrations & Cloud Storage (`src/tools/integrations/`, `src/tools/cloud-storage/`):** GitHub Cockpit (repos, branches, commits, PRs, Actions) and multi-provider Cloud Storage (AWS S3 presigned & Cloudinary signed direct uploads).
+- **Docker & Infra / DevOps CLI Suites:** Generators for `Dockerfile`, `docker-compose.yml`, Docker CLI, Nginx/Apache, Kubernetes, CI/CD, Linux chmod, Cron, and SSH keys with editable outputs (`Edit` / `Done` / `Reset`) and bilingual EN/VI support (`src/tools/docker-infra/`, `src/tools/devops-cli/`).
+- **Image Studio (`src/tools/image-studio/`):** Browser Canvas & ONNX WebGPU/WASM AI Upscale (x2/x4) studio for batch compression, crop/filters, shape masks, custom frames, ICO favicons, sticky preview, before/after comparison, direct cloud image gallery with multi-select/bulk delete, and full EN/VI i18n.
+- **Integrations, Cloud Storage & Deploy Hub (`src/tools/integrations/`, `src/tools/cloud-storage/`, `src/tools/deploy-hub/`):** GitHub Cockpit (repos, branches, commits, PRs, Actions), multi-provider Cloud Storage (AWS S3 presigned & Cloudinary signed direct uploads), and Deploy Hub (Vercel, Netlify, and Cloudflare Pages deployments, pagination, logs drawer, env vars, and redeploy).
 - **Developer Notes & Folders:** CodeMirror Markdown editor with sanitized live preview (`marked` + `DOMPurify`), folder organization, and PostgreSQL cloud sync.
 
 ### 2. REST API Cockpit (`F-09`)
@@ -55,7 +55,7 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 - **Dual CORS Proxy:** Local Vite middleware (`/api/proxy`) in development and configurable proxy/fallback handling, plus smart preflight optimization (omitting `Content-Type` on bodyless `GET` requests).
 
 ### 3. Auth, Theme & Workspace Experience
-- **Authentication (`backend/modules/Auth/`):** JWT authentication with refresh token rotation & automatic 401 retry, registration, Google OAuth, and env-toggleable Two-Factor Authentication (`Input.OTP` + recovery codes).
+- **Authentication (`backend/modules/Auth/`):** JWT authentication with refresh token rotation & automatic 401 retry, registration, password change modal/endpoint, Google OAuth, env-toggleable Two-Factor Authentication (`Input.OTP` + recovery codes), and rate-limit throttling.
 - **Theme Module (`backend/modules/Theme/`):** Light/Dark mode, Ant Design primary color sync, local preview, intensity levels, and admin-managed global presets with Framer Motion & `canvas-confetti` effects.
 - **Responsive Bilingual Cockpit UI (EN/VI):** Full English & Vietnamese `i18n` with `LanguageSwitcher`, sticky collapsible sidebar on desktop, drawer navigation on mobile, live tool search, and unified clipboard utilities.
 
@@ -66,8 +66,9 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 | Layer | Technology | Version |
 |---|---|---|
 | **Frontend UI** | React, Ant Design, Tailwind CSS, Framer Motion | React 19, AntD 6, Tailwind 4 |
-| **Routing & State** | React Router, React Context, Axios | `react-router-dom` 7, Axios 1.x |
-| **Editors & Parsers** | CodeMirror 6, `ajv`, `js-yaml`, `fast-xml-parser`, `papaparse`, `jsonpath-plus`, `jsonrepair`, `diff`, `marked`, `DOMPurify`, `uuid`, `ulid`, `nanoid` | Latest |
+| **Routing & State** | React Router, Redux Toolkit, React Redux, Axios | `react-router-dom` 7, RTK (`createAsyncThunk`/`createSlice`), Axios 1.x |
+| **i18n** | `i18next`, `react-i18next` | Bilingual EN/VI with lazy-loaded `vi` locale |
+| **Editors, Media & Parsers** | CodeMirror 6, `ajv`, `js-yaml`, `fast-xml-parser`, `papaparse`, `jsonpath-plus`, `jsonrepair`, `diff`, `marked`, `DOMPurify`, `pica`, `onnxruntime-web`, `qrcode.react`, `jszip`, `uuid`, `ulid`, `nanoid` | Latest |
 | **Bundler & Lint** | Vite (Rolldown), TypeScript, oxlint | Vite 8, TS 7, oxlint 1.x |
 | **Backend API** | Laravel, PHP, PostgreSQL, Socialite, Google2FA | Laravel 12, PHP 8.3+ |
 | **Testing** | Vitest + React Testing Library, PHPUnit | Vitest 5, PHPUnit |
@@ -81,29 +82,36 @@ DevForge/
 ├── .agents/                        # AI agent engineering rules & skills
 ├── backend/                        # Laravel 12 Modular API (PHP 8.3+ / PostgreSQL)
 │   ├── modules/
-│   │   ├── Core/                   # BaseController, BaseRepository, ApiResponseTrait, dynamic routing
-│   │   ├── Auth/                   # JWT auth, refresh rotation, Google OAuth, 2FA
-│   │   ├── ApiClient/              # Saved folders & HTTP requests persistence
+│   │   ├── Core/                   # BaseController, BaseRepository, ApiResponseTrait, SafeUrlValidator, dynamic routing
+│   │   ├── Auth/                   # JWT auth, refresh rotation, change password, Google OAuth, 2FA
+│   │   ├── ApiClient/              # Saved folders, environments, HTTP requests & SSRF-safe CORS proxy
+│   │   ├── Integrations/           # GitHub, Cloud Storage (S3/Cloudinary), and Deploy Hub (Vercel/Netlify/CF Pages)
 │   │   ├── Notes/                  # Notes & folders persistence
+│   │   ├── Regex/                  # Cloud-synced custom regex presets
 │   │   └── Theme/                  # Admin-managed global theme presets
 │   ├── routes/
 │   ├── tests/
 │   └── composer.json
-├── public/                         # Static public assets
+├── public/                         # Favicons, webmanifest, robots.txt, sitemap.xml, llms.txt, .well-known/ard.json
 ├── src/                            # Frontend SPA (React 19 + TypeScript + Vite 8)
-│   ├── core/                       # Shared system layer (auth, theme, layout, common UI, http, utils)
-│   └── tools/                      # Isolated tool modules (route.tsx, components/, hooks/, utils/, configs/)
+│   ├── core/                       # Shared system layer (auth, theme, layout, store, i18n, common UI, http, utils)
+│   └── tools/                      # 14 isolated tool modules (route.tsx, components/, store/, hooks/, utils/, configs/)
 │       ├── routes.ts               # Aggregates RouteObject[] for react-router-dom
 │       ├── registry.ts             # Tool metadata derived from toolRouteModules
-│       ├── json-formatter/
+│       ├── api-client/
 │       ├── base64/
-│       ├── uuid/
+│       ├── cloud-storage/
+│       ├── deploy-hub/
+│       ├── devops-cli/
+│       ├── docker-infra/
+│       ├── image-studio/
+│       ├── integrations/
+│       ├── json-formatter/
+│       ├── notes/
+│       ├── regex-tester/
 │       ├── timestamp/
 │       ├── url-encoder/
-│       ├── regex-tester/
-│       ├── api-client/
-│       ├── docker-infra/
-│       └── notes/
+│       └── uuid/
 ├── CHANGELOG.md
 ├── AGENTS.md
 ├── package.json
@@ -131,11 +139,11 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-Frontend quality gates:
+Frontend quality gates (affected-only tests by default; full `npm test` for releases or shared `Core`/config changes):
 ```powershell
 npm run lint
 npm run build
-npm test
+npx vitest run <affected-test-file-or-dir>   # or: npm test for full suite
 ```
 
 ### 2. Backend Setup (`backend/`)
@@ -149,10 +157,10 @@ php artisan migrate
 php artisan serve
 ```
 
-Backend test suite:
+Backend test suite (affected-only by default; full `php artisan test` for releases or `Core`/config changes):
 ```powershell
 cd backend
-php artisan test
+php artisan test --filter <AffectedTestOrModule>   # or: php artisan test for full suite
 ```
 
 ---
@@ -163,18 +171,21 @@ php artisan test
    - User sessions use short-lived JWT access tokens (`devforge_jwt`) paired with single-use rotating refresh tokens (`devforge_refresh_jwt`) and automatic single-flight 401 retry.
    - Never commit `.env` files or place private secrets in `VITE_*` client variables.
 2. **CORS Proxy & Request Safety:**
-   - The local Vite dev proxy (`/api/proxy`) strips hop-by-hop/sensitive headers (`host`, `origin`, `referer`) and restricts protocols to `http`/`https`.
+   - The local Vite dev proxy (`/api/proxy`) and Laravel production proxy enforce protocol/SSRF validation (`SafeUrlValidator`), strip hop-by-hop/sensitive headers, and block private/loopback/IPv6-mapped IP ranges.
    - API Client requests enforce `AbortController` cancellation, 30s timeouts, and a 5MB response size cap.
+3. **Rate Limiting & Hosting Security:**
+   - Login and 2FA challenge endpoints are rate-limited via throttle middleware.
+   - Production hosting configures strict CSP and security headers in `vercel.json` (including `blob:` workers for Image Studio).
 
 ---
 
 ## Changelog
 
-### [1.4.0] - 2026-12-14
-- Added **Laravel 12 + PostgreSQL** modular backend (`Core`, `Auth`, `ApiClient`, `Notes`, `Theme`) with dynamic module routing.
-- Added **Auth & Security** (JWT + refresh token rotation, Google OAuth, env-toggleable 2FA) and **Admin Theme** module with interactive visual effects.
-- Added **Docker & Infra Suite** and **Developer Notes & Folders** tools.
-- Upgraded **JSON Formatter**, **API Client** (cloud-synced collections, cURL, codegen, environments, assertions), **Base64**, **UUID**, **Timestamp**, **URL Encoder**, and **Regex Tester**; removed deprecated API Explorer.
-- Added route lazy-loading and Rolldown vendor chunk splitting in `vite.config.ts`.
+### [1.5.0] - 2026-12-18
+- Added **Image Studio** (Canvas editor, batch compress/convert, shape masks, frames, ICO favicons, Pica Lanczos3 & ONNX WebGPU/WASM AI Upscale x2/x4, before/after compare slider, and direct cloud image gallery).
+- Added **Integrations & Cloud Storage** (`backend/modules/Integrations/`) with GitHub Cockpit and multi-provider Cloud Storage (AWS S3 presigned & Cloudinary signed direct uploads).
+- Added **DevOps, Linux, Cron & SSH Suite** and **Bilingual EN/VI i18n** with `LanguageSwitcher`.
+- Added **URL Encoder QR Code Generator**, **API Client** multi-level folders / multi-env / form-data / SSRF-safe Laravel proxy, and **Regex Tester** cloud sync (`backend/modules/Regex/`).
+- Added dynamic route SEO metadata, `robots.txt`, `sitemap.xml`, Auth/2FA rate throttling, and `vercel.json` security/CSP headers.
 
 See [CHANGELOG.md](./CHANGELOG.md) for the complete version history.
