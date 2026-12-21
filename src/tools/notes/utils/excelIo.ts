@@ -76,9 +76,21 @@ export async function importExcelFile(file: File): Promise<WorkbookData> {
       const colCount = Math.max(row.cellCount, 1)
       for (let c = 1; c <= colCount; c++) {
         const cell = row.getCell(c)
+        if (cell.isMerged && cell.master && cell.master.address !== cell.address) {
+          cells.push('')
+          continue
+        }
         const val = cell.value
         if (val && typeof val === 'object' && 'formula' in val && val.formula) {
-          cells.push(`=${val.formula}`)
+          const evalCheck = evaluateCellValue(`=${val.formula}`, [])
+          const hasUnsupported = !/^(SUM|AVERAGE|AVG|MIN|MAX|COUNT|\$?[A-Za-z]+\$?\d+|[0-9+\-*/().,:\s])+$/i.test(val.formula.trim())
+          if (hasUnsupported && 'result' in val && val.result !== undefined && val.result !== null) {
+            cells.push(val.result instanceof Date ? val.result.toISOString().slice(0, 10) : String(val.result))
+          } else if (evalCheck === '#ERR!' && 'result' in val && val.result !== undefined && val.result !== null) {
+            cells.push(val.result instanceof Date ? val.result.toISOString().slice(0, 10) : String(val.result))
+          } else {
+            cells.push(`=${val.formula}`)
+          }
         } else if (val && typeof val === 'object' && 'richText' in val && Array.isArray(val.richText)) {
           cells.push(val.richText.map((rt) => rt.text).join(''))
         } else if (val && typeof val === 'object' && 'text' in val && typeof val.text === 'string') {

@@ -228,12 +228,17 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
         </Space.Compact>
 
         <div className="overflow-auto max-h-[430px] rounded border border-black/15 dark:border-white/15">
-          <table className="w-full border-collapse text-xs">
+          <table className="w-full border-separate border-spacing-0 text-xs">
             <thead>
-              <tr className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800">
-                <th className="w-10 border border-black/10 dark:border-white/10 p-1 text-center opacity-70">#</th>
+              <tr>
+                <th className="sticky top-0 left-0 z-20 w-10 h-7 bg-slate-100 dark:bg-slate-800 border-b border-r border-black/15 dark:border-white/15 p-1 text-center opacity-80">
+                  #
+                </th>
                 {Array.from({ length: colCount }).map((_, cIdx) => (
-                  <th key={cIdx} className="min-w-[110px] border border-black/10 dark:border-white/10 p-1 text-center font-mono">
+                  <th
+                    key={cIdx}
+                    className="sticky top-0 z-10 min-w-[110px] h-7 bg-slate-100 dark:bg-slate-800 border-b border-r border-black/15 dark:border-white/15 p-1 text-center font-mono"
+                  >
                     {colIndexToLabel(cIdx)}
                   </th>
                 ))}
@@ -243,11 +248,10 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
               {activeSheet.rows.map((row, rIdx) => {
                 const isHeader = rIdx === 0 && activeSheet.freezeHeader !== false
                 return (
-                  <tr
-                    key={rIdx}
-                    className={isHeader ? 'font-semibold bg-blue-500/10 sticky top-[29px] z-[5]' : ''}
-                  >
-                    <td className="border border-black/10 dark:border-white/10 text-center opacity-60 select-none bg-slate-50 dark:bg-slate-900">
+                  <tr key={rIdx} className={isHeader ? 'font-semibold' : ''}>
+                    <td
+                      className={`sticky left-0 ${isHeader ? 'top-7 z-[6] bg-slate-200 dark:bg-slate-800' : 'z-[2] bg-slate-50 dark:bg-slate-900'} border-b border-r border-black/15 dark:border-white/15 text-center opacity-70 select-none`}
+                    >
                       {rIdx + 1}
                     </td>
                     {Array.from({ length: colCount }).map((_, cIdx) => {
@@ -258,11 +262,16 @@ export const SheetEditorPanel: React.FC<SheetEditorPanelProps> = (props) => {
                       return (
                         <td
                           key={cIdx}
-                          className={`border border-black/10 dark:border-white/10 p-0 ${isMatch ? 'bg-amber-300/30' : ''} ${isActive ? 'outline outline-2 outline-blue-500 -outline-offset-1' : ''}`}
+                          className={`border-b border-r border-black/10 dark:border-white/10 p-0 ${
+                            isHeader ? 'sticky top-7 z-[5] bg-slate-100 dark:bg-slate-800' : 'bg-white dark:bg-slate-950'
+                          } ${isMatch ? '!bg-amber-200 dark:!bg-amber-900/60' : ''} ${
+                            isActive ? 'outline outline-2 outline-blue-500 -outline-offset-1' : ''
+                          }`}
                         >
                           <input
                             type="text"
                             value={display}
+                            title={raw !== display ? raw : undefined}
                             onFocus={() => setActiveCell({ row: rIdx, col: cIdx })}
                             onChange={(e) => setCellValue(rIdx, cIdx, e.target.value)}
                             onKeyDown={(e) => {
