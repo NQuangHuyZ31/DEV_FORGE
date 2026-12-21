@@ -39,6 +39,7 @@ Read only rules relevant to the task:
 | Testing | `.agents/rules/testing.md` |
 | Security & Browser | `.agents/rules/security-and-browser.md` |
 | Simplicity & Library-First | `.agents/rules/complexity.md` |
+| Performance & Diagnostics | `.agents/rules/performance.md` |
 | Git & Release | `.agents/rules/git-workflow.md` |
 | Release & Deploy | `.agents/rules/release-and-deploy.md` |
 | Docs Sync | `.agents/rules/agents.md` |
