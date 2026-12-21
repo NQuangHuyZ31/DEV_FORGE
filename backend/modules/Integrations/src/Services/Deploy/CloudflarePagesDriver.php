@@ -140,6 +140,61 @@ class CloudflarePagesDriver extends AbstractDeployDriver
         return $rows;
     }
 
+    public function getProjectSettings(array $credentials, array $config, string $projectId): array
+    {
+        $accountId = $this->requireAccountId($config);
+        $client = $this->client($credentials);
+        $basePath = '/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId);
+
+        $res = $client->get($basePath);
+        $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages project settings.');
+
+        $p = (array) ($res->json('result') ?? []);
+        $build = (array) ($p['build_config'] ?? []);
+        $source = (array) ($p['source']['config'] ?? []);
+        $repo = isset($source['owner'], $source['repo_name']) ? "{$source['owner']}/{$source['repo_name']}" : null;
+
+        $domains = [];
+        $subdomain = (string) ($p['subdomain'] ?? '');
+        if ($subdomain !== '') {
+            $domains[] = ['name' => $subdomain, 'type' => 'subdomain', 'verified' => true, 'ssl' => true, 'redirect' => null];
+        }
+
+        $domainsRes = $client->get($basePath.'/domains');
+        if ($domainsRes->successful()) {
+            foreach ((array) ($domainsRes->json('result') ?? []) as $d) {
+                if (! is_array($d) || empty($d['name'])) {
+                    continue;
+                }
+                $status = strtolower((string) ($d['status'] ?? ''));
+                $domains[] = [
+                    'name' => (string) $d['name'],
+                    'type' => 'custom',
+                    'verified' => $status === 'active',
+                    'ssl' => $status === 'active',
+                    'redirect' => null,
+                ];
+            }
+        }
+
+        return [
+            'id' => (string) ($p['id'] ?? $p['name'] ?? $projectId),
+            'name' => (string) ($p['name'] ?? $projectId),
+            'framework' => null,
+            'node_version' => $p['deployment_configs']['production']['env_vars']['NODE_VERSION']['value'] ?? null,
+            'build_command' => $build['build_command'] ?? null,
+            'install_command' => null,
+            'output_directory' => $build['destination_dir'] ?? null,
+            'root_directory' => $build['root_dir'] ?? null,
+            'production_branch' => $p['production_branch'] ?? $source['production_branch'] ?? null,
+            'repo' => $repo,
+            'primary_url' => $subdomain !== '' ? "https://{$subdomain}" : null,
+            'created_at' => $p['created_on'] ?? null,
+            'updated_at' => $p['latest_deployment']['created_on'] ?? $p['created_on'] ?? null,
+            'domains' => $domains,
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

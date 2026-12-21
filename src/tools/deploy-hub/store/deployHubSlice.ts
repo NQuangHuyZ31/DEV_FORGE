@@ -4,6 +4,7 @@ import type {
   DeployEnvVar,
   DeploymentItem,
   DeployProject,
+  DeployProjectSettings,
   DeployProvider,
 } from '../types/deploy'
 import {
@@ -22,6 +23,7 @@ export interface DeployHubState {
   nextCursor: string | null
   hasMore: boolean
   envVars: DeployEnvVar[]
+  projectSettings: DeployProjectSettings | null
   loading: boolean
   projectsLoading: boolean
   loadingMore: boolean
@@ -37,6 +39,7 @@ const initialState: DeployHubState = {
   nextCursor: null,
   hasMore: false,
   envVars: [],
+  projectSettings: null,
   loading: false,
   projectsLoading: false,
   loadingMore: false,
@@ -55,6 +58,7 @@ export const deployHubSlice = createSlice({
       state.nextCursor = null
       state.hasMore = false
       state.envVars = []
+      state.projectSettings = null
       state.error = null
     },
     setSelectedDeployProject(state, action: PayloadAction<string>) {
@@ -68,6 +72,7 @@ export const deployHubSlice = createSlice({
       state.nextCursor = null
       state.hasMore = false
       state.envVars = []
+      state.projectSettings = null
       state.error = null
     },
   },
@@ -107,6 +112,7 @@ export const deployHubSlice = createSlice({
         state.nextCursor = action.payload.deployments.next_cursor
         state.hasMore = action.payload.deployments.has_more
         state.envVars = action.payload.envVars
+        state.projectSettings = action.payload.settings
       })
       .addCase(fetchDeployProjectData.rejected, (state, action) => {
         state.loading = false
@@ -114,6 +120,7 @@ export const deployHubSlice = createSlice({
         state.nextCursor = null
         state.hasMore = false
         state.envVars = []
+        state.projectSettings = null
         state.error = action.payload ?? null
       })
       .addCase(fetchMoreDeployments.pending, (state) => {

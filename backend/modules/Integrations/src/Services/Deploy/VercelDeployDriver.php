@@ -146,6 +146,48 @@ class VercelDeployDriver extends AbstractDeployDriver
         ])->values()->all();
     }
 
+    public function getProjectSettings(array $credentials, array $config, string $projectId): array
+    {
+        $client = $this->client($credentials);
+        $query = $this->teamQuery($config);
+        $res = $client->get('/v9/projects/'.rawurlencode($projectId), $query);
+        $this->assertOk($res->successful(), 'Failed to load Vercel project settings.');
+
+        $p = (array) $res->json();
+        $link = (array) ($p['link'] ?? []);
+        $repo = isset($link['org'], $link['repo']) ? "{$link['org']}/{$link['repo']}" : ($link['repo'] ?? null);
+
+        $domainsRes = $client->get('/v9/projects/'.rawurlencode($projectId).'/domains', $query);
+        $domains = $domainsRes->successful()
+            ? collect($domainsRes->json('domains') ?? [])->map(fn (array $d): array => [
+                'name' => (string) ($d['name'] ?? ''),
+                'type' => str_ends_with((string) ($d['name'] ?? ''), '.vercel.app') ? 'subdomain' : 'custom',
+                'verified' => (bool) ($d['verified'] ?? false),
+                'ssl' => isset($d['verified']) ? (bool) $d['verified'] : null,
+                'redirect' => $d['redirect'] ?? null,
+            ])->filter(fn (array $d): bool => $d['name'] !== '')->values()->all()
+            : [];
+
+        $aliasUrl = $p['targets']['production']['alias'][0] ?? null;
+
+        return [
+            'id' => (string) ($p['id'] ?? $projectId),
+            'name' => (string) ($p['name'] ?? $projectId),
+            'framework' => $p['framework'] ?? null,
+            'node_version' => $p['nodeVersion'] ?? null,
+            'build_command' => $p['buildCommand'] ?? null,
+            'install_command' => $p['installCommand'] ?? null,
+            'output_directory' => $p['outputDirectory'] ?? null,
+            'root_directory' => $p['rootDirectory'] ?? null,
+            'production_branch' => $link['productionBranch'] ?? null,
+            'repo' => is_string($repo) ? $repo : null,
+            'primary_url' => is_string($aliasUrl) && $aliasUrl !== '' ? "https://{$aliasUrl}" : null,
+            'created_at' => isset($p['createdAt']) ? date('c', (int) ($p['createdAt'] / 1000)) : null,
+            'updated_at' => isset($p['updatedAt']) ? date('c', (int) ($p['updatedAt'] / 1000)) : null,
+            'domains' => $domains,
+        ];
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

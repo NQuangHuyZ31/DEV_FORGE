@@ -76,6 +76,7 @@ export function useDeployHub() {
     hasMore: state?.hasMore ?? false,
     loadingMore,
     envVars: state?.envVars ?? [],
+    projectSettings: state?.projectSettings ?? null,
     loading: state?.loading ?? false,
     projectsLoading: state?.projectsLoading ?? false,
     refreshConnections,

@@ -7,6 +7,7 @@ import type {
   DeployLogLine,
   DeploymentsPage,
   DeployProject,
+  DeployProjectSettings,
   DeployProvider,
 } from '../types/deploy'
 
@@ -55,6 +56,13 @@ export const deployApi = {
 
   async listEnvVars(provider: DeployProvider, projectId: string): Promise<DeployEnvVar[]> {
     const res = await authHttp.get<ApiEnvelope<DeployEnvVar[]>>('/integrations/deploy/env', {
+      params: { provider, project_id: projectId },
+    })
+    return res.data.data
+  },
+
+  async getProjectSettings(provider: DeployProvider, projectId: string): Promise<DeployProjectSettings> {
+    const res = await authHttp.get<ApiEnvelope<DeployProjectSettings>>('/integrations/deploy/settings', {
       params: { provider, project_id: projectId },
     })
     return res.data.data

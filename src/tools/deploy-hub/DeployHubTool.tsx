@@ -7,6 +7,7 @@ import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { DeployConnectionsPanel } from './components/DeployConnectionsPanel'
 import { DeploymentsPanel } from './components/DeploymentsPanel'
 import { EnvVarsPanel } from './components/EnvVarsPanel'
+import { ProjectSettingsPanel } from './components/ProjectSettingsPanel'
 import { useDeployHub } from './hooks/useDeployHub'
 import type { DeployProvider } from './types/deploy'
 
@@ -18,9 +19,11 @@ export const DeployHubTool: React.FC = () => {
 
   const activeView = pathname === '/deploy-hub/env'
     ? 'env'
-    : pathname === '/deploy-hub/connections'
-      ? 'connections'
-      : 'deployments'
+    : pathname === '/deploy-hub/settings'
+      ? 'settings'
+      : pathname === '/deploy-hub/connections'
+        ? 'connections'
+        : 'deployments'
 
   const isConnected = Boolean(hub.user && hub.activeConnection)
 
@@ -101,6 +104,8 @@ export const DeployHubTool: React.FC = () => {
             />
           ) : activeView === 'env' ? (
             <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
+          ) : activeView === 'settings' ? (
+            <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} />
           ) : (
             <DeploymentsPanel
               provider={hub.provider}

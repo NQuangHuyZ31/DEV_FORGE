@@ -20,6 +20,7 @@ export const deployHubRoute: ToolRouteModule = {
     children: [
       { key: 'deployments', path: '/deploy-hub', label: 'Deployments & Logs' },
       { key: 'env', path: '/deploy-hub/env', label: 'Environment Variables' },
+      { key: 'settings', path: '/deploy-hub/settings', label: 'Settings & Domains' },
       { key: 'connections', path: '/deploy-hub/connections', label: 'Provider Connections' },
     ],
   },

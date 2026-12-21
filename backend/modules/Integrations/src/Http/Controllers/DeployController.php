@@ -89,6 +89,19 @@ class DeployController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
+    public function settings(Request $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->getProjectSettings(
+                $user,
+                (string) $request->query('provider', 'vercel'),
+                (string) $request->query('project_id', ''),
+            ),
+            'Project settings loaded',
+        ));
+    }
+
     private function handle(Request $request, callable $callback): JsonResponse
     {
         return $this->withAuthenticatedUser(
