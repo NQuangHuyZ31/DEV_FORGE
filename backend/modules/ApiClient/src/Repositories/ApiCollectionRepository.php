@@ -91,22 +91,10 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function saveRequest(int $userId, array $attributes, ?int $requestId = null): ApiSavedRequest
     {
-        if ($requestId !== null) {
-            $existing = $this->findRequestForUser($userId, $requestId);
-            if ($existing instanceof ApiSavedRequest) {
-                $existing->update($attributes);
+        /** @var ApiSavedRequest $saved */
+        $saved = $this->saveOwnedByUser($this->savedRequestModel, $userId, $attributes, $requestId);
 
-                return $existing->refresh();
-            }
-        }
-
-        /** @var ApiSavedRequest $created */
-        $created = $this->savedRequestModel->newQuery()->create([
-            ...$attributes,
-            'user_id' => $userId,
-        ]);
-
-        return $created;
+        return $saved;
     }
 
     public function deleteRequest(ApiSavedRequest $savedRequest): void
@@ -123,19 +111,10 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function saveEnvironment(int $userId, array $attributes, ?int $envId = null): ApiEnvironment
     {
-        if ($envId !== null) {
-            $existing = $this->findEnvironmentForUser($userId, $envId);
-            if ($existing instanceof ApiEnvironment) {
-                $existing->update($attributes);
+        /** @var ApiEnvironment $saved */
+        $saved = $this->saveOwnedByUser($this->environmentModel, $userId, $attributes, $envId);
 
-                return $existing->refresh();
-            }
-        }
-
-        /** @var ApiEnvironment $created */
-        $created = $this->environmentModel->newQuery()->create([...$attributes, 'user_id' => $userId]);
-
-        return $created;
+        return $saved;
     }
 
     public function activateEnvironment(int $userId, int $envId): ?ApiEnvironment
@@ -157,14 +136,7 @@ class ApiCollectionRepository extends BaseRepository implements ApiCollectionRep
 
     public function deleteEnvironment(int $userId, int $envId): bool
     {
-        $target = $this->findEnvironmentForUser($userId, $envId);
-        if (! $target instanceof ApiEnvironment) {
-            return false;
-        }
-
-        $target->delete();
-
-        return true;
+        return $this->deleteOwnedByUser($this->environmentModel, $userId, $envId);
     }
 
     private function findEnvironmentForUser(int $userId, int $envId): ?ApiEnvironment

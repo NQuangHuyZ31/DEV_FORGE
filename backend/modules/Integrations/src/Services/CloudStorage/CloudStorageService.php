@@ -37,10 +37,7 @@ class CloudStorageService
      */
     public function presignForUser(User $user, string $provider, array $meta): array
     {
-        $connection = $this->registry->getCloudConnection($user, $provider);
-        if ($connection === null) {
-            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
-        }
+        $connection = $this->requireCloudConnection($user, $provider);
 
         return $this->manager->driver($provider)->presign(
             $meta,
@@ -56,9 +53,7 @@ class CloudStorageService
     public function confirmForUser(User $user, array $attributes): array
     {
         $provider = (string) $attributes['provider'];
-        if ($this->registry->getCloudConnection($user, $provider) === null) {
-            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
-        }
+        $this->requireCloudConnection($user, $provider);
 
         $saved = $this->repository->createSavedImage((int) $user->id, [
             'provider' => $provider,
@@ -83,10 +78,7 @@ class CloudStorageService
         ?int $width = null,
         ?int $height = null,
     ): array {
-        $connection = $this->registry->getCloudConnection($user, $provider);
-        if ($connection === null) {
-            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
-        }
+        $connection = $this->requireCloudConnection($user, $provider);
 
         $uploaded = $this->manager->driver($provider)->upload(
             $file,
@@ -143,6 +135,19 @@ class CloudStorageService
         }
 
         return $deletedCount;
+    }
+
+    /**
+     * @return array{credentials: array<string, mixed>, config: array<string, mixed>}
+     */
+    private function requireCloudConnection(User $user, string $provider): array
+    {
+        $connection = $this->registry->getCloudConnection($user, $provider);
+        if ($connection === null) {
+            throw new RuntimeException("Cloud storage provider '{$provider}' is not connected.", 422);
+        }
+
+        return $connection;
     }
 
     /** @return array<string, mixed> */

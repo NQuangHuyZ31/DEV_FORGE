@@ -33,19 +33,10 @@ class RegexPresetRepository extends BaseRepository implements RegexPresetReposit
 
     public function savePreset(int $userId, array $attributes, ?int $presetId = null): RegexPreset
     {
-        if ($presetId !== null) {
-            $existing = $this->findForUser($userId, $presetId);
-            if ($existing instanceof RegexPreset) {
-                $existing->update($attributes);
+        /** @var RegexPreset $saved */
+        $saved = $this->saveOwnedByUser($this->model, $userId, $attributes, $presetId);
 
-                return $existing->refresh();
-            }
-        }
-
-        /** @var RegexPreset $created */
-        $created = $this->create([...$attributes, 'user_id' => $userId]);
-
-        return $created;
+        return $saved;
     }
 
     public function deletePreset(RegexPreset $preset): void

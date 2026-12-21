@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Core\Traits\ApiResponseTrait;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,5 +32,32 @@ abstract class BaseController extends Controller
         }
 
         return $callback($user);
+    }
+
+    /**
+     * Execute a service callback and map RuntimeException codes to JSON error responses.
+     *
+     * @param  callable(): JsonResponse  $callback
+     * @param  list<int>  $allowedStatuses
+     */
+    protected function handleServiceException(
+        callable $callback,
+        int $defaultStatus = Response::HTTP_UNPROCESSABLE_ENTITY,
+        array $allowedStatuses = [
+            Response::HTTP_UNAUTHORIZED,
+            Response::HTTP_FORBIDDEN,
+            Response::HTTP_NOT_FOUND,
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+            Response::HTTP_BAD_GATEWAY,
+        ],
+    ): JsonResponse {
+        try {
+            return $callback();
+        } catch (RuntimeException $e) {
+            $code = (int) $e->getCode();
+            $status = in_array($code, $allowedStatuses, true) ? $code : $defaultStatus;
+
+            return $this->respondError($e->getMessage(), $status);
+        }
     }
 }

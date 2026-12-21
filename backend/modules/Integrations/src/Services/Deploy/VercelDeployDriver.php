@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Modules\Integrations\Services\Deploy;
 
 use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
-class VercelDeployDriver implements DeployDriverInterface
+class VercelDeployDriver extends AbstractDeployDriver
 {
     public function provider(): string
     {
@@ -150,10 +149,10 @@ class VercelDeployDriver implements DeployDriverInterface
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {
-        return Http::baseUrl((string) config('integrations.deploy.vercel_base_url', 'https://api.vercel.com'))
-            ->withToken((string) ($credentials['token'] ?? ''))
-            ->acceptJson()
-            ->timeout((int) config('integrations.http_timeout', 15));
+        return $this->bearerClient(
+            (string) config('integrations.deploy.vercel_base_url', 'https://api.vercel.com'),
+            $credentials,
+        );
     }
 
     /**
@@ -177,12 +176,5 @@ class VercelDeployDriver implements DeployDriverInterface
         $teamId = trim((string) ($config['team_id'] ?? ''));
 
         return $teamId !== '' ? '?teamId='.urlencode($teamId) : '';
-    }
-
-    private function assertOk(bool $ok, string $message): void
-    {
-        if (! $ok) {
-            throw new RuntimeException($message, 422);
-        }
     }
 }

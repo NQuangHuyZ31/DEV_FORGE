@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Core\Support\SafeUrlValidator;
 use RuntimeException;
 use Throwable;
 
@@ -241,43 +242,6 @@ class AwsS3Driver implements CloudStorageDriverInterface
 
     private function assertSafeEndpoint(string $endpoint): void
     {
-        $parts = parse_url($endpoint);
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        $host = strtolower((string) ($parts['host'] ?? ''));
-
-        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
-            throw new RuntimeException('Invalid custom S3 endpoint URL.', 422);
-        }
-
-        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            $this->assertPublicIp($host);
-            return;
-        }
-
-        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
-        if (is_array($records) && $records !== []) {
-            foreach ($records as $record) {
-                $ip = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
-                if ($ip !== '') {
-                    $this->assertPublicIp($ip);
-                }
-            }
-            return;
-        }
-
-        $ipv4s = @gethostbynamel($host);
-        if (is_array($ipv4s)) {
-            foreach ($ipv4s as $ip) {
-                $this->assertPublicIp($ip);
-            }
-        }
-    }
-
-    private function assertPublicIp(string $ip): void
-    {
-        $valid = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-        if ($valid === false) {
-            throw new RuntimeException('Custom S3 endpoint must resolve to a public IP address.', 422);
-        }
+        SafeUrlValidator::assertSafeUrl($endpoint, 422);
     }
 }

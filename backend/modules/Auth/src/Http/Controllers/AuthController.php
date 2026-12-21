@@ -43,13 +43,7 @@ class AuthController extends BaseController
     {
         $result = $this->authService->register($request->validated());
 
-        return $this->respondSuccess([
-            'access_token' => $result['access_token'],
-            'refresh_token' => $result['refresh_token'],
-            'token_type' => $result['token_type'],
-            'expires_in' => $result['expires_in'],
-            'user' => new UserResource($result['user']),
-        ], 'Registered successfully', Response::HTTP_CREATED);
+        return $this->respondWithTokens($result, 'Registered successfully', Response::HTTP_CREATED);
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['throttle:10,1'])]
@@ -71,25 +65,16 @@ class AuthController extends BaseController
             ], 'Two-factor authentication required');
         }
 
-        return $this->respondSuccess([
-            'requires_2fa' => false,
-            'access_token' => $result['access_token'],
-            'refresh_token' => $result['refresh_token'],
-            'token_type' => $result['token_type'],
-            'expires_in' => $result['expires_in'],
-            'user' => new UserResource($result['user']),
-        ], 'Logged in successfully');
+        return $this->respondWithTokens($result, 'Logged in successfully', Response::HTTP_OK, ['requires_2fa' => false]);
     }
 
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user('api');
-        if (! $user instanceof User) {
-            return $this->respondError('Unauthenticated.', Response::HTTP_UNAUTHORIZED);
-        }
-
-        return $this->respondSuccess(new UserResource($user), 'Authenticated user');
+        return $this->withAuthenticatedUser(
+            $request,
+            fn (User $user): JsonResponse => $this->respondSuccess(new UserResource($user), 'Authenticated user'),
+        );
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['throttle:30,1'])]
@@ -100,13 +85,7 @@ class AuthController extends BaseController
             return $this->respondError('Invalid or expired refresh token.', Response::HTTP_UNAUTHORIZED);
         }
 
-        return $this->respondSuccess([
-            'access_token' => $result['access_token'],
-            'refresh_token' => $result['refresh_token'],
-            'token_type' => $result['token_type'],
-            'expires_in' => $result['expires_in'],
-            'user' => new UserResource($result['user']),
-        ], 'Token refreshed');
+        return $this->respondWithTokens($result, 'Token refreshed');
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api'])]
@@ -120,6 +99,26 @@ class AuthController extends BaseController
         Auth::forgetGuards();
 
         return $this->respondSuccess(null, 'Logged out successfully');
+    }
+
+    /**
+     * @param  array<string, mixed>  $result
+     * @param  array<string, mixed>  $extra
+     */
+    private function respondWithTokens(
+        array $result,
+        string $message,
+        int $status = Response::HTTP_OK,
+        array $extra = [],
+    ): JsonResponse {
+        return $this->respondSuccess([
+            ...$extra,
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => $result['token_type'],
+            'expires_in' => $result['expires_in'],
+            'user' => new UserResource($result['user']),
+        ], $message, $status);
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
