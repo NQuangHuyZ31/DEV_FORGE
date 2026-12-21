@@ -1,5 +1,6 @@
 import React from 'react'
 import { Input, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 
 const { Text } = Typography
@@ -16,26 +17,28 @@ export const RegexReplaceTab: React.FC<RegexReplaceTabProps> = ({
   onReplacePatternChange,
   replacedOutput,
 }) => {
+  const { t } = useTranslation()
+
   return (
     <div>
       <div style={{ marginBottom: 12 }}>
-        <Text strong>Replacement Pattern:</Text>
+        <Text strong>{t('regexTester.replaceLabel')}</Text>
         <div style={{ marginTop: 6 }}>
           <Input
             value={replacePattern}
             onChange={(e) => onReplacePatternChange(e.target.value)}
-            placeholder="Enter replacement string, e.g. $1-$2 or [REPLACED]"
+            placeholder={t('regexTester.replacePlaceholder')}
             style={{ fontFamily: 'monospace' }}
           />
         </div>
         <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
-          Tip: Use <Text code>$1</Text>, <Text code>$2</Text> for capture groups, or <Text code>$&amp;</Text> for the entire match.
+          {t('regexTester.replaceTipPrefix')} <Text code>$1</Text>, <Text code>$2</Text> {t('regexTester.replaceTipMiddle')} <Text code>$&amp;</Text> {t('regexTester.replaceTipSuffix')}
         </Text>
       </div>
 
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-          <Text strong>Replaced Output:</Text>
+          <Text strong>{t('regexTester.replacedOutput')}</Text>
           <CopyButton text={replacedOutput || ''} size="small" />
         </div>
         <TextArea

@@ -1,5 +1,6 @@
 import React from 'react'
 import { Card, Col, Row, Tabs } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { RegexBatchLineResult, RegexExecutionResult } from '../types/regex'
 import { RegexBatchPanel } from './RegexBatchPanel'
 import { RegexHighlightPreview } from './RegexHighlightPreview'
@@ -21,6 +22,7 @@ export interface RegexTesterPanelProps {
 }
 
 export const RegexTesterPanel: React.FC<RegexTesterPanelProps> = (props) => {
+  const { t } = useTranslation()
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
@@ -37,7 +39,7 @@ export const RegexTesterPanel: React.FC<RegexTesterPanelProps> = (props) => {
             items={[
               {
                 key: 'matches',
-                label: `Matches (${props.executionResult.matchCount})`,
+                label: t('regexTester.tabMatches', { count: props.executionResult.matchCount }),
                 children: (
                   <RegexMatchesList
                     matches={props.executionResult.matches}
@@ -48,7 +50,7 @@ export const RegexTesterPanel: React.FC<RegexTesterPanelProps> = (props) => {
               },
               {
                 key: 'replace',
-                label: 'Substitution',
+                label: t('regexTester.tabSubstitution'),
                 children: (
                   <RegexReplaceTab
                     replacePattern={props.replacePattern}
@@ -59,12 +61,12 @@ export const RegexTesterPanel: React.FC<RegexTesterPanelProps> = (props) => {
               },
               {
                 key: 'split',
-                label: `Split (${props.splitParts.length})`,
+                label: t('regexTester.tabSplit', { count: props.splitParts.length }),
                 children: <RegexSplitTab parts={props.splitParts} hasPattern={!!props.pattern} />,
               },
               {
                 key: 'batch',
-                label: 'Batch Test',
+                label: t('regexTester.tabBatch'),
                 children: (
                   <RegexBatchPanel
                     batchInput={props.batchInput}

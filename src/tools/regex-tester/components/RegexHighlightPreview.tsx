@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { Card, Input, Typography, Tag, Space } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { RegexExecutionResult } from '@/tools/regex-tester/utils/regex'
 
 const { Text } = Typography
@@ -17,6 +18,7 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
   onTestStringChange,
   executionResult,
 }) => {
+  const { t } = useTranslation()
   // Visual Highlight Generator for Matched String
   const highlightedContent = useMemo(() => {
     if (!executionResult.isValid || executionResult.matches.length === 0 || !testString) {
@@ -70,7 +72,7 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       title={
         <Space>
           <SearchOutlined />
-          <Text strong>Test String</Text>
+          <Text strong>{t('regexTester.testStringTitle')}</Text>
         </Space>
       }
       className="editor-card"
@@ -78,7 +80,7 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       <TextArea
         value={testString}
         onChange={(e) => onTestStringChange(e.target.value)}
-        placeholder="Enter or paste text to test against the regex..."
+        placeholder={t('regexTester.testStringPlaceholder')}
         rows={9}
         className="monospace-editor"
       />
@@ -86,10 +88,10 @@ export const RegexHighlightPreview: React.FC<RegexHighlightPreviewProps> = ({
       <div style={{ marginTop: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
           <Text strong style={{ fontSize: 13 }}>
-            Highlight Preview:
+            {t('regexTester.highlightPreview')}
           </Text>
           <Tag color={executionResult.matchCount > 0 ? 'green' : 'default'}>
-            {executionResult.matchCount} {executionResult.matchCount === 1 ? 'match' : 'matches'}
+            {t('regexTester.matchCount', { count: executionResult.matchCount })}
           </Tag>
         </div>
 

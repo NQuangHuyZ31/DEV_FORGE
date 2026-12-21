@@ -1,5 +1,6 @@
 import React from 'react'
 import { List, Space, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { RegexMatchItem } from '@/tools/regex-tester/utils/regex'
 import { CopyButton } from '@/core/components/common/CopyButton'
 
@@ -16,11 +17,12 @@ export const RegexMatchesList: React.FC<RegexMatchesListProps> = ({
   matchCount,
   hasPattern,
 }) => {
+  const { t } = useTranslation()
   if (matchCount === 0) {
     return (
       <div style={{ padding: '30px 0', textAlign: 'center' }}>
         <Text type="secondary">
-          {hasPattern ? 'No matches found for this pattern.' : 'Enter a pattern to test.'}
+          {hasPattern ? t('regexTester.noMatchesFound') : t('regexTester.enterPatternToTest')}
         </Text>
       </div>
     )
@@ -53,7 +55,7 @@ export const RegexMatchesList: React.FC<RegexMatchesListProps> = ({
             {item.groups.length > 0 && (
               <div style={{ marginTop: 4, paddingLeft: 12 }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>
-                  Capture Groups:
+                  {t('regexTester.captureGroups')}
                 </Text>
                 {item.groups.map((g, gIdx) => (
                   <div key={gIdx} style={{ fontSize: 12 }}>
@@ -67,7 +69,7 @@ export const RegexMatchesList: React.FC<RegexMatchesListProps> = ({
             {item.namedGroups && Object.keys(item.namedGroups).length > 0 && (
               <div style={{ marginTop: 4, paddingLeft: 12 }}>
                 <Text type="secondary" style={{ fontSize: 12 }}>
-                  Named Groups:
+                  {t('regexTester.namedGroups')}
                 </Text>
                 {Object.entries(item.namedGroups).map(([k, v]) => (
                   <div key={k} style={{ fontSize: 12 }}>

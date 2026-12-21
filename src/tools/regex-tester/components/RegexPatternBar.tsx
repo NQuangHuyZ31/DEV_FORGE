@@ -1,6 +1,7 @@
 import React from 'react'
 import { Card, Row, Col, Input, Typography, Tooltip, Checkbox, Alert, Space } from 'antd'
 import { CloseCircleOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 
 const { Text } = Typography
 
@@ -39,6 +40,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
   isValid,
   error,
 }) => {
+  const { t } = useTranslation()
   return (
     <Card style={{ marginBottom: 16 }}>
       <Row gutter={[16, 12]} align="middle">
@@ -50,7 +52,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
             <Input
               value={pattern}
               onChange={(e) => onPatternChange(e.target.value)}
-              placeholder="Enter regular expression (e.g. \b[A-Z]+\b)..."
+              placeholder={t('regexTester.patternPlaceholder')}
               style={{ fontFamily: 'monospace', fontSize: 15 }}
               status={!isValid ? 'error' : ''}
             />
@@ -63,27 +65,27 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
         {/* Flags Toggles */}
         <Col xs={24} lg={8}>
           <Space wrap size="small">
-            <Tooltip title="Global: Find all matches instead of stopping at the first match">
+            <Tooltip title={t('regexTester.flagGTitle')}>
               <Checkbox checked={flagG} onChange={(e) => onFlagGChange(e.target.checked)}>
                 <Text code>g</Text> (Global)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Ignore Case: Case-insensitive matching">
+            <Tooltip title={t('regexTester.flagITitle')}>
               <Checkbox checked={flagI} onChange={(e) => onFlagIChange(e.target.checked)}>
                 <Text code>i</Text> (Insensitive)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Multiline: ^ and $ match the start and end of each line">
+            <Tooltip title={t('regexTester.flagMTitle')}>
               <Checkbox checked={flagM} onChange={(e) => onFlagMChange(e.target.checked)}>
                 <Text code>m</Text> (Multiline)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="DotAll: '.' matches newline characters (\n)">
+            <Tooltip title={t('regexTester.flagSTitle')}>
               <Checkbox checked={flagS} onChange={(e) => onFlagSChange(e.target.checked)}>
                 <Text code>s</Text> (DotAll)
               </Checkbox>
             </Tooltip>
-            <Tooltip title="Unicode: Full Unicode support (accented characters, emoji)">
+            <Tooltip title={t('regexTester.flagUTitle')}>
               <Checkbox checked={flagU} onChange={(e) => onFlagUChange(e.target.checked)}>
                 <Text code>u</Text> (Unicode)
               </Checkbox>
@@ -97,7 +99,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
           type="error"
           showIcon
           icon={<CloseCircleOutlined />}
-          message="Regex Syntax Error"
+          message={t('regexTester.syntaxError')}
           description={error}
           style={{ marginTop: 12 }}
         />

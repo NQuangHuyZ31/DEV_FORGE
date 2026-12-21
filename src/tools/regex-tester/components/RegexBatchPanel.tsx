@@ -1,5 +1,6 @@
 import React from 'react'
 import { Input, Space, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { RegexBatchLineResult } from '../types/regex'
 
 const { TextArea } = Input
@@ -16,15 +17,16 @@ export const RegexBatchPanel: React.FC<RegexBatchPanelProps> = ({
   onBatchInputChange,
   results,
 }) => {
+  const { t } = useTranslation()
   const passedCount = results.filter((r) => r.matched).length
 
   return (
     <Space direction="vertical" style={{ width: '100%' }} size="small">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <Text type="secondary">One test case per line:</Text>
+        <Text type="secondary">{t('regexTester.batchHint')}</Text>
         <Space size="small">
-          <Tag color="green">Matched: {passedCount}</Tag>
-          <Tag color="default">Missed: {results.length - passedCount}</Tag>
+          <Tag color="green">{t('regexTester.matchedCount', { count: passedCount })}</Tag>
+          <Tag color="default">{t('regexTester.missedCount', { count: results.length - passedCount })}</Tag>
         </Space>
       </div>
       <TextArea
@@ -43,11 +45,11 @@ export const RegexBatchPanel: React.FC<RegexBatchPanelProps> = ({
             <Space size="small" className="min-w-0">
               <Text type="secondary">#{item.lineNumber}</Text>
               <Text code className="truncate max-w-[240px]">
-                {item.text || '(empty)'}
+                {item.text || t('regexTester.emptyLine')}
               </Text>
             </Space>
             <Tag color={item.matched ? 'success' : 'error'}>
-              {item.matched ? `MATCH (${item.matchCount})` : 'NO MATCH'}
+              {item.matched ? t('regexTester.matchBadge', { count: item.matchCount }) : t('regexTester.noMatchBadge')}
             </Tag>
           </div>
         ))}

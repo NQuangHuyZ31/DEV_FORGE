@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Checkbox, Col, Input, InputNumber, Row, Select, Space, Tag } from 'antd'
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import {
   BUILDER_GROUP_OPTIONS,
   BUILDER_KIND_OPTIONS,
@@ -25,6 +26,7 @@ export const RegexBuilderBlockRow: React.FC<RegexBuilderBlockRowProps> = ({
   onMove,
   onRemove,
 }) => {
+  const { t } = useTranslation()
   const needsValue = block.kind === 'literal' || block.kind === 'charClass' || block.kind === 'alternation'
   const needsMin = block.quantifier === 'exact' || block.quantifier === 'range' || block.quantifier === 'min'
   const needsMax = block.quantifier === 'range'
@@ -32,7 +34,7 @@ export const RegexBuilderBlockRow: React.FC<RegexBuilderBlockRowProps> = ({
   return (
     <div className="p-2.5 rounded border border-black/10 dark:border-white/10">
       <div className="flex items-center justify-between gap-2 mb-2">
-        <Tag color="blue">Block #{index + 1}</Tag>
+        <Tag color="blue">{t('regexTester.blockLabel', { index: index + 1 })}</Tag>
         <Space size="small">
           <Button size="small" icon={<ArrowUpOutlined />} disabled={index === 0} onClick={() => onMove(index, -1)} />
           <Button size="small" icon={<ArrowDownOutlined />} disabled={index === total - 1} onClick={() => onMove(index, 1)} />
@@ -77,10 +79,10 @@ export const RegexBuilderBlockRow: React.FC<RegexBuilderBlockRowProps> = ({
               onChange={(e) => onChange({ ...block, value: e.target.value })}
               placeholder={
                 block.kind === 'literal'
-                  ? 'Exact text (e.g. ORD-)'
+                  ? t('regexTester.literalPlaceholder')
                   : block.kind === 'charClass'
-                    ? 'Characters inside [...] (e.g. a-f0-9)'
-                    : 'Pipe-separated options (e.g. jpg|png|webp)'
+                    ? t('regexTester.charClassPlaceholder')
+                    : t('regexTester.alternationPlaceholder')
               }
             />
           </Col>
@@ -88,7 +90,7 @@ export const RegexBuilderBlockRow: React.FC<RegexBuilderBlockRowProps> = ({
         {block.kind === 'charClass' && (
           <Col xs={24} sm={8} className="flex items-center">
             <Checkbox checked={!!block.negated} onChange={(e) => onChange({ ...block, negated: e.target.checked })}>
-              Negated ([^...])
+              {t('regexTester.negatedLabel')}
             </Checkbox>
           </Col>
         )}
@@ -104,11 +106,11 @@ export const RegexBuilderBlockRow: React.FC<RegexBuilderBlockRowProps> = ({
               )}
               {block.quantifier !== 'one' && (
                 <Checkbox checked={!!block.lazy} onChange={(e) => onChange({ ...block, lazy: e.target.checked })}>
-                  Lazy (?)
+                  {t('regexTester.lazyLabel')}
                 </Checkbox>
               )}
               {block.group === 'named' && (
-                <Input size="small" value={block.groupName ?? ''} onChange={(e) => onChange({ ...block, groupName: e.target.value })} placeholder="group_name" style={{ width: 140 }} />
+                <Input size="small" value={block.groupName ?? ''} onChange={(e) => onChange({ ...block, groupName: e.target.value })} placeholder={t('regexTester.groupNamePlaceholder')} style={{ width: 140 }} />
               )}
             </Space>
           </Col>

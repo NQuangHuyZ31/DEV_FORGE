@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Modal, Radio, Select, Space, Typography } from 'antd'
 import { BuildOutlined, PlusOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { BUILDER_ANCHOR_OPTIONS } from '../configs/builderOptions'
 import type { BuilderAnchor, RegexBuilderBlock } from '../types/regex'
@@ -23,6 +24,7 @@ const createBlock = (kind: RegexBuilderBlock['kind'] = 'digits'): RegexBuilderBl
 })
 
 export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCancel, onApply }) => {
+  const { t } = useTranslation()
   const [blocks, setBlocks] = useState<RegexBuilderBlock[]>([createBlock('digits')])
   const [anchor, setAnchor] = useState<BuilderAnchor>('anywhere')
   const [applyMode, setApplyMode] = useState<'replace' | 'append'>('replace')
@@ -42,19 +44,19 @@ export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCa
       open={open}
       onCancel={onCancel}
       onOk={() => previewPattern && onApply(previewPattern, applyMode)}
-      okText={applyMode === 'replace' ? 'Replace Pattern' : 'Append to Pattern'}
-      cancelText="Close"
+      okText={applyMode === 'replace' ? t('regexTester.replacePatternBtn') : t('regexTester.appendPatternBtn')}
+      cancelText={t('regexTester.closeBtn')}
       okButtonProps={{ disabled: !previewPattern }}
       width={680}
       title={
         <Space>
           <BuildOutlined style={{ color: '#1677ff' }} />
-          <span>Visual Regex Builder</span>
+          <span>{t('regexTester.builderTitle')}</span>
         </Space>
       }
     >
       <Paragraph type="secondary">
-        Chain multiple character blocks, quantifiers, groups, and anchors with live regex preview.
+        {t('regexTester.builderDesc')}
       </Paragraph>
 
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -74,24 +76,24 @@ export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCa
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button size="small" icon={<PlusOutlined />} onClick={() => setBlocks((prev) => [...prev, createBlock('letters')])}>
-            Add Block
+            {t('regexTester.addBlockBtn')}
           </Button>
           <Space size="small">
-            <Text strong>Anchor:</Text>
+            <Text strong>{t('regexTester.anchorLabel')}</Text>
             <Select size="small" value={anchor} onChange={setAnchor} style={{ width: 200 }} options={BUILDER_ANCHOR_OPTIONS} />
           </Space>
         </div>
 
         <div className="p-2.5 rounded border border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
           <Text code className="break-all">
-            {previewPattern || '(empty pattern)'}
+            {previewPattern || t('regexTester.emptyPattern')}
           </Text>
           <CopyButton text={previewPattern} size="small" />
         </div>
 
         <Radio.Group value={applyMode} onChange={(e) => setApplyMode(e.target.value as 'replace' | 'append')} size="small">
-          <Radio value="replace">Replace current pattern</Radio>
-          <Radio value="append">Append to current pattern</Radio>
+          <Radio value="replace">{t('regexTester.replaceCurrent')}</Radio>
+          <Radio value="append">{t('regexTester.appendCurrent')}</Radio>
         </Radio.Group>
       </Space>
     </Modal>
