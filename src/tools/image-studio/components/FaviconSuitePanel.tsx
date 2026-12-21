@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Slider, Space, Tag, Typography } from 'antd'
 import { DownloadOutlined, FileZipOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
 import { FAVICON_SIZES, IDLE_PROCESS_STATE } from '../configs/imagePresets'
@@ -17,6 +18,7 @@ export interface FaviconSuitePanelProps {
 }
 
 export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFile }) => {
+  const { t } = useTranslation()
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [bgColor, setBgColor] = useState('transparent')
   const [paddingPct, setPaddingPct] = useState(8)
@@ -52,20 +54,20 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
-        <Card title={<Text strong>Favicon &amp; ICO Generator</Text>}>
+        <Card title={<Text strong>{t('imageStudio.faviconTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
-            <ImageDropzone hint="Upload a square logo (PNG, SVG, WebP) to generate all Favicon & PWA sizes" onFilesSelected={([file]) => setFromFile(file)} />
+            <ImageDropzone hint={t('imageStudio.faviconHint')} onFilesSelected={([file]) => setFromFile(file)} />
             <div className="flex items-center justify-between gap-2">
-              <Text>Background:</Text>
+              <Text>{t('imageStudio.backgroundLabel')}</Text>
               <Space>
-                <Button size="small" onClick={() => setBgColor('transparent')}>Transparent</Button>
+                <Button size="small" onClick={() => setBgColor('transparent')}>{t('imageStudio.transparentBtn')}</Button>
                 <Input type="color" aria-label="Favicon Background" value={bgColor === 'transparent' ? '#ffffff' : bgColor} onChange={(e) => setBgColor(e.target.value)} style={{ width: 44, padding: 2 }} />
               </Space>
             </div>
-            <div><Text className="text-xs">Padding ({paddingPct}%)</Text><Slider min={0} max={30} value={paddingPct} onChange={setPaddingPct} /></div>
-            <div><Text className="text-xs">Corner Radius ({radiusPct}%)</Text><Slider min={0} max={100} value={radiusPct} onChange={setRadiusPct} /></div>
+            <div><Text className="text-xs">{t('imageStudio.paddingPct', { val: paddingPct })}</Text><Slider min={0} max={30} value={paddingPct} onChange={setPaddingPct} /></div>
+            <div><Text className="text-xs">{t('imageStudio.cornerRadiusPct', { val: radiusPct })}</Text><Slider min={0} max={100} value={radiusPct} onChange={setRadiusPct} /></div>
             <div>
-              <div className="flex justify-between items-center mb-1"><Text strong>HTML &lt;head&gt; Tags</Text><CopyButton text={FAVICON_HTML_SNIPPET} size="small" /></div>
+              <div className="flex justify-between items-center mb-1"><Text strong>{t('imageStudio.htmlHeadTags')}</Text><CopyButton text={FAVICON_HTML_SNIPPET} size="small" /></div>
               <Input.TextArea value={FAVICON_HTML_SNIPPET} readOnly rows={4} className="monospace-editor text-xs" />
             </div>
           </Space>
@@ -75,17 +77,17 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
       <Col xs={24} lg={14}>
         <div className="lg:sticky lg:top-20">
         <Card
-          title={<Text strong>Generated Icon Suite ({variants.length})</Text>}
+          title={<Text strong>{t('imageStudio.iconSuiteTitle', { count: variants.length })}</Text>}
           extra={
             <Space>
               <Button size="small" disabled={!icoBlob} icon={<DownloadOutlined />} onClick={() => icoBlob && downloadBlob(icoBlob, 'favicon.ico', 'image/x-icon')}>favicon.ico</Button>
-              <Button size="small" type="primary" disabled={!zipBlob} icon={<FileZipOutlined />} onClick={() => zipBlob && downloadBlob(zipBlob, 'favicon-suite.zip', 'application/zip')}>Download Suite (.zip)</Button>
+              <Button size="small" type="primary" disabled={!zipBlob} icon={<FileZipOutlined />} onClick={() => zipBlob && downloadBlob(zipBlob, 'favicon-suite.zip', 'application/zip')}>{t('imageStudio.downloadSuiteZip')}</Button>
             </Space>
           }
         >
           <ImageProcessBar state={processState} />
           {variants.length === 0 ? (
-            <div className="py-16 text-center opacity-60">Upload a logo to preview 16×16 through 512×512 icons</div>
+            <div className="py-16 text-center opacity-60">{t('imageStudio.faviconEmpty')}</div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {variants.map((v) => (

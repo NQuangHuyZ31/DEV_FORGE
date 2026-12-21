@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, Card, Col, InputNumber, Row, Select, Slider, Space, Switch, Tag, Typography } from 'antd'
 import { CompressOutlined, DownloadOutlined, FileZipOutlined, SendOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { downloadBlob, formatBytes } from '@/core/utils/file'
 import type { CloudStorageProvider } from '@/core/types/integration'
 import { FORMAT_OPTIONS, WIDTH_PRESETS } from '../configs/imagePresets'
@@ -27,6 +28,7 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({
   onSendToTab,
   cloudProviders = [],
 }) => {
+  const { t } = useTranslation()
   const [localFiles, setLocalFiles] = useState<File[] | null>(null)
   const [format, setFormat] = useState<ImageOutputFormat>('image/webp')
   const [quality, setQuality] = useState(82)
@@ -58,13 +60,13 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
-        <Card title={<Text strong>Compression &amp; Resize Settings</Text>}>
+        <Card title={<Text strong>{t('imageStudio.compressTitle')}</Text>}>
           <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone multiple onFilesSelected={setLocalFiles} />
-            <div><Text strong>Output Format:</Text><Select value={format} onChange={setFormat} style={{ width: '100%', marginTop: 4 }} options={FORMAT_OPTIONS} /></div>
-            <div><div className="flex justify-between"><Text strong>Quality</Text><Tag>{quality}%</Tag></div><Slider min={10} max={100} value={quality} onChange={setQuality} disabled={format === 'image/png'} /></div>
+            <div><Text strong>{t('imageStudio.outputFormatLabel')}</Text><Select value={format} onChange={setFormat} style={{ width: '100%', marginTop: 4 }} options={FORMAT_OPTIONS} /></div>
+            <div><div className="flex justify-between"><Text strong>{t('imageStudio.qualityLabel')}</Text><Tag>{quality}%</Tag></div><Slider min={10} max={100} value={quality} onChange={setQuality} disabled={format === 'image/png'} /></div>
             <div>
-              <Text strong>Width Preset:</Text>
+              <Text strong>{t('imageStudio.widthPresetLabel')}</Text>
               <Space wrap size={4} className="mt-1">
                 {WIDTH_PRESETS.map((p) => (
                   <Button key={p.label} size="small" type={targetWidth === p.value ? 'primary' : 'default'} onClick={() => setTargetWidth(p.value)}>{p.label}</Button>
@@ -72,11 +74,11 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({
               </Space>
             </div>
             <Row gutter={8} align="middle">
-              <Col span={9}><Text type="secondary" className="text-xs block">Width (px)</Text><InputNumber min={0} max={8000} value={targetWidth} onChange={(v) => setTargetWidth(Number(v) || 0)} style={{ width: '100%' }} /></Col>
-              <Col span={9}><Text type="secondary" className="text-xs block">Height (px)</Text><InputNumber min={0} max={8000} disabled={lockRatio} value={targetHeight} onChange={(v) => setTargetHeight(Number(v) || 0)} style={{ width: '100%' }} /></Col>
-              <Col span={6}><Text type="secondary" className="text-xs block">Lock Ratio</Text><Switch checked={lockRatio} onChange={setLockRatio} size="small" /></Col>
+              <Col span={9}><Text type="secondary" className="text-xs block">{t('imageStudio.widthPx')}</Text><InputNumber min={0} max={8000} value={targetWidth} onChange={(v) => setTargetWidth(Number(v) || 0)} style={{ width: '100%' }} /></Col>
+              <Col span={9}><Text type="secondary" className="text-xs block">{t('imageStudio.heightPx')}</Text><InputNumber min={0} max={8000} disabled={lockRatio} value={targetHeight} onChange={(v) => setTargetHeight(Number(v) || 0)} style={{ width: '100%' }} /></Col>
+              <Col span={6}><Text type="secondary" className="text-xs block">{t('imageStudio.lockRatio')}</Text><Switch checked={lockRatio} onChange={setLockRatio} size="small" /></Col>
             </Row>
-            <div className="flex items-center justify-between"><Text className="text-xs">Keep smaller original (avoid bloat)</Text><Switch checked={keepSmaller} onChange={setKeepSmaller} size="small" aria-label="Keep smaller original" /></div>
+            <div className="flex items-center justify-between"><Text className="text-xs">{t('imageStudio.keepSmaller')}</Text><Switch checked={keepSmaller} onChange={setKeepSmaller} size="small" aria-label="Keep smaller original" /></div>
           </Space>
         </Card>
       </Col>
@@ -84,18 +86,18 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({
       <Col xs={24} lg={14}>
         <div className="lg:sticky lg:top-20">
           <Card
-            title={<Text strong>Output ({results.length}) {processState.active ? '— Processing...' : ''}</Text>}
+            title={<Text strong>{t('imageStudio.outputTitle', { count: results.length })}{processState.active ? t('imageStudio.processingSuffix') : ''}</Text>}
             extra={
               <Space size="small" wrap>
-                {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', activeItem.blob, activeItem.name)}>Editor</Button>}
-                {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', activeItem.blob, activeItem.name)}>Frame</Button>}
-                {results.length > 1 && <Button size="small" type="primary" icon={<FileZipOutlined />} onClick={() => void handleDownloadAllZip()}>Download All (.zip)</Button>}
+                {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('editor', activeItem.blob, activeItem.name)}>{t('imageStudio.cropAndFilters')}</Button>}
+                {activeItem && onSendToTab && <Button size="small" icon={<SendOutlined />} onClick={() => onSendToTab('frame', activeItem.blob, activeItem.name)}>{t('imageStudio.sendFrame')}</Button>}
+                {results.length > 1 && <Button size="small" type="primary" icon={<FileZipOutlined />} onClick={() => void handleDownloadAllZip()}>{t('imageStudio.downloadAllZip')}</Button>}
               </Space>
             }
           >
             <ImageProcessBar state={processState} />
             {!activeItem ? (
-              <div className="py-12 text-center opacity-60"><CompressOutlined style={{ fontSize: 32 }} /><div className="mt-2">Drop 1 or multiple images to compress &amp; compare</div></div>
+              <div className="py-12 text-center opacity-60"><CompressOutlined style={{ fontSize: 32 }} /><div className="mt-2">{t('imageStudio.compressEmpty')}</div></div>
             ) : (
               <Space orientation="vertical" style={{ width: '100%' }} size="middle">
                 <BeforeAfterSlider beforeUrl={activeItem.origUrl} afterUrl={activeItem.previewUrl} />
@@ -116,9 +118,9 @@ export const CompressConvertPanel: React.FC<CompressConvertPanelProps> = ({
                         <div className="min-w-0"><Text strong className="block truncate">{r.name}</Text><div className="text-xs opacity-75">{r.width}×{r.height} • {formatBytes(r.originalSize)} → {formatBytes(r.outputSize)}</div></div>
                       </div>
                       <Space onClick={(e) => e.stopPropagation()}>
-                        {r.keptOriginal ? <Tag color="blue">Kept Original</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
+                        {r.keptOriginal ? <Tag color="blue">{t('imageStudio.keptOriginal')}</Tag> : <Tag color={savedPct > 0 ? 'green' : 'default'}>{savedPct > 0 ? `-${savedPct}%` : `+${Math.abs(savedPct)}%`}</Tag>}
                         <UploadToCloudButton providers={cloudProviders} onGetPayload={async () => ({ blob: r.blob, filename: r.name, width: r.width, height: r.height })} />
-                        <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(r.blob, r.name, r.blob.type)}>Save</Button>
+                        <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(r.blob, r.name, r.blob.type)}>{t('imageStudio.saveBtn')}</Button>
                       </Space>
                     </div>
                   )

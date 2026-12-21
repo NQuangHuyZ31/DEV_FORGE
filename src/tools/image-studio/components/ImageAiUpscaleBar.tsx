@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { Button, Space, Tag, Tooltip, Typography, message } from 'antd'
 import { StopOutlined, ThunderboltOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { runAiUpscale, type AiBackend } from '../utils/aiUpscaler'
 
 const { Text } = Typography
@@ -28,6 +29,7 @@ export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
   onProgress,
   onComplete,
 }) => {
+  const { t } = useTranslation()
   const [running, setRunning] = useState(false)
   const [backend, setBackend] = useState<AiBackend | null>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -37,7 +39,7 @@ export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
     const controller = new AbortController()
     abortRef.current = controller
     setRunning(true)
-    onProgress({ active: true, percent: 5, stage: 'Initializing AI runtime...' })
+    onProgress({ active: true, percent: 5, stage: t('imageStudio.aiInit') })
     try {
       const res = await runAiUpscale(srcUrl, scale, {
         signal: controller.signal,
@@ -46,10 +48,18 @@ export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
       setBackend(res.backend)
       const outFile = new File([res.blob], `${fileName}-ai-${scale}x.png`, { type: 'image/png' })
       onComplete(outFile, { origWidth: res.origWidth, origHeight: res.origHeight, width: res.width, height: res.height, scale })
-      message.success(`AI ${scale}x ready (${res.width}×${res.height}, ${res.backend.toUpperCase()})${res.wasClamped ? ' — input capped at 1024px' : ''}`)
+      message.success(
+        t('imageStudio.aiReady', {
+          scale,
+          w: res.width,
+          h: res.height,
+          backend: res.backend.toUpperCase(),
+          capped: res.wasClamped ? t('imageStudio.aiCappedNote') : '',
+        }),
+      )
     } catch (err) {
       if (!(err instanceof DOMException && err.name === 'AbortError')) {
-        message.error(err instanceof Error ? err.message : 'AI Upscale failed')
+        message.error(err instanceof Error ? err.message : t('imageStudio.aiFailed'))
       }
     } finally {
       abortRef.current = null
@@ -63,15 +73,15 @@ export const ImageAiUpscaleBar: React.FC<ImageAiUpscaleBarProps> = ({
       <Space size={6} wrap>
         <ThunderboltOutlined style={{ color: '#722ed1' }} />
         <Text strong className="text-xs">AI Super-Resolution</Text>
-        <Tooltip title="Lazy-loads Real-ESRGAN (~5 MB) via ONNX WebGPU/WASM with 128px tiling. Input longest side capped at 1024px.">
-          <Tag color="purple" className="!m-0 text-[11px]">Max 1024px → 4K</Tag>
+        <Tooltip title={t('imageStudio.aiTooltip')}>
+          <Tag color="purple" className="!m-0 text-[11px]">{t('imageStudio.aiMaxCap')}</Tag>
         </Tooltip>
         {backend && <Tag color="cyan" className="!m-0 text-[11px]">{backend.toUpperCase()}</Tag>}
       </Space>
       <Space size={6}>
         <Button size="small" disabled={!srcUrl || disabled || running} loading={running} onClick={() => void handleRun(2)}>AI x2</Button>
         <Button size="small" type="primary" disabled={!srcUrl || disabled || running} loading={running} onClick={() => void handleRun(4)}>AI x4</Button>
-        {running && <Button size="small" danger icon={<StopOutlined />} onClick={() => abortRef.current?.abort()}>Cancel</Button>}
+        {running && <Button size="small" danger icon={<StopOutlined />} onClick={() => abortRef.current?.abort()}>{t('common.cancel')}</Button>}
       </Space>
     </div>
   )

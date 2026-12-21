@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Space, Typography, message } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
 import { canvasToBlobAsync, loadImageElement } from '../utils/canvasProcessor'
@@ -14,6 +15,7 @@ const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="
 </svg>`
 
 export const ImageBase64Panel: React.FC = () => {
+  const { t } = useTranslation()
   const [dataUri, setDataUri] = useState('')
   const [snippetMode, setSnippetMode] = useState<'uri' | 'img' | 'css'>('uri')
   const [svgCode, setSvgCode] = useState(SAMPLE_SVG)
@@ -41,7 +43,7 @@ export const ImageBase64Panel: React.FC = () => {
       const blob = await canvasToBlobAsync(canvas, mime, 95)
       downloadBlob(blob, `devforge-svg-${scale}x.${mime.split('/')[1]}`, mime)
     } catch {
-      message.error('Invalid SVG markup')
+      message.error(t('imageStudio.invalidSvg'))
     }
   }
 
@@ -49,13 +51,13 @@ export const ImageBase64Panel: React.FC = () => {
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={12}>
         <Card
-          title={<Text strong>Image ↔ Base64 / Data URI</Text>}
+          title={<Text strong>{t('imageStudio.base64Title')}</Text>}
           extra={formattedOutput && <CopyButton text={formattedOutput} size="small" />}
         >
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone onFilesSelected={([file]) => handleFile(file)} />
             <Segmented size="small" value={snippetMode} onChange={(v) => setSnippetMode(v as 'uri' | 'img' | 'css')} options={[{ label: 'Data URI', value: 'uri' }, { label: 'HTML <img>', value: 'img' }, { label: 'CSS url()', value: 'css' }]} />
-            <Input.TextArea rows={5} value={formattedOutput} onChange={(e) => setDataUri(e.target.value)} placeholder="Paste Base64 Data URI (data:image/png;base64,...) or upload an image above..." className="monospace-editor text-xs" />
+            <Input.TextArea rows={5} value={formattedOutput} onChange={(e) => setDataUri(e.target.value)} placeholder={t('imageStudio.base64Placeholder')} className="monospace-editor text-xs" />
             {dataUri.startsWith('data:image/') && <img src={dataUri} alt="Decoded preview" className="max-h-40 rounded border border-black/10 dark:border-white/10" />}
           </Space>
         </Card>
@@ -63,7 +65,7 @@ export const ImageBase64Panel: React.FC = () => {
 
       <Col xs={24} lg={12}>
         <Card
-          title={<Text strong>SVG → PNG / WebP Rasterizer</Text>}
+          title={<Text strong>{t('imageStudio.svgRasterTitle')}</Text>}
           extra={
             <Space size="small">
               <Segmented size="small" value={scale} onChange={(v) => setScale(Number(v))} options={[{ label: '1x', value: 1 }, { label: '2x', value: 2 }, { label: '4x', value: 4 }]} />
