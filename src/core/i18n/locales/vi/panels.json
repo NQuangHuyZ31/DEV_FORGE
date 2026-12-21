@@ -110,6 +110,7 @@
     "addCol": "Cột",
     "searchSheet": "Tìm ô...",
     "freezeHeader": "Cố định dòng 1",
+    "wrapText": "Xuống dòng",
     "formulaPlaceholder": "Giá trị hoặc công thức (vd: =SUM(A1:A5))",
     "addSheet": "Sheet",
     "renameSheetTitle": "Đổi tên Worksheet"

@@ -24,11 +24,30 @@ export interface NotesStore {
 
 export type NoteEditorMode = 'edit' | 'split' | 'preview'
 
+export interface SheetMergeRange {
+  startRow: number
+  startCol: number
+  endRow: number
+  endCol: number
+}
+
+export interface SheetCellStyle {
+  bold?: boolean
+  italic?: boolean
+  align?: 'left' | 'center' | 'right'
+  bgColor?: string
+  color?: string
+}
+
 export interface SheetTabData {
   id: string
   name: string
   rows: string[][]
   freezeHeader?: boolean
+  wrapText?: boolean
+  colWidths?: number[]
+  merges?: SheetMergeRange[]
+  styles?: Record<string, SheetCellStyle>
 }
 
 export interface WorkbookData {
