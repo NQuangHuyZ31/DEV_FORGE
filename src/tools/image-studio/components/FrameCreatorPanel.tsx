@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Button, Card, Col, Input, Row, Select, Slider, Space, Switch, Typography } from 'antd'
 import { DownloadOutlined, SendOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { downloadBlob } from '@/core/utils/file'
 import type { CloudStorageProvider } from '@/core/types/integration'
 import { FRAME_STYLE_OPTIONS, GRADIENT_PRESETS, IDLE_PROCESS_STATE } from '../configs/imagePresets'
@@ -22,6 +23,7 @@ export interface FrameCreatorPanelProps {
 }
 
 export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFile, onSendToTab, cloudProviders = [] }) => {
+  const { t } = useTranslation()
   const { srcUrl, setFromFile } = useManagedSrcUrl(initialFile)
   const [frameOpts, setFrameOpts] = useState<FrameRenderOptions>({
     style: 'macos', padding: 40, radius: 14, shadow: true, background: GRADIENT_PRESETS[0].value,
@@ -67,22 +69,22 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
   return (
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
-        <Card title={<Text strong>Add Frame to Image</Text>}>
+        <Card title={<Text strong>{t('imageStudio.frameTitle')}</Text>}>
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone onFilesSelected={([file]) => setFromFile(file)} />
             <Select value={frameOpts.style} onChange={(v: FrameStyle) => setFrameOpts((p) => ({ ...p, style: v }))} style={{ width: '100%' }} options={FRAME_STYLE_OPTIONS} />
             {frameOpts.style === 'custom' && (
               <>
-                <ImageDropzone hint="Upload PNG / JPG / SVG frame overlay" onFilesSelected={([file]) => setFrameOpts((p) => ({ ...p, customFrameUrl: URL.createObjectURL(file), padding: 0 }))} />
-                <div className="flex items-center justify-between"><Text className="text-xs">Remove Center White (for JPG frames)</Text><Switch checked={frameOpts.removeCenterWhite !== false} onChange={(v) => setFrameOpts((p) => ({ ...p, removeCenterWhite: v }))} size="small" /></div>
-                {frameOpts.removeCenterWhite !== false && <div><Text className="text-xs">White Tolerance ({frameOpts.whiteTolerance ?? 35})</Text><Slider min={5} max={90} value={frameOpts.whiteTolerance ?? 35} onChange={(v) => setFrameOpts((p) => ({ ...p, whiteTolerance: v }))} /></div>}
+                <ImageDropzone hint={t('imageStudio.customFrameHint')} onFilesSelected={([file]) => setFrameOpts((p) => ({ ...p, customFrameUrl: URL.createObjectURL(file), padding: 0 }))} />
+                <div className="flex items-center justify-between"><Text className="text-xs">{t('imageStudio.removeCenterWhite')}</Text><Switch checked={frameOpts.removeCenterWhite !== false} onChange={(v) => setFrameOpts((p) => ({ ...p, removeCenterWhite: v }))} size="small" /></div>
+                {frameOpts.removeCenterWhite !== false && <div><Text className="text-xs">{t('imageStudio.whiteTolerance', { val: frameOpts.whiteTolerance ?? 35 })}</Text><Slider min={5} max={90} value={frameOpts.whiteTolerance ?? 35} onChange={(v) => setFrameOpts((p) => ({ ...p, whiteTolerance: v }))} /></div>}
               </>
             )}
             <ImageAlignmentControls zoom={frameOpts.zoom ?? 100} offsetX={frameOpts.offsetX ?? 0} offsetY={frameOpts.offsetY ?? 0} onChange={(patch) => setFrameOpts((p) => ({ ...p, ...patch }))} />
-            <Input value={frameOpts.title} onChange={(e) => setFrameOpts((p) => ({ ...p, title: e.target.value }))} placeholder="Window / Browser title..." />
-            {frameOpts.style === 'polaroid' && <Input value={frameOpts.caption} onChange={(e) => setFrameOpts((p) => ({ ...p, caption: e.target.value }))} placeholder="Polaroid caption..." />}
-            <div><Text className="text-xs">Padding ({frameOpts.padding}px)</Text><Slider min={0} max={96} value={frameOpts.padding} onChange={(v) => setFrameOpts((p) => ({ ...p, padding: v }))} /></div>
-            <div className="flex items-center justify-between"><Text>Drop Shadow</Text><Switch checked={frameOpts.shadow} onChange={(v) => setFrameOpts((p) => ({ ...p, shadow: v }))} size="small" /></div>
+            <Input value={frameOpts.title} onChange={(e) => setFrameOpts((p) => ({ ...p, title: e.target.value }))} placeholder={t('imageStudio.windowTitlePlaceholder')} />
+            {frameOpts.style === 'polaroid' && <Input value={frameOpts.caption} onChange={(e) => setFrameOpts((p) => ({ ...p, caption: e.target.value }))} placeholder={t('imageStudio.polaroidPlaceholder')} />}
+            <div><Text className="text-xs">{t('imageStudio.paddingPx', { val: frameOpts.padding })}</Text><Slider min={0} max={96} value={frameOpts.padding} onChange={(v) => setFrameOpts((p) => ({ ...p, padding: v }))} /></div>
+            <div className="flex items-center justify-between"><Text>{t('imageStudio.dropShadow')}</Text><Switch checked={frameOpts.shadow} onChange={(v) => setFrameOpts((p) => ({ ...p, shadow: v }))} size="small" /></div>
             <Space wrap size={4}>
               {GRADIENT_PRESETS.map((g) => (
                 <Button key={g.label} size="small" onClick={() => setFrameOpts((p) => ({ ...p, background: g.value }))}>{g.label}</Button>
@@ -95,13 +97,13 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
       <Col xs={24} lg={14}>
         <div className="lg:sticky lg:top-20">
         <Card
-          title={<Text strong>Framed Image Preview</Text>}
+          title={<Text strong>{t('imageStudio.framedPreviewTitle')}</Text>}
           extra={
             <Space size="small" wrap>
               {preview && onSendToTab && (
                 <>
-                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('editor', blob, 'framed.png'))}>Crop &amp; Filters</Button>
-                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>Compress</Button>
+                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('editor', blob, 'framed.png'))}>{t('imageStudio.cropAndFilters')}</Button>
+                  <Button size="small" loading={exporting} icon={<SendOutlined />} onClick={() => void runFullResExport((blob) => onSendToTab('compress', blob, 'framed.png'))}>{t('imageStudio.sendCompress')}</Button>
                 </>
               )}
               <UploadToCloudButton
@@ -113,7 +115,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
                   return payload
                 }}
               />
-              <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, 'devforge-framed.png', 'image/png'))}>Download PNG</Button>
+              <Button size="small" type="primary" loading={exporting} disabled={!preview} icon={<DownloadOutlined />} onClick={() => void runFullResExport((blob) => downloadBlob(blob, 'devforge-framed.png', 'image/png'))}>{t('imageStudio.downloadPng')}</Button>
             </Space>
           }
         >
@@ -121,7 +123,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
           {preview ? (
             <img src={preview.previewUrl} alt="Framed preview" className="max-w-full rounded border border-black/10 dark:border-white/10" style={{ maxHeight: 440 }} />
           ) : (
-            <div className="py-16 text-center opacity-60">Upload an image to wrap it in a macOS, Browser, Phone, Polaroid, or custom frame</div>
+            <div className="py-16 text-center opacity-60">{t('imageStudio.frameEmpty')}</div>
           )}
         </Card>
         </div>
