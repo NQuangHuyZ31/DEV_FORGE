@@ -25,3 +25,50 @@ export function exportDocumentToHtml(html: string, filename: string): void {
 export function stripHtmlPreview(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
 }
+
+export function isValidImageUrl(url: string): boolean {
+  const trimmed = url.trim()
+  if (trimmed === '') return false
+  if (trimmed.startsWith('data:image/')) return true
+  try {
+    const parsed = new URL(trimmed)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+export async function compressImageToDataUrl(file: File, maxWidth = 1000, quality = 0.82): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result ?? ''))
+    reader.onerror = () => reject(new Error('Failed to read image file'))
+    reader.readAsDataURL(file)
+  })
+
+  if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+    return dataUrl
+  }
+
+  return new Promise<string>((resolve) => {
+    const img = new window.Image()
+    img.onload = () => {
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1
+      const width = Math.max(1, Math.round(img.width * scale))
+      const height = Math.max(1, Math.round(img.height * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(dataUrl)
+        return
+      }
+      ctx.drawImage(img, 0, 0, width, height)
+      const mime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg'
+      resolve(canvas.toDataURL(mime, quality))
+    }
+    img.onerror = () => resolve(dataUrl)
+    img.src = dataUrl
+  })
+}

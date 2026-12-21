@@ -123,7 +123,16 @@
     "importSuccess": "Đã nhập tài liệu Word",
     "importError": "Không thể nhập file .docx. Vui lòng chọn tài liệu Word hợp lệ.",
     "paragraph": "Đoạn văn",
-    "clearFormat": "Xóa định dạng"
+    "clearFormat": "Xóa định dạng",
+    "insertImage": "Chèn hình ảnh",
+    "imageUrlTab": "Từ URL",
+    "imageUploadTab": "Tải từ máy",
+    "insertBtn": "Chèn ảnh",
+    "chooseImageBtn": "Chọn hình ảnh",
+    "imageCompressHint": "Ảnh tải lên sẽ tự động thu nhỏ (tối đa 1000px) và nén gọn trước khi nhúng.",
+    "invalidImageUrl": "Vui lòng nhập URL ảnh http(s) hợp lệ.",
+    "invalidImageFile": "Vui lòng chọn tệp hình ảnh hợp lệ.",
+    "imageUploadError": "Không thể xử lý tệp hình ảnh."
   },
   "apiClient": {
     "urlPlaceholder": "Nhập URL request (vd: {{baseUrl}}/posts/1)",

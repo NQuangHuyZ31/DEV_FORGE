@@ -123,7 +123,16 @@
     "importSuccess": "Word document imported",
     "importError": "Failed to import .docx file. Please select a valid Word document.",
     "paragraph": "Paragraph",
-    "clearFormat": "Clear formatting"
+    "clearFormat": "Clear formatting",
+    "insertImage": "Insert Image",
+    "imageUrlTab": "Image URL",
+    "imageUploadTab": "Upload File",
+    "insertBtn": "Insert",
+    "chooseImageBtn": "Choose Image",
+    "imageCompressHint": "Images are automatically resized (max 1000px) and compressed before embedding.",
+    "invalidImageUrl": "Please enter a valid http(s) image URL.",
+    "invalidImageFile": "Please select a valid image file.",
+    "imageUploadError": "Failed to process image file."
   },
   "apiClient": {
     "urlPlaceholder": "Enter request URL (e.g. {{baseUrl}}/posts/1)",

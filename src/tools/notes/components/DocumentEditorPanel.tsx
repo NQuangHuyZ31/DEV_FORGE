@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Button, Card, Divider, Input, Select, Space, Switch, Tag, Tooltip, message } from 'antd'
+import { Button, Card, Divider, Input, Modal, Select, Space, Switch, Tabs, Tag, Tooltip, message } from 'antd'
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
@@ -11,6 +11,7 @@ import {
   DownloadOutlined,
   ItalicOutlined,
   OrderedListOutlined,
+  PictureOutlined,
   PushpinOutlined,
   RedoOutlined,
   SaveOutlined,
@@ -23,9 +24,16 @@ import {
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TextAlign from '@tiptap/extension-text-align'
+import TipTapImage from '@tiptap/extension-image'
 import { useTranslation } from 'react-i18next'
 import type { NoteFolder } from '../types/notes'
-import { exportDocumentToHtml, importDocxFile, sanitizeDocumentHtml } from '../utils/docxIo'
+import {
+  compressImageToDataUrl,
+  exportDocumentToHtml,
+  importDocxFile,
+  isValidImageUrl,
+  sanitizeDocumentHtml,
+} from '../utils/docxIo'
 
 export interface DocumentEditorPanelProps {
   noteId?: string
@@ -47,13 +55,18 @@ export interface DocumentEditorPanelProps {
 export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) => {
   const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const imageInputRef = useRef<HTMLInputElement>(null)
   const [importing, setImporting] = useState(false)
+  const [imageModalOpen, setImageModalOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
+  const [uploadingImage, setUploadingImage] = useState(false)
   const lastNoteIdRef = useRef<string | undefined>(props.noteId)
 
   const editor = useEditor({
     extensions: [
       StarterKit,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      TipTapImage.configure({ allowBase64: true }),
     ],
     content: props.content || '<p></p>',
     editorProps: {
@@ -64,6 +77,7 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
           '[&_h2]:text-xl [&_h2]:font-semibold [&_h2]:my-2.5 ' +
           '[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:my-2 ' +
           '[&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 ' +
+          '[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded [&_img]:my-2 ' +
           '[&_blockquote]:border-l-4 [&_blockquote]:border-blue-500/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:opacity-85 ' +
           '[&_pre]:rounded [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-3 [&_pre]:overflow-x-auto ' +
           '[&_table]:border-collapse [&_table]:w-full [&_td]:border [&_td]:border-black/15 [&_td]:dark:border-white/15 [&_td]:p-1.5 ' +
@@ -98,6 +112,34 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
       message.error(t('notesDoc.importError'))
     } finally {
       setImporting(false)
+    }
+  }
+
+  const handleInsertImageUrl = () => {
+    const trimmed = imageUrl.trim()
+    if (!isValidImageUrl(trimmed)) {
+      message.warning(t('notesDoc.invalidImageUrl'))
+      return
+    }
+    editor?.chain().focus().setImage({ src: trimmed }).run()
+    setImageUrl('')
+    setImageModalOpen(false)
+  }
+
+  const handleUploadImage = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      message.warning(t('notesDoc.invalidImageFile'))
+      return
+    }
+    setUploadingImage(true)
+    try {
+      const dataUrl = await compressImageToDataUrl(file)
+      editor?.chain().focus().setImage({ src: dataUrl, alt: file.name }).run()
+      setImageModalOpen(false)
+    } catch {
+      message.error(t('notesDoc.imageUploadError'))
+    } finally {
+      setUploadingImage(false)
     }
   }
 
@@ -216,6 +258,9 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
           <Divider type="vertical" />
           <Button size="small" type={editor?.isActive('bulletList') ? 'primary' : 'default'} icon={<UnorderedListOutlined />} onClick={() => editor?.chain().focus().toggleBulletList().run()} />
           <Button size="small" type={editor?.isActive('orderedList') ? 'primary' : 'default'} icon={<OrderedListOutlined />} onClick={() => editor?.chain().focus().toggleOrderedList().run()} />
+          <Tooltip title={t('notesDoc.insertImage')}>
+            <Button size="small" icon={<PictureOutlined />} onClick={() => setImageModalOpen(true)} />
+          </Tooltip>
           <Tooltip title={t('notesDoc.clearFormat')}>
             <Button size="small" icon={<ClearOutlined />} onClick={() => editor?.chain().focus().unsetAllMarks().clearNodes().run()} />
           </Tooltip>
@@ -225,6 +270,63 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
           <EditorContent editor={editor} />
         </div>
       </Space>
+
+      <Modal
+        open={imageModalOpen}
+        title={t('notesDoc.insertImage')}
+        onCancel={() => setImageModalOpen(false)}
+        footer={null}
+        destroyOnHidden
+      >
+        <Tabs
+          items={[
+            {
+              key: 'url',
+              label: t('notesDoc.imageUrlTab'),
+              children: (
+                <Space orientation="vertical" size="small" className="w-full">
+                  <Input
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="https://example.com/image.png"
+                    onPressEnter={handleInsertImageUrl}
+                  />
+                  <Button type="primary" onClick={handleInsertImageUrl}>
+                    {t('notesDoc.insertBtn')}
+                  </Button>
+                </Space>
+              ),
+            },
+            {
+              key: 'upload',
+              label: t('notesDoc.imageUploadTab'),
+              children: (
+                <Space orientation="vertical" size="small" className="w-full">
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) void handleUploadImage(file)
+                      e.target.value = ''
+                    }}
+                  />
+                  <Button
+                    icon={<UploadOutlined />}
+                    loading={uploadingImage}
+                    onClick={() => imageInputRef.current?.click()}
+                  >
+                    {t('notesDoc.chooseImageBtn')}
+                  </Button>
+                  <div className="text-xs opacity-65">{t('notesDoc.imageCompressHint')}</div>
+                </Space>
+              ),
+            },
+          ]}
+        />
+      </Modal>
     </Card>
   )
 }
