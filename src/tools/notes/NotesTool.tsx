@@ -13,6 +13,10 @@ const LazySheetEditorPanel = lazy(() =>
   import('./components/SheetEditorPanel').then((m) => ({ default: m.SheetEditorPanel })),
 )
 
+const LazyDocumentEditorPanel = lazy(() =>
+  import('./components/DocumentEditorPanel').then((m) => ({ default: m.DocumentEditorPanel })),
+)
+
 export const NotesTool: React.FC = () => {
   const { t } = useTranslation()
   const { store, syncMode, createFolder, renameFolder, deleteFolder, saveNote, deleteNote } = useNotes()
@@ -55,8 +59,8 @@ export const NotesTool: React.FC = () => {
     const targetFolder = activeFilter !== 'all' && activeFilter !== 'pinned' ? activeFilter : (store.folders[0]?.id ?? 'default')
     setSelectedId(undefined)
     setNoteType(type)
-    setTitle(type === 'sheet' ? 'New Spreadsheet' : 'New Note')
-    setContent(type === 'sheet' ? serializeWorkbook(createEmptyWorkbook()) : '')
+    setTitle(type === 'sheet' ? 'New Spreadsheet' : type === 'document' ? 'New Document' : 'New Note')
+    setContent(type === 'sheet' ? serializeWorkbook(createEmptyWorkbook()) : type === 'document' ? '<p></p>' : '')
     setFolderId(targetFolder)
     setTagsText('')
     setIsPinned(false)
@@ -110,6 +114,25 @@ export const NotesTool: React.FC = () => {
           {noteType === 'sheet' ? (
             <Suspense fallback={<div className="flex justify-center py-12"><Spin /></div>}>
               <LazySheetEditorPanel
+                noteId={selectedId}
+                title={title}
+                content={content}
+                folderId={store.folders.some((f) => f.id === folderId) ? folderId : (store.folders[0]?.id ?? 'default')}
+                tagsText={tagsText}
+                isPinned={isPinned}
+                folders={store.folders}
+                onTitleChange={setTitle}
+                onContentChange={setContent}
+                onFolderChange={setFolderId}
+                onTagsTextChange={setTagsText}
+                onPinnedChange={setIsPinned}
+                onSave={handleSave}
+                onDelete={selectedId ? () => { deleteNote(selectedId); handleNewNote() } : undefined}
+              />
+            </Suspense>
+          ) : noteType === 'document' ? (
+            <Suspense fallback={<div className="flex justify-center py-12"><Spin /></div>}>
+              <LazyDocumentEditorPanel
                 noteId={selectedId}
                 title={title}
                 content={content}

@@ -115,6 +115,16 @@
     "addSheet": "Sheet",
     "renameSheetTitle": "Đổi tên Worksheet"
   },
+  "notesDoc": {
+    "newDoc": "Văn bản (Word)",
+    "docBadge": "VĂN BẢN",
+    "docPreview": "Tài liệu văn bản",
+    "importDocx": "Nhập .docx",
+    "importSuccess": "Đã nhập tài liệu Word",
+    "importError": "Không thể nhập file .docx. Vui lòng chọn tài liệu Word hợp lệ.",
+    "paragraph": "Đoạn văn",
+    "clearFormat": "Xóa định dạng"
+  },
   "apiClient": {
     "urlPlaceholder": "Nhập URL request (vd: {{baseUrl}}/posts/1)",
     "send": "Gửi",
