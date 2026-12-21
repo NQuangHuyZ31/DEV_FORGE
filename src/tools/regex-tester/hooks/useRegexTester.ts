@@ -1,14 +1,18 @@
 import { useContext, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from '@/core/context/authContextDef'
+import { useAppDispatch, useAppSelector } from '@/core/store/hooks'
 import { REGEX_PRESETS, type RegexPreset } from '../configs/regexPresets'
 import { regexPresetApi } from '../services/regexPresetApi'
+import { removeCloudRegexPreset } from '../store/regexPresetsSlice'
+import { fetchRegexPresets, saveCloudRegexPreset } from '../store/regexPresetsThunks'
 import type { RegexExecutionResult } from '../types/regex'
 import { loadCustomPresets, saveCustomPresets, upsertCustomPreset } from '../utils/customPresetsStorage'
 import { executeRegex, runRegexBatch, splitWithRegex } from '../utils/regex'
 
 export function useRegexTester() {
-  const auth = useContext(AuthContext)
-  const isAuthenticated = Boolean(auth?.user)
+  const isAuthenticated = Boolean(useContext(AuthContext)?.user)
+  const dispatch = useAppDispatch()
+  const cloudPresets = useAppSelector((s) => s.regexPresets?.presets ?? [])
   const [pattern, setPattern] = useState<string>('\\b([A-Z][a-z]+)\\s+(\\d{4})\\b')
   const [flagG, setFlagG] = useState<boolean>(true)
   const [flagI, setFlagI] = useState<boolean>(false)
@@ -23,21 +27,11 @@ export function useRegexTester() {
   const [cheatSheetOpen, setCheatSheetOpen] = useState<boolean>(false)
   const [builderModalOpen, setBuilderModalOpen] = useState<boolean>(false)
   const [guestPresets, setGuestPresets] = useState<RegexPreset[]>(() => loadCustomPresets())
-  const [cloudPresets, setCloudPresets] = useState<RegexPreset[]>([])
 
   useEffect(() => {
     if (!isAuthenticated) return
-    let active = true
-    void regexPresetApi
-      .list()
-      .then((remote) => {
-        if (active) setCloudPresets(remote)
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [isAuthenticated])
+    void dispatch(fetchRegexPresets())
+  }, [dispatch, isAuthenticated])
 
   const customPresets = isAuthenticated ? cloudPresets : guestPresets
   const allPresets = useMemo(() => [...customPresets, ...REGEX_PRESETS], [customPresets])
@@ -74,12 +68,7 @@ export function useRegexTester() {
   const saveCustomPreset = (payload: Omit<RegexPreset, 'id' | 'isCustom'> & { id?: string }) => {
     if (isAuthenticated) {
       const numericId = payload.id && /^\d+$/.test(payload.id) ? Number(payload.id) : undefined
-      void regexPresetApi.save({ ...payload, id: numericId }).then((saved) => {
-        setCloudPresets((prev) => {
-          const exists = prev.some((p) => p.id === saved.id)
-          return exists ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]
-        })
-      })
+      void dispatch(saveCloudRegexPreset({ ...payload, id: numericId }))
       return
     }
     const { presets } = upsertCustomPreset(guestPresets, payload)
@@ -90,7 +79,7 @@ export function useRegexTester() {
   const deleteCustomPreset = (presetId: string) => {
     if (isAuthenticated && /^\d+$/.test(presetId)) {
       void regexPresetApi.remove(Number(presetId))
-      setCloudPresets((prev) => prev.filter((p) => p.id !== presetId))
+      dispatch(removeCloudRegexPreset(presetId))
       return
     }
     const next = guestPresets.filter((p) => p.id !== presetId)

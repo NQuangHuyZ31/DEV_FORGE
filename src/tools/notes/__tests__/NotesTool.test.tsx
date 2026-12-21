@@ -2,7 +2,9 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, it, expect, beforeAll, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
+import { createAppStore } from '@/core/store/store'
 import { NotesTool } from '../NotesTool'
 
 beforeAll(() => {
@@ -38,9 +40,11 @@ afterEach(() => {
 describe('NotesTool', () => {
   it('renders Notes workspace, creates a folder, and saves a new note', () => {
     render(
-      <MemoryRouter initialEntries={['/notes']}>
-        <NotesTool />
-      </MemoryRouter>,
+      <Provider store={createAppStore()}>
+        <MemoryRouter initialEntries={['/notes']}>
+          <NotesTool />
+        </MemoryRouter>
+      </Provider>,
     )
 
     expect(screen.getByText('Developer Notes & Folders')).toBeInTheDocument()
