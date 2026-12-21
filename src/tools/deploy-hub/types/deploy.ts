@@ -80,3 +80,20 @@ export interface DeployProjectSettings {
   updated_at: string | null
   domains: DeployDomain[]
 }
+
+export interface DeployUsageMetric {
+  key: string
+  label: string
+  used: number | null
+  limit: number | null
+  unit: 'bytes' | 'minutes' | 'count' | string
+  note: string | null
+}
+
+export interface DeployUsage {
+  provider: DeployProvider
+  plan: string | null
+  account_name: string | null
+  metrics: DeployUsageMetric[]
+  note: string | null
+}

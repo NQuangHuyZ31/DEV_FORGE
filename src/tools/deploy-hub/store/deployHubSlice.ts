@@ -6,11 +6,13 @@ import type {
   DeployProject,
   DeployProjectSettings,
   DeployProvider,
+  DeployUsage,
 } from '../types/deploy'
 import {
   fetchDeployConnections,
   fetchDeployProjectData,
   fetchDeployProjects,
+  fetchDeployUsage,
   fetchMoreDeployments,
 } from './deployHubThunks'
 
@@ -24,6 +26,7 @@ export interface DeployHubState {
   hasMore: boolean
   envVars: DeployEnvVar[]
   projectSettings: DeployProjectSettings | null
+  usage: DeployUsage | null
   loading: boolean
   projectsLoading: boolean
   loadingMore: boolean
@@ -40,6 +43,7 @@ const initialState: DeployHubState = {
   hasMore: false,
   envVars: [],
   projectSettings: null,
+  usage: null,
   loading: false,
   projectsLoading: false,
   loadingMore: false,
@@ -59,6 +63,7 @@ export const deployHubSlice = createSlice({
       state.hasMore = false
       state.envVars = []
       state.projectSettings = null
+      state.usage = null
       state.error = null
     },
     setSelectedDeployProject(state, action: PayloadAction<string>) {
@@ -73,6 +78,7 @@ export const deployHubSlice = createSlice({
       state.hasMore = false
       state.envVars = []
       state.projectSettings = null
+      state.usage = null
       state.error = null
     },
   },
@@ -135,6 +141,9 @@ export const deployHubSlice = createSlice({
       })
       .addCase(fetchMoreDeployments.rejected, (state) => {
         state.loadingMore = false
+      })
+      .addCase(fetchDeployUsage.fulfilled, (state, action) => {
+        state.usage = action.payload
       })
   },
 })

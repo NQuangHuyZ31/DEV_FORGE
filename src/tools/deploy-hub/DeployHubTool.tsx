@@ -8,6 +8,7 @@ import { DeployConnectionsPanel } from './components/DeployConnectionsPanel'
 import { DeploymentsPanel } from './components/DeploymentsPanel'
 import { EnvVarsPanel } from './components/EnvVarsPanel'
 import { ProjectSettingsPanel } from './components/ProjectSettingsPanel'
+import { UsagePlanCard } from './components/UsagePlanCard'
 import { useDeployHub } from './hooks/useDeployHub'
 import type { DeployProvider } from './types/deploy'
 
@@ -102,21 +103,26 @@ export const DeployHubTool: React.FC = () => {
                 </Button>
               }
             />
-          ) : activeView === 'env' ? (
-            <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
-          ) : activeView === 'settings' ? (
-            <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} />
           ) : (
-            <DeploymentsPanel
-              provider={hub.provider}
-              projectId={hub.selectedProject}
-              deployments={hub.deployments}
-              loading={hub.loading}
-              hasMore={hub.hasMore}
-              loadingMore={hub.loadingMore}
-              onReload={hub.reloadProjectData}
-              onLoadMore={hub.loadMoreDeployments}
-            />
+            <>
+              <UsagePlanCard usage={hub.usage} />
+              {activeView === 'env' ? (
+                <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
+              ) : activeView === 'settings' ? (
+                <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} />
+              ) : (
+                <DeploymentsPanel
+                  provider={hub.provider}
+                  projectId={hub.selectedProject}
+                  deployments={hub.deployments}
+                  loading={hub.loading}
+                  hasMore={hub.hasMore}
+                  loadingMore={hub.loadingMore}
+                  onReload={hub.reloadProjectData}
+                  onLoadMore={hub.loadMoreDeployments}
+                />
+              )}
+            </>
           )}
         </Space>
       )}

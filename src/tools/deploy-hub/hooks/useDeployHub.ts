@@ -10,6 +10,7 @@ import {
   fetchDeployConnections,
   fetchDeployProjectData,
   fetchDeployProjects,
+  fetchDeployUsage,
   fetchMoreDeployments,
 } from '../store/deployHubThunks'
 import type { DeployProvider } from '../types/deploy'
@@ -46,6 +47,7 @@ export function useDeployHub() {
   useEffect(() => {
     if (!user || !activeConnection) return
     void dispatch(fetchDeployProjects(provider))
+    void dispatch(fetchDeployUsage(provider))
   }, [dispatch, user, activeConnection, provider])
 
   const reloadProjectData = useCallback(async () => {
@@ -77,6 +79,7 @@ export function useDeployHub() {
     loadingMore,
     envVars: state?.envVars ?? [],
     projectSettings: state?.projectSettings ?? null,
+    usage: state?.usage ?? null,
     loading: state?.loading ?? false,
     projectsLoading: state?.projectsLoading ?? false,
     refreshConnections,
