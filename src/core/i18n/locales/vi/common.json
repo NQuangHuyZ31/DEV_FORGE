@@ -12,7 +12,6 @@
       "data": "TIỆN ÍCH DỮ LIỆU",
       "api": "REST & APIS",
       "devops": "DEVOPS & CLI",
-      "integrations": "TÍCH HỢP",
       "integrations": "TÍCH HỢP"
     },
     "backToWorkspace": "Về không gian làm việc",
@@ -175,6 +174,9 @@
   "common": {
     "copy": "Sao chép",
     "copied": "Đã chép",
+    "edit": "Sửa",
+    "done": "Xong",
+    "edited": "Đã sửa",
     "download": "Tải xuống",
     "clear": "Xóa",
     "save": "Lưu",

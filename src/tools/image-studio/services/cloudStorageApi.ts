@@ -1,12 +1,7 @@
 import axios from 'axios'
 import { authHttp } from '@/core/services/auth/authApi'
-import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
+import type { CloudStorageProvider } from '@/core/types/integration'
 
 export interface SavedCloudImageItem {
   id: number

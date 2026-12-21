@@ -1,4 +1,5 @@
 import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type {
   ConnectDeployPayload,
   DeployConnection,
@@ -8,12 +9,6 @@ import type {
   DeployProject,
   DeployProvider,
 } from '../types/deploy'
-
-interface ApiEnvelope<T> {
-  success: boolean
-  message: string
-  data: T
-}
 
 export const deployApi = {
   async getConnections(): Promise<DeployConnection[]> {

@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { Alert, Button, Card, Col, Input, Row, Space, Tag, Typography, message } from 'antd'
-import { CloudServerOutlined, DisconnectOutlined, LinkOutlined } from '@ant-design/icons'
+import { Col, Input, Row, Tag, message } from 'antd'
+import { CloudServerOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { AuthRequiredAlert } from '@/core/components/common/AuthRequiredAlert'
 import { KeyGuideTooltip } from '@/core/components/common/KeyGuideTooltip'
+import { ProviderConnectionCard } from '@/core/components/common/ProviderConnectionCard'
 import { deployApi } from '../services/deployApi'
 import type { DeployConnection, DeployProvider } from '../types/deploy'
-
-const { Text } = Typography
 
 interface DeployConnectionsPanelProps {
   isAuthenticated: boolean
@@ -62,7 +62,12 @@ export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
   const [busyProvider, setBusyProvider] = useState<string | null>(null)
 
   if (!isAuthenticated) {
-    return <Alert type="info" showIcon title={t('deployHub.loginRequiredTitle')} description={t('deployHub.loginRequiredDesc')} />
+    return (
+      <AuthRequiredAlert
+        title={t('deployHub.loginRequiredTitle')}
+        description={t('deployHub.loginRequiredDesc')}
+      />
+    )
   }
 
   const handleConnect = async (provider: DeployProvider, needsTeam?: boolean, needsAccount?: boolean) => {
@@ -111,59 +116,39 @@ export const DeployConnectionsPanel: React.FC<DeployConnectionsPanelProps> = ({
         const loading = busyProvider === p.key
         return (
           <Col xs={24} lg={8} key={p.key}>
-            <Card
-              title={
-                <Space>
-                  <CloudServerOutlined />
-                  <Text strong>{p.label}</Text>
-                  <KeyGuideTooltip title={t(p.tooltipKey)} url={p.tokenUrl} ariaLabel={`${p.label} token guide`} />
-                </Space>
-              }
+            <ProviderConnectionCard
+              title={p.label}
+              icon={<CloudServerOutlined />}
+              connected={Boolean(conn)}
+              connectedLabel={conn?.account_username ?? p.label}
+              disconnectLabel={t('integrations.disconnect')}
+              connectLabel={conn ? t('deployHub.reconnectBtn') : t('integrations.connectBtn')}
+              connecting={loading}
+              disconnecting={loading}
+              hint={!conn ? t(p.hintKey) : undefined}
+              keyGuide={{ title: t(p.tooltipKey), url: p.tokenUrl, ariaLabel: `${p.label} token guide` }}
               extra={conn ? <Tag color="green">{t('deployHub.connected')}</Tag> : <Tag>{t('deployHub.notConnected')}</Tag>}
+              onConnect={() => void handleConnect(p.key, p.needsTeam, p.needsAccount)}
+              onDisconnect={() => void handleDisconnect(p.key)}
             >
-              <Space orientation="vertical" size="middle" className="w-full">
-                {conn ? (
-                  <Alert
-                    type="success"
-                    showIcon
-                    title={conn.account_username ?? p.label}
-                    action={
-                      <Button size="small" danger icon={<DisconnectOutlined />} loading={loading} onClick={() => void handleDisconnect(p.key)}>
-                        {t('integrations.disconnect')}
-                      </Button>
-                    }
-                  />
-                ) : (
-                  <Text type="secondary" className="text-xs">{t(p.hintKey)}</Text>
-                )}
-                <Input.Password
-                  name={`deploy-token-${p.key}`}
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  value={tokens[p.key] ?? ''}
-                  onChange={(e) => setTokens((prev) => ({ ...prev, [p.key]: e.target.value }))}
-                  placeholder={t('deployHub.tokenPlaceholder')}
+              <Input.Password
+                name={`deploy-token-${p.key}`}
+                autoComplete="new-password"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                value={tokens[p.key] ?? ''}
+                onChange={(e) => setTokens((prev) => ({ ...prev, [p.key]: e.target.value }))}
+                placeholder={t('deployHub.tokenPlaceholder')}
+              />
+              {(p.needsTeam || p.needsAccount) && (
+                <Input
+                  value={extras[p.key] ?? ''}
+                  onChange={(e) => setExtras((prev) => ({ ...prev, [p.key]: e.target.value }))}
+                  placeholder={p.needsAccount ? t('deployHub.accountIdPlaceholder') : t('deployHub.teamIdPlaceholder')}
+                  suffix={p.extraTooltipKey ? <KeyGuideTooltip title={t(p.extraTooltipKey)} /> : undefined}
                 />
-                {(p.needsTeam || p.needsAccount) && (
-                  <Input
-                    value={extras[p.key] ?? ''}
-                    onChange={(e) => setExtras((prev) => ({ ...prev, [p.key]: e.target.value }))}
-                    placeholder={p.needsAccount ? t('deployHub.accountIdPlaceholder') : t('deployHub.teamIdPlaceholder')}
-                    suffix={p.extraTooltipKey ? <KeyGuideTooltip title={t(p.extraTooltipKey)} /> : undefined}
-                  />
-                )}
-                <Button
-                  type="primary"
-                  icon={<LinkOutlined />}
-                  loading={loading}
-                  onClick={() => void handleConnect(p.key, p.needsTeam, p.needsAccount)}
-                  block
-                >
-                  {conn ? t('deployHub.reconnectBtn') : t('integrations.connectBtn')}
-                </Button>
-              </Space>
-            </Card>
+              )}
+            </ProviderConnectionCard>
           </Col>
         )
       })}

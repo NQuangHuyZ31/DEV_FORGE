@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
-import { getStorageItem, setStorageItem } from '@/core/utils/storage'
+import { getJsonStorageItem, setJsonStorageItem } from '@/core/utils/storage'
 import type { NoteItem, NotesStore } from '../types/notes'
 
 const NOTES_STORAGE_KEY = 'devforge:notes:store:v1'
@@ -21,21 +21,15 @@ const DEFAULT_STORE: NotesStore = {
 }
 
 export function loadNotesStore(): NotesStore {
-  const raw = getStorageItem(NOTES_STORAGE_KEY)
-  if (!raw) return DEFAULT_STORE
-  try {
-    const parsed = JSON.parse(raw) as Partial<NotesStore>
-    return {
-      folders: Array.isArray(parsed.folders) && parsed.folders.length > 0 ? parsed.folders : DEFAULT_STORE.folders,
-      notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-    }
-  } catch {
-    return DEFAULT_STORE
+  const parsed = getJsonStorageItem<Partial<NotesStore>>(NOTES_STORAGE_KEY, DEFAULT_STORE)
+  return {
+    folders: Array.isArray(parsed.folders) && parsed.folders.length > 0 ? parsed.folders : DEFAULT_STORE.folders,
+    notes: Array.isArray(parsed.notes) ? parsed.notes : [],
   }
 }
 
 export function saveNotesStore(store: NotesStore): void {
-  setStorageItem(NOTES_STORAGE_KEY, JSON.stringify(store))
+  setJsonStorageItem(NOTES_STORAGE_KEY, store)
 }
 
 export function createNoteFolderInStore(store: NotesStore, name: string): NotesStore {

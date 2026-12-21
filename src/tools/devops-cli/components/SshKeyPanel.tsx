@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { downloadBlob } from '@/core/utils/file'
 import { buildSshConfigSnippet, buildSshCopyIdCommand, buildSshKeygenCommand, generateWebCryptoPemKeypair } from '../utils/sshUtils'
-import { EditableCliOutput } from './EditableCliOutput'
+import { EditableOutput } from '@/core/components/common/EditableOutput'
 
 const { Text } = Typography
 
@@ -55,11 +55,11 @@ export const SshKeyPanel: React.FC = () => {
             <div>
               <Text type="secondary" className="text-xs block mb-1">{t('devopsCli.cliEquivalent')}</Text>
               <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('devopsCli.commentEmailPlaceholder')} className="mb-2" />
-              <EditableCliOutput value={keygenCmd} rows={2} />
+              <EditableOutput value={keygenCmd} rows={2} />
             </div>
             <div>
               <Text type="secondary" className="text-xs block mb-1">{t('devopsCli.sshCopyIdLabel', { defaultValue: 'Copy Public Key (ssh-copy-id)' })}</Text>
-              <EditableCliOutput value={copyIdCmd} rows={2} />
+              <EditableOutput value={copyIdCmd} rows={2} />
             </div>
             {keys && (
               <>
@@ -97,7 +97,7 @@ export const SshKeyPanel: React.FC = () => {
                 <Text className="text-xs">ForwardAgent</Text>
               </Col>
             </Row>
-            <EditableCliOutput value={sshConfig} rows={9} filename="ssh_config" />
+            <EditableOutput value={sshConfig} rows={9} filename="ssh_config" />
           </Space>
         </Card>
       </Col>

@@ -1,56 +1,22 @@
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useContext } from 'react'
 import { AuthContext } from '@/core/context/authContextDef'
-import { authHttp } from '@/core/services/auth/authApi'
-import type { CloudStorageProvider } from '@/tools/integrations/types/integration'
-
-interface StatusConnection {
-  provider: string
-  connected: boolean
-}
+import { useAsyncData } from '@/core/hooks/useAsyncData'
+import { integrationConnectionApi } from '@/core/services/integrations/integrationConnectionApi'
+import type { CloudStorageProvider } from '@/core/types/integration'
 
 export function useCloudStorageProviders() {
   const user = useContext(AuthContext)?.user ?? null
-  const [providers, setProviders] = useState<CloudStorageProvider[]>([])
-  const [loading, setLoading] = useState(false)
 
-  const refresh = useCallback(async () => {
-    if (!user) {
-      setProviders([])
-      return
-    }
-    setLoading(true)
-    try {
-      const res = await authHttp.get<{ data: { connections: StatusConnection[] } }>(
-        '/integrations/integration/status',
-      )
-      const list = (res.data.data.connections ?? [])
+  const { data: providers, loading, refresh } = useAsyncData<CloudStorageProvider[]>({
+    enabled: Boolean(user),
+    initialData: [],
+    fetcher: async (signal) => {
+      const status = await integrationConnectionApi.getStatus(undefined, signal)
+      return (status.connections ?? [])
         .map((c) => c.provider)
         .filter((p): p is CloudStorageProvider => p === 'aws_s3' || p === 'cloudinary')
-      setProviders(list)
-    } catch {
-      setProviders([])
-    } finally {
-      setLoading(false)
-    }
-  }, [user])
-
-  useEffect(() => {
-    if (!user) return
-    let active = true
-    void authHttp
-      .get<{ data: { connections: StatusConnection[] } }>('/integrations/integration/status')
-      .then((res) => {
-        if (!active) return
-        const list = (res.data.data.connections ?? [])
-          .map((c) => c.provider)
-          .filter((p): p is CloudStorageProvider => p === 'aws_s3' || p === 'cloudinary')
-        setProviders(list)
-      })
-      .catch(() => {
-        if (active) setProviders([])
-      })
-    return () => { active = false }
-  }, [user])
+    },
+  })
 
   return {
     isAuthenticated: Boolean(user),
