@@ -1,6 +1,7 @@
 import React from 'react'
 import { Modal, Space, Table, Typography } from 'antd'
 import { BookOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { REGEX_CHEAT_SHEET_DATA } from '../configs/cheatSheet'
 
 const { Text } = Typography
@@ -14,6 +15,8 @@ export const RegexCheatSheetModal: React.FC<RegexCheatSheetModalProps> = ({
   open,
   onCancel,
 }) => {
+  const { t } = useTranslation()
+
   return (
     <Modal
       open={open}
@@ -22,7 +25,7 @@ export const RegexCheatSheetModal: React.FC<RegexCheatSheetModalProps> = ({
       title={
         <Space>
           <BookOutlined style={{ color: '#1677ff' }} />
-          <span>Regex Syntax Cheat Sheet</span>
+          <span>{t('regexTester.cheatSheetTitle')}</span>
         </Space>
       }
       width={700}
@@ -34,17 +37,17 @@ export const RegexCheatSheetModal: React.FC<RegexCheatSheetModalProps> = ({
         pagination={false}
         columns={[
           {
-            title: 'Token',
+            title: t('regexTester.colToken'),
             dataIndex: 'token',
             width: 120,
             render: (token: string) => <Text code strong>{token}</Text>,
           },
           {
-            title: 'Description',
+            title: t('regexTester.colDescription'),
             dataIndex: 'description',
           },
           {
-            title: 'Example',
+            title: t('regexTester.colExample'),
             dataIndex: 'example',
             render: (ex: string) => <Text type="secondary" style={{ fontSize: 12 }}>{ex}</Text>,
           },

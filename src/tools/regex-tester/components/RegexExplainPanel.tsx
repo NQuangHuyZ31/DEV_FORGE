@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Card, Col, Empty, Row, Segmented, Space, Table, Tag, Typography } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import type { RegexCodeLang, RegexTokenExplanation } from '../types/regex'
 import { explainRegex, generateRegexSnippet } from '../utils/regexExplain'
@@ -23,6 +24,7 @@ const KIND_COLOR: Record<RegexTokenExplanation['kind'], string> = {
 }
 
 export const RegexExplainPanel: React.FC<RegexExplainPanelProps> = ({ pattern, flags, testString }) => {
+  const { t } = useTranslation()
   const [lang, setLang] = useState<RegexCodeLang>('typescript')
   const tokens = useMemo(() => explainRegex(pattern), [pattern])
   const snippet = useMemo(
@@ -33,9 +35,9 @@ export const RegexExplainPanel: React.FC<RegexExplainPanelProps> = ({ pattern, f
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
-        <Card title={<Text strong>Token-by-Token Explanation</Text>}>
+        <Card title={<Text strong>{t('regexTester.explainTitle')}</Text>}>
           {tokens.length === 0 ? (
-            <Empty description="Enter a regex pattern in the pattern bar to inspect its tokens" />
+            <Empty description={t('regexTester.explainEmpty')} />
           ) : (
             <Table<RegexTokenExplanation>
               size="small"
@@ -45,20 +47,20 @@ export const RegexExplainPanel: React.FC<RegexExplainPanelProps> = ({ pattern, f
               dataSource={tokens}
               columns={[
                 {
-                  title: 'Token',
+                  title: t('regexTester.colToken'),
                   dataIndex: 'token',
                   width: 110,
                   render: (val: string) => <Text code>{val}</Text>,
                 },
                 {
-                  title: 'Type',
+                  title: t('regexTester.colType'),
                   dataIndex: 'kind',
                   width: 110,
                   render: (kind: RegexTokenExplanation['kind']) => (
                     <Tag color={KIND_COLOR[kind]}>{kind}</Tag>
                   ),
                 },
-                { title: 'Meaning', dataIndex: 'description' },
+                { title: t('regexTester.colMeaning'), dataIndex: 'description' },
               ]}
             />
           )}
@@ -67,8 +69,8 @@ export const RegexExplainPanel: React.FC<RegexExplainPanelProps> = ({ pattern, f
 
       <Col xs={24} lg={12}>
         <Card
-          title={<Text strong>Code Snippet Generator</Text>}
-          extra={<CopyButton text={snippet} size="small" label="Copy Code" />}
+          title={<Text strong>{t('regexTester.snippetTitle')}</Text>}
+          extra={<CopyButton text={snippet} size="small" label={t('regexTester.copyCode')} />}
         >
           <Space direction="vertical" style={{ width: '100%' }} size="middle">
             <Segmented

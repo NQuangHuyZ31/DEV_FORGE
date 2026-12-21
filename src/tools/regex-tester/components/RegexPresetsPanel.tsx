@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Space, Tag, Typography } from 'antd'
 import { BuildOutlined, CheckOutlined, DeleteOutlined, EditOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import type { RegexPreset } from '../configs/regexPresets'
 
 const { Text } = Typography
@@ -16,6 +17,7 @@ export interface RegexPresetsPanelProps {
 }
 
 export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
+  const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<string>('all')
 
@@ -42,13 +44,13 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
             <Input
               allowClear
               prefix={<SearchOutlined />}
-              placeholder="Search presets..."
+              placeholder={t('regexTester.searchPresetsPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="md:w-60"
             />
             <Tag color={props.syncMode === 'cloud' ? 'green' : 'default'}>
-              {props.syncMode === 'cloud' ? 'Cloud Synced' : 'Local Storage'}
+              {props.syncMode === 'cloud' ? t('regexTester.cloudSynced') : t('regexTester.localStorage')}
             </Tag>
           </Space>
           <Space wrap>
@@ -56,19 +58,19 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
               value={category}
               onChange={(val) => setCategory(String(val))}
               options={[
-                { label: 'All', value: 'all' },
-                { label: 'Saved', value: 'saved' },
-                { label: 'Web', value: 'web' },
-                { label: 'Format', value: 'format' },
-                { label: 'Validation', value: 'validation' },
-                { label: 'Vietnam', value: 'vietnam' },
+                { label: t('regexTester.catAll'), value: 'all' },
+                { label: t('regexTester.catSaved'), value: 'saved' },
+                { label: t('regexTester.catWeb'), value: 'web' },
+                { label: t('regexTester.catFormat'), value: 'format' },
+                { label: t('regexTester.catValidation'), value: 'validation' },
+                { label: t('regexTester.catVietnam'), value: 'vietnam' },
               ]}
             />
             <Button type="primary" icon={<PlusOutlined />} onClick={props.onCreatePreset}>
-              New Preset
+              {t('regexTester.newPresetBtn')}
             </Button>
             <Button type="dashed" icon={<BuildOutlined />} onClick={props.onOpenBuilder}>
-              Quick Builder
+              {t('regexTester.quickBuilderBtn')}
             </Button>
           </Space>
         </div>
@@ -96,13 +98,13 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
                     </>
                   )}
                   <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => props.onApplyPreset(preset.id)}>
-                    Use Preset
+                    {t('regexTester.usePresetBtn')}
                   </Button>
                 </Space>
               }
             >
               <Space direction="vertical" style={{ width: '100%' }} size="small">
-                <Text type="secondary">{preset.description || 'Custom user preset'}</Text>
+                <Text type="secondary">{preset.description || t('regexTester.customPresetFallback')}</Text>
                 <Text code className="block break-all">
                   /{preset.pattern}/{preset.flags}
                 </Text>
