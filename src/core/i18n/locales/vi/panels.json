@@ -933,7 +933,15 @@
     "flipV": "Lật dọc",
     "exportFiltered": "Xuất video đã chỉnh",
     "invalidFileType": "Vui lòng chọn tệp video hợp lệ (MP4, WebM, MOV...).",
-    "fileTooLarge": "Tệp video vượt quá giới hạn an toàn 500 MB trên trình duyệt."
+    "fileTooLarge": "Tệp video vượt quá giới hạn an toàn 500 MB trên trình duyệt.",
+    "filterPresets": "Bộ lọc có sẵn",
+    "presetNone": "Gốc",
+    "presetVivid": "Rực rỡ",
+    "presetBw": "Đen trắng",
+    "presetCinematic": "Điện ảnh",
+    "presetBright": "Sáng rõ",
+    "presetVintage": "Cổ điển",
+    "presetSoft": "Dịu mờ"
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",

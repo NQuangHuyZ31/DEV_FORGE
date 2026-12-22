@@ -66,3 +66,19 @@ export const PREFERRED_MIME_TYPES = [
 export const MAX_VIDEO_FILE_BYTES = 500 * 1024 * 1024 // 500 MB
 export const MAX_CANVAS_SIDE = 4096
 export const ALLOWED_VIDEO_EXTENSIONS = /\.(mp4|webm|mov|m4v|ogv|ogg|mkv)$/i
+
+export interface VideoFilterPresetDef {
+  id: string
+  labelKey: string
+  values: Pick<VideoFilterState, 'brightness' | 'contrast' | 'saturation' | 'grayscale' | 'blur'>
+}
+
+export const VIDEO_FILTER_PRESETS: VideoFilterPresetDef[] = [
+  { id: 'none', labelKey: 'videoStudio.presetNone', values: { brightness: 100, contrast: 100, saturation: 100, grayscale: 0, blur: 0 } },
+  { id: 'vivid', labelKey: 'videoStudio.presetVivid', values: { brightness: 108, contrast: 120, saturation: 145, grayscale: 0, blur: 0 } },
+  { id: 'bw', labelKey: 'videoStudio.presetBw', values: { brightness: 102, contrast: 125, saturation: 0, grayscale: 100, blur: 0 } },
+  { id: 'cinematic', labelKey: 'videoStudio.presetCinematic', values: { brightness: 94, contrast: 128, saturation: 82, grayscale: 10, blur: 0 } },
+  { id: 'bright', labelKey: 'videoStudio.presetBright', values: { brightness: 125, contrast: 108, saturation: 112, grayscale: 0, blur: 0 } },
+  { id: 'vintage', labelKey: 'videoStudio.presetVintage', values: { brightness: 98, contrast: 92, saturation: 65, grayscale: 30, blur: 0 } },
+  { id: 'soft', labelKey: 'videoStudio.presetSoft', values: { brightness: 108, contrast: 95, saturation: 95, grayscale: 0, blur: 2 } },
+]

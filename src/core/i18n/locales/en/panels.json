@@ -933,7 +933,15 @@
     "flipV": "Flip V",
     "exportFiltered": "Export Edited Video",
     "invalidFileType": "Please select a valid video file (MP4, WebM, MOV...).",
-    "fileTooLarge": "Video file exceeds the 500 MB browser safety limit."
+    "fileTooLarge": "Video file exceeds the 500 MB browser safety limit.",
+    "filterPresets": "Quick Presets",
+    "presetNone": "Original",
+    "presetVivid": "Vivid",
+    "presetBw": "B&W",
+    "presetCinematic": "Cinematic",
+    "presetBright": "Bright",
+    "presetVintage": "Vintage",
+    "presetSoft": "Soft"
   },
   "regexTester": {
     "batchHint": "One test case per line:",

@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Card, Col, Progress, Row, Select, Slider, Space, Tag, Typography, message } from 'antd'
-import { DownloadOutlined, ReloadOutlined, RotateRightOutlined, SwapOutlined, VideoCameraOutlined } from '@ant-design/icons'
+import { Button, Card, Col, Progress, Row, Select, Slider, Space, Typography, message } from 'antd'
+import { ReloadOutlined, RotateRightOutlined, SwapOutlined, VideoCameraOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { downloadBlob } from '@/core/utils/file'
-import { ASPECT_OPTIONS, DEFAULT_VIDEO_FILTERS } from '../configs/videoPresets'
+import { ASPECT_OPTIONS, DEFAULT_VIDEO_FILTERS, VIDEO_FILTER_PRESETS } from '../configs/videoPresets'
 import type { VideoAspectPreset, VideoExportResult, VideoFilterState, VideoMetadata } from '../types/video'
 import { exportProcessedVideo } from '../utils/videoExporter'
-import { buildCssFilterString, formatVideoSize, stripExtension } from '../utils/videoFormat'
+import { buildCssFilterString } from '../utils/videoFormat'
+import { VideoExportResultCard } from './VideoExportResultCard'
 
 const { Text } = Typography
 
@@ -97,6 +97,20 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
               />
             </div>
 
+            <div>
+              <Text className="text-xs block mb-1">{t('videoStudio.filterPresets')}</Text>
+              <Space wrap size={[4, 4]}>
+                {VIDEO_FILTER_PRESETS.map((preset) => {
+                  const active = (Object.keys(preset.values) as Array<keyof typeof preset.values>).every((k) => filters[k] === preset.values[k])
+                  return (
+                    <Button key={preset.id} size="small" type={active ? 'primary' : 'default'} onClick={() => setFilters((prev) => ({ ...prev, ...preset.values }))}>
+                      {t(preset.labelKey)}
+                    </Button>
+                  )
+                })}
+              </Space>
+            </div>
+
             {sliderItems.map((item) => (
               <div key={item.key}>
                 <div className="flex justify-between text-xs">
@@ -125,17 +139,7 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
               {t('videoStudio.exportFiltered')}
             </Button>
 
-            {result && (
-              <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
-                <Space size="small">
-                  <Tag color="green" className="!m-0">{result.extension.toUpperCase()}</Tag>
-                  <Text strong className="text-xs">{result.width}×{result.height} · {formatVideoSize(result.size)}</Text>
-                </Space>
-                <Button size="small" type="primary" icon={<DownloadOutlined />} onClick={() => downloadBlob(result.blob, `${stripExtension(meta.name)}-edited.${result.extension}`, result.mimeType)}>
-                  {t('common.download')}
-                </Button>
-              </div>
-            )}
+            {result && <VideoExportResultCard result={result} sourceName={meta.name} suffix="edited" />}
           </Space>
         </Card>
       </Col>
