@@ -931,7 +931,9 @@
     "rotate90": "Rotate 90°",
     "flipH": "Flip H",
     "flipV": "Flip V",
-    "exportFiltered": "Export Edited Video"
+    "exportFiltered": "Export Edited Video",
+    "invalidFileType": "Please select a valid video file (MP4, WebM, MOV...).",
+    "fileTooLarge": "Video file exceeds the 500 MB browser safety limit."
   },
   "regexTester": {
     "batchHint": "One test case per line:",

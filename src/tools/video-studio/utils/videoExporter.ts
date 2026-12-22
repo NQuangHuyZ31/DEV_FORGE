@@ -86,12 +86,19 @@ export async function exportProcessedVideo(
   })
 
   let rafId = 0
+  let canceled = false
+  const cleanup = () => {
+    cancelAnimationFrame(rafId)
+    video.pause()
+    video.src = ''
+    canvasStream.getTracks().forEach((track) => track.stop())
+  }
+
   const donePromise = new Promise<VideoExportResult>((resolve, reject) => {
-    recorder.onerror = () => { cancelAnimationFrame(rafId); reject(new Error('Recording failed.')) }
+    recorder.onerror = () => { cleanup(); reject(new Error('Recording failed.')) }
     recorder.onstop = () => {
-      cancelAnimationFrame(rafId)
-      video.pause()
-      video.src = ''
+      cleanup()
+      if (canceled) { reject(new Error('Export canceled.')); return }
       const blob = new Blob(chunks, { type: mimeType })
       resolve({ blob, url: URL.createObjectURL(blob), extension, mimeType, size: blob.size, width, height })
     }
@@ -99,7 +106,8 @@ export async function exportProcessedVideo(
 
   const drawLoop = () => {
     if (options.signal?.aborted) {
-      recorder.stop()
+      canceled = true
+      if (recorder.state !== 'inactive') recorder.stop()
       return
     }
     drawTransformedFrame(ctx, video, width, height, options.filters)
@@ -107,14 +115,21 @@ export async function exportProcessedVideo(
     options.onProgress?.(pct)
     if (video.currentTime >= end || video.ended) {
       options.onProgress?.(100)
-      recorder.stop()
+      if (recorder.state !== 'inactive') recorder.stop()
       return
     }
     rafId = requestAnimationFrame(drawLoop)
   }
 
   recorder.start(250)
-  await video.play()
+  try {
+    await video.play()
+  } catch (err) {
+    canceled = true
+    if (recorder.state !== 'inactive') recorder.stop()
+    else cleanup()
+    throw err
+  }
   rafId = requestAnimationFrame(drawLoop)
   return donePromise
 }
