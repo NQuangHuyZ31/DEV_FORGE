@@ -988,7 +988,21 @@
     "presetCinematic": "Cinematic",
     "presetBright": "Bright",
     "presetVintage": "Vintage",
-    "presetSoft": "Soft"
+    "presetSoft": "Soft",
+    "gifSettings": "GIF Maker Settings",
+    "gifWidth": "Width",
+    "createGifBtn": "Generate GIF",
+    "gifSuccess": "GIF created successfully",
+    "gifError": "Failed to create GIF",
+    "audioConvertTitle": "Extract Audio & Convert Format",
+    "outputFormat": "Output Format",
+    "fastLabel": "Fast",
+    "ffmpegHint": "MP3 / MP4 H.264 uses FFmpeg WASM (~30 MB downloaded on first use only).",
+    "ffmpegLoading": "Loading FFmpeg core (first time only)...",
+    "ffmpegConverting": "Converting media...",
+    "convertBtn": "Convert to {{format}}",
+    "convertSuccess": "Conversion completed",
+    "convertError": "Conversion failed"
   },
   "regexTester": {
     "batchHint": "One test case per line:",

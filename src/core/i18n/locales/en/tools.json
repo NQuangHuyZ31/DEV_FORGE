@@ -52,7 +52,9 @@
     "video-studio": {
       "trim": "Trim & Compress",
       "frames": "Frames & Thumbnail",
-      "editor": "Resize & Filters"
+      "editor": "Resize & Filters",
+      "gif": "GIF Maker",
+      "audio": "Audio & Convert"
     },
     "api-client": {
       "workbench": "Request Workbench",
@@ -118,11 +120,6 @@
     "notes": { "title": "Developer Markdown Notes & Snippets — DevForge", "description": "Organize technical Markdown notes and code snippets in folders with optional encrypted Cloud Sync or local storage." },
     "image-studio": { "title": "Image Compressor, Resizer, Filters & ICO Studio — DevForge", "description": "Compress WebP/PNG/JPEG images, upscale with Lanczos3, crop, add custom frames, and generate multi-size ICO favicons in-browser." },
     "video-studio": { "title": "Online Video Trimmer, Compressor & Frame Extractor — DevForge", "description": "Trim, compress, capture frames/contact sheets, resize aspect ratios, and apply filters to videos 100% in-browser with no uploads." },
-    "video-studio": {
-      "trim": "Trim & Compress",
-      "frames": "Frames & Thumbnail",
-      "editor": "Resize & Filters"
-    },
     "api-client": { "title": "REST API Client, Collections & cURL Workbench — DevForge", "description": "Test HTTP APIs with JSON, form-data, and binary uploads, environments, assertions, cURL import, and optional CORS proxy." },
     "docker-infra": { "title": "Dockerfile, Compose, Nginx & K8s Generator — DevForge", "description": "Generate production-ready Dockerfiles, Docker Compose stacks, Nginx/Apache configs, Kubernetes manifests, and CI/CD pipelines." },
     "devops-cli": { "title": "Cron Parser, Linux chmod & SSH Key Generator — DevForge", "description": "Build Cron expressions, calculate Linux chmod permissions, explain CLI commands, and generate Ed25519/RSA SSH keys locally." },

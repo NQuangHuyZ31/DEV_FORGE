@@ -52,7 +52,9 @@
     "video-studio": {
       "trim": "Cắt & Nén video",
       "frames": "Tách Frame & Thumbnail",
-      "editor": "Tỉ lệ & Bộ lọc"
+      "editor": "Tỉ lệ & Bộ lọc",
+      "gif": "Tạo GIF động",
+      "audio": "Âm thanh & Chuyển đổi"
     },
     "api-client": {
       "workbench": "Gửi Request API",
@@ -118,11 +120,6 @@
     "notes": { "title": "Ghi chú Markdown & Code Snippet cho Dev — DevForge", "description": "Lưu trữ ghi chú kỹ thuật Markdown và đoạn mã theo thư mục, hỗ trợ đồng bộ Cloud hoặc lưu cục bộ trên trình duyệt." },
     "image-studio": { "title": "Nén ảnh WebP, Làm nét, Ghép khung & Favicon ICO — DevForge", "description": "Nén giảm dung lượng ảnh, đổi kích thước 2K/4K với Pica Lanczos3, cắt/lọc, gắn khung và tạo bộ Favicon ICO trực tiếp." },
     "video-studio": { "title": "Cắt, Nén Video & Tách Frame Online — DevForge", "description": "Cắt đoạn, nén giảm dung lượng, chụp frame/contact sheet, đổi tỉ lệ 16:9/9:16 và áp bộ lọc video 100% trên trình duyệt." },
-    "video-studio": {
-      "trim": "Cắt & Nén video",
-      "frames": "Tách Frame & Thumbnail",
-      "editor": "Tỉ lệ & Bộ lọc"
-    },
     "api-client": { "title": "REST API Client, Upload File & Test Endpoint — DevForge", "description": "Công cụ gọi API hỗ trợ JSON, form-data, binary file, biến môi trường, import cURL, assertions và CORS proxy." },
     "docker-infra": { "title": "Tạo Dockerfile, Compose, Nginx & Kubernetes — DevForge", "description": "Sinh cấu hình Dockerfile, Docker Compose, Nginx/Apache, Kubernetes YAML và pipeline CI/CD nhanh chóng, chuẩn thực tế." },
     "devops-cli": { "title": "Tạo lịch Cron, Tính Chmod Linux & Khóa SSH — DevForge", "description": "Xây dựng biểu thức Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo cặp khóa SSH Ed25519/RSA ngay trên trình duyệt." },
