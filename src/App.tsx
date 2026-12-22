@@ -1,13 +1,19 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/core/context/AuthContext'
 import { ThemeProvider } from '@/core/context/ThemeContext'
-import { AuthCallbackPage } from '@/core/components/auth/AuthCallbackPage'
-import { AuthPage } from '@/core/components/auth/AuthPage'
 import { GuestOnly } from '@/core/components/auth/GuestOnly'
 import { PublicLayout } from '@/core/components/layout/PublicLayout'
 import { WorkspaceLayout } from '@/core/components/layout/WorkspaceLayout'
 import { toolsRegistry } from '@/tools/registry'
 import { buildToolRoutes } from '@/tools/routes'
+
+const LazyAuthPage = lazy(() =>
+  import('@/core/components/auth/AuthPage').then((m) => ({ default: m.AuthPage })),
+)
+const LazyAuthCallbackPage = lazy(() =>
+  import('@/core/components/auth/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })),
+)
 
 function App() {
   return (
@@ -20,11 +26,20 @@ function App() {
                 path="/login"
                 element={
                   <GuestOnly>
-                    <AuthPage />
+                    <Suspense fallback={null}>
+                      <LazyAuthPage />
+                    </Suspense>
                   </GuestOnly>
                 }
               />
-              <Route path="/auth/callback" element={<AuthCallbackPage />} />
+              <Route
+                path="/auth/callback"
+                element={
+                  <Suspense fallback={null}>
+                    <LazyAuthCallbackPage />
+                  </Suspense>
+                }
+              />
             </Route>
             <Route
               path="/*"

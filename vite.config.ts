@@ -152,16 +152,6 @@ export default defineConfig({
               test: /[\\/]node_modules[\\/](@codemirror|@uiw[\\/]react-codemirror|@lezer)[\\/]/,
               priority: 25,
             },
-            {
-              name: 'vendor-json-tools',
-              test: /[\\/]node_modules[\\/](ajv|fast-xml-parser|js-yaml|jsonpath-plus|jsonrepair|papaparse|diff)[\\/]/,
-              priority: 20,
-            },
-            {
-              name: 'vendor-utils',
-              test: /[\\/]node_modules[\\/](axios|dayjs|js-base64|qrcode\.react|framer-motion)[\\/]/,
-              priority: 15,
-            },
           ],
         },
       },
