@@ -138,16 +138,6 @@ export default defineConfig({
               priority: 40,
             },
             {
-              name: 'vendor-icons',
-              test: /[\\/]node_modules[\\/]@ant-design[\\/]icons/,
-              priority: 35,
-            },
-            {
-              name: 'vendor-antd',
-              test: /[\\/]node_modules[\\/](antd|@ant-design|@rc-component|rc-)[\\/]/,
-              priority: 30,
-            },
-            {
               name: 'vendor-codemirror',
               test: /[\\/]node_modules[\\/](@codemirror|@uiw[\\/]react-codemirror|@lezer)[\\/]/,
               priority: 25,
