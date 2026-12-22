@@ -200,6 +200,7 @@
     "notes": "Ghi chú",
     "image-studio": "Xử lý Ảnh",
     "video-studio": "Xử lý Video",
+    "database": "Database Studio",
     "api-client": "API Client",
     "docker-infra": "Docker & Hạ tầng",
     "devops-cli": "Linux & Cron",

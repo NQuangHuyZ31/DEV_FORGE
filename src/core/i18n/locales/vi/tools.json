@@ -84,6 +84,10 @@
       "env": "Biến môi trường",
       "settings": "Cấu hình & Domain",
       "connections": "Kết nối nền tảng"
+    },
+    "database": {
+      "workbench": "SQL Workbench",
+      "connections": "Quản lý kết nối"
     }
   },
   "toolMeta": {
@@ -96,6 +100,7 @@
     "notes": { "title": "Ghi chú & Đoạn mã", "desc": "Quản lý ghi chú Markdown và code snippet theo thư mục, đồng bộ Cloud hoặc lưu cục bộ." },
     "image-studio": { "title": "Studio Xử lý Ảnh & Favicon", "desc": "Xử lý ảnh 100% trên trình duyệt với Pica Lanczos3, cắt/lọc, ghép khung và tạo bộ Favicon ICO." },
     "video-studio": { "title": "Studio Xử lý Video", "desc": "Cắt ghép, nén video, tách khung hình / contact sheet, đổi tỉ lệ và áp bộ lọc 100% ngay trên trình duyệt." },
+    "database": { "title": "Database Studio", "desc": "Kết nối an toàn tới MySQL/PostgreSQL từ xa, xem cấu trúc bảng/cột và chạy truy vấn SQL (read-only mặc định)." },
     "api-client": { "title": "REST API Client", "desc": "Công cụ test API kiểu Postman với thư mục đa cấp, biến môi trường, import cURL/Postman và proxy CORS." },
     "docker-infra": { "title": "Bộ công cụ Docker & Hạ tầng", "desc": "Sinh Dockerfile, Docker Compose, lệnh Docker CLI, cấu hình Nginx/Apache, Kubernetes YAML và CI/CD." },
     "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." },
@@ -120,6 +125,7 @@
     "notes": { "title": "Ghi chú Markdown & Code Snippet cho Dev — DevForge", "description": "Lưu trữ ghi chú kỹ thuật Markdown và đoạn mã theo thư mục, hỗ trợ đồng bộ Cloud hoặc lưu cục bộ trên trình duyệt." },
     "image-studio": { "title": "Nén ảnh WebP, Làm nét, Ghép khung & Favicon ICO — DevForge", "description": "Nén giảm dung lượng ảnh, đổi kích thước 2K/4K với Pica Lanczos3, cắt/lọc, gắn khung và tạo bộ Favicon ICO trực tiếp." },
     "video-studio": { "title": "Cắt, Nén Video & Tách Frame Online — DevForge", "description": "Cắt đoạn, nén giảm dung lượng, chụp frame/contact sheet, đổi tỉ lệ 16:9/9:16 và áp bộ lọc video 100% trên trình duyệt." },
+    "database": { "title": "Quản lý & Truy vấn MySQL / PostgreSQL — DevForge", "description": "Kiểm tra kết nối MySQL/PostgreSQL từ xa, duyệt schema, chạy SQL an toàn và xuất CSV/JSON." },
     "api-client": { "title": "REST API Client, Upload File & Test Endpoint — DevForge", "description": "Công cụ gọi API hỗ trợ JSON, form-data, binary file, biến môi trường, import cURL, assertions và CORS proxy." },
     "docker-infra": { "title": "Tạo Dockerfile, Compose, Nginx & Kubernetes — DevForge", "description": "Sinh cấu hình Dockerfile, Docker Compose, Nginx/Apache, Kubernetes YAML và pipeline CI/CD nhanh chóng, chuẩn thực tế." },
     "devops-cli": { "title": "Tạo lịch Cron, Tính Chmod Linux & Khóa SSH — DevForge", "description": "Xây dựng biểu thức Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo cặp khóa SSH Ed25519/RSA ngay trên trình duyệt." },

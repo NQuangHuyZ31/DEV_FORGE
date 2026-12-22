@@ -200,6 +200,7 @@
     "notes": "Notes",
     "image-studio": "Image Studio",
     "video-studio": "Video Studio",
+    "database": "Database Studio",
     "api-client": "API Client",
     "docker-infra": "Docker & Infra",
     "devops-cli": "Linux & Cron",
