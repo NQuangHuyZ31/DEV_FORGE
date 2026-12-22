@@ -67,6 +67,14 @@ interface DeployDriverInterface
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $payload
+     * @return array{project_id: string, project_name: string, deployment_id: string|null, status: string, url: string|null}
+     */
+    public function createProjectAndDeploy(array $credentials, array $config, array $payload): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
     public function getUsage(array $credentials, array $config = []): array;

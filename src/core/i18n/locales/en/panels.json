@@ -896,7 +896,26 @@
     "deleteSelectedConfirm": "Delete {{count}} selected deployment(s)? Active production deployments may be protected by the provider.",
     "deleteSuccess": "Deleted {{count}} deployment(s)",
     "deletePartialError": "{{count}} deployment(s) could not be deleted: {{reason}}",
-    "deleteError": "Failed to delete deployment(s)"
+    "deleteError": "Failed to delete deployment(s)",
+    "deployRepo": {
+      "openBtn": "Deploy Repo",
+      "modalTitle": "Deploy GitHub Repository to Vercel",
+      "submitBtn": "Create & Deploy",
+      "githubAppHint": "Make sure the Vercel GitHub App has access to the selected repository. Future git pushes will auto-deploy.",
+      "githubNotConnected": "GitHub is not connected. You can still enter owner/repo manually, or connect GitHub in Integrations.",
+      "repoLabel": "GitHub Repository",
+      "repoPlaceholder": "Select a repository...",
+      "repoInvalid": "Use format owner/repo",
+      "nameLabel": "Project Name",
+      "branchLabel": "Production Branch",
+      "frameworkLabel": "Framework Preset",
+      "rootDirLabel": "Root Directory",
+      "envLabel": "Environment Variables (optional)",
+      "envKeyInvalid": "Use valid env key (A-Z, 0-9, _)",
+      "addEnvBtn": "Add Variable",
+      "successToast": "Project {{name}} created and deploy triggered",
+      "errorToast": "Failed to create Vercel project"
+    }
   },
   "videoStudio": {
     "dropTitle": "Click or drag a video file here",

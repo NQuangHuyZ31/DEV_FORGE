@@ -102,3 +102,32 @@ export interface DeployDeleteResult {
   deleted: string[]
   failed: Array<{ id: string; error: string }>
 }
+
+export interface GitHubRepoOption {
+  full_name: string
+  name: string
+  private: boolean
+  default_branch: string
+  html_url: string
+}
+
+export interface CreateDeployProjectPayload {
+  provider: DeployProvider
+  name: string
+  repo: string
+  branch: string
+  framework?: string
+  build_command?: string
+  install_command?: string
+  output_directory?: string
+  root_directory?: string
+  env_vars?: Array<{ key: string; value: string; targets?: string[] }>
+}
+
+export interface CreateDeployProjectResult {
+  project_id: string
+  project_name: string
+  deployment_id: string | null
+  status: string
+  url: string | null
+}
