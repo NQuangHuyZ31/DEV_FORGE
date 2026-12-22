@@ -83,6 +83,20 @@ interface DeployDriverInterface
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function saveEnvVar(array $credentials, array $config, string $projectId, array $payload): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    public function deleteEnvVar(array $credentials, array $config, string $projectId, string $envId): void;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
     public function getUsage(array $credentials, array $config = []): array;

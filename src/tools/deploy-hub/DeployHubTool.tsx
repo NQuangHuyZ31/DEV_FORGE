@@ -109,7 +109,7 @@ export const DeployHubTool: React.FC = () => {
             <>
               <UsagePlanCard usage={hub.usage} />
               {activeView === 'env' ? (
-                <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
+                <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} provider={hub.provider} projectId={hub.selectedProject} onReload={hub.reloadProjectData} />
               ) : activeView === 'settings' ? (
                 <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} provider={hub.provider} projectId={hub.selectedProject} onReload={hub.reloadProjectData} />
               ) : (

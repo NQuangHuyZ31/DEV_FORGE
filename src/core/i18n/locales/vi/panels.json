@@ -921,6 +921,18 @@
       "modalTitle": "Chỉnh sửa cấu hình Build & Output",
       "successToast": "Đã cập nhật cấu hình build trên Vercel",
       "errorToast": "Cập nhật cấu hình thất bại"
+    },
+    "envCrud": {
+      "addBtn": "Thêm biến",
+      "addTitle": "Thêm biến môi trường",
+      "editTitle": "Sửa biến môi trường",
+      "maskedEditHint": "Giá trị secret hiện đang bị ẩn; nhập giá trị mới để ghi đè.",
+      "targetRequired": "Chọn ít nhất 1 môi trường",
+      "saveSuccess": "Đã lưu biến môi trường (redeploy để áp dụng)",
+      "saveError": "Lưu biến môi trường thất bại",
+      "deleteConfirm": "Xóa biến môi trường {{key}}?",
+      "deleteSuccess": "Đã xóa biến môi trường",
+      "deleteError": "Xóa biến môi trường thất bại"
     }
   },
   "videoStudio": {

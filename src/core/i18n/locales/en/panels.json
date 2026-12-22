@@ -921,6 +921,18 @@
       "modalTitle": "Edit Build & Output Settings",
       "successToast": "Project build settings updated",
       "errorToast": "Failed to update project settings"
+    },
+    "envCrud": {
+      "addBtn": "Add Variable",
+      "addTitle": "Add Environment Variable",
+      "editTitle": "Edit Environment Variable",
+      "maskedEditHint": "Current secret value is hidden; enter the new value to overwrite.",
+      "targetRequired": "Select at least one environment",
+      "saveSuccess": "Environment variable saved (redeploy to apply)",
+      "saveError": "Failed to save environment variable",
+      "deleteConfirm": "Delete environment variable {{key}}?",
+      "deleteSuccess": "Environment variable deleted",
+      "deleteError": "Failed to delete environment variable"
     }
   },
   "videoStudio": {
