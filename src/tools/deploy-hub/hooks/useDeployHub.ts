@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '@/core/store/hooks'
 import {
   removeDeploymentsByIds,
   resetDeployHub,
+  setDeployFilters,
   setDeployProvider,
   setSelectedDeployProject,
 } from '../store/deployHubSlice'
@@ -12,6 +13,7 @@ import {
   fetchDeployProjectData,
   fetchDeployProjects,
   fetchDeployUsage,
+  fetchFilteredDeployments,
   fetchMoreDeployments,
 } from '../store/deployHubThunks'
 import type { DeployProvider } from '../types/deploy'
@@ -27,6 +29,8 @@ export function useDeployHub() {
   const selectedProject = state?.selectedProject ?? ''
   const nextCursor = state?.nextCursor ?? null
   const loadingMore = state?.loadingMore ?? false
+  const targetFilter = state?.targetFilter ?? 'all'
+  const statusFilter = state?.statusFilter ?? 'all'
   const activeConnection = connections.find((c) => c.provider === provider) ?? null
 
   const refreshConnections = useCallback(async () => {
@@ -53,18 +57,25 @@ export function useDeployHub() {
 
   const reloadProjectData = useCallback(async () => {
     if (!user || !selectedProject) return
-    await dispatch(fetchDeployProjectData({ provider, projectId: selectedProject }))
-  }, [dispatch, user, provider, selectedProject])
+    await dispatch(fetchDeployProjectData({ provider, projectId: selectedProject, filters: { target: targetFilter, status: statusFilter } }))
+  }, [dispatch, user, provider, selectedProject, targetFilter, statusFilter])
 
   useEffect(() => {
     if (!user || !activeConnection || !selectedProject) return
-    void dispatch(fetchDeployProjectData({ provider, projectId: selectedProject }))
-  }, [dispatch, user, activeConnection, provider, selectedProject])
+    void dispatch(fetchDeployProjectData({ provider, projectId: selectedProject, filters: { target: targetFilter, status: statusFilter } }))
+  }, [dispatch, user, activeConnection, provider, selectedProject]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const applyFilters = useCallback(async (next: { target?: string; status?: string }) => {
+    const merged = { target: next.target ?? targetFilter, status: next.status ?? statusFilter }
+    dispatch(setDeployFilters(merged))
+    if (!user || !selectedProject) return
+    await dispatch(fetchFilteredDeployments({ provider, projectId: selectedProject, filters: merged }))
+  }, [dispatch, user, provider, selectedProject, targetFilter, statusFilter])
 
   const loadMoreDeployments = useCallback(async () => {
     if (!user || !selectedProject || !nextCursor || loadingMore) return
-    await dispatch(fetchMoreDeployments({ provider, projectId: selectedProject, cursor: nextCursor }))
-  }, [dispatch, user, provider, selectedProject, nextCursor, loadingMore])
+    await dispatch(fetchMoreDeployments({ provider, projectId: selectedProject, cursor: nextCursor, filters: { target: targetFilter, status: statusFilter } }))
+  }, [dispatch, user, provider, selectedProject, nextCursor, loadingMore, targetFilter, statusFilter])
 
   return {
     user,
@@ -78,6 +89,9 @@ export function useDeployHub() {
     deployments: state?.deployments ?? [],
     hasMore: state?.hasMore ?? false,
     loadingMore,
+    targetFilter,
+    statusFilter,
+    applyFilters,
     envVars: state?.envVars ?? [],
     projectSettings: state?.projectSettings ?? null,
     usage: state?.usage ?? null,

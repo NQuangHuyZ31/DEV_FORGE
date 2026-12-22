@@ -43,17 +43,24 @@ class CloudflarePagesDriver extends AbstractDeployDriver
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null, array $filters = []): array
     {
         $accountId = $this->requireAccountId($config);
         $page = max(1, (int) ($cursor ?? 1));
-        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments', [
+        $query = [
             'per_page' => 20,
             'page' => $page,
-        ]);
+        ];
+        $targetFilter = $filters['target'] ?? null;
+        if (is_string($targetFilter) && in_array($targetFilter, ['production', 'preview'], true)) {
+            $query['env'] = $targetFilter;
+        }
+        $res = $this->client($credentials)->get('/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments', $query);
         $this->assertOk($res->successful(), 'Failed to load Cloudflare Pages deployments.');
 
-        $items = collect($res->json('result') ?? [])->map(function (array $d): array {
+        $rawItems = collect($res->json('result') ?? []);
+        $statusFilter = $filters['status'] ?? null;
+        $items = $rawItems->map(function (array $d): array {
             $trigger = (array) ($d['deployment_trigger']['metadata'] ?? []);
             $stageStatus = strtolower((string) ($d['latest_stage']['status'] ?? 'unknown'));
 
@@ -67,13 +74,16 @@ class CloudflarePagesDriver extends AbstractDeployDriver
                 'url' => $d['url'] ?? null,
                 'created_at' => $d['created_on'] ?? null,
             ];
-        })->values()->all();
+        });
+        if (is_string($statusFilter) && $statusFilter !== '') {
+            $items = $items->filter(fn (array $d): bool => strtolower($d['status']) === $statusFilter);
+        }
 
         $totalPages = (int) ($res->json('result_info.total_pages') ?? 0);
-        $hasMore = $totalPages > 0 ? $page < $totalPages : count($items) === 20;
+        $hasMore = $totalPages > 0 ? $page < $totalPages : $rawItems->count() === 20;
 
         return [
-            'items' => $items,
+            'items' => $items->values()->all(),
             'next_cursor' => $hasMore ? (string) ($page + 1) : null,
             'has_more' => $hasMore,
         ];

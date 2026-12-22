@@ -48,7 +48,7 @@ class VercelDeployDriver extends AbstractDeployDriver
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null, array $filters = []): array
     {
         $query = [
             'projectId' => $projectId,
@@ -56,6 +56,18 @@ class VercelDeployDriver extends AbstractDeployDriver
         ];
         if ($cursor !== null && $cursor !== '' && ctype_digit($cursor)) {
             $query['until'] = (int) $cursor;
+        }
+        $targetFilter = $filters['target'] ?? null;
+        if (is_string($targetFilter) && in_array($targetFilter, ['production', 'preview'], true)) {
+            $query['target'] = $targetFilter;
+        }
+        $statusFilter = $filters['status'] ?? null;
+        if (is_string($statusFilter) && $statusFilter !== '') {
+            $allowedStates = ['READY', 'ERROR', 'BUILDING', 'QUEUED', 'INITIALIZING', 'CANCELED'];
+            $upper = strtoupper($statusFilter);
+            if (in_array($upper, $allowedStates, true)) {
+                $query['state'] = $upper;
+            }
         }
 
         $res = $this->client($credentials)->get('/v6/deployments', $this->teamQuery($config, $query));

@@ -37,6 +37,12 @@ class DeployController extends BaseController
     public function deployments(Request $request): JsonResponse
     {
         $cursor = $request->query('cursor');
+        $target = $request->query('target');
+        $status = $request->query('status');
+        $filters = [
+            'target' => is_string($target) && $target !== '' && $target !== 'all' ? strtolower(trim($target)) : null,
+            'status' => is_string($status) && $status !== '' && $status !== 'all' ? strtolower(trim($status)) : null,
+        ];
 
         return $this->handle($request, fn (User $user) => $this->respondSuccess(
             $this->deploy->listDeployments(
@@ -44,6 +50,7 @@ class DeployController extends BaseController
                 (string) $request->query('provider', 'vercel'),
                 (string) $request->query('project_id', ''),
                 is_string($cursor) && $cursor !== '' ? $cursor : null,
+                $filters,
             ),
             'Deployments loaded',
         ));

@@ -13,6 +13,7 @@ import {
   fetchDeployProjectData,
   fetchDeployProjects,
   fetchDeployUsage,
+  fetchFilteredDeployments,
   fetchMoreDeployments,
 } from './deployHubThunks'
 
@@ -24,6 +25,8 @@ export interface DeployHubState {
   deployments: DeploymentItem[]
   nextCursor: string | null
   hasMore: boolean
+  targetFilter: string
+  statusFilter: string
   envVars: DeployEnvVar[]
   projectSettings: DeployProjectSettings | null
   usage: DeployUsage | null
@@ -41,6 +44,8 @@ const initialState: DeployHubState = {
   deployments: [],
   nextCursor: null,
   hasMore: false,
+  targetFilter: 'all',
+  statusFilter: 'all',
   envVars: [],
   projectSettings: null,
   usage: null,
@@ -72,6 +77,10 @@ export const deployHubSlice = createSlice({
     removeDeploymentsByIds(state, action: PayloadAction<string[]>) {
       const removed = new Set(action.payload)
       state.deployments = state.deployments.filter((d) => !removed.has(d.id))
+    },
+    setDeployFilters(state, action: PayloadAction<{ target?: string; status?: string }>) {
+      if (action.payload.target !== undefined) state.targetFilter = action.payload.target
+      if (action.payload.status !== undefined) state.statusFilter = action.payload.status
     },
     resetDeployHub(state) {
       state.connections = []
@@ -133,6 +142,20 @@ export const deployHubSlice = createSlice({
         state.projectSettings = null
         state.error = action.payload ?? null
       })
+      .addCase(fetchFilteredDeployments.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchFilteredDeployments.fulfilled, (state, action) => {
+        state.loading = false
+        state.deployments = action.payload.items
+        state.nextCursor = action.payload.next_cursor
+        state.hasMore = action.payload.has_more
+      })
+      .addCase(fetchFilteredDeployments.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload ?? null
+      })
       .addCase(fetchMoreDeployments.pending, (state) => {
         state.loadingMore = true
       })
@@ -152,7 +175,7 @@ export const deployHubSlice = createSlice({
   },
 })
 
-export const { setDeployProvider, setSelectedDeployProject, removeDeploymentsByIds, resetDeployHub } = deployHubSlice.actions
+export const { setDeployProvider, setSelectedDeployProject, removeDeploymentsByIds, setDeployFilters, resetDeployHub } = deployHubSlice.actions
 export const deployHubReducer = deployHubSlice.reducer
 
 import { rootReducer } from '@/core/store/store'

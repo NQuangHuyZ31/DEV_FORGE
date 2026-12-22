@@ -118,6 +118,9 @@ export const DeployHubTool: React.FC = () => {
                   loading={hub.loading}
                   hasMore={hub.hasMore}
                   loadingMore={hub.loadingMore}
+                  targetFilter={hub.targetFilter}
+                  statusFilter={hub.statusFilter}
+                  onFilterChange={hub.applyFilters}
                   onReload={hub.reloadProjectData}
                   onLoadMore={hub.loadMoreDeployments}
                   onRemoved={hub.removeDeployments}

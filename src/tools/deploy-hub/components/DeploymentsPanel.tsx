@@ -18,6 +18,9 @@ interface DeploymentsPanelProps {
   loading: boolean
   hasMore?: boolean
   loadingMore?: boolean
+  targetFilter?: string
+  statusFilter?: string
+  onFilterChange?: (next: { target?: string; status?: string }) => Promise<void>
   onReload: () => Promise<void>
   onLoadMore?: () => Promise<void>
   onRemoved?: (ids: string[]) => void
@@ -29,7 +32,8 @@ const statusColor = (status: string) =>
       : ['building', 'queued', 'initializing'].includes(status) ? 'gold' : 'default'
 
 export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
-  provider, projectId, deployments, loading, hasMore = false, loadingMore = false, onReload, onLoadMore, onRemoved,
+  provider, projectId, deployments, loading, hasMore = false, loadingMore = false,
+  targetFilter: ctrlTarget, statusFilter: ctrlStatus, onFilterChange, onReload, onLoadMore, onRemoved,
 }) => {
   const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -38,10 +42,14 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
   const [logs, setLogs] = useState<DeployLogLine[]>([])
   const [redeployingId, setRedeployingId] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const [targetFilter, setTargetFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [localTarget, setLocalTarget] = useState('all')
+  const [localStatus, setLocalStatus] = useState('all')
   const [search, setSearch] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const targetFilter = ctrlTarget ?? localTarget
+  const statusFilter = ctrlStatus ?? localStatus
+  const handleTargetChange = (v: string) => { setSelectedIds([]); setLocalTarget(v); if (onFilterChange) void onFilterChange({ target: v }) }
+  const handleStatusChange = (v: string) => { setSelectedIds([]); setLocalStatus(v); if (onFilterChange) void onFilterChange({ status: v }) }
 
   const targets = useMemo(() => Array.from(new Set(['production', 'preview', ...deployments.map((d) => d.target).filter(Boolean)])), [deployments])
   const statuses = useMemo(() => Array.from(new Set(['ready', 'error', 'building', 'canceled', ...deployments.map((d) => d.status).filter(Boolean)])), [deployments])
@@ -105,7 +113,7 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
       <DeploymentFilterBar
         targetFilter={targetFilter} statusFilter={statusFilter} search={search} targets={targets} statuses={statuses}
         filteredCount={filtered.length} totalCount={deployments.length} selectedCount={selectedIds.length} deleting={deleting}
-        onTargetChange={setTargetFilter} onStatusChange={setStatusFilter} onSearchChange={setSearch}
+        onTargetChange={handleTargetChange} onStatusChange={handleStatusChange} onSearchChange={setSearch}
         onSelectAllFiltered={() => setSelectedIds(filtered.slice(0, MAX_BATCH_DELETE).map((d) => d.id))}
         onClearSelection={() => setSelectedIds([])} onDeleteSelected={() => void runDelete(selectedIds)}
       />
