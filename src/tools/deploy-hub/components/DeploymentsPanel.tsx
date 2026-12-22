@@ -20,6 +20,7 @@ interface DeploymentsPanelProps {
   loadingMore?: boolean
   onReload: () => Promise<void>
   onLoadMore?: () => Promise<void>
+  onRemoved?: (ids: string[]) => void
 }
 
 const statusColor = (status: string) =>
@@ -28,7 +29,7 @@ const statusColor = (status: string) =>
       : ['building', 'queued', 'initializing'].includes(status) ? 'gold' : 'default'
 
 export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
-  provider, projectId, deployments, loading, hasMore = false, loadingMore = false, onReload, onLoadMore,
+  provider, projectId, deployments, loading, hasMore = false, loadingMore = false, onReload, onLoadMore, onRemoved,
 }) => {
   const { t } = useTranslation()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -73,8 +74,11 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
       const res = await deployApi.deleteDeployments(provider, projectId, ids.slice(0, MAX_BATCH_DELETE))
       if (res.deleted.length > 0) message.success(t('deployHub.deleteSuccess', { count: res.deleted.length }))
       if (res.failed.length > 0) message.warning(t('deployHub.deletePartialError', { count: res.failed.length, reason: res.failed[0].error }))
-      setSelectedIds((prev) => prev.filter((id) => !res.deleted.includes(id)))
-      await onReload()
+      const deletedSet = new Set(res.deleted)
+      setSelectedIds((prev) => prev.filter((id) => !deletedSet.has(id)))
+      const remaining = filtered.filter((d) => !deletedSet.has(d.id)).length
+      if (onRemoved) onRemoved(res.deleted); else await onReload()
+      if (remaining === 0 && hasMore && onLoadMore) await onLoadMore()
     } catch { message.error(t('deployHub.deleteError')) } finally { setDeleting(false) }
   }
 
@@ -100,7 +104,7 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
     <>
       <DeploymentFilterBar
         targetFilter={targetFilter} statusFilter={statusFilter} search={search} targets={targets} statuses={statuses}
-        filteredCount={filtered.length} selectedCount={selectedIds.length} deleting={deleting}
+        filteredCount={filtered.length} totalCount={deployments.length} selectedCount={selectedIds.length} deleting={deleting}
         onTargetChange={setTargetFilter} onStatusChange={setStatusFilter} onSearchChange={setSearch}
         onSelectAllFiltered={() => setSelectedIds(filtered.slice(0, MAX_BATCH_DELETE).map((d) => d.id))}
         onClearSelection={() => setSelectedIds([])} onDeleteSelected={() => void runDelete(selectedIds)}
@@ -126,15 +130,12 @@ export const DeploymentsPanel: React.FC<DeploymentsPanelProps> = ({
         columns={[
           { title: t('deployHub.colStatus'), dataIndex: 'status', width: 110, render: (s: string) => <Tag color={statusColor(s)}>{s.toUpperCase()}</Tag> },
           { title: t('deployHub.colTarget'), dataIndex: 'target', width: 110, render: (tg: string) => <Tag color={tg === 'production' ? 'blue' : 'default'}>{tg}</Tag> },
-          {
-            title: t('deployHub.colCommit'), key: 'commit', ellipsis: true,
-            render: (_: unknown, row: DeploymentItem) => (
-              <Space orientation="vertical" size={0} className="max-w-md">
-                <Text strong className="text-xs truncate block max-w-md">{row.commit_message || row.id.slice(0, 12)}</Text>
-                <Text type="secondary" className="text-xs font-mono">{row.branch ? `${row.branch} ` : ''}{row.commit_sha}</Text>
-              </Space>
-            ),
-          },
+          { title: t('deployHub.colCommit'), key: 'commit', ellipsis: true, render: (_: unknown, row: DeploymentItem) => (
+            <Space orientation="vertical" size={0} className="max-w-md">
+              <Text strong className="text-xs truncate block max-w-md">{row.commit_message || row.id.slice(0, 12)}</Text>
+              <Text type="secondary" className="text-xs font-mono">{row.branch ? `${row.branch} ` : ''}{row.commit_sha}</Text>
+            </Space>
+          ) },
           { title: t('deployHub.colCreated'), dataIndex: 'created_at', width: 170, render: (v: string | null) => (v ? new Date(v).toLocaleString() : '-') },
           { title: t('deployHub.colActions'), key: 'actions', width: 270, render: (_: unknown, row: DeploymentItem) => renderActions(row) },
         ]}
