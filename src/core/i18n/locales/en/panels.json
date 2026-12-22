@@ -915,6 +915,12 @@
       "addEnvBtn": "Add Variable",
       "successToast": "Project {{name}} created and deploy triggered",
       "errorToast": "Failed to create Vercel project"
+    },
+    "editSettings": {
+      "openBtn": "Edit Config",
+      "modalTitle": "Edit Build & Output Settings",
+      "successToast": "Project build settings updated",
+      "errorToast": "Failed to update project settings"
     }
   },
   "videoStudio": {

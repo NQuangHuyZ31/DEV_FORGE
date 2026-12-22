@@ -110,6 +110,18 @@ class DeployService
         return $this->manager->driver($provider)->createProjectAndDeploy($credentials, $config, $payload);
     }
 
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function updateProjectSettings(User $user, string $provider, string $projectId, array $payload): array
+    {
+        $this->assertSafeSegment($projectId, 'project_id');
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        return $this->manager->driver($provider)->updateProjectSettings($credentials, $config, $projectId, $payload);
+    }
+
     /** @return array<string, mixed> */
     public function getUsage(User $user, string $provider): array
     {

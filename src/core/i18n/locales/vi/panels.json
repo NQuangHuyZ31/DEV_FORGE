@@ -915,6 +915,12 @@
       "addEnvBtn": "Thêm biến",
       "successToast": "Đã tạo project {{name}} và kích hoạt deploy",
       "errorToast": "Tạo project Vercel thất bại"
+    },
+    "editSettings": {
+      "openBtn": "Chỉnh sửa",
+      "modalTitle": "Chỉnh sửa cấu hình Build & Output",
+      "successToast": "Đã cập nhật cấu hình build trên Vercel",
+      "errorToast": "Cập nhật cấu hình thất bại"
     }
   },
   "videoStudio": {

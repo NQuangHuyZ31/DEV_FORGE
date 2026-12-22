@@ -131,3 +131,13 @@ export interface CreateDeployProjectResult {
   status: string
   url: string | null
 }
+
+export interface UpdateDeploySettingsPayload {
+  provider: DeployProvider
+  project_id: string
+  framework?: string | null
+  build_command?: string | null
+  install_command?: string | null
+  output_directory?: string | null
+  root_directory?: string | null
+}
