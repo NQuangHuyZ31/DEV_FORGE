@@ -881,7 +881,22 @@
     "domainVerified": "Verified",
     "domainPending": "Pending",
     "usageTitle": "Plan & Usage",
-    "planLabel": "Plan"
+    "planLabel": "Plan",
+    "filterTarget": "Filter by target",
+    "filterStatus": "Filter by status",
+    "allStatuses": "All Statuses",
+    "searchDeployments": "Search commit, branch, SHA...",
+    "selectAllFiltered": "Select filtered ({{count}})",
+    "selectedCount": "{{count}} selected",
+    "clearSelection": "Clear",
+    "selectDeployment": "Select deployment",
+    "deleteBtn": "Delete",
+    "deleteSelectedBtn": "Delete ({{count}})",
+    "deleteOneConfirm": "Delete this deployment from provider?",
+    "deleteSelectedConfirm": "Delete {{count}} selected deployment(s)? Active production deployments may be protected by the provider.",
+    "deleteSuccess": "Deleted {{count}} deployment(s)",
+    "deletePartialError": "{{count}} deployment(s) could not be deleted: {{reason}}",
+    "deleteError": "Failed to delete deployment(s)"
   },
   "regexTester": {
     "batchHint": "One test case per line:",

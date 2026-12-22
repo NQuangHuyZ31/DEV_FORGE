@@ -97,3 +97,8 @@ export interface DeployUsage {
   metrics: DeployUsageMetric[]
   note: string | null
 }
+
+export interface DeployDeleteResult {
+  deleted: string[]
+  failed: Array<{ id: string; error: string }>
+}
