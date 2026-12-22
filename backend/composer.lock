@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0fb4f2233be14145ae8db1ddd749c7b0",
+    "content-hash": "55cd8a612cad6bca415974bb84b0dbc8",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -293,7 +293,7 @@
         },
         {
             "name": "devforge/api-client",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/ApiClient",
@@ -328,7 +328,7 @@
         },
         {
             "name": "devforge/auth",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Auth",
@@ -366,7 +366,7 @@
         },
         {
             "name": "devforge/core",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Core",
@@ -404,8 +404,43 @@
             }
         },
         {
+            "name": "devforge/database",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Database",
+                "reference": "722a48b8d65e151482174462ece9743f990599f0"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Database\\Providers\\DatabaseServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Database\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Database Studio module for safe remote MySQL and PostgreSQL inspection and querying.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "devforge/integrations",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Integrations",
@@ -440,7 +475,7 @@
         },
         {
             "name": "devforge/notes",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Notes",
@@ -475,7 +510,7 @@
         },
         {
             "name": "devforge/regex",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Regex",
@@ -510,7 +545,7 @@
         },
         {
             "name": "devforge/theme",
-            "version": "dev-feature",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules/Theme",
@@ -9764,6 +9799,7 @@
         "devforge/api-client": 20,
         "devforge/auth": 20,
         "devforge/core": 20,
+        "devforge/database": 20,
         "devforge/integrations": 20,
         "devforge/notes": 20,
         "devforge/regex": 20,
