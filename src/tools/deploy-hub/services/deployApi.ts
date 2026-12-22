@@ -34,10 +34,17 @@ export const deployApi = {
     return res.data.data
   },
 
-  async listDeployments(provider: DeployProvider, projectId: string, cursor?: string | null): Promise<DeploymentsPage> {
-    const res = await authHttp.get<ApiEnvelope<DeploymentsPage>>('/integrations/deploy/deployments', {
-      params: { provider, project_id: projectId, ...(cursor ? { cursor } : {}) },
-    })
+  async listDeployments(
+    provider: DeployProvider,
+    projectId: string,
+    cursor?: string | null,
+    filters?: { target?: string; status?: string },
+  ): Promise<DeploymentsPage> {
+    const params: Record<string, string> = { provider, project_id: projectId }
+    if (cursor) params.cursor = cursor
+    if (filters?.target && filters.target !== 'all') params.target = filters.target
+    if (filters?.status && filters.status !== 'all') params.status = filters.status
+    const res = await authHttp.get<ApiEnvelope<DeploymentsPage>>('/integrations/deploy/deployments', { params })
     return res.data.data
   },
 

@@ -46,16 +46,25 @@ class NetlifyDeployDriver extends AbstractDeployDriver
         ])->values()->all();
     }
 
-    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null): array
+    public function listDeployments(array $credentials, array $config, string $projectId, ?string $cursor = null, array $filters = []): array
     {
         $page = max(1, (int) ($cursor ?? 1));
-        $res = $this->client($credentials)->get('/sites/'.rawurlencode($projectId).'/deploys', [
+        $query = [
             'per_page' => 20,
             'page' => $page,
-        ]);
+        ];
+        $statusFilter = $filters['status'] ?? null;
+        if (is_string($statusFilter) && in_array($statusFilter, ['ready', 'error', 'building'], true)) {
+            $query['state'] = $statusFilter;
+        }
+        $res = $this->client($credentials)->get('/sites/'.rawurlencode($projectId).'/deploys', $query);
         $this->assertOk($res->successful(), 'Failed to load Netlify deployments.');
 
-        $items = collect($res->json() ?? [])->map(fn (array $d): array => [
+        $rawItems = collect($res->json() ?? []);
+        $hasMore = $rawItems->count() === 20;
+        $targetFilter = $filters['target'] ?? null;
+
+        $items = $rawItems->map(fn (array $d): array => [
             'id' => (string) ($d['id'] ?? ''),
             'status' => strtolower((string) ($d['state'] ?? 'unknown')),
             'target' => (string) ($d['context'] ?? 'production'),
@@ -64,12 +73,13 @@ class NetlifyDeployDriver extends AbstractDeployDriver
             'commit_sha' => substr((string) ($d['commit_ref'] ?? ''), 0, 7),
             'url' => $d['deploy_ssl_url'] ?? $d['ssl_url'] ?? null,
             'created_at' => $d['created_at'] ?? null,
-        ])->values()->all();
-
-        $hasMore = count($items) === 20;
+        ]);
+        if (is_string($targetFilter) && $targetFilter !== '') {
+            $items = $items->filter(fn (array $d): bool => strtolower($d['target']) === $targetFilter);
+        }
 
         return [
-            'items' => $items,
+            'items' => $items->values()->all(),
             'next_cursor' => $hasMore ? (string) ($page + 1) : null,
             'has_more' => $hasMore,
         ];
