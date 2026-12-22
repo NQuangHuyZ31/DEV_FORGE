@@ -933,6 +933,16 @@
       "deleteConfirm": "Xóa biến môi trường {{key}}?",
       "deleteSuccess": "Đã xóa biến môi trường",
       "deleteError": "Xóa biến môi trường thất bại"
+    },
+    "envImport": {
+      "openBtn": "Import .env",
+      "modalTitle": "Import biến môi trường từ file .env",
+      "chooseFileBtn": "Chọn file .env",
+      "parsedCount": "{{count}} biến hợp lệ",
+      "submitBtn": "Import ({{count}})",
+      "fileTooLarge": "File vượt quá giới hạn an toàn 512 KB.",
+      "successToast": "Đã import {{count}} biến môi trường (redeploy để áp dụng)",
+      "partialError": "{{count}} biến import thất bại"
     }
   },
   "videoStudio": {

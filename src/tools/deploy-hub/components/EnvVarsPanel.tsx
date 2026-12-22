@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Popconfirm, Segmented, Select, Space, Tag, Tooltip, Typography, message } from 'antd'
-import { DeleteOutlined, EditOutlined, PlusOutlined, SwapOutlined } from '@ant-design/icons'
+import { DeleteOutlined, EditOutlined, PlusOutlined, SwapOutlined, UploadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
@@ -8,6 +8,7 @@ import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { deployApi } from '../services/deployApi'
 import type { DeployEnvVar, DeployProvider } from '../types/deploy'
 import { EnvCompareTable, type CompareRow } from './EnvCompareTable'
+import { EnvImportModal } from './EnvImportModal'
 import { EnvVarModal } from './EnvVarModal'
 import { EnvVarValueCell } from './EnvVarValueCell'
 
@@ -29,6 +30,7 @@ export const EnvVarsPanel: React.FC<EnvVarsPanelProps> = ({ envVars, loading, pr
   const [rightTarget, setRightTarget] = useState('preview')
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({})
   const [modalOpen, setModalOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editingEnv, setEditingEnv] = useState<DeployEnvVar | null>(null)
   const canEdit = provider === 'vercel' && Boolean(projectId && onReload)
 
@@ -59,13 +61,8 @@ export const EnvVarsPanel: React.FC<EnvVarsPanelProps> = ({ envVars, loading, pr
 
   const handleDelete = async (envId: string) => {
     if (!provider || !projectId || !onReload) return
-    try {
-      await deployApi.deleteEnvVar(provider, projectId, envId)
-      message.success(t('deployHub.envCrud.deleteSuccess'))
-      await onReload()
-    } catch (err) {
-      message.error(extractApiErrorMessage(err, t('deployHub.envCrud.deleteError')))
-    }
+    try { await deployApi.deleteEnvVar(provider, projectId, envId); message.success(t('deployHub.envCrud.deleteSuccess')); await onReload() }
+    catch (err) { message.error(extractApiErrorMessage(err, t('deployHub.envCrud.deleteError'))) }
   }
 
   const renderValue = (row: DeployEnvVar) => (
@@ -107,9 +104,10 @@ export const EnvVarsPanel: React.FC<EnvVarsPanelProps> = ({ envVars, loading, pr
         <Space size="small" wrap>
           {mode === 'list' && filtered.length > 0 && <CopyButton text={dotenvText} size="small" />}
           {canEdit && (
-            <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => { setEditingEnv(null); setModalOpen(true) }}>
-              {t('deployHub.envCrud.addBtn')}
-            </Button>
+            <>
+              <Button size="small" icon={<UploadOutlined />} onClick={() => setImportOpen(true)}>{t('deployHub.envImport.openBtn')}</Button>
+              <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => { setEditingEnv(null); setModalOpen(true) }}>{t('deployHub.envCrud.addBtn')}</Button>
+            </>
           )}
         </Space>
       }
@@ -138,7 +136,10 @@ export const EnvVarsPanel: React.FC<EnvVarsPanelProps> = ({ envVars, loading, pr
         <EnvCompareTable rows={compareRows} loading={loading} leftTarget={leftTarget} rightTarget={rightTarget} />
       )}
       {canEdit && projectId && onReload && (
-        <EnvVarModal open={modalOpen} provider={provider} projectId={projectId} editingEnv={editingEnv} onClose={() => setModalOpen(false)} onSaved={onReload} />
+        <>
+          <EnvVarModal open={modalOpen} provider={provider} projectId={projectId} editingEnv={editingEnv} onClose={() => setModalOpen(false)} onSaved={onReload} />
+          <EnvImportModal open={importOpen} provider={provider} projectId={projectId} onClose={() => setImportOpen(false)} onImported={onReload} />
+        </>
       )}
     </Card>
   )

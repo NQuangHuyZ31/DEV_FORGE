@@ -7,6 +7,7 @@ import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
 import { DeploymentsPanel } from '../components/DeploymentsPanel'
 import { slugifyProjectName } from '../configs/deployFrameworks'
+import { parseDotenv } from '../utils/parseDotenv'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
 import { ProjectSettingsPanel } from '../components/ProjectSettingsPanel'
 import { UsagePlanCard } from '../components/UsagePlanCard'
@@ -126,5 +127,13 @@ describe('DeployHubTool', () => {
   it('slugifies repository names for Vercel projects', () => {
     expect(slugifyProjectName('My_Awesome Repo!')).toBe('my_awesome-repo')
     expect(slugifyProjectName('---')).toBe('my-app')
+  })
+
+  it('parses .env content safely ignoring comments and empty lines', () => {
+    const res = parseDotenv('# comment\n\nVITE_API="https://api.test/v1?a=1"\nexport TOKEN=\'abc=123\'\nEMPTY=\nBAD-KEY=val')
+    expect(res).toEqual([
+      { key: 'VITE_API', value: 'https://api.test/v1?a=1' },
+      { key: 'TOKEN', value: 'abc=123' },
+    ])
   })
 })
