@@ -266,6 +266,17 @@ class NetlifyDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
+    {
+        $res = $this->client($credentials)->delete(
+            '/sites/'.rawurlencode($projectId).'/deploys/'.rawurlencode($deploymentId),
+        );
+        if ($res->failed()) {
+            $errMsg = (string) ($res->json('message') ?? 'Failed to delete Netlify deploy.');
+            throw new RuntimeException($errMsg, 422);
+        }
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

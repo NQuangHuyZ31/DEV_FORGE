@@ -234,6 +234,17 @@ class VercelDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
+    {
+        $res = $this->client($credentials)->delete(
+            '/v13/deployments/'.rawurlencode($deploymentId).$this->teamSuffix($config),
+        );
+        if ($res->failed()) {
+            $errMsg = (string) ($res->json('error.message') ?? 'Failed to delete Vercel deployment.');
+            throw new RuntimeException($errMsg, 422);
+        }
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

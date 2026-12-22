@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
+use Modules\Integrations\Http\Requests\DeployDeleteRequest;
 use Modules\Integrations\Http\Requests\DeployRedeployRequest;
 use Modules\Integrations\Services\Deploy\DeployService;
 use RuntimeException;
@@ -99,6 +100,23 @@ class DeployController extends BaseController
                 (string) $request->query('project_id', ''),
             ),
             'Project settings loaded',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:15,1'])]
+    public function delete(DeployDeleteRequest $request): JsonResponse
+    {
+        /** @var list<string> $ids */
+        $ids = array_values((array) $request->validated('deployment_ids'));
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->deleteDeployments(
+                $user,
+                (string) $request->validated('provider'),
+                (string) $request->validated('project_id'),
+                $ids,
+            ),
+            'Deployments processed',
         ));
     }
 

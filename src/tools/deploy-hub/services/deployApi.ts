@@ -3,6 +3,7 @@ import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type {
   ConnectDeployPayload,
   DeployConnection,
+  DeployDeleteResult,
   DeployEnvVar,
   DeployLogLine,
   DeploymentsPage,
@@ -53,6 +54,15 @@ export const deployApi = {
       project_id: projectId,
       deployment_id: deploymentId,
     })
+  },
+
+  async deleteDeployments(provider: DeployProvider, projectId: string, deploymentIds: string[]): Promise<DeployDeleteResult> {
+    const res = await authHttp.post<ApiEnvelope<DeployDeleteResult>>('/integrations/deploy/delete', {
+      provider,
+      project_id: projectId,
+      deployment_ids: deploymentIds,
+    })
+    return res.data.data
   },
 
   async listEnvVars(provider: DeployProvider, projectId: string): Promise<DeployEnvVar[]> {

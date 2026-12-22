@@ -236,6 +236,18 @@ class CloudflarePagesDriver extends AbstractDeployDriver
         ];
     }
 
+    public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
+    {
+        $accountId = $this->requireAccountId($config);
+        $res = $this->client($credentials)->delete(
+            '/accounts/'.rawurlencode($accountId).'/pages/projects/'.rawurlencode($projectId).'/deployments/'.rawurlencode($deploymentId),
+        );
+        if ($res->failed() || $res->json('success') === false) {
+            $errMsg = (string) ($res->json('errors.0.message') ?? 'Failed to delete Cloudflare Pages deployment.');
+            throw new RuntimeException($errMsg, 422);
+        }
+    }
+
     /** @param array<string, mixed> $credentials */
     private function client(array $credentials): PendingRequest
     {

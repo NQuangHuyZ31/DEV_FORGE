@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
+import { DeploymentsPanel } from '../components/DeploymentsPanel'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
 import { ProjectSettingsPanel } from '../components/ProjectSettingsPanel'
 import { UsagePlanCard } from '../components/UsagePlanCard'
@@ -96,5 +97,28 @@ describe('DeployHubTool', () => {
     expect(screen.getByText('2.00 GB / 100.00 GB')).toBeTruthy()
     expect(screen.getByText('45 min / 300 min')).toBeTruthy()
     expect(screen.getByText('Sample quota note')).toBeTruthy()
+  })
+
+  it('filters deployments by search and selects filtered rows for bulk delete', () => {
+    render(
+      <DeploymentsPanel
+        provider="vercel"
+        projectId="prj_1"
+        loading={false}
+        onReload={async () => {}}
+        deployments={[
+          { id: 'dpl_1', status: 'ready', target: 'production', branch: 'main', commit_message: 'feat: prod release', commit_sha: 'aaa1111', url: null, created_at: null },
+          { id: 'dpl_2', status: 'error', target: 'preview', branch: 'feat/x', commit_message: 'fix: broken build', commit_sha: 'bbb2222', url: null, created_at: null },
+        ]}
+      />,
+    )
+
+    fireEvent.change(screen.getByPlaceholderText(/search commit/i), { target: { value: 'broken' } })
+    expect(screen.getByText('fix: broken build')).toBeTruthy()
+    expect(screen.queryByText('feat: prod release')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /select filtered \(1\)/i }))
+    expect(screen.getByText('1 selected')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /delete \(1\)/i })).toBeTruthy()
   })
 })

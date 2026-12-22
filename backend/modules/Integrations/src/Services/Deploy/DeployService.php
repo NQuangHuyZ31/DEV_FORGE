@@ -70,6 +70,32 @@ class DeployService
         return $this->manager->driver($provider)->getProjectSettings($credentials, $config, $projectId);
     }
 
+    /**
+     * @param  list<string>  $deploymentIds
+     * @return array{deleted: list<string>, failed: list<array{id: string, error: string}>}
+     */
+    public function deleteDeployments(User $user, string $provider, string $projectId, array $deploymentIds): array
+    {
+        $this->assertSafeSegment($projectId, 'project_id');
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+        $driver = $this->manager->driver($provider);
+
+        $deleted = [];
+        $failed = [];
+        foreach (array_values(array_unique($deploymentIds)) as $id) {
+            $id = (string) $id;
+            try {
+                $this->assertSafeSegment($id, 'deployment_id');
+                $driver->deleteDeployment($credentials, $config, $projectId, $id);
+                $deleted[] = $id;
+            } catch (RuntimeException $e) {
+                $failed[] = ['id' => $id, 'error' => $e->getMessage()];
+            }
+        }
+
+        return ['deleted' => $deleted, 'failed' => $failed];
+    }
+
     /** @return array<string, mixed> */
     public function getUsage(User $user, string $provider): array
     {

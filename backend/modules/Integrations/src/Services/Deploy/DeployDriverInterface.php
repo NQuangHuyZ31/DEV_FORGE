@@ -60,6 +60,12 @@ interface DeployDriverInterface
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config
+     */
+    public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
     public function getUsage(array $credentials, array $config = []): array;

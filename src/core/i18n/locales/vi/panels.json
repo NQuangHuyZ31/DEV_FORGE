@@ -881,7 +881,22 @@
     "domainVerified": "Đã xác minh",
     "domainPending": "Đang chờ",
     "usageTitle": "Gói & Hạn mức",
-    "planLabel": "Gói"
+    "planLabel": "Gói",
+    "filterTarget": "Lọc theo môi trường",
+    "filterStatus": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "searchDeployments": "Tìm commit, nhánh, SHA...",
+    "selectAllFiltered": "Chọn tất cả lọc ({{count}})",
+    "selectedCount": "Đã chọn {{count}}",
+    "clearSelection": "Bỏ chọn",
+    "selectDeployment": "Chọn bản triển khai",
+    "deleteBtn": "Xóa",
+    "deleteSelectedBtn": "Xóa ({{count}})",
+    "deleteOneConfirm": "Xóa bản triển khai này khỏi nhà cung cấp?",
+    "deleteSelectedConfirm": "Xóa {{count}} bản triển khai đã chọn? Bản production đang hoạt động có thể được nhà cung cấp bảo vệ.",
+    "deleteSuccess": "Đã xóa {{count}} bản triển khai",
+    "deletePartialError": "Không thể xóa {{count}} bản triển khai: {{reason}}",
+    "deleteError": "Xóa bản triển khai thất bại"
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",
