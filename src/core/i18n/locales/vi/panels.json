@@ -931,7 +931,9 @@
     "rotate90": "Xoay 90°",
     "flipH": "Lật ngang",
     "flipV": "Lật dọc",
-    "exportFiltered": "Xuất video đã chỉnh"
+    "exportFiltered": "Xuất video đã chỉnh",
+    "invalidFileType": "Vui lòng chọn tệp video hợp lệ (MP4, WebM, MOV...).",
+    "fileTooLarge": "Tệp video vượt quá giới hạn an toàn 500 MB trên trình duyệt."
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",

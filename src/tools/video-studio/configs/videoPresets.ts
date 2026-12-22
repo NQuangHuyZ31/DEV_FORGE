@@ -62,3 +62,7 @@ export const PREFERRED_MIME_TYPES = [
   'video/webm',
   'video/mp4',
 ] as const
+
+export const MAX_VIDEO_FILE_BYTES = 500 * 1024 * 1024 // 500 MB
+export const MAX_CANVAS_SIDE = 4096
+export const ALLOWED_VIDEO_EXTENSIONS = /\.(mp4|webm|mov|m4v|ogv|ogg|mkv)$/i

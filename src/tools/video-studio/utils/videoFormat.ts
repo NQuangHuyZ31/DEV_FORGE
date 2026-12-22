@@ -1,4 +1,4 @@
-import { ASPECT_OPTIONS } from '../configs/videoPresets'
+import { ALLOWED_VIDEO_EXTENSIONS, ASPECT_OPTIONS, MAX_CANVAS_SIDE } from '../configs/videoPresets'
 import type { VideoAspectPreset, VideoFilterState } from '../types/video'
 
 export function formatDuration(seconds: number): string {
@@ -65,6 +65,12 @@ export function computeOutputDimensions(
     w = Math.round(w * scale)
     h = maxHeight
   }
+  const longest = Math.max(w, h)
+  if (longest > MAX_CANVAS_SIDE) {
+    const scale = MAX_CANVAS_SIDE / longest
+    w = Math.round(w * scale)
+    h = Math.round(h * scale)
+  }
   // Ensure even dimensions for video encoders
   return {
     width: Math.max(2, w % 2 === 0 ? w : w - 1),
@@ -72,6 +78,17 @@ export function computeOutputDimensions(
   }
 }
 
+export function isValidVideoFile(file: { name: string; type: string }): boolean {
+  if (file.type && file.type.startsWith('video/')) return true
+  return ALLOWED_VIDEO_EXTENSIONS.test(file.name)
+}
+
 export function stripExtension(name: string): string {
-  return name.replace(/\.[^.]+$/, '') || 'video'
+  const withoutExt = name.replace(/\.[^.]+$/, '')
+  const cleaned = Array.from(withoutExt, (ch) => {
+    const code = ch.charCodeAt(0)
+    if (code < 32 || '<>:"/\\|?*'.includes(ch)) return '_'
+    return ch
+  }).join('').trim().slice(0, 120)
+  return cleaned || 'video'
 }

@@ -10,6 +10,8 @@ import {
   computeOutputDimensions,
   formatDuration,
   formatVideoSize,
+  isValidVideoFile,
+  stripExtension,
 } from '../utils/videoFormat'
 
 describe('VideoStudioTool', () => {
@@ -50,5 +52,14 @@ describe('VideoStudioTool', () => {
     const rotated = computeOutputDimensions(1920, 1080, null, 90)
     expect(rotated.width).toBe(1080)
     expect(rotated.height).toBe(1920)
+    const clamped = computeOutputDimensions(8000, 4500, null, 0)
+    expect(Math.max(clamped.width, clamped.height)).toBeLessThanOrEqual(4096)
+  })
+
+  it('validates video files and sanitizes download filenames', () => {
+    expect(isValidVideoFile({ name: 'clip.mp4', type: 'video/mp4' })).toBe(true)
+    expect(isValidVideoFile({ name: 'clip.webm', type: '' })).toBe(true)
+    expect(isValidVideoFile({ name: 'malware.exe', type: 'application/x-msdownload' })).toBe(false)
+    expect(stripExtension('my/bad:file*name?.mp4')).toBe('my_bad_file_name_')
   })
 })

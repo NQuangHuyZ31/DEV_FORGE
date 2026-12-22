@@ -1,9 +1,10 @@
 import React from 'react'
-import { Button, Card, Space, Tag, Typography, Upload } from 'antd'
+import { Button, Card, Space, Tag, Typography, Upload, message } from 'antd'
 import { ClearOutlined, InboxOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { MAX_VIDEO_FILE_BYTES } from '../configs/videoPresets'
 import type { VideoMetadata } from '../types/video'
-import { formatDuration, formatVideoSize } from '../utils/videoFormat'
+import { formatDuration, formatVideoSize, isValidVideoFile } from '../utils/videoFormat'
 
 const { Text } = Typography
 
@@ -16,15 +17,25 @@ export interface VideoDropzoneProps {
 export const VideoDropzone: React.FC<VideoDropzoneProps> = ({ meta, onSelectFile, onClear }) => {
   const { t } = useTranslation()
 
+  const handleBeforeUpload = (file: File) => {
+    if (!isValidVideoFile(file)) {
+      message.warning(t('videoStudio.invalidFileType'))
+      return false
+    }
+    if (file.size > MAX_VIDEO_FILE_BYTES) {
+      message.warning(t('videoStudio.fileTooLarge'))
+      return false
+    }
+    onSelectFile(file)
+    return false
+  }
+
   if (!meta) {
     return (
       <Upload.Dragger
         accept="video/*"
         showUploadList={false}
-        beforeUpload={(file) => {
-          onSelectFile(file)
-          return false
-        }}
+        beforeUpload={handleBeforeUpload}
       >
         <p className="ant-upload-drag-icon">
           <InboxOutlined />
@@ -52,10 +63,7 @@ export const VideoDropzone: React.FC<VideoDropzoneProps> = ({ meta, onSelectFile
           <Upload
             accept="video/*"
             showUploadList={false}
-            beforeUpload={(file) => {
-              onSelectFile(file)
-              return false
-            }}
+            beforeUpload={handleBeforeUpload}
           >
             <Button size="small">{t('videoStudio.changeVideo')}</Button>
           </Upload>
