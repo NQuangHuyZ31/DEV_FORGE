@@ -1,0 +1,25 @@
+{
+    "name": "devforge/database",
+    "description": "DevForge Database Studio module for safe remote MySQL and PostgreSQL inspection and querying.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "devforge/core": "@dev",
+        "laravel/framework": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Database\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Database\\Providers\\DatabaseServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

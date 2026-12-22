@@ -15,6 +15,7 @@ export type ToolId =
   | 'notes'
   | 'image-studio'
   | 'video-studio'
+  | 'database'
   | 'integrations'
   | 'cloud-storage'
   | 'deploy-hub'

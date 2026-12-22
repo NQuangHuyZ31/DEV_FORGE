@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Database\Http\Requests;
+
+use Modules\Core\Http\Requests\ApiFormRequest;
+
+class SaveDbConnectionRequest extends ApiFormRequest
+{
+    /** @return array<string, array<int, string>> */
+    public function rules(): array
+    {
+        return [
+            'id' => ['nullable', 'integer', 'min:1'],
+            'name' => ['required', 'string', 'max:120'],
+            'driver' => ['required', 'string', 'in:mysql,pgsql'],
+            'host' => ['required', 'string', 'max:255'],
+            'port' => ['required', 'integer', 'min:1', 'max:65535'],
+            'database_name' => ['required', 'string', 'max:120'],
+            'username' => ['required', 'string', 'max:120'],
+            'password' => ['nullable', 'string', 'max:500'],
+            'ssl_mode' => ['nullable', 'string', 'in:disable,prefer,require'],
+        ];
+    }
+}

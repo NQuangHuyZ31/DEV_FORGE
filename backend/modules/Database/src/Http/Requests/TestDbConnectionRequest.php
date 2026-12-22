@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Database\Http\Requests;
+
+use Modules\Core\Http\Requests\ApiFormRequest;
+
+class TestDbConnectionRequest extends ApiFormRequest
+{
+    /** @return array<string, array<int, string>> */
+    public function rules(): array
+    {
+        return [
+            'connection_id' => ['nullable', 'integer', 'min:1'],
+            'driver' => ['required_without:connection_id', 'string', 'in:mysql,pgsql'],
+            'host' => ['required_without:connection_id', 'string', 'max:255'],
+            'port' => ['required_without:connection_id', 'integer', 'min:1', 'max:65535'],
+            'database_name' => ['required_without:connection_id', 'string', 'max:120'],
+            'username' => ['required_without:connection_id', 'string', 'max:120'],
+            'password' => ['nullable', 'string', 'max:500'],
+            'ssl_mode' => ['nullable', 'string', 'in:disable,prefer,require'],
+        ];
+    }
+}
