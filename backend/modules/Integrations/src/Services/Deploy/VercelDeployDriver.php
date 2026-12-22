@@ -246,6 +246,77 @@ class VercelDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function createProjectAndDeploy(array $credentials, array $config, array $payload): array
+    {
+        $client = $this->client($credentials);
+        $suffix = $this->teamSuffix($config);
+        $name = (string) $payload['name'];
+        $repo = (string) $payload['repo'];
+        $branch = (string) ($payload['branch'] ?? 'main');
+
+        $projectBody = [
+            'name' => $name,
+            'gitRepository' => ['type' => 'github', 'repo' => $repo],
+        ];
+        foreach (['framework' => 'framework', 'build_command' => 'buildCommand', 'install_command' => 'installCommand', 'output_directory' => 'outputDirectory', 'root_directory' => 'rootDirectory'] as $in => $out) {
+            $val = isset($payload[$in]) ? trim((string) $payload[$in]) : '';
+            if ($val !== '') {
+                $projectBody[$out] = $val;
+            }
+        }
+        $envVars = [];
+        foreach ((array) ($payload['env_vars'] ?? []) as $row) {
+            if (! is_array($row) || trim((string) ($row['key'] ?? '')) === '') {
+                continue;
+            }
+            $envVars[] = [
+                'key' => trim((string) $row['key']),
+                'value' => (string) ($row['value'] ?? ''),
+                'type' => 'encrypted',
+                'target' => ! empty($row['targets']) ? array_values((array) $row['targets']) : ['production', 'preview'],
+            ];
+        }
+        if ($envVars !== []) {
+            $projectBody['environmentVariables'] = $envVars;
+        }
+
+        $projRes = $client->post('/v10/projects'.$suffix, $projectBody);
+        if ($projRes->failed()) {
+            $err = (string) ($projRes->json('error.message') ?? 'Failed to create Vercel project.');
+            if (str_contains(strtolower($err), 'git') || str_contains(strtolower($err), 'repo') || $projRes->status() === 403) {
+                $err .= ' (Ensure Vercel GitHub App has access to this repository.)';
+            }
+            throw new RuntimeException($err, 422);
+        }
+
+        $projectId = (string) ($projRes->json('id') ?? $name);
+        $repoId = $projRes->json('link.repoId');
+        $deployId = null;
+        $status = 'created';
+        $url = null;
+
+        if ($repoId !== null && $repoId !== '') {
+            $depRes = $client->post('/v13/deployments'.$suffix, [
+                'name' => $name,
+                'target' => 'production',
+                'gitSource' => ['type' => 'github', 'repoId' => $repoId, 'ref' => $branch],
+            ]);
+            if ($depRes->successful()) {
+                $deployId = (string) ($depRes->json('id') ?? '');
+                $status = strtolower((string) ($depRes->json('readyState') ?? 'queued'));
+                $url = $depRes->json('url') ? 'https://'.$depRes->json('url') : null;
+            }
+        }
+
+        return [
+            'project_id' => $projectId,
+            'project_name' => (string) ($projRes->json('name') ?? $name),
+            'deployment_id' => $deployId !== '' ? $deployId : null,
+            'status' => $status,
+            'url' => $url,
+        ];
+    }
+
     public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
     {
         $res = $this->client($credentials)->delete(

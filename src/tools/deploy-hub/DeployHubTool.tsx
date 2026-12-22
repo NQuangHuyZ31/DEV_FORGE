@@ -1,30 +1,31 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Alert, Button, Card, Segmented, Select, Space, Tag } from 'antd'
-import { LinkOutlined, ReloadOutlined, RocketOutlined } from '@ant-design/icons'
+import { LinkOutlined, PlusOutlined, ReloadOutlined, RocketOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
+import { useAppDispatch } from '@/core/store/hooks'
 import { DeployConnectionsPanel } from './components/DeployConnectionsPanel'
 import { DeploymentsPanel } from './components/DeploymentsPanel'
+import { DeployRepoModal } from './components/DeployRepoModal'
 import { EnvVarsPanel } from './components/EnvVarsPanel'
 import { ProjectSettingsPanel } from './components/ProjectSettingsPanel'
 import { UsagePlanCard } from './components/UsagePlanCard'
 import { useDeployHub } from './hooks/useDeployHub'
+import { fetchDeployProjects } from './store/deployHubThunks'
 import type { DeployProvider } from './types/deploy'
 
 export const DeployHubTool: React.FC = () => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const dispatch = useAppDispatch()
   const hub = useDeployHub()
+  const [deployModalOpen, setDeployModalOpen] = useState(false)
 
-  const activeView = pathname === '/deploy-hub/env'
-    ? 'env'
-    : pathname === '/deploy-hub/settings'
-      ? 'settings'
-      : pathname === '/deploy-hub/connections'
-        ? 'connections'
-        : 'deployments'
+  const activeView = pathname === '/deploy-hub/env' ? 'env'
+    : pathname === '/deploy-hub/settings' ? 'settings'
+      : pathname === '/deploy-hub/connections' ? 'connections' : 'deployments'
 
   const isConnected = Boolean(hub.user && hub.activeConnection)
 
@@ -36,11 +37,7 @@ export const DeployHubTool: React.FC = () => {
         extra={
           <Space wrap>
             <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t(`submenus.deploy-hub.${activeView}`)}</Tag>
-            {hub.activeConnection && (
-              <Tag color="green" style={{ marginInlineEnd: 0 }}>
-                <RocketOutlined /> {hub.activeConnection.account_username ?? hub.provider}
-              </Tag>
-            )}
+            {hub.activeConnection && <Tag color="green" style={{ marginInlineEnd: 0 }}><RocketOutlined /> {hub.activeConnection.account_username ?? hub.provider}</Tag>}
           </Space>
         }
       />
@@ -86,6 +83,11 @@ export const DeployHubTool: React.FC = () => {
                   >
                     {t('deployHub.refreshBtn')}
                   </Button>
+                  {hub.provider === 'vercel' && (
+                    <Button type="primary" icon={<PlusOutlined />} onClick={() => setDeployModalOpen(true)}>
+                      {t('deployHub.deployRepo.openBtn')}
+                    </Button>
+                  )}
                 </Space>
               )}
             </div>
@@ -130,6 +132,15 @@ export const DeployHubTool: React.FC = () => {
           )}
         </Space>
       )}
+      <DeployRepoModal
+        open={deployModalOpen}
+        onClose={() => setDeployModalOpen(false)}
+        onDeployed={async (res) => {
+          await dispatch(fetchDeployProjects('vercel'))
+          hub.setSelectedProject(res.project_id)
+          if (pathname !== '/deploy-hub') void navigate('/deploy-hub')
+        }}
+      />
     </div>
   )
 }

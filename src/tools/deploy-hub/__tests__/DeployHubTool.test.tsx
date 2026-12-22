@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAppStore } from '@/core/store/store'
 import { DeployHubTool } from '../DeployHubTool'
 import { DeploymentsPanel } from '../components/DeploymentsPanel'
+import { slugifyProjectName } from '../configs/deployFrameworks'
 import { EnvVarsPanel } from '../components/EnvVarsPanel'
 import { ProjectSettingsPanel } from '../components/ProjectSettingsPanel'
 import { UsagePlanCard } from '../components/UsagePlanCard'
@@ -120,5 +121,10 @@ describe('DeployHubTool', () => {
     fireEvent.click(screen.getByRole('button', { name: /select filtered \(1\)/i }))
     expect(screen.getByText('1 selected')).toBeTruthy()
     expect(screen.getByRole('button', { name: /delete \(1\)/i })).toBeTruthy()
+  })
+
+  it('slugifies repository names for Vercel projects', () => {
+    expect(slugifyProjectName('My_Awesome Repo!')).toBe('my_awesome-repo')
+    expect(slugifyProjectName('---')).toBe('my-app')
   })
 })

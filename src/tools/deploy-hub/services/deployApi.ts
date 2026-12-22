@@ -2,6 +2,8 @@ import { authHttp } from '@/core/services/auth/authApi'
 import type { ApiEnvelope } from '@/core/services/http/apiClient'
 import type {
   ConnectDeployPayload,
+  CreateDeployProjectPayload,
+  CreateDeployProjectResult,
   DeployConnection,
   DeployDeleteResult,
   DeployEnvVar,
@@ -11,6 +13,7 @@ import type {
   DeployProjectSettings,
   DeployProvider,
   DeployUsage,
+  GitHubRepoOption,
 } from '../types/deploy'
 
 export const deployApi = {
@@ -90,6 +93,23 @@ export const deployApi = {
     const res = await authHttp.get<ApiEnvelope<DeployUsage>>('/integrations/deploy/usage', {
       params: { provider },
     })
+    return res.data.data
+  },
+
+  async listGithubRepos(): Promise<GitHubRepoOption[]> {
+    const res = await authHttp.get<ApiEnvelope<GitHubRepoOption[]>>('/integrations/github/repos')
+    return res.data.data
+  },
+
+  async listGithubBranches(owner: string, repo: string): Promise<Array<{ name: string; is_default: boolean }>> {
+    const res = await authHttp.get<ApiEnvelope<{ branches: Array<{ name: string; is_default: boolean }> }>>('/integrations/github/branches', {
+      params: { owner, repo },
+    })
+    return res.data.data.branches ?? []
+  },
+
+  async createAndDeployProject(payload: CreateDeployProjectPayload): Promise<CreateDeployProjectResult> {
+    const res = await authHttp.post<ApiEnvelope<CreateDeployProjectResult>>('/integrations/deploy/create-project', payload)
     return res.data.data
   },
 }

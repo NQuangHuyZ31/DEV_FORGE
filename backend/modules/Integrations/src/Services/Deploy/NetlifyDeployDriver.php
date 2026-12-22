@@ -276,6 +276,11 @@ class NetlifyDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function createProjectAndDeploy(array $credentials, array $config, array $payload): array
+    {
+        throw new RuntimeException('Auto-deploy from GitHub repository is currently supported for Vercel only.', 422);
+    }
+
     public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
     {
         $res = $this->client($credentials)->delete(

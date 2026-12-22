@@ -99,6 +99,17 @@ class DeployService
         return ['deleted' => $deleted, 'failed' => $failed];
     }
 
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array{project_id: string, project_name: string, deployment_id: string|null, status: string, url: string|null}
+     */
+    public function createProjectAndDeploy(User $user, string $provider, array $payload): array
+    {
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        return $this->manager->driver($provider)->createProjectAndDeploy($credentials, $config, $payload);
+    }
+
     /** @return array<string, mixed> */
     public function getUsage(User $user, string $provider): array
     {

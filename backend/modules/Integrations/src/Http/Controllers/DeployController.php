@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
+use Modules\Integrations\Http\Requests\DeployCreateProjectRequest;
 use Modules\Integrations\Http\Requests\DeployDeleteRequest;
 use Modules\Integrations\Http\Requests\DeployRedeployRequest;
 use Modules\Integrations\Services\Deploy\DeployService;
@@ -124,6 +125,19 @@ class DeployController extends BaseController
                 $ids,
             ),
             'Deployments processed',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
+    public function createProject(DeployCreateProjectRequest $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->createProjectAndDeploy(
+                $user,
+                (string) $request->validated('provider'),
+                $request->validated(),
+            ),
+            'Project created and deploy triggered',
         ));
     }
 
