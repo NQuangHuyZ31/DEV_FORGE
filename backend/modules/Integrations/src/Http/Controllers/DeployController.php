@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Modules\Integrations\Http\Requests\DeployCreateProjectRequest;
+use Modules\Integrations\Http\Requests\DeployDeleteEnvRequest;
 use Modules\Integrations\Http\Requests\DeployDeleteRequest;
 use Modules\Integrations\Http\Requests\DeployRedeployRequest;
+use Modules\Integrations\Http\Requests\DeploySaveEnvRequest;
 use Modules\Integrations\Http\Requests\DeployUpdateSettingsRequest;
 use Modules\Integrations\Services\Deploy\DeployService;
 use RuntimeException;
@@ -154,6 +156,35 @@ class DeployController extends BaseController
             ),
             'Project settings updated',
         ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function saveEnv(DeploySaveEnvRequest $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->saveEnvVar(
+                $user,
+                (string) $request->validated('provider'),
+                (string) $request->validated('project_id'),
+                $request->validated(),
+            ),
+            'Environment variable saved',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function deleteEnv(DeployDeleteEnvRequest $request): JsonResponse
+    {
+        return $this->handle($request, function (User $user): JsonResponse {
+            $this->deploy->deleteEnvVar(
+                $user,
+                (string) $request->validated('provider'),
+                (string) $request->validated('project_id'),
+                (string) $request->validated('env_id'),
+            );
+
+            return $this->respondSuccess(null, 'Environment variable deleted');
+        });
     }
 
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]

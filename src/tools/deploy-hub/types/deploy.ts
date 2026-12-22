@@ -133,11 +133,10 @@ export interface CreateDeployProjectResult {
 }
 
 export interface UpdateDeploySettingsPayload {
-  provider: DeployProvider
-  project_id: string
-  framework?: string | null
-  build_command?: string | null
-  install_command?: string | null
-  output_directory?: string | null
-  root_directory?: string | null
+  provider: DeployProvider; project_id: string; framework?: string | null; build_command?: string | null
+  install_command?: string | null; output_directory?: string | null; root_directory?: string | null
+}
+
+export interface SaveDeployEnvPayload {
+  provider: DeployProvider; project_id: string; env_id?: string; key: string; value: string; targets: string[]
 }

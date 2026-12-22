@@ -347,6 +347,46 @@ class VercelDeployDriver extends AbstractDeployDriver
         return $this->getProjectSettings($credentials, $config, $projectId);
     }
 
+    public function saveEnvVar(array $credentials, array $config, string $projectId, array $payload): array
+    {
+        $client = $this->client($credentials);
+        $envId = isset($payload['env_id']) ? trim((string) $payload['env_id']) : '';
+        $body = [
+            'key' => (string) $payload['key'],
+            'value' => (string) $payload['value'],
+            'type' => 'encrypted',
+            'target' => array_values((array) ($payload['targets'] ?? ['production', 'preview'])),
+        ];
+
+        if ($envId !== '') {
+            $res = $client->patch('/v9/projects/'.rawurlencode($projectId).'/env/'.rawurlencode($envId).$this->teamSuffix($config), $body);
+        } else {
+            $query = $this->teamQuery($config, ['upsert' => 'true']);
+            $res = $client->post('/v10/projects/'.rawurlencode($projectId).'/env?'.http_build_query($query), $body);
+        }
+
+        if ($res->failed()) {
+            $errMsg = (string) ($res->json('error.message') ?? 'Failed to save Vercel environment variable.');
+            throw new RuntimeException($errMsg, 422);
+        }
+
+        return [
+            'id' => (string) ($res->json('id') ?? $res->json('created.id') ?? $envId),
+            'key' => (string) $payload['key'],
+        ];
+    }
+
+    public function deleteEnvVar(array $credentials, array $config, string $projectId, string $envId): void
+    {
+        $res = $this->client($credentials)->delete(
+            '/v9/projects/'.rawurlencode($projectId).'/env/'.rawurlencode($envId).$this->teamSuffix($config),
+        );
+        if ($res->failed()) {
+            $errMsg = (string) ($res->json('error.message') ?? 'Failed to delete Vercel environment variable.');
+            throw new RuntimeException($errMsg, 422);
+        }
+    }
+
     public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
     {
         $res = $this->client($credentials)->delete(

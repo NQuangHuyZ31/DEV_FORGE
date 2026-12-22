@@ -122,6 +122,30 @@ class DeployService
         return $this->manager->driver($provider)->updateProjectSettings($credentials, $config, $projectId, $payload);
     }
 
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function saveEnvVar(User $user, string $provider, string $projectId, array $payload): array
+    {
+        $this->assertSafeSegment($projectId, 'project_id');
+        if (! empty($payload['env_id'])) {
+            $this->assertSafeSegment((string) $payload['env_id'], 'env_id');
+        }
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        return $this->manager->driver($provider)->saveEnvVar($credentials, $config, $projectId, $payload);
+    }
+
+    public function deleteEnvVar(User $user, string $provider, string $projectId, string $envId): void
+    {
+        $this->assertSafeSegment($projectId, 'project_id');
+        $this->assertSafeSegment($envId, 'env_id');
+        [$credentials, $config] = $this->resolveCredentials($user, $provider);
+
+        $this->manager->driver($provider)->deleteEnvVar($credentials, $config, $projectId, $envId);
+    }
+
     /** @return array<string, mixed> */
     public function getUsage(User $user, string $provider): array
     {

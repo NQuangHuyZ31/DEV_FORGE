@@ -14,6 +14,7 @@ import type {
   DeployProvider,
   DeployUsage,
   GitHubRepoOption,
+  SaveDeployEnvPayload,
   UpdateDeploySettingsPayload,
 } from '../types/deploy'
 
@@ -117,5 +118,18 @@ export const deployApi = {
   async updateProjectSettings(payload: UpdateDeploySettingsPayload): Promise<DeployProjectSettings> {
     const res = await authHttp.post<ApiEnvelope<DeployProjectSettings>>('/integrations/deploy/update-settings', payload)
     return res.data.data
+  },
+
+  async saveEnvVar(payload: SaveDeployEnvPayload): Promise<{ id: string; key: string }> {
+    const res = await authHttp.post<ApiEnvelope<{ id: string; key: string }>>('/integrations/deploy/save-env', payload)
+    return res.data.data
+  },
+
+  async deleteEnvVar(provider: DeployProvider, projectId: string, envId: string): Promise<void> {
+    await authHttp.post('/integrations/deploy/delete-env', {
+      provider,
+      project_id: projectId,
+      env_id: envId,
+    })
   },
 }
