@@ -933,6 +933,16 @@
       "deleteConfirm": "Delete environment variable {{key}}?",
       "deleteSuccess": "Environment variable deleted",
       "deleteError": "Failed to delete environment variable"
+    },
+    "envImport": {
+      "openBtn": "Import .env",
+      "modalTitle": "Import Environment Variables (.env)",
+      "chooseFileBtn": "Choose .env File",
+      "parsedCount": "{{count}} valid variable(s)",
+      "submitBtn": "Import ({{count}})",
+      "fileTooLarge": "File exceeds the 512 KB safety limit.",
+      "successToast": "Imported {{count}} environment variable(s) (redeploy to apply)",
+      "partialError": "{{count}} variable(s) failed to import"
     }
   },
   "videoStudio": {
