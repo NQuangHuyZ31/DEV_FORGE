@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useAppDispatch, useAppSelector } from '@/core/store/hooks'
 import {
+  removeDeploymentsByIds,
   resetDeployHub,
   setDeployProvider,
   setSelectedDeployProject,
@@ -85,5 +86,6 @@ export function useDeployHub() {
     refreshConnections,
     reloadProjectData,
     loadMoreDeployments,
+    removeDeployments: (ids: string[]) => dispatch(removeDeploymentsByIds(ids)),
   }
 }

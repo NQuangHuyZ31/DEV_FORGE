@@ -69,6 +69,10 @@ export const deployHubSlice = createSlice({
     setSelectedDeployProject(state, action: PayloadAction<string>) {
       state.selectedProject = action.payload
     },
+    removeDeploymentsByIds(state, action: PayloadAction<string[]>) {
+      const removed = new Set(action.payload)
+      state.deployments = state.deployments.filter((d) => !removed.has(d.id))
+    },
     resetDeployHub(state) {
       state.connections = []
       state.projects = []
@@ -148,7 +152,7 @@ export const deployHubSlice = createSlice({
   },
 })
 
-export const { setDeployProvider, setSelectedDeployProject, resetDeployHub } = deployHubSlice.actions
+export const { setDeployProvider, setSelectedDeployProject, removeDeploymentsByIds, resetDeployHub } = deployHubSlice.actions
 export const deployHubReducer = deployHubSlice.reducer
 
 import { rootReducer } from '@/core/store/store'

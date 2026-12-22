@@ -120,6 +120,7 @@ export const DeployHubTool: React.FC = () => {
                   loadingMore={hub.loadingMore}
                   onReload={hub.reloadProjectData}
                   onLoadMore={hub.loadMoreDeployments}
+                  onRemoved={hub.removeDeployments}
                 />
               )}
             </>

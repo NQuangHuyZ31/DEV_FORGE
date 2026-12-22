@@ -10,6 +10,7 @@ export interface DeploymentFilterBarProps {
   targets: string[]
   statuses: string[]
   filteredCount: number
+  totalCount?: number
   selectedCount: number
   deleting: boolean
   onTargetChange: (val: string) => void
@@ -27,6 +28,7 @@ export const DeploymentFilterBar: React.FC<DeploymentFilterBarProps> = ({
   targets,
   statuses,
   filteredCount,
+  totalCount,
   selectedCount,
   deleting,
   onTargetChange,
@@ -73,6 +75,9 @@ export const DeploymentFilterBar: React.FC<DeploymentFilterBarProps> = ({
             onChange={(e) => onSearchChange(e.target.value)}
             className="w-48 sm:w-56"
           />
+          {totalCount !== undefined && filteredCount !== totalCount && (
+            <Tag className="!m-0">{filteredCount} / {totalCount}</Tag>
+          )}
         </Space>
 
         <Space wrap size="small">
