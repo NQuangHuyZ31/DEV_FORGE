@@ -96,7 +96,26 @@
     "exportMd": "Export .md",
     "saveNote": "Save Note",
     "titlePlaceholder": "Note title...",
-    "tagsPlaceholder": "Tags (comma separated)"
+    "tagsPlaceholder": "Tags (comma separated)",
+    "markdownPlaceholder": "Write Markdown notes, snippets, or checklists...",
+    "markdownHint": "Supports GitHub-flavored Markdown with live sanitized preview.",
+    "emptyPreview": "Nothing to preview"
+  },
+  "notesPhase3": {
+    "focusMode": "Focus Mode",
+    "exitFocusMode": "Exit Focus",
+    "duplicate": "Duplicate",
+    "duplicatedToast": "Note duplicated",
+    "copySuffix": "Copy",
+    "templatesMenu": "From Template",
+    "tplMeeting": "Meeting Notes (Markdown)",
+    "tplChecklist": "Task Checklist (Markdown)",
+    "tplSpec": "Technical Spec / RFC (Markdown)",
+    "tplReport": "Project Report (Word)",
+    "tplBudget": "Budget Tracker (Excel)",
+    "statusSaved": "Saved",
+    "statusSaving": "Saving...",
+    "statusUnsaved": "Unsaved"
   },
   "notesSheet": {
     "newMarkdown": "Markdown Note",

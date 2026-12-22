@@ -96,7 +96,26 @@
     "exportMd": "Xuất .md",
     "saveNote": "Lưu ghi chú",
     "titlePlaceholder": "Tiêu đề ghi chú...",
-    "tagsPlaceholder": "Thẻ tag (cách nhau dấu phẩy)"
+    "tagsPlaceholder": "Thẻ tag (cách nhau dấu phẩy)",
+    "markdownPlaceholder": "Viết ghi chú Markdown, đoạn mã hoặc danh sách công việc...",
+    "markdownHint": "Hỗ trợ GitHub-flavored Markdown với xem trước an toàn trực tiếp.",
+    "emptyPreview": "Chưa có nội dung để xem trước"
+  },
+  "notesPhase3": {
+    "focusMode": "Tập trung",
+    "exitFocusMode": "Thoát tập trung",
+    "duplicate": "Nhân bản",
+    "duplicatedToast": "Đã nhân bản ghi chú",
+    "copySuffix": "Bản sao",
+    "templatesMenu": "Từ mẫu có sẵn",
+    "tplMeeting": "Biên bản họp (Markdown)",
+    "tplChecklist": "Checklist công việc (Markdown)",
+    "tplSpec": "Đặc tả kỹ thuật / RFC (Markdown)",
+    "tplReport": "Báo cáo dự án (Word)",
+    "tplBudget": "Theo dõi ngân sách (Excel)",
+    "statusSaved": "Đã lưu",
+    "statusSaving": "Đang lưu...",
+    "statusUnsaved": "Chưa lưu"
   },
   "notesSheet": {
     "newMarkdown": "Ghi chú Markdown",

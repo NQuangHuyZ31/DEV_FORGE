@@ -58,4 +58,30 @@ describe('NotesTool', () => {
     fireEvent.click(screen.getByText('Save Note'))
     expect(screen.getByText('Postgres Commands')).toBeInTheDocument()
   })
+
+  it('toggles focus mode and duplicates an existing note', () => {
+    render(
+      <Provider store={createAppStore()}>
+        <MemoryRouter initialEntries={['/notes']}>
+          <NotesTool />
+        </MemoryRouter>
+      </Provider>,
+    )
+
+    fireEvent.click(screen.getByText('New Note'))
+    fireEvent.change(screen.getByPlaceholderText('Note title...'), { target: { value: 'Sprint Plan' } })
+    fireEvent.click(screen.getByText('Save Note'))
+    expect(screen.getByText('Sprint Plan')).toBeInTheDocument()
+
+    // Toggle focus mode hides sidebar
+    fireEvent.click(screen.getByRole('button', { name: 'Focus Mode' }))
+    expect(screen.queryByPlaceholderText('New folder...')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Exit Focus' }))
+    expect(screen.getByPlaceholderText('New folder...')).toBeInTheDocument()
+
+    // Duplicate note creates copy
+    const dupButtons = screen.getAllByRole('button', { name: 'Duplicate' })
+    fireEvent.click(dupButtons[0])
+    expect(screen.getByText(/Sprint Plan \(Copy\)/)).toBeInTheDocument()
+  })
 })
