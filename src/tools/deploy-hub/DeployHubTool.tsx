@@ -111,7 +111,7 @@ export const DeployHubTool: React.FC = () => {
               {activeView === 'env' ? (
                 <EnvVarsPanel envVars={hub.envVars} loading={hub.loading} />
               ) : activeView === 'settings' ? (
-                <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} />
+                <ProjectSettingsPanel settings={hub.projectSettings} loading={hub.loading} provider={hub.provider} projectId={hub.selectedProject} onReload={hub.reloadProjectData} />
               ) : (
                 <DeploymentsPanel
                   provider={hub.provider}

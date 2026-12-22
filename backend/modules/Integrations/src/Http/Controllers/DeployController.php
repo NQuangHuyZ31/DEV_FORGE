@@ -12,6 +12,7 @@ use Modules\Core\Http\Controllers\BaseController;
 use Modules\Integrations\Http\Requests\DeployCreateProjectRequest;
 use Modules\Integrations\Http\Requests\DeployDeleteRequest;
 use Modules\Integrations\Http\Requests\DeployRedeployRequest;
+use Modules\Integrations\Http\Requests\DeployUpdateSettingsRequest;
 use Modules\Integrations\Services\Deploy\DeployService;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -138,6 +139,20 @@ class DeployController extends BaseController
                 $request->validated(),
             ),
             'Project created and deploy triggered',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:15,1'])]
+    public function updateSettings(DeployUpdateSettingsRequest $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->deploy->updateProjectSettings(
+                $user,
+                (string) $request->validated('provider'),
+                (string) $request->validated('project_id'),
+                $request->validated(),
+            ),
+            'Project settings updated',
         ));
     }
 

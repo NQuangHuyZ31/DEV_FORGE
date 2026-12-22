@@ -14,6 +14,7 @@ import type {
   DeployProvider,
   DeployUsage,
   GitHubRepoOption,
+  UpdateDeploySettingsPayload,
 } from '../types/deploy'
 
 export const deployApi = {
@@ -110,6 +111,11 @@ export const deployApi = {
 
   async createAndDeployProject(payload: CreateDeployProjectPayload): Promise<CreateDeployProjectResult> {
     const res = await authHttp.post<ApiEnvelope<CreateDeployProjectResult>>('/integrations/deploy/create-project', payload)
+    return res.data.data
+  },
+
+  async updateProjectSettings(payload: UpdateDeploySettingsPayload): Promise<DeployProjectSettings> {
+    const res = await authHttp.post<ApiEnvelope<DeployProjectSettings>>('/integrations/deploy/update-settings', payload)
     return res.data.data
   },
 }

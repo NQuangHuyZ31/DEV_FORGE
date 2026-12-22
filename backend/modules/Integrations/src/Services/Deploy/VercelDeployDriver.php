@@ -317,6 +317,36 @@ class VercelDeployDriver extends AbstractDeployDriver
         ];
     }
 
+    public function updateProjectSettings(array $credentials, array $config, string $projectId, array $payload): array
+    {
+        $map = [
+            'framework' => 'framework',
+            'build_command' => 'buildCommand',
+            'install_command' => 'installCommand',
+            'output_directory' => 'outputDirectory',
+            'root_directory' => 'rootDirectory',
+        ];
+        $body = [];
+        foreach ($map as $in => $out) {
+            if (! array_key_exists($in, $payload)) {
+                continue;
+            }
+            $val = $payload[$in] === null ? '' : trim((string) $payload[$in]);
+            $body[$out] = $val === '' ? null : $val;
+        }
+
+        $res = $this->client($credentials)->patch(
+            '/v9/projects/'.rawurlencode($projectId).$this->teamSuffix($config),
+            $body,
+        );
+        if ($res->failed()) {
+            $errMsg = (string) ($res->json('error.message') ?? 'Failed to update Vercel project settings.');
+            throw new RuntimeException($errMsg, 422);
+        }
+
+        return $this->getProjectSettings($credentials, $config, $projectId);
+    }
+
     public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
     {
         $res = $this->client($credentials)->delete(
