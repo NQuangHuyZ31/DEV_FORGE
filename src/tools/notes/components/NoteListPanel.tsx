@@ -1,9 +1,11 @@
 import React from 'react'
-import { Button, Card, Dropdown, Empty, Input, Space, Tag, Typography } from 'antd'
+import { Button, Card, Empty, Input, Space, Tag, Tooltip, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { FileExcelOutlined, FileTextOutlined, FileWordOutlined, PlusOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons'
+import { CopyOutlined, FileExcelOutlined, FileTextOutlined, FileWordOutlined, PushpinFilled, SearchOutlined } from '@ant-design/icons'
+import type { NoteTemplateDef } from '../configs/noteTemplates'
 import type { NoteItem, NoteType } from '../types/notes'
 import { stripHtmlPreview } from '../utils/docxIo'
+import { NewNoteDropdown } from './NewNoteDropdown'
 
 const { Text } = Typography
 
@@ -14,6 +16,8 @@ export interface NoteListPanelProps {
   onSearchChange: (val: string) => void
   onSelectNote: (note: NoteItem) => void
   onNewNote: (type?: NoteType) => void
+  onNewFromTemplate?: (template: NoteTemplateDef) => void
+  onDuplicateNote?: (note: NoteItem) => void
 }
 
 export const NoteListPanel: React.FC<NoteListPanelProps> = ({
@@ -23,29 +27,17 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
   onSearchChange,
   onSelectNote,
   onNewNote,
+  onNewFromTemplate,
+  onDuplicateNote,
 }) => {
   const { t } = useTranslation()
   return (
     <Card
       size="small"
       title={<Text strong>{t('notesPanel.notesCount', { count: notes.length })}</Text>}
-      extra={
-        <Dropdown
-          menu={{
-            items: [
-              { key: 'markdown', icon: <FileTextOutlined />, label: t('notesSheet.newMarkdown'), onClick: () => onNewNote('markdown') },
-              { key: 'document', icon: <FileWordOutlined style={{ color: '#1677ff' }} />, label: t('notesDoc.newDoc'), onClick: () => onNewNote('document') },
-              { key: 'sheet', icon: <FileExcelOutlined style={{ color: '#52c41a' }} />, label: t('notesSheet.newSheet'), onClick: () => onNewNote('sheet') },
-            ],
-          }}
-        >
-          <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => onNewNote('markdown')}>
-            {t('notesPanel.newNote')}
-          </Button>
-        </Dropdown>
-      }
+      extra={<NewNoteDropdown onNewNote={onNewNote} onNewFromTemplate={onNewFromTemplate} />}
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="small">
+      <Space orientation="vertical" style={{ width: '100%' }} size="small">
         <Input
           size="small"
           allowClear
@@ -82,7 +74,23 @@ export const NoteListPanel: React.FC<NoteListPanelProps> = ({
                       )}
                       <Text strong className="truncate">{note.title}</Text>
                     </Space>
-                    {note.isPinned && <PushpinFilled style={{ color: '#faad14' }} />}
+                    <Space size={4}>
+                      {note.isPinned && <PushpinFilled style={{ color: '#faad14' }} />}
+                      {onDuplicateNote && (
+                        <Tooltip title={t('notesPhase3.duplicate')}>
+                          <Button
+                            type="text"
+                            size="small"
+                            icon={<CopyOutlined />}
+                            aria-label={t('notesPhase3.duplicate')}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onDuplicateNote(note)
+                            }}
+                          />
+                        </Tooltip>
+                      )}
+                    </Space>
                   </div>
                   <div className="text-xs opacity-65 truncate mt-0.5">
                     {isSheet

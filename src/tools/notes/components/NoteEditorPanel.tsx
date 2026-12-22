@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Select, Space, Switch, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { DeleteOutlined, DownloadOutlined, PushpinOutlined, SaveOutlined } from '@ant-design/icons'
+import { DownloadOutlined, PushpinOutlined } from '@ant-design/icons'
 import { CopyButton } from '@/core/components/common/CopyButton'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { downloadBlob } from '@/core/utils/file'
 import type { NoteEditorMode, NoteFolder } from '../types/notes'
 import { renderSafeMarkdown } from '../utils/notesStorage'
+import { NoteActionButtons } from './NoteActionButtons'
 
 const { Text } = Typography
 
@@ -25,6 +26,9 @@ export interface NoteEditorPanelProps {
   onPinnedChange: (val: boolean) => void
   onSave: () => void
   onDelete?: () => void
+  onDuplicate?: () => void
+  isFocusMode?: boolean
+  onToggleFocusMode?: () => void
 }
 
 export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
@@ -53,21 +57,26 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
         </Space>
       }
       extra={
-        <Space size="small" wrap>
-          <CopyButton text={props.content} size="small" />
-          <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(props.content, `${props.title || 'note'}.md`, 'text/markdown')}>
-            {t('notesPanel.exportMd')}
-          </Button>
-          {props.noteId && props.onDelete && (
-            <Button size="small" danger icon={<DeleteOutlined />} onClick={props.onDelete} />
-          )}
-          <Button size="small" type="primary" icon={<SaveOutlined />} onClick={props.onSave}>
-            {t('notesPanel.saveNote')}
-          </Button>
-        </Space>
+        <NoteActionButtons
+          noteId={props.noteId}
+          isFocusMode={props.isFocusMode}
+          saveLabel={t('notesPanel.saveNote')}
+          onToggleFocusMode={props.onToggleFocusMode}
+          onDuplicate={props.onDuplicate}
+          onSave={props.onSave}
+          onDelete={props.onDelete}
+          extraBeforeSave={
+            <>
+              <CopyButton text={props.content} size="small" />
+              <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(props.content, `${props.title || 'note'}.md`, 'text/markdown')}>
+                {t('notesPanel.exportMd')}
+              </Button>
+            </>
+          }
+        />
       }
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <Row gutter={[12, 12]}>
           <Col xs={24} md={12}>
             <Input value={props.title} onChange={(e) => props.onTitleChange(e.target.value)} placeholder={t('notesPanel.titlePlaceholder')} />
@@ -94,7 +103,7 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
                 language="markdown"
                 enableJsonLint={false}
                 height="340px"
-                placeholder="Write Markdown notes, snippets, or checklists..."
+                placeholder={t('notesPanel.markdownPlaceholder')}
               />
             </Col>
           )}
@@ -102,13 +111,13 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
             <Col xs={24} md={mode === 'split' ? 12 : 24}>
               <div
                 className="p-3 rounded border border-black/10 dark:border-white/10 min-h-[330px] max-h-[380px] overflow-y-auto prose dark:prose-invert max-w-none text-sm"
-                dangerouslySetInnerHTML={{ __html: previewHtml || '<p><em>Nothing to preview</em></p>' }}
+                dangerouslySetInnerHTML={{ __html: previewHtml || `<p><em>${t('notesPanel.emptyPreview')}</em></p>` }}
               />
             </Col>
           )}
         </Row>
         <Text type="secondary" className="text-xs">
-          Supports GitHub-flavored Markdown with live sanitized preview.
+          {t('notesPanel.markdownHint')}
         </Text>
       </Space>
     </Card>
