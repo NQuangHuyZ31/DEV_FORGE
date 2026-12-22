@@ -1,0 +1,77 @@
+import { ASPECT_OPTIONS } from '../configs/videoPresets'
+import type { VideoAspectPreset, VideoFilterState } from '../types/video'
+
+export function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00'
+  const total = Math.floor(seconds)
+  const hrs = Math.floor(total / 3600)
+  const mins = Math.floor((total % 3600) / 60)
+  const secs = total % 60
+  const mm = String(mins).padStart(2, '0')
+  const ss = String(secs).padStart(2, '0')
+  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`
+}
+
+export function formatVideoSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+export function buildCssFilterString(f?: VideoFilterState): string {
+  if (!f) return 'none'
+  const parts: string[] = []
+  if (f.brightness !== 100) parts.push(`brightness(${f.brightness}%)`)
+  if (f.contrast !== 100) parts.push(`contrast(${f.contrast}%)`)
+  if (f.saturation !== 100) parts.push(`saturate(${f.saturation}%)`)
+  if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`)
+  if (f.blur > 0) parts.push(`blur(${f.blur}px)`)
+  return parts.length > 0 ? parts.join(' ') : 'none'
+}
+
+export function computeCropRect(
+  srcW: number,
+  srcH: number,
+  aspect: VideoAspectPreset,
+): { sx: number; sy: number; sw: number; sh: number } {
+  const targetRatio = ASPECT_OPTIONS.find((a) => a.value === aspect)?.ratio ?? null
+  if (!targetRatio || srcW <= 0 || srcH <= 0) {
+    return { sx: 0, sy: 0, sw: srcW, sh: srcH }
+  }
+  const srcRatio = srcW / srcH
+  if (Math.abs(srcRatio - targetRatio) < 0.01) {
+    return { sx: 0, sy: 0, sw: srcW, sh: srcH }
+  }
+  if (srcRatio > targetRatio) {
+    const sw = Math.round(srcH * targetRatio)
+    return { sx: Math.round((srcW - sw) / 2), sy: 0, sw, sh: srcH }
+  }
+  const sh = Math.round(srcW / targetRatio)
+  return { sx: 0, sy: Math.round((srcH - sh) / 2), sw: srcW, sh }
+}
+
+export function computeOutputDimensions(
+  cropW: number,
+  cropH: number,
+  maxHeight: number | null,
+  rotate: 0 | 90 | 180 | 270 = 0,
+): { width: number; height: number } {
+  const swapped = rotate === 90 || rotate === 270
+  let w = swapped ? cropH : cropW
+  let h = swapped ? cropW : cropH
+  if (maxHeight && h > maxHeight) {
+    const scale = maxHeight / h
+    w = Math.round(w * scale)
+    h = maxHeight
+  }
+  // Ensure even dimensions for video encoders
+  return {
+    width: Math.max(2, w % 2 === 0 ? w : w - 1),
+    height: Math.max(2, h % 2 === 0 ? h : h - 1),
+  }
+}
+
+export function stripExtension(name: string): string {
+  return name.replace(/\.[^.]+$/, '') || 'video'
+}

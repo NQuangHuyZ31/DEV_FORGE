@@ -14,6 +14,7 @@ export type ToolId =
   | 'devops-cli'
   | 'notes'
   | 'image-studio'
+  | 'video-studio'
   | 'integrations'
   | 'cloud-storage'
   | 'deploy-hub'
