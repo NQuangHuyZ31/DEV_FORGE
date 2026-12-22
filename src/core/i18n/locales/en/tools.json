@@ -49,6 +49,11 @@
       "base64": "Base64 & SVG",
       "saved": "Saved Images"
     },
+    "video-studio": {
+      "trim": "Trim & Compress",
+      "frames": "Frames & Thumbnail",
+      "editor": "Resize & Filters"
+    },
     "api-client": {
       "workbench": "Request Workbench",
       "collections": "Collections & Folders",
@@ -88,6 +93,7 @@
     "regex-tester": { "title": "Regex Tester & Builder", "desc": "Test regular expressions live, explain tokens, generate code, and build patterns visually." },
     "notes": { "title": "Developer Notes & Folders", "desc": "Organize Markdown notes and code snippets in folders with Cloud Sync or local Guest storage." },
     "image-studio": { "title": "Image & Favicon Studio", "desc": "100% browser-based studio with Lanczos3 sharpening (Pica), crop & effects, custom frames, and ICO favicons." },
+    "video-studio": { "title": "Video Studio", "desc": "100% browser-based video trimmer, compressor, frame/contact sheet extractor, aspect ratio resizer, and filter editor." },
     "api-client": { "title": "REST API Client", "desc": "Postman-style HTTP workbench with multi-level folders, environments, cURL/Postman import, runner, and backend proxy." },
     "docker-infra": { "title": "Docker & Infra Suite", "desc": "Generate Dockerfiles, Docker Compose stacks, Docker CLI commands, Nginx/Apache configs, Kubernetes YAML, and CI/CD pipelines." },
     "devops-cli": { "title": "Linux, Cron & SSH Suite", "desc": "Build and parse Cron schedules, calculate Linux chmod permissions, explain CLI commands, and generate WebCrypto SSH keypairs." },
@@ -111,6 +117,12 @@
     "regex-tester": { "title": "Regex Tester, Explainer & Pattern Builder — DevForge", "description": "Test regular expressions live with match highlighting, token explanations, code generation, and visual regex presets." },
     "notes": { "title": "Developer Markdown Notes & Snippets — DevForge", "description": "Organize technical Markdown notes and code snippets in folders with optional encrypted Cloud Sync or local storage." },
     "image-studio": { "title": "Image Compressor, Resizer, Filters & ICO Studio — DevForge", "description": "Compress WebP/PNG/JPEG images, upscale with Lanczos3, crop, add custom frames, and generate multi-size ICO favicons in-browser." },
+    "video-studio": { "title": "Online Video Trimmer, Compressor & Frame Extractor — DevForge", "description": "Trim, compress, capture frames/contact sheets, resize aspect ratios, and apply filters to videos 100% in-browser with no uploads." },
+    "video-studio": {
+      "trim": "Trim & Compress",
+      "frames": "Frames & Thumbnail",
+      "editor": "Resize & Filters"
+    },
     "api-client": { "title": "REST API Client, Collections & cURL Workbench — DevForge", "description": "Test HTTP APIs with JSON, form-data, and binary uploads, environments, assertions, cURL import, and optional CORS proxy." },
     "docker-infra": { "title": "Dockerfile, Compose, Nginx & K8s Generator — DevForge", "description": "Generate production-ready Dockerfiles, Docker Compose stacks, Nginx/Apache configs, Kubernetes manifests, and CI/CD pipelines." },
     "devops-cli": { "title": "Cron Parser, Linux chmod & SSH Key Generator — DevForge", "description": "Build Cron expressions, calculate Linux chmod permissions, explain CLI commands, and generate Ed25519/RSA SSH keys locally." },

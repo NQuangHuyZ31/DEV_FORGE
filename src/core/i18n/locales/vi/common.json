@@ -199,6 +199,7 @@
     "regex-tester": "Kiểm thử Regex",
     "notes": "Ghi chú",
     "image-studio": "Xử lý Ảnh",
+    "video-studio": "Xử lý Video",
     "api-client": "API Client",
     "docker-infra": "Docker & Hạ tầng",
     "devops-cli": "Linux & Cron",

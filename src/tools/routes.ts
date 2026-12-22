@@ -17,6 +17,7 @@ import { cloudStorageRoute } from './cloud-storage/route'
 import { deployHubRoute } from './deploy-hub/route'
 import { notesRoute } from './notes/route'
 import { imageStudioRoute } from './image-studio/route'
+import { videoStudioRoute } from './video-studio/route'
 
 export const DEFAULT_TOOL_PATH = jsonFormatterRoute.metadata.path
 
@@ -29,6 +30,7 @@ export const toolRouteModules: ToolRouteModule[] = [
   regexTesterRoute,
   notesRoute,
   imageStudioRoute,
+  videoStudioRoute,
   apiClientRoute,
   dockerInfraRoute,
   devopsCliRoute,
