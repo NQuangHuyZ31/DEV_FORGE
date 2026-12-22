@@ -988,7 +988,21 @@
     "presetCinematic": "Điện ảnh",
     "presetBright": "Sáng rõ",
     "presetVintage": "Cổ điển",
-    "presetSoft": "Dịu mờ"
+    "presetSoft": "Dịu mờ",
+    "gifSettings": "Cấu hình tạo ảnh GIF",
+    "gifWidth": "Chiều rộng",
+    "createGifBtn": "Tạo ảnh GIF",
+    "gifSuccess": "Đã tạo ảnh GIF thành công",
+    "gifError": "Tạo ảnh GIF thất bại",
+    "audioConvertTitle": "Tách Âm thanh & Chuyển đổi định dạng",
+    "outputFormat": "Định dạng xuất",
+    "fastLabel": "Nhanh",
+    "ffmpegHint": "MP3 / MP4 H.264 dùng FFmpeg WASM (tải ~30 MB ở lần dùng đầu tiên).",
+    "ffmpegLoading": "Đang tải nhân FFmpeg (chỉ lần đầu)...",
+    "ffmpegConverting": "Đang chuyển đổi...",
+    "convertBtn": "Chuyển sang {{format}}",
+    "convertSuccess": "Chuyển đổi thành công",
+    "convertError": "Chuyển đổi thất bại"
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",

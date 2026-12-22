@@ -21,6 +21,8 @@ export const videoStudioRoute: ToolRouteModule = {
       { key: 'trim', path: '/video-studio', label: 'Trim & Compress' },
       { key: 'frames', path: '/video-studio/frames', label: 'Frames & Thumbnail' },
       { key: 'editor', path: '/video-studio/editor', label: 'Resize & Filters' },
+      { key: 'gif', path: '/video-studio/gif', label: 'GIF Maker' },
+      { key: 'audio', path: '/video-studio/audio', label: 'Audio & Convert' },
     ],
   },
   render: () => renderVideoStudio(),

@@ -3,9 +3,11 @@ import { useLocation } from 'react-router-dom'
 import { Space, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
+import { VideoAudioPanel } from './components/VideoAudioPanel'
 import { VideoDropzone } from './components/VideoDropzone'
 import { VideoEditorPanel } from './components/VideoEditorPanel'
 import { VideoFramesPanel } from './components/VideoFramesPanel'
+import { VideoGifPanel } from './components/VideoGifPanel'
 import { VideoTrimPanel } from './components/VideoTrimPanel'
 import { useVideoSource } from './hooks/useVideoSource'
 
@@ -18,7 +20,11 @@ export const VideoStudioTool: React.FC = () => {
     ? 'frames'
     : pathname === '/video-studio/editor'
       ? 'editor'
-      : 'trim'
+      : pathname === '/video-studio/gif'
+        ? 'gif'
+        : pathname === '/video-studio/audio'
+          ? 'audio'
+          : 'trim'
 
   return (
     <div className="tool-container">
@@ -39,25 +45,17 @@ export const VideoStudioTool: React.FC = () => {
           onClear={source.clear}
         />
 
-        {source.url && source.meta && (
+        {source.url && source.meta && source.file && (
           activeView === 'frames' ? (
-            <VideoFramesPanel
-              srcUrl={source.url}
-              meta={source.meta}
-              onLoadedMetadata={source.updateMetaFromElement}
-            />
+            <VideoFramesPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'editor' ? (
-            <VideoEditorPanel
-              srcUrl={source.url}
-              meta={source.meta}
-              onLoadedMetadata={source.updateMetaFromElement}
-            />
+            <VideoEditorPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+          ) : activeView === 'gif' ? (
+            <VideoGifPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+          ) : activeView === 'audio' ? (
+            <VideoAudioPanel file={source.file} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : (
-            <VideoTrimPanel
-              srcUrl={source.url}
-              meta={source.meta}
-              onLoadedMetadata={source.updateMetaFromElement}
-            />
+            <VideoTrimPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           )
         )}
       </Space>
