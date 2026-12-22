@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Button, Card, Col, Progress, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
-import { DownloadOutlined, ScissorOutlined, StopOutlined } from '@ant-design/icons'
+import { ScissorOutlined, StopOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { downloadBlob } from '@/core/utils/file'
 import { BITRATE_OPTIONS, RESOLUTION_OPTIONS, SPEED_OPTIONS } from '../configs/videoPresets'
 import type { VideoExportResult, VideoMetadata } from '../types/video'
 import { exportProcessedVideo } from '../utils/videoExporter'
-import { formatDuration, formatVideoSize, stripExtension } from '../utils/videoFormat'
+import { computeOutputDimensions, formatDuration } from '../utils/videoFormat'
+import { VideoExportResultCard } from './VideoExportResultCard'
 
 const { Text } = Typography
 
@@ -33,13 +33,40 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
     return () => { if (result) URL.revokeObjectURL(result.url) }
   }, [result])
 
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el) return
+    el.playbackRate = speed
+    el.muted = mute
+  }, [speed, mute, srcUrl])
+
   const maxDuration = Math.max(0.5, Number((meta.duration || 10).toFixed(1)))
   const effectiveRange: [number, number] = [Math.min(range[0], maxDuration), range[1] > maxDuration ? maxDuration : range[1]]
+  const selectedMaxH = RESOLUTION_OPTIONS.find((r) => r.value === resolution)?.maxHeight ?? null
+  const outDims = meta.width > 0 && meta.height > 0 ? computeOutputDimensions(meta.width, meta.height, selectedMaxH, 0) : null
 
   const handleVideoLoaded = (el: HTMLVideoElement) => {
     onLoadedMetadata(el)
+    el.playbackRate = speed
+    el.muted = mute
     if (Number.isFinite(el.duration) && el.duration > 0) setRange([0, Number(el.duration.toFixed(1))])
     setResult((prev) => { if (prev) URL.revokeObjectURL(prev.url); return null })
+  }
+
+  const handleRangeChange = (val: number | number[]) => {
+    const next = val as [number, number]
+    const el = videoRef.current
+    if (el) {
+      if (next[0] !== effectiveRange[0]) el.currentTime = next[0]
+      else if (next[1] !== effectiveRange[1]) el.currentTime = next[1]
+    }
+    setRange(next)
+  }
+
+  const handleTimeUpdate = (el: HTMLVideoElement) => {
+    if (el.currentTime < effectiveRange[0] || el.currentTime >= effectiveRange[1]) {
+      if (!el.paused && el.currentTime >= effectiveRange[1]) el.currentTime = effectiveRange[0]
+    }
   }
 
   const handleExport = async () => {
@@ -62,8 +89,18 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={14}>
-        <Card size="small" title={t('videoStudio.previewTitle')}>
-          <video ref={videoRef} src={srcUrl} controls playsInline className="w-full max-h-[420px] rounded bg-black" onLoadedMetadata={(e) => handleVideoLoaded(e.currentTarget)} />
+        <Card
+          size="small"
+          title={t('videoStudio.previewTitle')}
+          extra={
+            <Space size={4}>
+              {outDims && <Tag color="blue" className="!m-0">{outDims.width}×{outDims.height}</Tag>}
+              {speed !== 1 && <Tag color="purple" className="!m-0">{speed}x</Tag>}
+              {mute && <Tag color="orange" className="!m-0">Muted</Tag>}
+            </Space>
+          }
+        >
+          <video ref={videoRef} src={srcUrl} controls playsInline muted={mute} className="w-full max-h-[420px] rounded bg-black" onLoadedMetadata={(e) => handleVideoLoaded(e.currentTarget)} onTimeUpdate={(e) => handleTimeUpdate(e.currentTarget)} />
         </Card>
       </Col>
 
@@ -75,35 +112,14 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
                 <Text>{t('videoStudio.trimRange')}</Text>
                 <Text strong>{formatDuration(effectiveRange[0])} → {formatDuration(effectiveRange[1])}</Text>
               </div>
-              <Slider
-                range
-                min={0}
-                max={maxDuration}
-                step={0.1}
-                value={effectiveRange}
-                onChange={(val) => setRange(val as [number, number])}
-              />
+              <Slider range min={0} max={maxDuration} step={0.1} value={effectiveRange} onChange={handleRangeChange} />
             </div>
 
             <Row gutter={[12, 12]}>
-              <Col span={12}>
-                <Text className="text-xs block mb-1">{t('videoStudio.resolution')}</Text>
-                <Select value={resolution} onChange={setResolution} style={{ width: '100%' }} options={RESOLUTION_OPTIONS} />
-              </Col>
-              <Col span={12}>
-                <Text className="text-xs block mb-1">{t('videoStudio.quality')}</Text>
-                <Select value={bitrate} onChange={setBitrate} style={{ width: '100%' }} options={BITRATE_OPTIONS} />
-              </Col>
-              <Col span={12}>
-                <Text className="text-xs block mb-1">{t('videoStudio.speed')}</Text>
-                <Select value={speed} onChange={setSpeed} style={{ width: '100%' }} options={SPEED_OPTIONS} />
-              </Col>
-              <Col span={12} className="flex items-end pb-1">
-                <Space size="small">
-                  <Switch checked={mute} onChange={setMute} />
-                  <Text className="text-xs">{t('videoStudio.muteAudio')}</Text>
-                </Space>
-              </Col>
+              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.resolution')}</Text><Select value={resolution} onChange={setResolution} style={{ width: '100%' }} options={RESOLUTION_OPTIONS} /></Col>
+              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.quality')}</Text><Select value={bitrate} onChange={setBitrate} style={{ width: '100%' }} options={BITRATE_OPTIONS} /></Col>
+              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.speed')}</Text><Select value={speed} onChange={setSpeed} style={{ width: '100%' }} options={SPEED_OPTIONS} /></Col>
+              <Col span={12} className="flex items-end pb-1"><Space size="small"><Switch checked={mute} onChange={setMute} /><Text className="text-xs">{t('videoStudio.muteAudio')}</Text></Space></Col>
             </Row>
 
             {exporting && <Progress percent={progress} status="active" />}
@@ -119,25 +135,7 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
               )}
             </Space>
 
-            {result && (
-              <Card size="small">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Space size="small" wrap>
-                    <Tag color="green" className="!m-0">{result.extension.toUpperCase()}</Tag>
-                    <Text className="text-xs">{result.width}×{result.height}</Text>
-                    <Text strong className="text-xs">{formatVideoSize(result.size)}</Text>
-                  </Space>
-                  <Button
-                    size="small"
-                    type="primary"
-                    icon={<DownloadOutlined />}
-                    onClick={() => downloadBlob(result.blob, `${stripExtension(meta.name)}-trimmed.${result.extension}`, result.mimeType)}
-                  >
-                    {t('common.download')}
-                  </Button>
-                </div>
-              </Card>
-            )}
+            {result && <VideoExportResultCard result={result} sourceName={meta.name} suffix="trimmed" />}
           </Space>
         </Card>
       </Col>
