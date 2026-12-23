@@ -22,6 +22,7 @@ export const WebhooksPanel: React.FC = () => {
   const [title, setTitle] = useState('DevForge Alert')
   const [msgText, setMsgText] = useState('Deployment & health check OK.')
   const [sending, setSending] = useState(false)
+  const [togglingId, setTogglingId] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -52,10 +53,19 @@ export const WebhooksPanel: React.FC = () => {
     } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.webhookError'))) } finally { setSending(false) }
   }
 
+  const handleToggle = async (id: number, enabled: boolean) => {
+    setTogglingId(id)
+    try {
+      const updated = await opsApi.toggleWebhook(id, enabled)
+      setWebhooks((p) => p.map((x) => (x.id === id ? updated : x)))
+      message.success(t('opsHub.webhookToggled'))
+    } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.webhookError'))) } finally { setTogglingId(null) }
+  }
+
   const columns = [
     { title: t('opsHub.webhookName'), dataIndex: 'name', key: 'name' },
     { title: t('opsHub.channel'), dataIndex: 'channel', key: 'channel', width: 110, render: (v: string) => <Tag color="blue">{v.toUpperCase()}</Tag> },
-    { title: t('opsHub.downAlert'), key: 'down', width: 120, render: (_: unknown, r: AlertWebhookItem) => <Tag color={r.notify_on_down ? 'green' : 'default'}>{r.notify_on_down ? 'ON' : 'OFF'}</Tag> },
+    { title: t('opsHub.downAlert'), key: 'down', width: 110, render: (_: unknown, r: AlertWebhookItem) => <Switch size="small" checked={r.notify_on_down} loading={togglingId === r.id} onChange={(v) => void handleToggle(r.id, v)} /> },
     {
       title: t('common.actions'), key: 'act', width: 80,
       render: (_: unknown, r: AlertWebhookItem) => (
@@ -90,7 +100,7 @@ export const WebhooksPanel: React.FC = () => {
                 rowKey="id" dataSource={webhooks} columns={columns} pagination={false}
                 renderMobileCard={(r) => (
                   <div className="flex justify-between items-center gap-2">
-                    <Space wrap size={4}><Text strong>{r.name}</Text><Tag color="blue" className="!m-0">{r.channel.toUpperCase()}</Tag><Tag color={r.notify_on_down ? 'green' : 'default'} className="!m-0">{r.notify_on_down ? 'ON' : 'OFF'}</Tag></Space>
+                    <Space wrap size={6}><Text strong>{r.name}</Text><Tag color="blue" className="!m-0">{r.channel.toUpperCase()}</Tag><Switch size="small" checked={r.notify_on_down} loading={togglingId === r.id} onChange={(v) => void handleToggle(r.id, v)} /></Space>
                     <Popconfirm title={t('opsHub.deleteConfirm')} onConfirm={() => void opsApi.deleteWebhook(r.id).then(() => setWebhooks((p) => p.filter((x) => x.id !== r.id)))}>
                       <Button size="small" danger icon={<DeleteOutlined />} />
                     </Popconfirm>

@@ -55,6 +55,10 @@ export const opsApi = {
   async deleteWebhook(id: number): Promise<void> {
     await authHttp.post('/integrations/ops/delete-webhook', { id })
   },
+  async toggleWebhook(id: number, enabled: boolean): Promise<AlertWebhookItem> {
+    const r = await authHttp.post<ApiEnvelope<AlertWebhookItem>>('/integrations/ops/toggle-webhook', { id, enabled })
+    return r.data.data
+  },
   async sendWebhook(id: number, title: string, message: string): Promise<void> {
     await authHttp.post('/integrations/ops/send-webhook', { id, title, message })
   },

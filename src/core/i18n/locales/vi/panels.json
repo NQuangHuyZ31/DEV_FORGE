@@ -1232,6 +1232,7 @@
     "webhooksList": "Danh sách Webhook ({{count}})",
     "noWebhooks": "Chưa có webhook nào",
     "webhookSaved": "Đã lưu webhook",
+    "webhookToggled": "Đã cập nhật trạng thái nhận tin nhắn",
     "webhookError": "Thao tác webhook thất bại",
     "sendTestTitle": "Gửi thử / Gửi thông báo",
     "selectWebhook": "Chọn kênh webhook",

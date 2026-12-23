@@ -134,6 +134,17 @@ class OpsController extends BaseController
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function toggleWebhook(Request $request): JsonResponse
+    {
+        $id = (int) $request->input('id', 0);
+        $enabled = (bool) $request->input('enabled', false);
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->webhooks->toggle($user, $id, $enabled),
+            'Webhook notification setting updated',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
     public function sendWebhook(Request $request): JsonResponse
     {
         return $this->handle($request, fn (User $user) => $this->respondSuccess(

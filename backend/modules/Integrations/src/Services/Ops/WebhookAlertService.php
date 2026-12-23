@@ -70,6 +70,18 @@ class WebhookAlertService
         }
     }
 
+    /** @return array<string, mixed> */
+    public function toggle(User $user, int $id, bool $enabled): array
+    {
+        $hook = $this->opsRepo->findWebhookForUser((int) $user->id, $id);
+        if (! $hook) {
+            throw new RuntimeException('Webhook not found.', 404);
+        }
+        $updated = $this->opsRepo->saveWebhookForUser((int) $user->id, $id, ['notify_on_down' => $enabled]);
+
+        return $this->format($updated);
+    }
+
     /** @return array{ok: bool, status: int} */
     public function send(User $user, int $id, string $title, string $message): array
     {

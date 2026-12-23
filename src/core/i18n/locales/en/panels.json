@@ -1232,6 +1232,7 @@
     "webhooksList": "Saved Webhooks ({{count}})",
     "noWebhooks": "No webhooks saved yet",
     "webhookSaved": "Webhook saved",
+    "webhookToggled": "Webhook notification updated",
     "webhookError": "Webhook action failed",
     "sendTestTitle": "Send Test / Custom Alert",
     "selectWebhook": "Select webhook channel",
