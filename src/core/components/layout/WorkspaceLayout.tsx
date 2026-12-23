@@ -133,17 +133,19 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           onCloseMobile={() => ws.setMobileDrawerOpen(false)}
         />
 
-        <Layout className="px-3 pb-4 md:px-6 md:pb-6">
-          <Content className="py-4 md:py-6 min-h-[480px]">
-            <Suspense
-              fallback={
-                <div className="flex justify-center items-center py-16 min-h-screen">
-                  <Spin size="large" />
-                </div>
-              }
-            >
-              {routeElement}
-            </Suspense>
+        <Layout className="px-3 pb-4 md:px-6 md:pb-6 flex-1 flex flex-col">
+          <Content className="py-4 md:py-6 flex-1 flex flex-col">
+            <div className="flex-1">
+              <Suspense
+                fallback={
+                  <div className="flex justify-center items-center py-16 min-h-[480px]">
+                    <Spin size="large" />
+                  </div>
+                }
+              >
+                {routeElement}
+              </Suspense>
+            </div>
             <ToolSeoSummary tool={activeTool} />
           </Content>
 
