@@ -129,6 +129,7 @@ export const SentryPanel: React.FC = () => {
       />
       <SentryWebhookCard
         webhookUrl={status.webhook_url ?? ''}
+        lastWebhookAt={status.last_webhook_at ?? null}
         onRotated={(url) => setStatus((prev) => ({ ...prev, webhook_url: url }))}
       />
       <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>

@@ -17,12 +17,12 @@ class SentryService
         private readonly IntegrationRepositoryInterface $integrations,
     ) {}
 
-    /** @return array{connected: bool, org_slug: string|null, base_url: string|null, sdk_enabled: bool, frontend_dsn: string|null, webhook_url: string|null} */
+    /** @return array{connected: bool, org_slug: string|null, base_url: string|null, sdk_enabled: bool, frontend_dsn: string|null, webhook_url: string|null, last_webhook_at: string|null} */
     public function status(User $user): array
     {
         $conn = $this->integrations->findConnection((int) $user->id, 'sentry');
         if (! $conn) {
-            return ['connected' => false, 'org_slug' => null, 'base_url' => null, 'sdk_enabled' => false, 'frontend_dsn' => null, 'webhook_url' => null];
+            return ['connected' => false, 'org_slug' => null, 'base_url' => null, 'sdk_enabled' => false, 'frontend_dsn' => null, 'webhook_url' => null, 'last_webhook_at' => null];
         }
 
         $meta = is_array($conn->metadata) ? $conn->metadata : [];
@@ -37,6 +37,7 @@ class SentryService
             'sdk_enabled' => (bool) ($meta['sdk_enabled'] ?? false),
             'frontend_dsn' => isset($meta['frontend_dsn']) ? (string) $meta['frontend_dsn'] : null,
             'webhook_url' => $this->buildWebhookUrl($webhookToken),
+            'last_webhook_at' => isset($meta['last_webhook_at']) && is_string($meta['last_webhook_at']) ? $meta['last_webhook_at'] : null,
         ];
     }
 
@@ -247,6 +248,10 @@ class SentryService
             throw new RuntimeException('Webhook owner not found.', 404);
         }
 
+        $meta = is_array($conn->metadata) ? $conn->metadata : [];
+        $meta['last_webhook_at'] = now()->toIso8601String();
+        $this->integrations->upsertConnection((int) $conn->user_id, 'sentry', $conn->encrypted_token, $conn->account_username, $meta);
+
         $action = strtolower((string) ($payload['action'] ?? ''));
         if ($resourceHeader === 'issue' && $action !== '' && $action !== 'created') {
             return ['received' => true, 'dispatched' => false];
@@ -272,7 +277,13 @@ class SentryService
 
     private function buildWebhookUrl(string $token): string
     {
-        return url('/api/integrations/ops/sentry-webhook').'?token='.rawurlencode($token);
+        $generated = url('/api/integrations/ops/sentry-webhook').'?token='.rawurlencode($token);
+        $host = (string) parse_url($generated, PHP_URL_HOST);
+        if ($host !== '' && ! in_array($host, ['localhost', '127.0.0.1'], true) && str_starts_with($generated, 'http://')) {
+            return 'https://'.substr($generated, 7);
+        }
+
+        return $generated;
     }
 
     /**
