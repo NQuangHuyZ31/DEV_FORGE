@@ -56,4 +56,52 @@ abstract class AbstractDeployDriver implements DeployDriverInterface
             'has_more' => $nextCursor !== null,
         ];
     }
+
+    /**
+     * Normalize build settings keys across providers using a provider-specific field map.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $fieldMap
+     * @return array<string, string|null>
+     */
+    protected function extractBuildSettings(array $payload, array $fieldMap, bool $includeNulls = false): array
+    {
+        $body = [];
+        foreach ($fieldMap as $in => $out) {
+            if (! array_key_exists($in, $payload)) {
+                continue;
+            }
+            $val = $payload[$in] === null ? '' : trim((string) $payload[$in]);
+            if ($val !== '') {
+                $body[$out] = $val;
+            } elseif ($includeNulls) {
+                $body[$out] = null;
+            }
+        }
+
+        return $body;
+    }
+
+    /**
+     * Normalize environment variable rows ({ key, value, targets }) across providers.
+     *
+     * @param  array<int, mixed>  $rows
+     * @return list<array{key: string, value: string, targets: list<string>}>
+     */
+    protected function extractEnvEntries(array $rows): array
+    {
+        $entries = [];
+        foreach ($rows as $row) {
+            if (! is_array($row) || trim((string) ($row['key'] ?? '')) === '') {
+                continue;
+            }
+            $entries[] = [
+                'key' => trim((string) $row['key']),
+                'value' => (string) ($row['value'] ?? ''),
+                'targets' => ! empty($row['targets']) ? array_values(array_map('strval', (array) $row['targets'])) : ['production', 'preview'],
+            ];
+        }
+
+        return $entries;
+    }
 }

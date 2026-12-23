@@ -9,7 +9,14 @@ use RuntimeException;
 
 class VercelDeployDriver extends AbstractDeployDriver
 {
-    use VercelProjectTrait;
+    public function __construct(
+        private readonly ?VercelProjectHandler $projects = null,
+    ) {}
+
+    private function projectHandler(): VercelProjectHandler
+    {
+        return $this->projects ?? new VercelProjectHandler();
+    }
 
     public function provider(): string
     {
@@ -246,6 +253,45 @@ class VercelDeployDriver extends AbstractDeployDriver
             'metrics' => $metrics,
             'note' => 'Vercel REST API does not expose detailed bandwidth or edge usage for standard tokens / Hobby plans.',
         ];
+    }
+
+    public function createProjectAndDeploy(array $credentials, array $config, array $payload): array
+    {
+        return $this->projectHandler()->createAndDeploy(
+            $this->client($credentials),
+            $this->teamSuffix($config),
+            $payload,
+            $this->extractBuildSettings($payload, VercelProjectHandler::FIELD_MAP, false),
+            $this->extractEnvEntries((array) ($payload['env_vars'] ?? [])),
+        );
+    }
+
+    public function updateProjectSettings(array $credentials, array $config, string $projectId, array $payload): array
+    {
+        $this->projectHandler()->patchSettings(
+            $this->client($credentials),
+            $this->teamSuffix($config),
+            $projectId,
+            $this->extractBuildSettings($payload, VercelProjectHandler::FIELD_MAP, true),
+        );
+
+        return $this->getProjectSettings($credentials, $config, $projectId);
+    }
+
+    public function saveEnvVar(array $credentials, array $config, string $projectId, array $payload): array
+    {
+        return $this->projectHandler()->saveEnvVar(
+            $this->client($credentials),
+            $this->teamSuffix($config),
+            $this->teamQuery($config, ['upsert' => 'true']),
+            $projectId,
+            $payload,
+        );
+    }
+
+    public function deleteEnvVar(array $credentials, array $config, string $projectId, string $envId): void
+    {
+        $this->projectHandler()->deleteEnvVar($this->client($credentials), $this->teamSuffix($config), $projectId, $envId);
     }
 
     public function deleteDeployment(array $credentials, array $config, string $projectId, string $deploymentId): void
