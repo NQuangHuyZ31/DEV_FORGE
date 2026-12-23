@@ -14,6 +14,7 @@ class SentryService
 {
     public function __construct(
         private readonly IntegrationRepositoryInterface $integrations,
+        private readonly ?WebhookAlertService $webhooks = null,
     ) {}
 
     /** @return array{connected: bool, org_slug: string|null, base_url: string|null} */
@@ -132,6 +133,18 @@ class SentryService
         }
 
         return ['id' => $issueId, 'status' => $status];
+    }
+
+    public function notifySummary(User $user, ?string $projectSlug = null): int
+    {
+        $issues = array_slice($this->issues($user, $projectSlug, 'unresolved'), 0, 5);
+        if ($issues === []) {
+            return 0;
+        }
+        $lines = array_map(static fn (array $i): string => "• [{$i['shortId']}] {$i['title']} ({$i['count']} events)", $issues);
+        $this->webhooks?->notifyEvent($user, 'Sentry Unresolved Issues ('.count($issues).')', implode("\n", $lines));
+
+        return count($issues);
     }
 
     /** @return array{0: string, 1: string, 2: string} */

@@ -61,6 +61,7 @@ class UptimeService
         }
 
         $safe = OpsUrlGuard::assertSafeUrl($monitor->url, false);
+        $wasDown = $monitor->is_up === false;
         $start = microtime(true);
         $statusCode = null;
         $isUp = false;
@@ -91,6 +92,13 @@ class UptimeService
 
         if (! $isUp) {
             $this->webhooks->notifyDown($user, $monitor->name, $monitor->url, $error ?? 'Unreachable');
+        } elseif ($wasDown) {
+            $this->webhooks->notifyEvent($user, "Recovered: {$monitor->name}", "URL: {$monitor->url}\nHTTP {$statusCode} · {$latencyMs}ms");
+        }
+
+        if ($sslExpiresAt !== null && Carbon::now()->diffInDays($sslExpiresAt, false) <= 14) {
+            $daysLeft = (int) max(0, Carbon::now()->diffInDays($sslExpiresAt, false));
+            $this->webhooks->notifyEvent($user, "SSL Expiring Soon: {$monitor->name}", "URL: {$monitor->url}\nExpires in {$daysLeft} day(s) ({$sslExpiresAt->toDateString()})");
         }
 
         return $this->format($updated);

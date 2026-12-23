@@ -40,6 +40,10 @@ export const opsApi = {
   async updateSentryIssue(issueId: string, status: string): Promise<void> {
     await authHttp.post('/integrations/ops/update-sentry-issue', { issue_id: issueId, status })
   },
+  async notifySentry(project: string): Promise<{ count: number }> {
+    const r = await authHttp.post<ApiEnvelope<{ count: number }>>('/integrations/ops/notify-sentry', { project })
+    return r.data.data
+  },
   async listWebhooks(): Promise<AlertWebhookItem[]> {
     const r = await authHttp.get<ApiEnvelope<AlertWebhookItem[]>>('/integrations/ops/webhooks')
     return r.data.data

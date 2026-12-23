@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Card, Empty, Input, Select, Space, Tag, Tooltip, Typography, message } from 'antd'
-import { CheckOutlined, DisconnectOutlined, EyeInvisibleOutlined, LinkOutlined, QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CheckOutlined, DisconnectOutlined, EyeInvisibleOutlined, LinkOutlined, QuestionCircleOutlined, ReloadOutlined, SendOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
@@ -112,6 +112,9 @@ export const SentryPanel: React.FC = () => {
             <Select style={{ width: 200 }} value={project} onChange={(v) => { setProject(v); void loadIssues(v, issueFilter) }} options={[{ value: '', label: t('opsHub.allProjects') }, ...projects.map((p) => ({ value: p.slug, label: p.name }))]} />
             <Select style={{ width: 140 }} value={issueFilter} onChange={(v) => { setIssueFilter(v); void loadIssues(project, v) }} options={[{ value: 'unresolved', label: 'Unresolved' }, { value: 'resolved', label: 'Resolved' }, { value: 'ignored', label: 'Ignored' }]} />
             <Button size="small" icon={<ReloadOutlined />} onClick={() => void loadIssues(project, issueFilter)} />
+            <Button size="small" icon={<SendOutlined />} disabled={issues.length === 0} onClick={() => void opsApi.notifySentry(project).then(() => message.success(t('opsHub.alertSent'))).catch((e) => message.error(extractApiErrorMessage(e, t('opsHub.sentryError'))))}>
+              {t('opsHub.sendToWebhook')}
+            </Button>
           </Space>
           <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => setStatus({ connected: false, org_slug: null, base_url: null }))}>{t('integrations.disconnectBtn')}</Button>
         </Space>

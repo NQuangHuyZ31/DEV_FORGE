@@ -6,6 +6,7 @@ namespace Modules\Integrations\Services\Deploy;
 
 use App\Models\User;
 use Modules\Integrations\Services\IntegrationRegistryService;
+use Modules\Integrations\Services\Ops\WebhookAlertService;
 use RuntimeException;
 
 class DeployService
@@ -13,6 +14,7 @@ class DeployService
     public function __construct(
         private readonly IntegrationRegistryService $registry,
         private readonly DeployProviderManager $manager,
+        private readonly ?WebhookAlertService $webhooks = null,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -52,7 +54,10 @@ class DeployService
         $this->assertSafeSegment($deploymentId, 'deployment_id');
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
-        return $this->manager->driver($provider)->redeploy($credentials, $config, $projectId, $deploymentId);
+        $res = $this->manager->driver($provider)->redeploy($credentials, $config, $projectId, $deploymentId);
+        $this->webhooks?->notifyEvent($user, 'Deploy Triggered ('.strtoupper($provider).')', "Project: {$projectId}\nURL: ".($res['url'] ?? 'pending'));
+
+        return $res;
     }
 
     /** @return list<array<string, mixed>> */
@@ -107,7 +112,11 @@ class DeployService
     {
         [$credentials, $config] = $this->resolveCredentials($user, $provider);
 
-        return $this->manager->driver($provider)->createProjectAndDeploy($credentials, $config, $payload);
+        $res = $this->manager->driver($provider)->createProjectAndDeploy($credentials, $config, $payload);
+        $name = (string) ($payload['name'] ?? 'project');
+        $this->webhooks?->notifyEvent($user, 'New Project Deployed ('.strtoupper($provider).')', "Project: {$name}\nURL: ".($res['url'] ?? 'pending'));
+
+        return $res;
     }
 
     /**

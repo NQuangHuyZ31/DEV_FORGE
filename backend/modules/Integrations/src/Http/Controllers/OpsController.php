@@ -101,6 +101,16 @@ class OpsController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
+    public function notifySentry(Request $request): JsonResponse
+    {
+        $project = $request->input('project');
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            ['count' => $this->sentry->notifySummary($user, is_string($project) && $project !== '' ? $project : null)],
+            'Sentry summary sent to webhooks',
+        ));
+    }
+
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function webhooks(Request $request): JsonResponse
     {

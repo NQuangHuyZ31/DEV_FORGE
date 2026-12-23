@@ -83,9 +83,14 @@ class WebhookAlertService
 
     public function notifyDown(User $user, string $monitorName, string $url, string $reason): void
     {
+        $this->notifyEvent($user, "Downtime Alert: {$monitorName}", "URL: {$url}\nReason: {$reason}");
+    }
+
+    public function notifyEvent(User $user, string $title, string $message): void
+    {
         foreach ($this->opsRepo->listActiveDownWebhooksForUser((int) $user->id) as $hook) {
             try {
-                $this->dispatch($hook, "Downtime Alert: {$monitorName}", "URL: {$url}\nReason: {$reason}");
+                $this->dispatch($hook, $title, $message);
             } catch (\Throwable) {
                 // Best-effort alert delivery
             }
