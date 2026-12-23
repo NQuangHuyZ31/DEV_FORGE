@@ -18,18 +18,19 @@ class DatabaseConnectionRepository extends BaseRepository implements DatabaseCon
 
     public function listForUser(int $userId): Collection
     {
-        return DbConnection::query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->orderByDesc('updated_at')
             ->get();
     }
 
     public function findForUser(int $userId, int $id): ?DbConnection
     {
-        return DbConnection::query()
-            ->where('user_id', $userId)
+        /** @var DbConnection|null $record */
+        $record = $this->queryOwnedByUser($this->model, $userId)
             ->where('id', $id)
             ->first();
+
+        return $record;
     }
 
     public function saveForUser(int $userId, ?int $id, array $attributes): DbConnection
@@ -44,13 +45,15 @@ class DatabaseConnectionRepository extends BaseRepository implements DatabaseCon
             }
         }
 
-        return DbConnection::query()->create(array_merge($attributes, ['user_id' => $userId]));
+        /** @var DbConnection $created */
+        $created = $this->query()->create(array_merge($attributes, ['user_id' => $userId]));
+
+        return $created;
     }
 
     public function deleteForUser(int $userId, int $id): bool
     {
-        return DbConnection::query()
-            ->where('user_id', $userId)
+        return $this->queryOwnedByUser($this->model, $userId)
             ->where('id', $id)
             ->delete() > 0;
     }

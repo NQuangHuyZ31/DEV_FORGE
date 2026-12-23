@@ -60,4 +60,30 @@ abstract class BaseController extends Controller
             return $this->respondError($e->getMessage(), $status);
         }
     }
+
+    /**
+     * Authenticate the API user and execute a service callback with standardized exception mapping.
+     *
+     * @param  callable(User): JsonResponse  $callback
+     * @param  list<int>  $allowedStatuses
+     */
+    protected function handle(
+        Request $request,
+        callable $callback,
+        array $allowedStatuses = [
+            Response::HTTP_UNAUTHORIZED,
+            Response::HTTP_FORBIDDEN,
+            Response::HTTP_NOT_FOUND,
+            Response::HTTP_UNPROCESSABLE_ENTITY,
+        ],
+    ): JsonResponse {
+        return $this->withAuthenticatedUser(
+            $request,
+            fn (User $user): JsonResponse => $this->handleServiceException(
+                fn (): JsonResponse => $callback($user),
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                $allowedStatuses,
+            ),
+        );
+    }
 }

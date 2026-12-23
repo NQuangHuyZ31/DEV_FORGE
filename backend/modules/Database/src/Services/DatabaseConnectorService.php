@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Database\Services;
 
 use Illuminate\Support\Facades\Log;
+use Modules\Core\Support\SafeUrlValidator;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -242,57 +243,16 @@ class DatabaseConnectorService
 
         $ips = filter_var($normalized, FILTER_VALIDATE_IP)
             ? [$normalized]
-            : $this->resolveHostIps($normalized);
+            : SafeUrlValidator::resolveHostIps($normalized);
 
         if ($ips === []) {
             throw new RuntimeException('Could not resolve database host.', 422);
         }
 
         foreach ($ips as $ip) {
-            if (! $this->isPublicIp($ip)) {
-                throw new RuntimeException('Connecting to private, loopback, or reserved IP ranges is blocked.', 422);
-            }
+            SafeUrlValidator::assertPublicIp($ip, 422);
         }
 
         return $ips[0];
-    }
-
-    /** @return list<string> */
-    private function resolveHostIps(string $host): array
-    {
-        $v4 = gethostbynamel($host);
-        $ips = is_array($v4) ? $v4 : [];
-        if (function_exists('dns_get_record')) {
-            $records = @dns_get_record($host, DNS_A | DNS_AAAA);
-            if (is_array($records)) {
-                foreach ($records as $rec) {
-                    if (! empty($rec['ip'])) {
-                        $ips[] = (string) $rec['ip'];
-                    }
-                }
-                foreach ($records as $rec) {
-                    if (! empty($rec['ipv6'])) {
-                        $ips[] = (string) $rec['ipv6'];
-                    }
-                }
-            }
-        }
-
-        return array_values(array_unique($ips));
-    }
-
-    private function isPublicIp(string $ip): bool
-    {
-        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            return false;
-        }
-        if (str_starts_with(strtolower($ip), '::ffff:')) {
-            $mapped = substr($ip, 7);
-            if (filter_var($mapped, FILTER_VALIDATE_IP) && ! filter_var($mapped, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

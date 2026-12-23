@@ -198,16 +198,4 @@ class DeployController extends BaseController
             'Provider usage loaded',
         ));
     }
-
-    private function handle(Request $request, callable $callback): JsonResponse
-    {
-        return $this->withAuthenticatedUser(
-            $request,
-            fn (User $user): JsonResponse => $this->handleServiceException(
-                fn (): JsonResponse => $callback($user),
-                Response::HTTP_UNPROCESSABLE_ENTITY,
-                [401, 403, 422],
-            ),
-        );
-    }
 }

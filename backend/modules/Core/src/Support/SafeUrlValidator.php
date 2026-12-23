@@ -43,20 +43,25 @@ final class SafeUrlValidator
     {
         $resolved = [];
 
-        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
-        if (is_array($records)) {
-            foreach ($records as $record) {
-                $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-                if (is_string($ip) && $ip !== '') {
-                    $resolved[] = $ip;
-                }
-            }
-        }
-
+        // Prefer IPv4 first so servers without IPv6 outbound routing connect reliably
         $ips = @gethostbynamel($host);
         if (is_array($ips)) {
             foreach ($ips as $ip) {
                 $resolved[] = $ip;
+            }
+        }
+
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+        if (is_array($records)) {
+            foreach ($records as $record) {
+                if (! empty($record['ip'])) {
+                    $resolved[] = (string) $record['ip'];
+                }
+            }
+            foreach ($records as $record) {
+                if (! empty($record['ipv6'])) {
+                    $resolved[] = (string) $record['ipv6'];
+                }
             }
         }
 
