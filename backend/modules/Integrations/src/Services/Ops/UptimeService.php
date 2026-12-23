@@ -8,22 +8,21 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Modules\Integrations\Models\UptimeMonitor;
+use Modules\Integrations\Repositories\Interfaces\OpsRepositoryInterface;
 use RuntimeException;
 use Throwable;
 
 class UptimeService
 {
     public function __construct(
+        private readonly OpsRepositoryInterface $opsRepo,
         private readonly WebhookAlertService $webhooks,
     ) {}
 
     /** @return list<array<string, mixed>> */
     public function list(User $user): array
     {
-        return UptimeMonitor::query()
-            ->where('user_id', (int) $user->id)
-            ->orderByDesc('id')
-            ->get()
+        return $this->opsRepo->listMonitorsForUser((int) $user->id)
             ->map(fn (UptimeMonitor $m): array => $this->format($m))
             ->values()
             ->all();
@@ -41,20 +40,14 @@ class UptimeService
             throw new RuntimeException('Monitor name and URL are required.', 422);
         }
         $checked = OpsUrlGuard::assertSafeUrl($rawUrl, false);
-
-        $monitor = UptimeMonitor::query()->create([
-            'user_id' => (int) $user->id,
-            'name' => mb_substr($name, 0, 120),
-            'url' => mb_substr($checked['url'], 0, 500),
-        ]);
+        $monitor = $this->opsRepo->createMonitorForUser((int) $user->id, mb_substr($name, 0, 120), mb_substr($checked['url'], 0, 500));
 
         return $this->check($user, (int) $monitor->id);
     }
 
     public function delete(User $user, int $id): void
     {
-        $deleted = UptimeMonitor::query()->where('user_id', (int) $user->id)->where('id', $id)->delete();
-        if ($deleted === 0) {
+        if (! $this->opsRepo->deleteMonitorForUser((int) $user->id, $id)) {
             throw new RuntimeException('Monitor not found.', 404);
         }
     }
@@ -62,8 +55,7 @@ class UptimeService
     /** @return array<string, mixed> */
     public function check(User $user, int $id): array
     {
-        /** @var UptimeMonitor|null $monitor */
-        $monitor = UptimeMonitor::query()->where('user_id', (int) $user->id)->find($id);
+        $monitor = $this->opsRepo->findMonitorForUser((int) $user->id, $id);
         if (! $monitor) {
             throw new RuntimeException('Monitor not found.', 404);
         }
@@ -88,7 +80,7 @@ class UptimeService
         $latencyMs = (int) round((microtime(true) - $start) * 1000);
         $sslExpiresAt = $safe['scheme'] === 'https' ? $this->fetchSslExpiry($safe['host'], $safe['port']) : null;
 
-        $monitor->update([
+        $updated = $this->opsRepo->updateMonitor($monitor, [
             'last_status_code' => $statusCode,
             'last_latency_ms' => $latencyMs,
             'ssl_expires_at' => $sslExpiresAt,
@@ -101,7 +93,7 @@ class UptimeService
             $this->webhooks->notifyDown($user, $monitor->name, $monitor->url, $error ?? 'Unreachable');
         }
 
-        return $this->format($monitor->fresh() ?? $monitor);
+        return $this->format($updated);
     }
 
     private function fetchSslExpiry(string $host, int $port): ?Carbon

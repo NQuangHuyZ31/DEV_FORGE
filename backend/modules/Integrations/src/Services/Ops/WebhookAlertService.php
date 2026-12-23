@@ -8,17 +8,19 @@ use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Modules\Integrations\Models\AlertWebhook;
+use Modules\Integrations\Repositories\Interfaces\OpsRepositoryInterface;
 use RuntimeException;
 
 class WebhookAlertService
 {
+    public function __construct(
+        private readonly OpsRepositoryInterface $opsRepo,
+    ) {}
+
     /** @return list<array<string, mixed>> */
     public function list(User $user): array
     {
-        return AlertWebhook::query()
-            ->where('user_id', (int) $user->id)
-            ->orderByDesc('id')
-            ->get()
+        return $this->opsRepo->listWebhooksForUser((int) $user->id)
             ->map(fn (AlertWebhook $w): array => $this->format($w))
             ->values()
             ->all();
@@ -49,11 +51,7 @@ class WebhookAlertService
         }
 
         $id = isset($payload['id']) && $payload['id'] ? (int) $payload['id'] : null;
-        $record = $id
-            ? AlertWebhook::query()->where('user_id', (int) $user->id)->findOrFail($id)
-            : new AlertWebhook(['user_id' => (int) $user->id]);
-
-        $record->fill([
+        $record = $this->opsRepo->saveWebhookForUser((int) $user->id, $id, [
             'name' => mb_substr($name, 0, 120),
             'channel' => $channel,
             'encrypted_target' => Crypt::encryptString($target),
@@ -61,15 +59,13 @@ class WebhookAlertService
             'notify_on_down' => (bool) ($payload['notify_on_down'] ?? false),
             'is_active' => (bool) ($payload['is_active'] ?? true),
         ]);
-        $record->save();
 
         return $this->format($record);
     }
 
     public function delete(User $user, int $id): void
     {
-        $deleted = AlertWebhook::query()->where('user_id', (int) $user->id)->where('id', $id)->delete();
-        if ($deleted === 0) {
+        if (! $this->opsRepo->deleteWebhookForUser((int) $user->id, $id)) {
             throw new RuntimeException('Webhook not found.', 404);
         }
     }
@@ -77,8 +73,7 @@ class WebhookAlertService
     /** @return array{ok: bool, status: int} */
     public function send(User $user, int $id, string $title, string $message): array
     {
-        /** @var AlertWebhook|null $hook */
-        $hook = AlertWebhook::query()->where('user_id', (int) $user->id)->find($id);
+        $hook = $this->opsRepo->findWebhookForUser((int) $user->id, $id);
         if (! $hook) {
             throw new RuntimeException('Webhook not found.', 404);
         }
@@ -88,13 +83,7 @@ class WebhookAlertService
 
     public function notifyDown(User $user, string $monitorName, string $url, string $reason): void
     {
-        $hooks = AlertWebhook::query()
-            ->where('user_id', (int) $user->id)
-            ->where('is_active', true)
-            ->where('notify_on_down', true)
-            ->get();
-
-        foreach ($hooks as $hook) {
+        foreach ($this->opsRepo->listActiveDownWebhooksForUser((int) $user->id) as $hook) {
             try {
                 $this->dispatch($hook, "Downtime Alert: {$monitorName}", "URL: {$url}\nReason: {$reason}");
             } catch (\Throwable) {

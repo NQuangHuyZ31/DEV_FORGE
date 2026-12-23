@@ -7,6 +7,8 @@ namespace Modules\Integrations\Providers;
 use Modules\Core\Providers\ModuleServiceProvider;
 use Modules\Integrations\Repositories\IntegrationRepository;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
+use Modules\Integrations\Repositories\Interfaces\OpsRepositoryInterface;
+use Modules\Integrations\Repositories\OpsRepository;
 
 class IntegrationsServiceProvider extends ModuleServiceProvider
 {
@@ -14,6 +16,7 @@ class IntegrationsServiceProvider extends ModuleServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/integrations.php', 'integrations');
         $this->app->bind(IntegrationRepositoryInterface::class, IntegrationRepository::class);
+        $this->app->bind(OpsRepositoryInterface::class, OpsRepository::class);
     }
 
     public function boot(): void
