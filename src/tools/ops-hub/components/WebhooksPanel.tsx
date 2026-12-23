@@ -86,7 +86,17 @@ export const WebhooksPanel: React.FC = () => {
           </Card>
           <Card size="small" title={t('opsHub.webhooksList', { count: webhooks.length })}>
             {webhooks.length === 0 ? <Empty description={t('opsHub.noWebhooks')} /> : (
-              <ResponsiveTable<AlertWebhookItem> rowKey="id" dataSource={webhooks} columns={columns} pagination={false} renderMobileCard={(r) => <div><Text strong>{r.name}</Text> <Tag>{r.channel}</Tag></div>} />
+              <ResponsiveTable<AlertWebhookItem>
+                rowKey="id" dataSource={webhooks} columns={columns} pagination={false}
+                renderMobileCard={(r) => (
+                  <div className="flex justify-between items-center gap-2">
+                    <Space wrap size={4}><Text strong>{r.name}</Text><Tag color="blue" className="!m-0">{r.channel.toUpperCase()}</Tag><Tag color={r.notify_on_down ? 'green' : 'default'} className="!m-0">{r.notify_on_down ? 'ON' : 'OFF'}</Tag></Space>
+                    <Popconfirm title={t('opsHub.deleteConfirm')} onConfirm={() => void opsApi.deleteWebhook(r.id).then(() => setWebhooks((p) => p.filter((x) => x.id !== r.id)))}>
+                      <Button size="small" danger icon={<DeleteOutlined />} />
+                    </Popconfirm>
+                  </div>
+                )}
+              />
             )}
           </Card>
         </Space>

@@ -118,7 +118,21 @@ export const SentryPanel: React.FC = () => {
       </Card>
       <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>
         {issues.length === 0 ? <Empty description={t('opsHub.noIssues')} /> : (
-          <ResponsiveTable<SentryIssueItem> rowKey="id" loading={loading} dataSource={issues} columns={columns} pagination={{ pageSize: 15, hideOnSinglePage: true }} renderMobileCard={(r) => <div><Text strong>{r.shortId}</Text><div>{r.title}</div></div>} />
+          <ResponsiveTable<SentryIssueItem>
+            rowKey="id" loading={loading} dataSource={issues} columns={columns} pagination={{ pageSize: 15, hideOnSinglePage: true }}
+            renderMobileCard={(r) => (
+              <div className="flex flex-col gap-1.5">
+                <a href={r.permalink} target="_blank" rel="noreferrer" className="font-medium text-xs">{r.shortId}: {r.title}</a>
+                <div className="flex justify-between items-center gap-2">
+                  <Space size={4}><Tag color={r.level === 'fatal' || r.level === 'error' ? 'red' : 'orange'} className="!m-0">{r.level}</Tag><Text className="text-xs font-mono">{r.count} ({r.userCount}u)</Text></Space>
+                  <Space size={4}>
+                    <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => void handleStatus(r.id, 'resolved')}>{t('opsHub.resolveBtn')}</Button>
+                    <Button size="small" icon={<EyeInvisibleOutlined />} onClick={() => void handleStatus(r.id, 'ignored')} />
+                  </Space>
+                </div>
+              </div>
+            )}
+          />
         )}
       </Card>
     </Space>

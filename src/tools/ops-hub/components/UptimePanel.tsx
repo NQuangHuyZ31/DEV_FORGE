@@ -54,6 +54,7 @@ export const UptimePanel: React.FC = () => {
     try {
       const updated = await opsApi.checkMonitor(id)
       setMonitors((p) => p.map((m) => (m.id === id ? updated : m)))
+      message.success(`${updated.name}: ${updated.is_up ? `UP (${updated.last_status_code})` : (updated.last_error || 'DOWN')} · ${updated.last_latency_ms ?? 0}ms`)
     } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.monitorError'))) } finally { setCheckingId(null) }
   }
 
@@ -106,12 +107,31 @@ export const UptimePanel: React.FC = () => {
         {monitors.length === 0 ? <Empty description={t('opsHub.noMonitors')} /> : (
           <ResponsiveTable<UptimeMonitorItem>
             rowKey="id" loading={loading} dataSource={monitors} columns={columns} pagination={false}
-            renderMobileCard={(r) => (
-              <div className="flex justify-between items-center gap-2">
-                <div><Text strong>{r.name}</Text><Text type="secondary" className="block text-xs">{r.url}</Text></div>
-                <Space><Tag color={r.is_up ? 'green' : 'red'}>{r.is_up ? 'UP' : 'DOWN'}</Tag><Button size="small" icon={<SyncOutlined />} onClick={() => void handleCheck(r.id)} /></Space>
-              </div>
-            )}
+            renderMobileCard={(r) => {
+              const d = daysUntil(r.ssl_expires_at)
+              return (
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="min-w-0">
+                      <Text strong className="block truncate">{r.name}</Text>
+                      <Text type="secondary" className="block text-xs truncate">{r.url}</Text>
+                    </div>
+                    <Space size={4}>
+                      <Button size="small" icon={<SyncOutlined spin={checkingId === r.id} />} onClick={() => void handleCheck(r.id)} />
+                      <Popconfirm title={t('opsHub.deleteConfirm')} onConfirm={() => void handleDelete(r.id)}>
+                        <Button size="small" danger icon={<DeleteOutlined />} />
+                      </Popconfirm>
+                    </Space>
+                  </div>
+                  <Space size={4} wrap>
+                    <Tag color={r.is_up ? 'green' : 'red'} className="!m-0">{r.is_up ? `UP (${r.last_status_code})` : (r.last_error || 'DOWN')}</Tag>
+                    {r.last_latency_ms !== null && <Tag className="!m-0">{r.last_latency_ms} ms</Tag>}
+                    {d !== null && <Tag color={d < 14 ? 'red' : 'blue'} className="!m-0">SSL {d}d</Tag>}
+                    {r.last_checked_at && <Text type="secondary" className="text-[11px]">{new Date(r.last_checked_at).toLocaleTimeString()}</Text>}
+                  </Space>
+                </div>
+              )
+            }}
           />
         )}
       </Card>
