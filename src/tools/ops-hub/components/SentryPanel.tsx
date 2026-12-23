@@ -116,10 +116,10 @@ export const SentryPanel: React.FC = () => {
         </Space>
       </Card>
       <SentrySdkCard
-        key={`${status.sdk_enabled}-${status.frontend_dsn ?? ''}`}
+        key={`${status.sdk_enabled}-${status.frontend_dsn ?? ''}-${projects.length}`}
         initialEnabled={Boolean(status.sdk_enabled)}
         initialDsn={status.frontend_dsn ?? ''}
-        selectedProject={project}
+        projects={projects}
         onSaved={(en, dsn) => setStatus((prev) => ({ ...prev, sdk_enabled: en, frontend_dsn: dsn }))}
       />
       <SentryWebhookCard

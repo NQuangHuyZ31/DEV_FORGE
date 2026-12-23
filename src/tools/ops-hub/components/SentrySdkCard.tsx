@@ -1,38 +1,48 @@
 import React, { useState } from 'react'
-import { Button, Collapse, Input, Space, Switch, Typography, message } from 'antd'
+import { Button, Collapse, Input, Select, Space, Switch, Tag, Typography, message } from 'antd'
 import { BugOutlined, KeyOutlined, SaveOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { saveStoredSentrySdk, sendTestSentryError } from '@/core/services/telemetry/sentryRuntime'
 import { opsApi } from '../services/opsApi'
+import type { SentryProjectItem } from '../types/ops'
 
 const { Text } = Typography
 
 export interface SentrySdkCardProps {
   initialEnabled: boolean
   initialDsn: string
-  selectedProject: string
+  projects: SentryProjectItem[]
   onSaved: (enabled: boolean, dsn: string | null) => void
+}
+
+function findProjectSlugForDsn(dsn: string, projects: SentryProjectItem[]): string {
+  const clean = dsn.trim().replace(/\/+$/, '')
+  const projectId = clean.split('/').pop() ?? ''
+  return projects.find((p) => p.id === projectId)?.slug ?? ''
 }
 
 export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
   initialEnabled,
   initialDsn,
-  selectedProject,
+  projects,
   onSaved,
 }) => {
   const { t } = useTranslation()
   const [enabled, setEnabled] = useState(initialEnabled)
   const [dsn, setDsn] = useState(initialDsn)
+  const [targetProject, setTargetProject] = useState(() => findProjectSlugForDsn(initialDsn, projects) || projects[0]?.slug || '')
   const [saving, setSaving] = useState(false)
   const [fetchingKey, setFetchingKey] = useState(false)
   const [testing, setTesting] = useState(false)
 
-  const handleFetchDsn = async () => {
-    if (!selectedProject) { message.warning(t('opsHub.selectProjectForDsn')); return }
+  const activeDsnProject = findProjectSlugForDsn(dsn, projects)
+
+  const handleFetchDsn = async (slug = targetProject) => {
+    if (!slug) { message.warning(t('opsHub.selectProjectForDsn')); return }
     setFetchingKey(true)
     try {
-      const keys = await opsApi.sentryKeys(selectedProject)
+      const keys = await opsApi.sentryKeys(slug)
       if (keys.length === 0) { message.warning(t('opsHub.noDsnFound')); return }
       setDsn(keys[0].dsn)
       message.success(t('opsHub.dsnFetched'))
@@ -62,7 +72,12 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
       size="small"
       items={[{
         key: 'sdk',
-        label: t('opsHub.sdkCardTitle'),
+        label: (
+          <Space size={8}>
+            <span>{t('opsHub.sdkCardTitle')}</span>
+            {activeDsnProject && <Tag color="blue" className="!m-0">{activeDsnProject}</Tag>}
+          </Space>
+        ),
         children: (
           <Space orientation="vertical" size="small" className="w-full">
             <Space size="small">
@@ -70,9 +85,19 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
               <Text className="text-xs">{t('opsHub.sdkEnableLabel')}</Text>
             </Space>
             <Space.Compact className="w-full">
+              {projects.length > 0 && (
+                <Select
+                  size="small"
+                  style={{ width: 200 }}
+                  value={targetProject || undefined}
+                  placeholder={t('opsHub.selectSdkProject')}
+                  onChange={(v) => { setTargetProject(v); void handleFetchDsn(v) }}
+                  options={projects.map((p) => ({ value: p.slug, label: p.name }))}
+                />
+              )}
               <Input size="small" placeholder="https://...@...ingest.sentry.io/..." value={dsn} onChange={(e) => setDsn(e.target.value)} />
               <Button size="small" icon={<KeyOutlined />} loading={fetchingKey} onClick={() => void handleFetchDsn()}>
-                {selectedProject ? `${t('opsHub.fetchDsnBtn')} (${selectedProject})` : t('opsHub.fetchDsnBtn')}
+                {t('opsHub.fetchDsnBtn')}
               </Button>
             </Space.Compact>
             <Space wrap>
