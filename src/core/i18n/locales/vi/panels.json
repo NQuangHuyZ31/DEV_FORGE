@@ -1022,7 +1022,9 @@
     "aspect4x5": "4:5 (Mạng xã hội)",
     "grid2x2": "2×2 (4 khung hình)",
     "grid3x3": "3×3 (9 khung hình)",
-    "grid4x4": "4×4 (16 khung hình)"
+    "grid4x4": "4×4 (16 khung hình)",
+    "noAudioTrack": "Video này không có track âm thanh hoặc dùng codec âm thanh không được trình duyệt hỗ trợ.",
+    "wavLargeFileHint": "Tệp lớn (>150 MB): tách WAV giải mã toàn bộ tệp trong RAM. Nếu thiếu bộ nhớ hãy cân nhắc chuyển sang MP3 (FFmpeg)."
   },
   "dbStudio": {
     "openWorkbench": "Mở Workbench",

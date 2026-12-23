@@ -52,6 +52,23 @@ export function encodeAudioBufferToWav(
   return new Blob([buffer], { type: 'audio/wav' })
 }
 
+async function decodeFileAudio(ctx: AudioContext, file: File): Promise<AudioBuffer> {
+  const buffer = await file.arrayBuffer()
+  try {
+    const decoded = await ctx.decodeAudioData(buffer)
+    if (decoded.numberOfChannels === 0 || decoded.length === 0) {
+      throw new Error('NO_AUDIO_TRACK')
+    }
+    return decoded
+  } catch (err) {
+    if (err instanceof Error && err.message === 'NO_AUDIO_TRACK') throw err
+    if (err instanceof DOMException && err.name === 'EncodingError') {
+      throw new Error('NO_AUDIO_TRACK')
+    }
+    throw err
+  }
+}
+
 export async function extractAudioToWav(
   file: File,
   startSec: number,
@@ -60,10 +77,9 @@ export async function extractAudioToWav(
   const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
   if (!AudioCtx) throw new Error('Web Audio API is not supported in this browser.')
 
-  const arrayBuffer = await file.arrayBuffer()
   const ctx = new AudioCtx()
   try {
-    const decoded = await ctx.decodeAudioData(arrayBuffer)
+    const decoded = await decodeFileAudio(ctx, file)
     return encodeAudioBufferToWav(decoded, startSec, endSec)
   } finally {
     await ctx.close()

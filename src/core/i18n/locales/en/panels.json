@@ -1022,7 +1022,9 @@
     "aspect4x5": "4:5 (Social)",
     "grid2x2": "2×2 (4 frames)",
     "grid3x3": "3×3 (9 frames)",
-    "grid4x4": "4×4 (16 frames)"
+    "grid4x4": "4×4 (16 frames)",
+    "noAudioTrack": "This video has no audio track or uses an unsupported audio codec.",
+    "wavLargeFileHint": "Large file (>150 MB): WAV decodes the full file in RAM. Consider MP3 (FFmpeg) if your device runs low on memory."
   },
   "dbStudio": {
     "openWorkbench": "Open Workbench",

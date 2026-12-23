@@ -1,15 +1,11 @@
 import { PREFERRED_MIME_TYPES } from '../configs/videoPresets'
 import type { VideoExportOptions, VideoExportResult, VideoFilterState } from '../types/video'
-import { buildCssFilterString, computeCropRect, computeOutputDimensions } from './videoFormat'
+import { buildCssFilterString, computeCropRect, computeOutputDimensions, seekTo } from './videoFormat'
 
 export function pickSupportedMimeType(): { mimeType: string; extension: 'webm' | 'mp4' } {
-  if (typeof MediaRecorder === 'undefined') {
-    throw new Error('MediaRecorder is not supported in this browser.')
-  }
+  if (typeof MediaRecorder === 'undefined') throw new Error('MediaRecorder is not supported in this browser.')
   for (const mime of PREFERRED_MIME_TYPES) {
-    if (MediaRecorder.isTypeSupported(mime)) {
-      return { mimeType: mime, extension: mime.includes('mp4') ? 'mp4' : 'webm' }
-    }
+    if (MediaRecorder.isTypeSupported(mime)) return { mimeType: mime, extension: mime.includes('mp4') ? 'mp4' : 'webm' }
   }
   return { mimeType: 'video/webm', extension: 'webm' }
 }
@@ -21,28 +17,38 @@ export function drawTransformedFrame(
   outH: number,
   filters?: VideoFilterState,
 ): void {
-  const aspect = filters?.aspect ?? 'original'
+  const { sx, sy, sw, sh } = computeCropRect(video.videoWidth, video.videoHeight, filters?.aspect ?? 'original')
   const rotate = filters?.rotate ?? 0
-  const { sx, sy, sw, sh } = computeCropRect(video.videoWidth, video.videoHeight, aspect)
-
   ctx.save()
   ctx.filter = buildCssFilterString(filters)
   ctx.clearRect(0, 0, outW, outH)
   ctx.translate(outW / 2, outH / 2)
   ctx.rotate((rotate * Math.PI) / 180)
   ctx.scale(filters?.flipH ? -1 : 1, filters?.flipV ? -1 : 1)
-
   const swapped = rotate === 90 || rotate === 270
-  const drawW = swapped ? outH : outW
-  const drawH = swapped ? outW : outH
-  ctx.drawImage(video, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH)
+  ctx.drawImage(video, sx, sy, sw, sh, -(swapped ? outH : outW) / 2, -(swapped ? outW : outH) / 2, swapped ? outH : outW, swapped ? outW : outH)
   ctx.restore()
 }
 
-export async function exportProcessedVideo(
-  srcUrl: string,
-  options: VideoExportOptions,
-): Promise<VideoExportResult> {
+function attachSilentAudio(video: HTMLVideoElement, stream: MediaStream): () => void {
+  const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (AudioCtx) {
+    try {
+      const ctx = new AudioCtx()
+      const src = ctx.createMediaElementSource(video)
+      const dest = ctx.createMediaStreamDestination()
+      src.connect(dest) // Do not connect to ctx.destination so speakers stay silent
+      dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
+      return () => { src.disconnect(); void ctx.close().catch(() => {}) }
+    } catch { /* fallback below */ }
+  }
+  const cap = video as HTMLVideoElement & { captureStream?: () => MediaStream; mozCaptureStream?: () => MediaStream }
+  const media = cap.captureStream?.() ?? cap.mozCaptureStream?.()
+  media?.getAudioTracks().forEach((t) => stream.addTrack(t))
+  return () => {}
+}
+
+export async function exportProcessedVideo(srcUrl: string, options: VideoExportOptions): Promise<VideoExportResult> {
   const { mimeType, extension } = pickSupportedMimeType()
   const video = document.createElement('video')
   video.src = srcUrl
@@ -59,18 +65,12 @@ export async function exportProcessedVideo(
   const crop = computeCropRect(video.videoWidth, video.videoHeight, options.filters?.aspect ?? 'original')
   const { width, height } = computeOutputDimensions(crop.sw, crop.sh, options.maxHeight, options.filters?.rotate ?? 0)
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = width; canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D context unavailable.')
 
   const canvasStream = canvas.captureStream(30)
-  const captureVideo = video as HTMLVideoElement & { captureStream?: () => MediaStream; mozCaptureStream?: () => MediaStream }
-  if (!options.mute) {
-    const mediaStream = captureVideo.captureStream?.() ?? captureVideo.mozCaptureStream?.()
-    mediaStream?.getAudioTracks().forEach((track) => canvasStream.addTrack(track))
-  }
-
+  const closeAudio = options.mute ? () => {} : attachSilentAudio(video, canvasStream)
   const recorder = new MediaRecorder(canvasStream, { mimeType, videoBitsPerSecond: options.videoBitsPerSecond })
   const chunks: BlobPart[] = []
   recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data) }
@@ -78,20 +78,15 @@ export async function exportProcessedVideo(
   const start = Math.max(0, options.startTime)
   const end = Math.min(video.duration, Math.max(start + 0.1, options.endTime))
   const span = end - start
-
-  await new Promise<void>((resolve, reject) => {
-    video.onseeked = () => resolve()
-    video.onerror = () => reject(new Error('Seek to start time failed.'))
-    video.currentTime = start
-  })
+  await seekTo(video, start)
 
   let rafId = 0
   let canceled = false
   const cleanup = () => {
     cancelAnimationFrame(rafId)
-    video.pause()
-    video.src = ''
-    canvasStream.getTracks().forEach((track) => track.stop())
+    video.pause(); video.src = ''
+    closeAudio()
+    canvasStream.getTracks().forEach((t) => t.stop())
   }
 
   const donePromise = new Promise<VideoExportResult>((resolve, reject) => {
@@ -105,26 +100,17 @@ export async function exportProcessedVideo(
   })
 
   const drawLoop = () => {
-    if (options.signal?.aborted) {
-      canceled = true
-      if (recorder.state !== 'inactive') recorder.stop()
-      return
-    }
+    if (options.signal?.aborted) { canceled = true; if (recorder.state !== 'inactive') recorder.stop(); return }
     drawTransformedFrame(ctx, video, width, height, options.filters)
-    const pct = Math.min(100, Math.max(0, Math.round(((video.currentTime - start) / span) * 100)))
-    options.onProgress?.(pct)
+    options.onProgress?.(Math.min(100, Math.max(0, Math.round(((video.currentTime - start) / span) * 100))))
     if (video.currentTime >= end || video.ended) {
-      options.onProgress?.(100)
-      if (recorder.state !== 'inactive') recorder.stop()
-      return
+      options.onProgress?.(100); if (recorder.state !== 'inactive') recorder.stop(); return
     }
     rafId = requestAnimationFrame(drawLoop)
   }
 
   recorder.start(250)
-  try {
-    await video.play()
-  } catch (err) {
+  try { await video.play() } catch (err) {
     canceled = true
     if (recorder.state !== 'inactive') recorder.stop()
     else cleanup()

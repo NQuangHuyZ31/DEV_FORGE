@@ -51,7 +51,8 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
       }
       message.success(t('videoStudio.convertSuccess'))
     } catch (err) {
-      message.error(err instanceof Error ? err.message : t('videoStudio.convertError'))
+      const msg = err instanceof Error && err.message === 'NO_AUDIO_TRACK' ? t('videoStudio.noAudioTrack') : err instanceof Error ? err.message : t('videoStudio.convertError')
+      message.error(msg)
     } finally { setBusy(false); setStatusKey(null); abortRef.current = null }
   }
 
@@ -82,6 +83,7 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
             </div>
 
             {format !== 'wav' && <Alert type="info" showIcon title={t('videoStudio.ffmpegHint')} />}
+            {format === 'wav' && file.size > 150 * 1024 * 1024 && <Alert type="warning" showIcon title={t('videoStudio.wavLargeFileHint')} />}
 
             <div>
               <div className="flex justify-between text-xs mb-1">

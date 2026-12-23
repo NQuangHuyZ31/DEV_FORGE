@@ -9,8 +9,43 @@ export interface GifExportOptions {
   signal?: AbortSignal
 }
 
+function encodeInWorker(
+  frames: Array<{ data: Uint8ClampedArray; index: number }>,
+  width: number,
+  height: number,
+  delayMs: number,
+  onProgress?: (pct: number) => void,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('../workers/gifEncoder.worker.ts', import.meta.url), { type: 'module' })
+    const cleanup = () => { signal?.removeEventListener('abort', onAbort); worker.terminate() }
+    const onAbort = () => { cleanup(); reject(new Error('GIF export canceled.')) }
+    if (signal?.aborted) { onAbort(); return }
+    signal?.addEventListener('abort', onAbort, { once: true })
+
+    worker.onerror = (err) => { cleanup(); reject(new Error(err.message || 'GIF worker failed.')) }
+    worker.onmessage = (e: MessageEvent<{ type: 'ack'; index: number } | { type: 'done'; buffer: ArrayBuffer }>) => {
+      if (e.data.type === 'ack') {
+        const pct = 40 + Math.round(((e.data.index + 1) / frames.length) * 60)
+        onProgress?.(pct)
+      } else if (e.data.type === 'done') {
+        const blob = new Blob([e.data.buffer], { type: 'image/gif' })
+        cleanup()
+        resolve(blob)
+      }
+    }
+
+    worker.postMessage({ type: 'init', width, height, delayMs })
+    for (const f of frames) {
+      const buf = f.data.buffer
+      worker.postMessage({ type: 'frame', data: buf, index: f.index }, [buf])
+    }
+    worker.postMessage({ type: 'finish' })
+  })
+}
+
 export async function exportVideoToGif(srcUrl: string, options: GifExportOptions): Promise<Blob> {
-  const { GIFEncoder, quantize, applyPalette } = await import('gifenc')
   const video = document.createElement('video')
   video.src = srcUrl
   video.muted = true
@@ -38,24 +73,17 @@ export async function exportVideoToGif(srcUrl: string, options: GifExportOptions
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('Canvas context unavailable')
 
-    const gif = GIFEncoder()
     const start = Math.max(0, options.startTime)
-
+    const frames: Array<{ data: Uint8ClampedArray; index: number }> = []
     for (let i = 0; i < totalFrames; i++) {
       if (options.signal?.aborted) throw new Error('GIF export canceled.')
-      const t = start + (i / safeFps)
-      await seekTo(video, t)
+      await seekTo(video, start + (i / safeFps))
       ctx.drawImage(video, 0, 0, outW, outH)
-      const { data } = ctx.getImageData(0, 0, outW, outH)
-      const palette = quantize(data, 256)
-      const index = applyPalette(data, palette)
-      gif.writeFrame(index, outW, outH, { palette, delay: delayMs, repeat: i === 0 ? 0 : undefined })
-      options.onProgress?.(Math.round(((i + 1) / totalFrames) * 100))
+      frames.push({ data: ctx.getImageData(0, 0, outW, outH).data, index: i })
+      options.onProgress?.(Math.round(((i + 1) / totalFrames) * 40))
     }
 
-    gif.finish()
-    const bytes = gif.bytes()
-    return new Blob([new Uint8Array(bytes)], { type: 'image/gif' })
+    return await encodeInWorker(frames, outW, outH, delayMs, options.onProgress, options.signal)
   } finally {
     video.pause()
     video.src = ''
