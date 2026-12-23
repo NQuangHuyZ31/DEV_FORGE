@@ -19,6 +19,7 @@ export type ToolId =
   | 'integrations'
   | 'cloud-storage'
   | 'deploy-hub'
+  | 'ops-hub'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'integrations' | 'workspace'
 

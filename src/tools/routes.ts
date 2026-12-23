@@ -15,6 +15,7 @@ import { devopsCliRoute } from './devops-cli/route'
 import { integrationsRoute } from './integrations/route'
 import { cloudStorageRoute } from './cloud-storage/route'
 import { deployHubRoute } from './deploy-hub/route'
+import { opsHubRoute } from './ops-hub/route'
 import { notesRoute } from './notes/route'
 import { imageStudioRoute } from './image-studio/route'
 import { videoStudioRoute } from './video-studio/route'
@@ -39,6 +40,7 @@ export const toolRouteModules: ToolRouteModule[] = [
   integrationsRoute,
   cloudStorageRoute,
   deployHubRoute,
+  opsHubRoute,
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {

@@ -1,0 +1,126 @@
+import React, { useCallback, useEffect, useState } from 'react'
+import { Button, Card, Empty, Input, Select, Space, Tag, Tooltip, Typography, message } from 'antd'
+import { CheckOutlined, DisconnectOutlined, EyeInvisibleOutlined, LinkOutlined, QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
+import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { opsApi } from '../services/opsApi'
+import type { SentryIssueItem, SentryProjectItem, SentryStatus } from '../types/ops'
+
+const { Text } = Typography
+
+export const SentryPanel: React.FC = () => {
+  const { t } = useTranslation()
+  const [status, setStatus] = useState<SentryStatus>({ connected: false, org_slug: null, base_url: null })
+  const [token, setToken] = useState('')
+  const [orgSlug, setOrgSlug] = useState('')
+  const [baseUrl, setBaseUrl] = useState('https://sentry.io')
+  const [projects, setProjects] = useState<SentryProjectItem[]>([])
+  const [project, setProject] = useState('')
+  const [issueFilter, setIssueFilter] = useState('unresolved')
+  const [issues, setIssues] = useState<SentryIssueItem[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const loadIssues = useCallback(async (proj: string, st: string) => {
+    setLoading(true)
+    try { setIssues(await opsApi.sentryIssues(proj, st)) } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) } finally { setLoading(false) }
+  }, [t])
+
+  const loadInit = useCallback(async () => {
+    try {
+      const s = await opsApi.sentryStatus()
+      setStatus(s)
+      if (s.connected) {
+        const projs = await opsApi.sentryProjects()
+        setProjects(projs)
+        await loadIssues('', 'unresolved')
+      }
+    } catch { /* ignore */ }
+  }, [loadIssues])
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const s = await opsApi.sentryStatus()
+        if (cancelled) return
+        setStatus(s)
+        if (s.connected) {
+          const [projs, iss] = await Promise.all([opsApi.sentryProjects(), opsApi.sentryIssues('', 'unresolved')])
+          if (!cancelled) { setProjects(projs); setIssues(iss) }
+        }
+      } catch { /* ignore */ }
+    })()
+    return () => { cancelled = true }
+  }, [])
+
+  const handleConnect = async () => {
+    setLoading(true)
+    try {
+      const s = await opsApi.connectSentry(token, orgSlug, baseUrl)
+      setStatus(s); setToken('')
+      message.success(t('opsHub.sentryConnected'))
+      await loadInit()
+    } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) } finally { setLoading(false) }
+  }
+
+  const handleStatus = async (issueId: string, next: 'resolved' | 'ignored') => {
+    try {
+      await opsApi.updateSentryIssue(issueId, next)
+      setIssues((p) => p.filter((i) => i.id !== issueId))
+      message.success(t('opsHub.issueUpdated'))
+    } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) }
+  }
+
+  if (!status.connected) {
+    return (
+      <Card
+        size="small"
+        title={<Space><span>{t('opsHub.connectSentry')}</span><Tooltip title={t('opsHub.sentryTokenHint')}><QuestionCircleOutlined /></Tooltip></Space>}
+      >
+        <Space orientation="vertical" size="small" className="w-full max-w-lg">
+          <Input.Password placeholder="Sentry Auth Token (sntrys_...)" value={token} onChange={(e) => setToken(e.target.value)} />
+          <Input placeholder={t('opsHub.sentryOrgPlaceholder')} value={orgSlug} onChange={(e) => setOrgSlug(e.target.value)} />
+          <Input placeholder="https://sentry.io" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
+          <Button type="primary" icon={<LinkOutlined />} loading={loading} onClick={() => void handleConnect()}>{t('integrations.connectBtn')}</Button>
+        </Space>
+      </Card>
+    )
+  }
+
+  const columns = [
+    { title: 'Issue', key: 'title', render: (_: unknown, r: SentryIssueItem) => <div><a href={r.permalink} target="_blank" rel="noreferrer" className="font-medium">{r.shortId}: {r.title}</a><Text type="secondary" className="block text-xs">{r.culprit}</Text></div> },
+    { title: 'Level', dataIndex: 'level', key: 'level', width: 90, render: (v: string) => <Tag color={v === 'fatal' || v === 'error' ? 'red' : 'orange'}>{v}</Tag> },
+    { title: 'Events', key: 'count', width: 90, render: (_: unknown, r: SentryIssueItem) => <Text className="text-xs font-mono">{r.count} ({r.userCount}u)</Text> },
+    {
+      title: t('common.actions'), key: 'act', width: 150,
+      render: (_: unknown, r: SentryIssueItem) => (
+        <Space size="small">
+          <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => void handleStatus(r.id, 'resolved')}>{t('opsHub.resolveBtn')}</Button>
+          <Button size="small" icon={<EyeInvisibleOutlined />} onClick={() => void handleStatus(r.id, 'ignored')} />
+        </Space>
+      ),
+    },
+  ]
+
+  return (
+    <Space orientation="vertical" size="middle" className="w-full">
+      <Card size="small">
+        <Space wrap className="w-full justify-between">
+          <Space wrap>
+            <Tag color="purple">{status.org_slug}</Tag>
+            <Select style={{ width: 200 }} value={project} onChange={(v) => { setProject(v); void loadIssues(v, issueFilter) }} options={[{ value: '', label: t('opsHub.allProjects') }, ...projects.map((p) => ({ value: p.slug, label: p.name }))]} />
+            <Select style={{ width: 140 }} value={issueFilter} onChange={(v) => { setIssueFilter(v); void loadIssues(project, v) }} options={[{ value: 'unresolved', label: 'Unresolved' }, { value: 'resolved', label: 'Resolved' }, { value: 'ignored', label: 'Ignored' }]} />
+            <Button size="small" icon={<ReloadOutlined />} onClick={() => void loadIssues(project, issueFilter)} />
+          </Space>
+          <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => setStatus({ connected: false, org_slug: null, base_url: null }))}>{t('integrations.disconnectBtn')}</Button>
+        </Space>
+      </Card>
+      <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>
+        {issues.length === 0 ? <Empty description={t('opsHub.noIssues')} /> : (
+          <ResponsiveTable<SentryIssueItem> rowKey="id" loading={loading} dataSource={issues} columns={columns} pagination={{ pageSize: 15, hideOnSinglePage: true }} renderMobileCard={(r) => <div><Text strong>{r.shortId}</Text><div>{r.title}</div></div>} />
+        )}
+      </Card>
+    </Space>
+  )
+}

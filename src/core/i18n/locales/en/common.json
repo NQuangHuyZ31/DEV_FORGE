@@ -206,6 +206,7 @@
     "devops-cli": "Linux & Cron",
     "integrations": "GitHub",
     "cloud-storage": "Cloud Storage",
-    "deploy-hub": "Deploy Hub"
+    "deploy-hub": "Deploy Hub",
+    "ops-hub": "Monitor & Alerts"
   }
 }

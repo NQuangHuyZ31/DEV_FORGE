@@ -206,6 +206,7 @@
     "devops-cli": "Linux & Cron",
     "integrations": "GitHub",
     "cloud-storage": "Lưu trữ Cloud",
-    "deploy-hub": "Deploy Hub"
+    "deploy-hub": "Deploy Hub",
+    "ops-hub": "Giám sát & Cảnh báo"
   }
 }

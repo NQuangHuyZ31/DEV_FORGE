@@ -88,6 +88,11 @@
     "database": {
       "workbench": "SQL Workbench",
       "connections": "Quản lý kết nối"
+    },
+    "ops-hub": {
+      "uptime": "Uptime & SSL",
+      "sentry": "Lỗi Sentry",
+      "webhooks": "Cảnh báo Webhook"
     }
   },
   "toolMeta": {
@@ -106,7 +111,8 @@
     "devops-cli": { "title": "Bộ công cụ Linux, Cron & SSH", "desc": "Tạo và giải mã lịch Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo khóa SSH WebCrypto." },
     "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." },
     "cloud-storage": { "title": "Tích hợp Lưu trữ Cloud", "desc": "Kết nối AWS S3 (hoặc R2/MinIO) và Cloudinary với thông tin mã hóa để upload ảnh trực tiếp từ trình duyệt." },
-    "deploy-hub": { "title": "Quản lý Deploy & Hosting", "desc": "Theo dõi dự án, trạng thái deploy, đọc build logs, redeploy 1 click và so sánh biến môi trường trên Vercel, Netlify, Cloudflare Pages." }
+    "deploy-hub": { "title": "Quản lý Deploy & Hosting", "desc": "Theo dõi dự án, trạng thái deploy, đọc build logs, redeploy 1 click và so sánh biến môi trường trên Vercel, Netlify, Cloudflare Pages." },
+    "ops-hub": { "title": "Giám sát Ops & Cảnh báo", "desc": "Kiểm tra Uptime & hạn SSL website, xử lý lỗi Sentry và gửi thông báo qua Slack, Discord, Telegram." }
   },
   "notes": {
     "cloudSynced": "Đã đồng bộ Cloud",
@@ -131,6 +137,7 @@
     "devops-cli": { "title": "Tạo lịch Cron, Tính Chmod Linux & Khóa SSH — DevForge", "description": "Xây dựng biểu thức Cron, tính quyền chmod Linux, giải thích lệnh CLI và tạo cặp khóa SSH Ed25519/RSA ngay trên trình duyệt." },
     "integrations": { "title": "Quản lý GitHub — Branch, Commit & PR — DevForge", "description": "Kết nối tài khoản GitHub để xem danh sách repo, nhánh, lịch sử commit, diff code, pull request và CI workflow." },
     "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." },
-    "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Theo dõi trạng thái deploy, xem build logs, kích hoạt redeploy 1 click và so sánh biến môi trường." }
+    "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Theo dõi trạng thái deploy, xem build logs, kích hoạt redeploy 1 click và so sánh biến môi trường." },
+    "ops-hub": { "title": "Giám sát Uptime, Sentry & Webhook — DevForge", "description": "Theo dõi trạng thái website, hạn chứng chỉ SSL, xử lý lỗi Sentry và gửi cảnh báo tới Slack, Discord, Telegram." }
   }
 }
