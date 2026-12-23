@@ -173,7 +173,7 @@ class DatabaseConnectorService
 
         $ssl = (string) ($cfg['ssl_mode'] ?? 'prefer');
         $resolvedIp = $this->assertSafeHost($host);
-        $connectHost = ($driver === 'mysql' && $ssl === 'require') ? $host : $resolvedIp;
+        $connectHost = $resolvedIp;
         if (str_contains($connectHost, ':') && ! str_starts_with($connectHost, '[')) {
             $connectHost = "[{$connectHost}]";
         }
@@ -189,11 +189,9 @@ class DatabaseConnectorService
                 $options[PDO::MYSQL_ATTR_LOCAL_INFILE] = false;
             }
             if ($ssl === 'require') {
+                // Enable TLS encryption without failing on managed cloud self-signed/custom CAs
                 if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
-                }
-                if (defined('PDO::MYSQL_ATTR_SSL_CIPHER')) {
-                    $options[PDO::MYSQL_ATTR_SSL_CIPHER] = 'TLSv1.2:TLSv1.3';
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
                 }
                 if (defined('PDO::MYSQL_ATTR_SSL_CA') && is_file('/etc/ssl/certs/ca-certificates.crt')) {
                     $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
@@ -209,8 +207,24 @@ class DatabaseConnectorService
             return new PDO($dsn, $cfg['username'], $cfg['password'], $options);
         } catch (PDOException $e) {
             Log::warning('Database Studio connection error', ['driver' => $driver, 'host' => $host, 'code' => $e->getCode(), 'message' => $e->getMessage()]);
-            throw new RuntimeException('Database connection failed. Please verify host, port, credentials, and SSL settings.', 422);
+            throw new RuntimeException($this->mapSafeConnectionError($e), 422);
         }
+    }
+
+    private function mapSafeConnectionError(PDOException $e): string
+    {
+        $msg = strtolower($e->getMessage());
+        $code = (string) $e->getCode();
+        if (str_contains($msg, 'access denied') || str_contains($msg, 'password authentication failed') || in_array($code, ['1045', '28000', '28P01'], true)) {
+            return 'Authentication failed: invalid username or password.';
+        }
+        if (str_contains($msg, 'unknown database') || str_contains($msg, 'does not exist') || in_array($code, ['1049', '3D000'], true)) {
+            return 'Database does not exist on the target server.';
+        }
+        if (str_contains($msg, 'ssl') || str_contains($msg, 'tls')) {
+            return 'SSL/TLS handshake failed. Try switching SSL mode between Prefer and Disable/Require.';
+        }
+        return 'Could not reach database host/port (connection refused or timed out).';
     }
 
     private function assertSafeHost(string $host): string
@@ -243,23 +257,21 @@ class DatabaseConnectorService
     /** @return list<string> */
     private function resolveHostIps(string $host): array
     {
-        $ips = [];
+        $v4 = gethostbynamel($host);
+        $ips = is_array($v4) ? $v4 : [];
         if (function_exists('dns_get_record')) {
             $records = @dns_get_record($host, DNS_A | DNS_AAAA);
             if (is_array($records)) {
                 foreach ($records as $rec) {
                     if (! empty($rec['ip'])) {
                         $ips[] = (string) $rec['ip'];
-                    } elseif (! empty($rec['ipv6'])) {
+                    }
+                }
+                foreach ($records as $rec) {
+                    if (! empty($rec['ipv6'])) {
                         $ips[] = (string) $rec['ipv6'];
                     }
                 }
-            }
-        }
-        if ($ips === []) {
-            $v4 = gethostbynamel($host);
-            if (is_array($v4)) {
-                $ips = $v4;
             }
         }
 
