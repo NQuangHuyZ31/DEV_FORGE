@@ -49,6 +49,7 @@ export interface VideoExportResult {
 
 export type GifPlaybackMode = 'normal' | 'reverse' | 'boomerang'
 export type GifEngine = 'fast' | 'hq'
+export type GifTransition = 'none' | 'fade' | 'whip' | 'pull' | 'spin' | 'flash' | 'glitch'
 
 export interface GifExportConfig {
   startTime: number

@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Button, Card, Col, Input, InputNumber, List, Progress, Row, Select, Space, Switch, Typography, Upload, message } from 'antd'
 import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, FileGifOutlined, PictureOutlined, StopOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { GIF_COLOR_OPTIONS, GIF_MODE_OPTIONS, GIF_WIDTH_OPTIONS } from '../configs/gifPresets'
-import type { GifPlaybackMode } from '../types/video'
+import { GIF_COLOR_OPTIONS, GIF_MODE_OPTIONS, GIF_TRANSITION_OPTIONS, GIF_WIDTH_OPTIONS } from '../configs/gifPresets'
+import type { GifPlaybackMode, GifTransition } from '../types/video'
 import { exportImagesToGif } from '../utils/gifExporter'
 import { GifResultCard } from './GifResultCard'
 
@@ -17,6 +17,7 @@ export const GifImagesMode: React.FC = () => {
   const [delayMs, setDelayMs] = useState(350)
   const [maxColors, setMaxColors] = useState<64 | 128 | 256>(256)
   const [mode, setMode] = useState<GifPlaybackMode>('normal')
+  const [transition, setTransition] = useState<GifTransition>('fade')
   const [loop, setLoop] = useState(true)
   const [captionTop, setCaptionTop] = useState('')
   const [captionBottom, setCaptionBottom] = useState('')
@@ -39,7 +40,7 @@ export const GifImagesMode: React.FC = () => {
     setBusy(true); setProgress(0)
     try {
       const blob = await exportImagesToGif(files, {
-        width, delayMs, maxColors, loop, playbackMode: mode, captionTop, captionBottom, onProgress: setProgress, signal: ctrl.signal,
+        width, delayMs, maxColors, loop, playbackMode: mode, transition, captionTop, captionBottom, onProgress: setProgress, signal: ctrl.signal,
       })
       const url = URL.createObjectURL(blob)
       setResult((prev) => { if (prev) URL.revokeObjectURL(prev.url); return { blob, url } })
@@ -88,6 +89,7 @@ export const GifImagesMode: React.FC = () => {
               <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.gifFrameDelay')}</Text><InputNumber min={50} max={3000} step={50} value={delayMs} onChange={(v) => setDelayMs(Number(v) || 350)} style={{ width: '100%' }} /></Col>
               <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.gifMode')}</Text><Select value={mode} onChange={setMode} style={{ width: '100%' }} options={GIF_MODE_OPTIONS.map((m) => ({ value: m.value, label: t(m.labelKey) }))} /></Col>
               <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.gifColors')}</Text><Select value={maxColors} onChange={setMaxColors} style={{ width: '100%' }} options={GIF_COLOR_OPTIONS.map((c) => ({ value: c.value, label: t(c.labelKey) }))} /></Col>
+              <Col span={24}><Text className="text-xs block mb-1">{t('videoStudio.gifTransition')}</Text><Select value={transition} onChange={setTransition} style={{ width: '100%' }} options={GIF_TRANSITION_OPTIONS.map((tr) => ({ value: tr.value, label: t(tr.labelKey) }))} /></Col>
             </Row>
             <Input size="small" placeholder={t('videoStudio.gifCaptionTop')} value={captionTop} onChange={(e) => setCaptionTop(e.target.value)} maxLength={60} />
             <Input size="small" placeholder={t('videoStudio.gifCaptionBottom')} value={captionBottom} onChange={(e) => setCaptionBottom(e.target.value)} maxLength={60} />

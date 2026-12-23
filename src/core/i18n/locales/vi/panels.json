@@ -1046,7 +1046,15 @@
     "gifHqHint": "Chế độ FFmpeg dùng palettegen + Bayer dithering (tải ~30 MB lần đầu). Chữ & Boomerang chỉ có ở chế độ Nhanh.",
     "gifPickImages": "Chọn nhiều ảnh (PNG, JPG, WebP)",
     "gifFrameDelay": "Độ trễ khung (ms)",
-    "gifImagesEmpty": "Hãy thêm ít nhất 1 ảnh để tạo GIF động."
+    "gifImagesEmpty": "Hãy thêm ít nhất 1 ảnh để tạo GIF động.",
+    "gifTransition": "Hiệu ứng chuyển cảnh",
+    "gifTransNone": "Không (Cắt thẳng)",
+    "gifTransFade": "Mờ dần (Dissolve)",
+    "gifTransWhip": "Vút ngang (Motion Blur)",
+    "gifTransPull": "Phóng hút (Pull In)",
+    "gifTransSpin": "Xoay thu phóng (Spin)",
+    "gifTransFlash": "Chớp sáng (Flash White)",
+    "gifTransGlitch": "Nhiễu kỹ thuật số (Glitch)"
   },
   "dbStudio": {
     "openWorkbench": "Mở Workbench",

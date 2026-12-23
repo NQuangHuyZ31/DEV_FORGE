@@ -1046,7 +1046,15 @@
     "gifHqHint": "FFmpeg mode uses palettegen + Bayer dithering (~30 MB downloaded on first use). Captions & Boomerang are only in Fast mode.",
     "gifPickImages": "Select Images (PNG, JPG, WebP)",
     "gifFrameDelay": "Frame Delay (ms)",
-    "gifImagesEmpty": "Add at least 1 image to build an animated GIF."
+    "gifImagesEmpty": "Add at least 1 image to build an animated GIF.",
+    "gifTransition": "Transition Effect",
+    "gifTransNone": "None (Cut)",
+    "gifTransFade": "Dissolve / Fade",
+    "gifTransWhip": "Whip Slide (Motion Blur)",
+    "gifTransPull": "Pull In / Zoom",
+    "gifTransSpin": "Spin Zoom",
+    "gifTransFlash": "Flash White",
+    "gifTransGlitch": "Digital Glitch"
   },
   "dbStudio": {
     "openWorkbench": "Open Workbench",
