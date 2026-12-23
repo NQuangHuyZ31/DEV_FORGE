@@ -1223,7 +1223,6 @@
     "resolveBtn": "Resolve",
     "unresolveBtn": "Reopen",
     "issueUpdated": "Issue updated",
-    "sendToWebhook": "Send Summary",
     "addWebhookTitle": "Add Alert Webhook",
     "webhookHint": "Paste a Discord/Slack HTTPS Webhook URL, or enter a Telegram Bot Token + Chat ID.",
     "webhookName": "Alert Name",

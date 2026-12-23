@@ -40,10 +40,6 @@ export const opsApi = {
   async updateSentryIssue(issueId: string, status: string): Promise<void> {
     await authHttp.post('/integrations/ops/update-sentry-issue', { issue_id: issueId, status })
   },
-  async notifySentry(project: string): Promise<{ count: number }> {
-    const r = await authHttp.post<ApiEnvelope<{ count: number }>>('/integrations/ops/notify-sentry', { project })
-    return r.data.data
-  },
   async saveSentrySdk(frontendDsn: string | null, sdkEnabled: boolean): Promise<{ sdk_enabled: boolean; frontend_dsn: string | null }> {
     const r = await authHttp.post<ApiEnvelope<{ sdk_enabled: boolean; frontend_dsn: string | null }>>('/integrations/ops/save-sentry-sdk', {
       frontend_dsn: frontendDsn,

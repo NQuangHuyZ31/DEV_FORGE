@@ -1223,7 +1223,6 @@
     "resolveBtn": "Đã xử lý",
     "unresolveBtn": "Mở lại",
     "issueUpdated": "Đã cập nhật trạng thái lỗi",
-    "sendToWebhook": "Gửi Webhook",
     "addWebhookTitle": "Thêm Webhook cảnh báo",
     "webhookHint": "Dán Webhook URL HTTPS của Discord/Slack, hoặc nhập Telegram Bot Token + Chat ID.",
     "webhookName": "Tên kênh",
