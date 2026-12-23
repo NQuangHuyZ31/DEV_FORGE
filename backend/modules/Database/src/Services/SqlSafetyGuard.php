@@ -17,7 +17,13 @@ class SqlSafetyGuard
         '/\bpg_read_file\s*\(/i',
         '/\bpg_write_file\s*\(/i',
         '/\bpg_execute_server_program\b/i',
+        '/\blo_(import|export)\s*\(/i',
+        '/\bdblink(_exec|_connect)?\s*\(/i',
+        '/\b(sleep|benchmark|pg_sleep)\s*\(/i',
+        '/\bselect\b[\s\S]*\binto\b/i',
     ];
+
+    private const WRITE_KEYWORDS = '/\b(insert|update|delete|merge|upsert|replace|create|alter|drop|truncate|grant|revoke|call|do|exec|execute)\b/i';
 
     public static function assertSafeQuery(string $rawSql, bool $allowWrite = false): string
     {
@@ -40,13 +46,13 @@ class SqlSafetyGuard
 
         foreach (self::FORBIDDEN_PATTERNS as $pattern) {
             if (preg_match($pattern, $stripped) === 1) {
-                throw new RuntimeException('Query contains forbidden file/system operations.', 422);
+                throw new RuntimeException('Query contains forbidden file/system or blocking operations.', 422);
             }
         }
 
         $firstToken = strtoupper(strtok(ltrim($stripped), " \t\n\r(") ?: '');
         $readOnlyStarters = ['SELECT', 'WITH', 'SHOW', 'DESCRIBE', 'DESC', 'EXPLAIN'];
-        if (! $allowWrite && ! in_array($firstToken, $readOnlyStarters, true)) {
+        if (! $allowWrite && (! in_array($firstToken, $readOnlyStarters, true) || preg_match(self::WRITE_KEYWORDS, $stripped) === 1)) {
             throw new RuntimeException('Only read-only queries (SELECT, WITH, SHOW, DESCRIBE, EXPLAIN) are allowed in safe mode.', 422);
         }
 
@@ -59,10 +65,13 @@ class SqlSafetyGuard
 
     private static function stripCommentsAndStrings(string $sql): string
     {
-        // Remove block comments, line comments, and quoted string contents
         $out = preg_replace('/\/\*[\s\S]*?\*\//', ' ', $sql) ?? $sql;
         $out = preg_replace('/(--|#).*$/m', ' ', $out) ?? $out;
-        $out = preg_replace("/'(?:''|[^'])*'/", "''", $out) ?? $out;
+        // Strip PostgreSQL dollar-quoted strings ($tag$...$tag$ or $$...$$)
+        $out = preg_replace('/\$([a-zA-Z_][a-zA-Z0-9_]*)?\$[\s\S]*?\$\1\$/', "''", $out) ?? $out;
+        // Strip escaped-quote single/double-quoted literals
+        $out = preg_replace("/'(?:\\\\.|''|[^'\\\\])*'/", "''", $out) ?? $out;
+        $out = preg_replace('/"(?:\\\\.|""|[^"\\\\])*"/', '""', $out) ?? $out;
 
         return trim($out);
     }

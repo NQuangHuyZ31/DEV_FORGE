@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Database\Services;
 
+use Illuminate\Support\Facades\Log;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -11,6 +12,7 @@ use RuntimeException;
 class DatabaseConnectorService
 {
     public const MAX_ROWS = 500;
+    public const QUERY_TIMEOUT_MS = 10000;
 
     /**
      * @param  array{driver: string, host: string, port: int, database_name: string, username: string, password: string, ssl_mode?: string}  $cfg
@@ -82,41 +84,75 @@ class DatabaseConnectorService
     {
         $sql = SqlSafetyGuard::assertSafeQuery($rawSql, $allowWrite);
         $pdo = $this->connect($cfg);
+        $driver = $cfg['driver'];
         $start = microtime(true);
 
-        $stmt = $pdo->query($sql);
-        if (! $stmt) {
-            throw new RuntimeException('Query execution failed.', 422);
-        }
-
-        $rows = [];
-        $truncated = false;
-        if ($stmt->columnCount() > 0) {
-            while (($row = $stmt->fetch(PDO::FETCH_ASSOC)) !== false) {
-                if (count($rows) >= self::MAX_ROWS) {
-                    $truncated = true;
-                    break;
-                }
-                $rows[] = $row;
+        $inReadOnlyTx = false;
+        try {
+            if (! $allowWrite) {
+                $pdo->exec($driver === 'pgsql' ? 'BEGIN READ ONLY' : 'START TRANSACTION READ ONLY');
+                $inReadOnlyTx = true;
             }
-            $columns = $rows !== []
-                ? array_map('strval', array_keys($rows[0]))
-                : array_map(static fn (int $i): string => (string) ($stmt->getColumnMeta($i)['name'] ?? "col_{$i}"), range(0, $stmt->columnCount() - 1));
-            $rowCount = count($rows);
-        } else {
-            $columns = ['affected_rows'];
-            $affected = $stmt->rowCount();
-            $rows = [['affected_rows' => $affected]];
-            $rowCount = $affected;
-        }
+            $this->applyQueryTimeout($pdo, $driver);
 
-        return [
-            'columns' => array_values($columns),
-            'rows' => $rows,
-            'row_count' => $rowCount,
-            'duration_ms' => (int) round((microtime(true) - $start) * 1000),
-            'truncated' => $truncated,
-        ];
+            $stmt = $pdo->query($sql);
+            if (! $stmt) {
+                throw new RuntimeException('Query execution failed.', 422);
+            }
+
+            $rows = [];
+            $truncated = false;
+            if ($stmt->columnCount() > 0) {
+                while (($row = $stmt->fetch(PDO::FETCH_ASSOC)) !== false) {
+                    if (count($rows) >= self::MAX_ROWS) {
+                        $truncated = true;
+                        break;
+                    }
+                    $rows[] = $row;
+                }
+                $columns = $rows !== []
+                    ? array_map('strval', array_keys($rows[0]))
+                    : array_map(static fn (int $i): string => (string) ($stmt->getColumnMeta($i)['name'] ?? "col_{$i}"), range(0, $stmt->columnCount() - 1));
+                $rowCount = count($rows);
+            } else {
+                $columns = ['affected_rows'];
+                $affected = $stmt->rowCount();
+                $rows = [['affected_rows' => $affected]];
+                $rowCount = $affected;
+            }
+
+            return [
+                'columns' => array_values($columns),
+                'rows' => $rows,
+                'row_count' => $rowCount,
+                'duration_ms' => (int) round((microtime(true) - $start) * 1000),
+                'truncated' => $truncated,
+            ];
+        } catch (PDOException $e) {
+            Log::warning('Database Studio query error', ['driver' => $driver, 'code' => $e->getCode(), 'message' => $e->getMessage()]);
+            throw new RuntimeException('Query execution failed or timed out.', 422);
+        } finally {
+            if ($inReadOnlyTx) {
+                try {
+                    $pdo->exec('ROLLBACK');
+                } catch (PDOException) {
+                    // Ignore rollback errors on closed connection
+                }
+            }
+        }
+    }
+
+    private function applyQueryTimeout(PDO $pdo, string $driver): void
+    {
+        try {
+            if ($driver === 'pgsql') {
+                $pdo->exec("SET LOCAL statement_timeout = '".self::QUERY_TIMEOUT_MS."ms'");
+            } else {
+                $pdo->exec('SET SESSION MAX_EXECUTION_TIME = '.self::QUERY_TIMEOUT_MS);
+            }
+        } catch (PDOException) {
+            // Ignore if server variant (e.g., older MariaDB) does not support MAX_EXECUTION_TIME
+        }
     }
 
     /**
@@ -128,47 +164,120 @@ class DatabaseConnectorService
         if (! in_array($driver, ['mysql', 'pgsql'], true)) {
             throw new RuntimeException('Only mysql and pgsql drivers are supported.', 422);
         }
-        $this->assertSafeHost($cfg['host']);
 
-        $host = $cfg['host'];
-        $port = (int) $cfg['port'];
-        $db = $cfg['database_name'];
+        $host = trim((string) $cfg['host']);
+        $db = (string) $cfg['database_name'];
+        if (preg_match('/^[a-zA-Z0-9.\-:\[\]]+$/', $host) !== 1 || preg_match('/^[^\s;\x00-\x1F\x7F]+$/', $db) !== 1) {
+            throw new RuntimeException('Invalid database host or database name format.', 422);
+        }
+
         $ssl = (string) ($cfg['ssl_mode'] ?? 'prefer');
+        $resolvedIp = $this->assertSafeHost($host);
+        $connectHost = ($driver === 'mysql' && $ssl === 'require') ? $host : $resolvedIp;
+        if (str_contains($connectHost, ':') && ! str_starts_with($connectHost, '[')) {
+            $connectHost = "[{$connectHost}]";
+        }
+        $port = (int) $cfg['port'];
 
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_TIMEOUT => 5,
         ];
+        if ($driver === 'mysql') {
+            if (defined('PDO::MYSQL_ATTR_LOCAL_INFILE')) {
+                $options[PDO::MYSQL_ATTR_LOCAL_INFILE] = false;
+            }
+            if ($ssl === 'require') {
+                if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+                }
+                if (defined('PDO::MYSQL_ATTR_SSL_CIPHER')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CIPHER] = 'TLSv1.2:TLSv1.3';
+                }
+                if (defined('PDO::MYSQL_ATTR_SSL_CA') && is_file('/etc/ssl/certs/ca-certificates.crt')) {
+                    $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+                }
+            }
+        }
 
         $dsn = $driver === 'pgsql'
-            ? "pgsql:host={$host};port={$port};dbname={$db};sslmode={$ssl};connect_timeout=5"
-            : "mysql:host={$host};port={$port};dbname={$db};charset=utf8mb4";
+            ? "pgsql:host={$connectHost};port={$port};dbname={$db};sslmode={$ssl};connect_timeout=5"
+            : "mysql:host={$connectHost};port={$port};dbname={$db};charset=utf8mb4";
 
         try {
             return new PDO($dsn, $cfg['username'], $cfg['password'], $options);
         } catch (PDOException $e) {
-            throw new RuntimeException('Database connection failed: '.$e->getMessage(), 422);
+            Log::warning('Database Studio connection error', ['driver' => $driver, 'host' => $host, 'code' => $e->getCode(), 'message' => $e->getMessage()]);
+            throw new RuntimeException('Database connection failed. Please verify host, port, credentials, and SSL settings.', 422);
         }
     }
 
-    private function assertSafeHost(string $host): void
+    private function assertSafeHost(string $host): string
     {
-        if ((bool) env('DB_STUDIO_ALLOW_PRIVATE_HOSTS', false)) {
-            return;
-        }
         $normalized = strtolower(trim($host, "[] \t\n\r"));
+        if ((bool) env('DB_STUDIO_ALLOW_PRIVATE_HOSTS', false)) {
+            return $normalized;
+        }
         if ($normalized === '' || $normalized === 'localhost' || $normalized === '::1') {
             throw new RuntimeException('Connecting to localhost or private hosts is blocked for security.', 422);
         }
-        $ips = filter_var($normalized, FILTER_VALIDATE_IP) ? [$normalized] : (gethostbynamel($normalized) ?: []);
+
+        $ips = filter_var($normalized, FILTER_VALIDATE_IP)
+            ? [$normalized]
+            : $this->resolveHostIps($normalized);
+
         if ($ips === []) {
             throw new RuntimeException('Could not resolve database host.', 422);
         }
+
         foreach ($ips as $ip) {
-            if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            if (! $this->isPublicIp($ip)) {
                 throw new RuntimeException('Connecting to private, loopback, or reserved IP ranges is blocked.', 422);
             }
         }
+
+        return $ips[0];
+    }
+
+    /** @return list<string> */
+    private function resolveHostIps(string $host): array
+    {
+        $ips = [];
+        if (function_exists('dns_get_record')) {
+            $records = @dns_get_record($host, DNS_A | DNS_AAAA);
+            if (is_array($records)) {
+                foreach ($records as $rec) {
+                    if (! empty($rec['ip'])) {
+                        $ips[] = (string) $rec['ip'];
+                    } elseif (! empty($rec['ipv6'])) {
+                        $ips[] = (string) $rec['ipv6'];
+                    }
+                }
+            }
+        }
+        if ($ips === []) {
+            $v4 = gethostbynamel($host);
+            if (is_array($v4)) {
+                $ips = $v4;
+            }
+        }
+
+        return array_values(array_unique($ips));
+    }
+
+    private function isPublicIp(string $ip): bool
+    {
+        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+        if (str_starts_with(strtolower($ip), '::ffff:')) {
+            $mapped = substr($ip, 7);
+            if (filter_var($mapped, FILTER_VALIDATE_IP) && ! filter_var($mapped, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
