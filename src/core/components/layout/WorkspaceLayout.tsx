@@ -59,7 +59,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   )
 
   return (
-    <Layout className="min-h-screen">
+    <Layout className="min-h-screen" style={{ minHeight: '100dvh' }}>
       <AppHeader
         searchQuery={ws.searchQuery}
         onSearchChange={ws.setSearchQuery}
@@ -116,7 +116,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         </Suspense>
       )}
 
-      <Layout>
+      <Layout className="flex-1">
         <AppSidebar
           tools={tools}
           selectedToolId={ws.selectedToolId}
