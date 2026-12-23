@@ -45,13 +45,13 @@ export const VideoStudioTool: React.FC = () => {
           onClear={source.clear}
         />
 
-        {source.url && source.meta && source.file && (
+        {activeView === 'gif' ? (
+          <VideoGifPanel key={source.url ?? 'gif-images'} file={source.file} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+        ) : source.url && source.meta && source.file && (
           activeView === 'frames' ? (
             <VideoFramesPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'editor' ? (
             <VideoEditorPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
-          ) : activeView === 'gif' ? (
-            <VideoGifPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'audio' ? (
             <VideoAudioPanel key={source.url} file={source.file} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : (

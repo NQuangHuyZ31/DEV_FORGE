@@ -46,3 +46,24 @@ export interface VideoExportResult {
   width: number
   height: number
 }
+
+export type GifPlaybackMode = 'normal' | 'reverse' | 'boomerang'
+export type GifEngine = 'fast' | 'hq'
+
+export interface GifExportConfig {
+  startTime: number
+  endTime: number
+  fps: number
+  width: number
+  speed: number
+  playbackMode: GifPlaybackMode
+  maxColors: 64 | 128 | 256
+  loop: boolean
+  aspect: VideoAspectPreset
+  engine: GifEngine
+  captionTop?: string
+  captionBottom?: string
+  onProgress?: (pct: number) => void
+  onStatus?: (status: string) => void
+  signal?: AbortSignal
+}

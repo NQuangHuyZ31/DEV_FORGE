@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_VIDEO_FILTERS } from '../configs/videoPresets'
+import { buildFrameSequence } from '../utils/gifCanvasHelper'
 import { VideoStudioTool } from '../VideoStudioTool'
 import {
   buildCssFilterString,
@@ -61,5 +62,12 @@ describe('VideoStudioTool', () => {
     expect(isValidVideoFile({ name: 'clip.webm', type: '' })).toBe(true)
     expect(isValidVideoFile({ name: 'malware.exe', type: 'application/x-msdownload' })).toBe(false)
     expect(stripExtension('my/bad:file*name?.mp4')).toBe('my_bad_file_name_')
+  })
+
+  it('orders GIF frames properly for normal, reverse, and boomerang modes', () => {
+    const f = [new Uint8ClampedArray([1]), new Uint8ClampedArray([2]), new Uint8ClampedArray([3])]
+    expect(buildFrameSequence(f, 'normal').map((x) => x[0])).toEqual([1, 2, 3])
+    expect(buildFrameSequence(f, 'reverse').map((x) => x[0])).toEqual([3, 2, 1])
+    expect(buildFrameSequence(f, 'boomerang').map((x) => x[0])).toEqual([1, 2, 3, 2])
   })
 })
