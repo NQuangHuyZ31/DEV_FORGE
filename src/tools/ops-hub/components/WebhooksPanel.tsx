@@ -99,7 +99,7 @@ export const WebhooksPanel: React.FC = () => {
                   <Input placeholder={t('opsHub.webhookName')} value={name} onChange={(e) => setName(e.target.value)} style={{ width: 180 }} />
                   <Select value={channel} onChange={setChannel} style={{ width: 140 }} options={[{ value: 'discord', label: 'Discord' }, { value: 'slack', label: 'Slack' }, { value: 'telegram', label: 'Telegram' }]} />
                 </Space>
-                <Input.Password placeholder={channel === 'telegram' ? 'Bot Token (123456:ABC...)' : 'https://discord.com/api/webhooks/...'} value={target} onChange={(e) => setTarget(e.target.value)} />
+                <Input.Password name="webhook-target-secret" autoComplete="new-password" data-lpignore="true" placeholder={channel === 'telegram' ? 'Bot Token (123456:ABC...)' : 'https://discord.com/api/webhooks/...'} value={target} onChange={(e) => setTarget(e.target.value)} />
                 {channel === 'telegram' && <Input placeholder="Telegram Chat ID (-100...)" value={chatId} onChange={(e) => setChatId(e.target.value)} />}
                 <Checkbox.Group value={events} onChange={(v) => setEvents(v as WebhookEventCategory[])} options={WEBHOOK_EVENT_DEFS.map((d) => ({ value: d.value, label: d.value.toUpperCase() }))} />
                 <Space className="w-full justify-between">

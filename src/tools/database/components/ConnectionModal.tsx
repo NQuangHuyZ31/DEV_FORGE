@@ -98,11 +98,11 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({ open, editing,
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item name="username" label={t('dbStudio.username')} rules={[{ required: true }]}><Input placeholder="readonly_user" /></Form.Item>
+            <Form.Item name="username" label={t('dbStudio.username')} rules={[{ required: true }]}><Input name="db-connection-user" autoComplete="off" placeholder="readonly_user" /></Form.Item>
           </Col>
           <Col xs={24} sm={12}>
             <Form.Item name="password" label={t('dbStudio.password')} extra={editing ? t('dbStudio.keepPasswordHint') : undefined}>
-              <Input.Password placeholder="••••••••" />
+              <Input.Password name="db-connection-password" autoComplete="new-password" data-lpignore="true" placeholder="••••••••" />
             </Form.Item>
           </Col>
         </Row>

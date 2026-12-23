@@ -93,7 +93,7 @@ export const EnvVarModal: React.FC<EnvVarModalProps> = ({
           rules={[{ required: true }]}
           extra={editingEnv?.masked ? t('deployHub.envCrud.maskedEditHint') : undefined}
         >
-          <Input.Password placeholder="Enter value..." />
+          <Input.Password name="deploy-env-value" autoComplete="new-password" data-lpignore="true" placeholder="Enter value..." />
         </Form.Item>
         <Form.Item name="targets" label={t('deployHub.colTarget')} rules={[{ required: true, message: t('deployHub.envCrud.targetRequired') }]}>
           <Checkbox.Group options={TARGET_OPTIONS} />

@@ -77,7 +77,7 @@ export const SentryPanel: React.FC = () => {
     return (
       <Card size="small" title={<Space><span>{t('opsHub.connectSentry')}</span><Tooltip title={t('opsHub.sentryTokenHint')}><QuestionCircleOutlined /></Tooltip></Space>}>
         <Space orientation="vertical" size="small" className="w-full max-w-lg">
-          <Input.Password placeholder="Sentry Auth Token (sntrys_...)" value={token} onChange={(e) => setToken(e.target.value)} />
+          <Input.Password name="sentry-auth-token" autoComplete="new-password" data-lpignore="true" placeholder="Sentry Auth Token (sntrys_...)" value={token} onChange={(e) => setToken(e.target.value)} />
           <Input placeholder={t('opsHub.sentryOrgPlaceholder')} value={orgSlug} onChange={(e) => setOrgSlug(e.target.value)} />
           <Input placeholder="https://sentry.io" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} />
           <Button type="primary" icon={<LinkOutlined />} loading={loading} onClick={() => void handleConnect()}>{t('integrations.connectBtn')}</Button>

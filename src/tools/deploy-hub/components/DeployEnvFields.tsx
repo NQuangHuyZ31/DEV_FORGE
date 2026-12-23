@@ -25,7 +25,7 @@ export const DeployEnvFields: React.FC = () => {
                   <Input size="small" placeholder="VITE_API_URL" />
                 </Form.Item>
                 <Form.Item {...restField} name={[name, 'value']} className="!mb-0 flex-1" rules={[{ required: true }]}>
-                  <Input.Password size="small" placeholder="value" />
+                  <Input.Password size="small" autoComplete="new-password" data-lpignore="true" placeholder="value" />
                 </Form.Item>
                 <Button size="small" type="text" danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />
               </div>
