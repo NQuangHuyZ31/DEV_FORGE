@@ -257,7 +257,7 @@ class SentryService
             return ['received' => true, 'dispatched' => false];
         }
 
-        [$alertTitle, $alertBody] = $this->formatIncomingWebhookAlert($payload);
+        [$alertTitle, $alertBody] = $this->formatIncomingWebhookAlert($payload, $conn);
         SystemAlertTriggered::dispatch($user, 'sentry', $alertTitle, $alertBody);
 
         return ['received' => true, 'dispatched' => true];
@@ -290,7 +290,7 @@ class SentryService
      * @param  array<string, mixed>  $payload
      * @return array{0: string, 1: string}
      */
-    private function formatIncomingWebhookAlert(array $payload): array
+    private function formatIncomingWebhookAlert(array $payload, ?\Modules\Integrations\Models\UserIntegration $conn = null): array
     {
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
         $issue = is_array($data['issue'] ?? null) ? $data['issue'] : [];
@@ -304,13 +304,22 @@ class SentryService
         $culprit = (string) ($issue['culprit'] ?? $event['culprit'] ?? $payload['culprit'] ?? '');
         $link = (string) ($issue['permalink'] ?? $event['web_url'] ?? $metric['web_url'] ?? $payload['url'] ?? '');
 
+        if ($link === '' && $conn !== null) {
+            $meta = is_array($conn->metadata) ? $conn->metadata : [];
+            $org = (string) ($conn->account_username ?? $meta['org_slug'] ?? '');
+            $base = rtrim((string) ($meta['base_url'] ?? 'https://sentry.io'), '/');
+            if ($org !== '') {
+                $link = "{$base}/organizations/{$org}/issues/";
+            }
+        }
+
         $prefix = $shortId !== '' ? "[{$shortId}] " : '';
         $alertTitle = "Sentry {$level} ({$projectName}): {$prefix}{$title}";
 
         $lines = array_filter([
+            $link !== '' ? "Sentry: {$link}" : null,
             $culprit !== '' ? "Location: {$culprit}" : null,
             isset($metric['description_text']) && is_string($metric['description_text']) && $metric['description_text'] !== '' ? $metric['description_text'] : null,
-            $link !== '' ? "Link: {$link}" : null,
         ]);
 
         return [mb_substr($alertTitle, 0, 200), implode("\n", $lines) ?: $title];

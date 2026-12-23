@@ -145,6 +145,7 @@ class WebhookAlertService
             $resp = Http::timeout(8)->post("https://api.telegram.org/bot{$secret}/sendMessage", [
                 'chat_id' => $hook->chat_id,
                 'text' => $text,
+                'disable_web_page_preview' => true,
             ]);
         } else {
             OpsUrlGuard::assertSafeUrl($secret, true);
