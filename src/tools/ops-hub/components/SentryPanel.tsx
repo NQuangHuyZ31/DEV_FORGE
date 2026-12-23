@@ -111,12 +111,7 @@ export const SentryPanel: React.FC = () => {
     <Space orientation="vertical" size="middle" className="w-full">
       <Card size="small">
         <Space wrap className="w-full justify-between">
-          <Space wrap>
-            <Tag color="purple">{status.org_slug}</Tag>
-            <Select style={{ width: 240 }} value={project} onChange={(v) => { setProject(v); void loadIssues(v, issueFilter) }} options={[{ value: '', label: t('opsHub.allProjects') }, ...projects.map((p) => ({ value: p.slug, label: `${p.name} (#${p.id})` }))]} />
-            <Select style={{ width: 140 }} value={issueFilter} onChange={(v) => { setIssueFilter(v); void loadIssues(project, v) }} options={[{ value: 'unresolved', label: 'Unresolved' }, { value: 'resolved', label: 'Resolved' }, { value: 'ignored', label: 'Ignored' }]} />
-            <Button size="small" icon={<ReloadOutlined />} onClick={() => void loadIssues(project, issueFilter)} />
-          </Space>
+          <Tag color="purple">{status.org_slug}</Tag>
           <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => { saveStoredSentrySdk(false, null); setStatus({ connected: false, org_slug: null, base_url: null }) })}>{t('integrations.disconnect')}</Button>
         </Space>
       </Card>
@@ -132,7 +127,17 @@ export const SentryPanel: React.FC = () => {
         lastWebhookAt={status.last_webhook_at ?? null}
         onRotated={(url) => setStatus((prev) => ({ ...prev, webhook_url: url }))}
       />
-      <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>
+      <Card
+        size="small"
+        title={t('opsHub.sentryIssuesTitle', { count: issues.length })}
+        extra={
+          <Space wrap size="small">
+            <Select size="small" style={{ width: 200 }} value={project} onChange={(v) => { setProject(v); void loadIssues(v, issueFilter) }} options={[{ value: '', label: t('opsHub.allProjects') }, ...projects.map((p) => ({ value: p.slug, label: `${p.name} (#${p.id})` }))]} />
+            <Select size="small" style={{ width: 120 }} value={issueFilter} onChange={(v) => { setIssueFilter(v); void loadIssues(project, v) }} options={[{ value: 'unresolved', label: 'Unresolved' }, { value: 'resolved', label: 'Resolved' }, { value: 'ignored', label: 'Ignored' }]} />
+            <Button size="small" icon={<ReloadOutlined />} onClick={() => void loadIssues(project, issueFilter)} />
+          </Space>
+        }
+      >
         {issues.length === 0 ? <Empty description={t('opsHub.noIssues')} /> : (
           <ResponsiveTable<SentryIssueItem>
             rowKey="id" loading={loading} dataSource={issues} columns={columns} pagination={{ pageSize: 15, hideOnSinglePage: true }}
