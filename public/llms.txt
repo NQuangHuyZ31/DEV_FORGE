@@ -10,11 +10,13 @@
 - [Timestamp Converter](https://dev-forge-pied.vercel.app/timestamp): Convert Unix epoch timestamps, ISO-8601 dates, and timezones.
 - [URL Tool & QR Builder](https://dev-forge-pied.vercel.app/url-encoder): Encode/decode URLs, parse query parameters, build UTM links, and generate QR codes.
 - [Regex Tester](https://dev-forge-pied.vercel.app/regex-tester): Test regular expressions, explain patterns, and generate code snippets.
-- [Markdown Notes](https://dev-forge-pied.vercel.app/notes): Privacy-first Markdown notes with live preview and optional cloud sync.
-- [Image Studio](https://dev-forge-pied.vercel.app/image-studio): In-browser image editor, compression, format conversion, device framing, and favicon generator.
+- [Markdown Notes & Sheets](https://dev-forge-pied.vercel.app/notes): Privacy-first Markdown docs, rich-text editor, and Excel-compatible spreadsheets with optional cloud sync.
+- [Image Studio](https://dev-forge-pied.vercel.app/image-studio): In-browser image editor, compression, format conversion, Base64 encoder, device framing, and favicon generator.
+- [Video Studio](https://dev-forge-pied.vercel.app/video-studio): Client-side video trimmer/compressor, frame extractor, filters/editor, GIF maker, and audio (WAV/MP3/MP4) converter.
 - [REST API Client](https://dev-forge-pied.vercel.app/api-client): Postman-style HTTP workbench with folders, environments, cURL/Postman import, and optional backend CORS proxy.
 - [Docker & Infra](https://dev-forge-pied.vercel.app/docker-infra): Compose, Dockerfile, and Kubernetes YAML helpers.
 - [Linux & Cron CLI](https://dev-forge-pied.vercel.app/devops-cli): Crontab builder, chmod calculator, and Linux CLI reference.
+- [Deploy Hub](https://dev-forge-pied.vercel.app/deploy-hub): Manage Vercel, Netlify, and Cloudflare Pages deployments, environment variables, and GitHub repo deploys.
 
 ## Discovery & Metadata
 

@@ -83,8 +83,8 @@
       "displayName": "Image Studio",
       "type": "text/html",
       "url": "https://dev-forge-pied.vercel.app/image-studio",
-      "description": "In-browser image editor, compressor, format converter, device frame builder, and favicon suite.",
-      "tags": ["image", "compress", "convert", "favicon"],
+      "description": "In-browser image editor, compressor, format converter, Base64 encoder, device frame builder, and favicon suite.",
+      "tags": ["image", "compress", "convert", "base64", "favicon"],
       "representativeQueries": [
         "compress and convert images in browser",
         "generate favicon suite from image"
@@ -100,6 +100,66 @@
       "representativeQueries": [
         "test REST API requests in browser",
         "import cURL command into HTTP client"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:notes",
+      "displayName": "Markdown Notes & Sheets",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/notes",
+      "description": "Privacy-first Markdown docs, rich-text editor, and Excel-compatible spreadsheets with formulas, templates, and optional cloud sync.",
+      "tags": ["notes", "markdown", "spreadsheet", "excel", "docs"],
+      "representativeQueries": [
+        "write markdown notes with live preview",
+        "edit excel spreadsheet online in browser"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:video-studio",
+      "displayName": "Video Studio",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/video-studio",
+      "description": "Client-side video trimmer and compressor, frame extractor, aspect ratio and filter editor, GIF maker, and WAV/MP3/MP4 audio converter.",
+      "tags": ["video", "trim", "compress", "gif", "audio", "ffmpeg"],
+      "representativeQueries": [
+        "trim and compress video in browser",
+        "convert video to animated GIF or MP3"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:docker-infra",
+      "displayName": "Docker & Infra",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/docker-infra",
+      "description": "Docker Compose, Dockerfile, and Kubernetes YAML helpers and generators.",
+      "tags": ["docker", "compose", "kubernetes", "devops", "infra"],
+      "representativeQueries": [
+        "generate docker-compose yaml",
+        "build dockerfile or kubernetes manifest"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:devops-cli",
+      "displayName": "Linux & Cron CLI",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/devops-cli",
+      "description": "Crontab schedule builder, chmod permission calculator, and Linux CLI reference.",
+      "tags": ["linux", "cron", "chmod", "cli", "devops"],
+      "representativeQueries": [
+        "build and explain crontab expression",
+        "calculate linux chmod permissions"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:deploy-hub",
+      "displayName": "Deploy Hub",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/deploy-hub",
+      "description": "Manage Vercel, Netlify, and Cloudflare Pages deployments, environment variables, build settings, and GitHub repository deploys.",
+      "tags": ["deploy", "vercel", "netlify", "cloudflare", "env"],
+      "representativeQueries": [
+        "manage vercel deployments and env vars",
+        "deploy github repository to vercel"
       ]
     }
   ]
