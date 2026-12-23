@@ -7,6 +7,7 @@ namespace Modules\Integrations\Services\Ops;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Modules\Core\Events\SystemAlertTriggered;
 use Modules\Integrations\Models\UptimeMonitor;
 use Modules\Integrations\Repositories\Interfaces\OpsRepositoryInterface;
 use RuntimeException;
@@ -16,7 +17,6 @@ class UptimeService
 {
     public function __construct(
         private readonly OpsRepositoryInterface $opsRepo,
-        private readonly WebhookAlertService $webhooks,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -91,14 +91,14 @@ class UptimeService
         ]);
 
         if (! $isUp) {
-            $this->webhooks->notifyDown($user, $monitor->name, $monitor->url, $error ?? 'Unreachable');
+            SystemAlertTriggered::dispatch($user, 'uptime', "Downtime Alert: {$monitor->name}", "URL: {$monitor->url}\nReason: ".($error ?? 'Unreachable'));
         } elseif ($wasDown) {
-            $this->webhooks->notifyEvent($user, "Recovered: {$monitor->name}", "URL: {$monitor->url}\nHTTP {$statusCode} · {$latencyMs}ms");
+            SystemAlertTriggered::dispatch($user, 'uptime', "Recovered: {$monitor->name}", "URL: {$monitor->url}\nHTTP {$statusCode} · {$latencyMs}ms");
         }
 
         if ($sslExpiresAt !== null && Carbon::now()->diffInDays($sslExpiresAt, false) <= 14) {
             $daysLeft = (int) max(0, Carbon::now()->diffInDays($sslExpiresAt, false));
-            $this->webhooks->notifyEvent($user, "SSL Expiring Soon: {$monitor->name}", "URL: {$monitor->url}\nExpires in {$daysLeft} day(s) ({$sslExpiresAt->toDateString()})");
+            SystemAlertTriggered::dispatch($user, 'ssl', "SSL Expiring Soon: {$monitor->name}", "URL: {$monitor->url}\nExpires in {$daysLeft} day(s) ({$sslExpiresAt->toDateString()})");
         }
 
         return $this->format($updated);

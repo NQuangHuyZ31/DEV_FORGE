@@ -7,6 +7,7 @@ namespace Modules\Integrations\Services\Ops;
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
+use Modules\Core\Events\SystemAlertTriggered;
 use Modules\Integrations\Repositories\Interfaces\IntegrationRepositoryInterface;
 use RuntimeException;
 
@@ -14,7 +15,6 @@ class SentryService
 {
     public function __construct(
         private readonly IntegrationRepositoryInterface $integrations,
-        private readonly ?WebhookAlertService $webhooks = null,
     ) {}
 
     /** @return array{connected: bool, org_slug: string|null, base_url: string|null} */
@@ -142,7 +142,7 @@ class SentryService
             return 0;
         }
         $lines = array_map(static fn (array $i): string => "• [{$i['shortId']}] {$i['title']} ({$i['count']} events)", $issues);
-        $this->webhooks?->notifyEvent($user, 'Sentry Unresolved Issues ('.count($issues).')', implode("\n", $lines));
+        SystemAlertTriggered::dispatch($user, 'sentry', 'Sentry Unresolved Issues ('.count($issues).')', implode("\n", $lines));
 
         return count($issues);
     }
