@@ -72,7 +72,7 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
             <Space.Compact className="w-full">
               <Input size="small" placeholder="https://...@...ingest.sentry.io/..." value={dsn} onChange={(e) => setDsn(e.target.value)} />
               <Button size="small" icon={<KeyOutlined />} loading={fetchingKey} onClick={() => void handleFetchDsn()}>
-                {t('opsHub.fetchDsnBtn')}
+                {selectedProject ? `${t('opsHub.fetchDsnBtn')} (${selectedProject})` : t('opsHub.fetchDsnBtn')}
               </Button>
             </Space.Compact>
             <Space wrap>
