@@ -26,6 +26,7 @@ export interface SentryStatus {
   base_url: string | null
   sdk_enabled?: boolean
   frontend_dsn?: string | null
+  webhook_url?: string | null
 }
 
 export interface SentryKeyItem {

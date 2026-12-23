@@ -1246,7 +1246,7 @@
     "evtUptime": "Uptime (Down & Recovery)",
     "evtSsl": "SSL Expiry (< 14 days)",
     "evtDeploy": "Deploy Hub (Deploy / Redeploy)",
-    "evtSentry": "Sentry Error Summary",
+    "evtSentry": "Sentry Alerts & Errors",
     "sdkCardTitle": "Browser Error Capture (Sentry SDK)",
     "sdkEnableLabel": "Enable automatic DevForge frontend error capture",
     "fetchDsnBtn": "Auto-fill DSN",
@@ -1256,6 +1256,17 @@
     "saveAndActivate": "Save & Activate",
     "sdkSaved": "Sentry SDK configuration saved",
     "sendTestErrorBtn": "Send Test Error",
-    "sdkTestSent": "Test error sent to Sentry ({{id}})"
+    "sdkTestSent": "Test error sent to Sentry ({{id}})",
+    "sentryWebhookTitle": "Auto-Notify Telegram / Webhook (Sentry Webhook)",
+    "sentryWebhookDesc": "Paste this URL into Sentry so new errors are automatically forwarded to your active Telegram/Slack/Discord webhooks.",
+    "copyWebhookBtn": "Copy URL",
+    "webhookCopied": "Sentry webhook URL copied",
+    "rotateWebhookBtn": "Rotate",
+    "rotateWebhookConfirm": "Generate a new webhook URL? The old URL will stop working immediately.",
+    "webhookRotated": "Sentry webhook URL rotated",
+    "sentryGuideTitle": "Setup guide in Sentry:",
+    "sentryGuideStep1": "1. Open Sentry → Project Settings → Integrations → Webhooks (or Org Settings → Developer Settings → Internal Integration) and paste the Webhook URL above, then enable it.",
+    "sentryGuideStep2": "2. Go to Sentry → Alerts → Create Alert Rule (e.g. 'A new issue is created') → add action 'Send a notification via Webhooks'.",
+    "sentryGuideStep3": "3. In DevForge → Ops Hub → Webhooks tab, make sure your Telegram/Slack/Discord channel has Auto-notify ON and the 'Sentry Alerts & Errors' event checked."
   }
 }

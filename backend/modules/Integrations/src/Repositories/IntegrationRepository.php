@@ -131,4 +131,24 @@ class IntegrationRepository extends BaseRepository implements IntegrationReposit
     {
         return $this->deleteOwnedByUser($this->savedImageModel, $userId, $imageId);
     }
+
+    public function findSentryConnectionByWebhookToken(string $token): ?UserIntegration
+    {
+        $clean = trim($token);
+        if ($clean === '') {
+            return null;
+        }
+
+        /** @var Collection<int, UserIntegration> $connections */
+        $connections = $this->query()->where('provider', 'sentry')->get();
+        foreach ($connections as $conn) {
+            $meta = is_array($conn->metadata) ? $conn->metadata : [];
+            $stored = isset($meta['webhook_token']) ? (string) $meta['webhook_token'] : '';
+            if ($stored !== '' && hash_equals($stored, $clean)) {
+                return $conn;
+            }
+        }
+
+        return null;
+    }
 }

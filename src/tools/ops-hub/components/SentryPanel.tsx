@@ -8,6 +8,7 @@ import { saveStoredSentrySdk } from '@/core/services/telemetry/sentryRuntime'
 import { opsApi } from '../services/opsApi'
 import type { SentryIssueItem, SentryProjectItem, SentryStatus } from '../types/ops'
 import { SentrySdkCard } from './SentrySdkCard'
+import { SentryWebhookCard } from './SentryWebhookCard'
 
 const { Text } = Typography
 
@@ -128,6 +129,10 @@ export const SentryPanel: React.FC = () => {
         initialDsn={status.frontend_dsn ?? ''}
         selectedProject={project}
         onSaved={(en, dsn) => setStatus((prev) => ({ ...prev, sdk_enabled: en, frontend_dsn: dsn }))}
+      />
+      <SentryWebhookCard
+        webhookUrl={status.webhook_url ?? ''}
+        onRotated={(url) => setStatus((prev) => ({ ...prev, webhook_url: url }))}
       />
       <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>
         {issues.length === 0 ? <Empty description={t('opsHub.noIssues')} /> : (

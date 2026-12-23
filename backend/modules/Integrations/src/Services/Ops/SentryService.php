@@ -17,25 +17,30 @@ class SentryService
         private readonly IntegrationRepositoryInterface $integrations,
     ) {}
 
-    /** @return array{connected: bool, org_slug: string|null, base_url: string|null, sdk_enabled: bool, frontend_dsn: string|null} */
+    /** @return array{connected: bool, org_slug: string|null, base_url: string|null, sdk_enabled: bool, frontend_dsn: string|null, webhook_url: string|null} */
     public function status(User $user): array
     {
         $conn = $this->integrations->findConnection((int) $user->id, 'sentry');
         if (! $conn) {
-            return ['connected' => false, 'org_slug' => null, 'base_url' => null, 'sdk_enabled' => false, 'frontend_dsn' => null];
+            return ['connected' => false, 'org_slug' => null, 'base_url' => null, 'sdk_enabled' => false, 'frontend_dsn' => null, 'webhook_url' => null];
         }
 
         $meta = is_array($conn->metadata) ? $conn->metadata : [];
+        $webhookToken = isset($meta['webhook_token']) && is_string($meta['webhook_token']) && $meta['webhook_token'] !== ''
+            ? $meta['webhook_token']
+            : $this->persistNewWebhookToken($user, $conn->encrypted_token, $conn->account_username, $meta);
+
         return [
             'connected' => true,
             'org_slug' => (string) ($conn->account_username ?? $meta['org_slug'] ?? ''),
             'base_url' => (string) ($meta['base_url'] ?? 'https://sentry.io'),
             'sdk_enabled' => (bool) ($meta['sdk_enabled'] ?? false),
             'frontend_dsn' => isset($meta['frontend_dsn']) ? (string) $meta['frontend_dsn'] : null,
+            'webhook_url' => $this->buildWebhookUrl($webhookToken),
         ];
     }
 
-    /** @return array{connected: bool, org_slug: string, base_url: string} */
+    /** @return array{connected: bool, org_slug: string, base_url: string, webhook_url: string} */
     public function connect(User $user, string $token, string $orgSlug, string $baseUrl = 'https://sentry.io'): array
     {
         $cleanToken = trim($token);
@@ -51,15 +56,21 @@ class SentryService
             throw new RuntimeException('Failed to authenticate with Sentry (HTTP '.$resp->status().').', 422);
         }
 
+        $existing = $this->integrations->findConnection((int) $user->id, 'sentry');
+        $existingMeta = $existing && is_array($existing->metadata) ? $existing->metadata : [];
+        $webhookToken = isset($existingMeta['webhook_token']) && is_string($existingMeta['webhook_token']) && $existingMeta['webhook_token'] !== ''
+            ? $existingMeta['webhook_token']
+            : bin2hex(random_bytes(24));
+
         $this->integrations->upsertConnection(
             (int) $user->id,
             'sentry',
             Crypt::encryptString($cleanToken),
             $cleanOrg,
-            ['org_slug' => $cleanOrg, 'base_url' => $cleanBase],
+            array_merge($existingMeta, ['org_slug' => $cleanOrg, 'base_url' => $cleanBase, 'webhook_token' => $webhookToken]),
         );
 
-        return ['connected' => true, 'org_slug' => $cleanOrg, 'base_url' => $cleanBase];
+        return ['connected' => true, 'org_slug' => $cleanOrg, 'base_url' => $cleanBase, 'webhook_url' => $this->buildWebhookUrl($webhookToken)];
     }
 
     public function disconnect(User $user): void
@@ -214,6 +225,96 @@ class SentryService
         }
 
         return $out;
+    }
+
+    /** @return array{webhook_url: string} */
+    public function rotateWebhookToken(User $user): array
+    {
+        $conn = $this->integrations->findConnection((int) $user->id, 'sentry');
+        if (! $conn) {
+            throw new RuntimeException('Sentry is not connected.', 404);
+        }
+
+        $meta = is_array($conn->metadata) ? $conn->metadata : [];
+        $newToken = $this->persistNewWebhookToken($user, $conn->encrypted_token, $conn->account_username, $meta);
+
+        return ['webhook_url' => $this->buildWebhookUrl($newToken)];
+    }
+
+    /**
+     * Handle incoming Sentry webhook notifications (Legacy Webhooks & Internal Integration Alerts).
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{received: bool, dispatched: bool}
+     */
+    public function handleIncomingWebhook(string $token, array $payload, ?string $resourceHeader = null): array
+    {
+        $conn = $this->integrations->findSentryConnectionByWebhookToken($token);
+        if (! $conn) {
+            throw new RuntimeException('Invalid Sentry webhook token.', 401);
+        }
+
+        $user = $conn->user;
+        if (! $user instanceof User) {
+            throw new RuntimeException('Webhook owner not found.', 404);
+        }
+
+        $action = strtolower((string) ($payload['action'] ?? ''));
+        if ($resourceHeader === 'issue' && $action !== '' && $action !== 'created') {
+            return ['received' => true, 'dispatched' => false];
+        }
+
+        [$alertTitle, $alertBody] = $this->formatIncomingWebhookAlert($payload);
+        SystemAlertTriggered::dispatch($user, 'sentry', $alertTitle, $alertBody);
+
+        return ['received' => true, 'dispatched' => true];
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     */
+    private function persistNewWebhookToken(User $user, string $encryptedToken, ?string $username, array $meta): string
+    {
+        $token = bin2hex(random_bytes(24));
+        $meta['webhook_token'] = $token;
+        $this->integrations->upsertConnection((int) $user->id, 'sentry', $encryptedToken, $username, $meta);
+
+        return $token;
+    }
+
+    private function buildWebhookUrl(string $token): string
+    {
+        return url('/api/integrations/ops/sentry-webhook').'?token='.rawurlencode($token);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array{0: string, 1: string}
+     */
+    private function formatIncomingWebhookAlert(array $payload): array
+    {
+        $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
+        $issue = is_array($data['issue'] ?? null) ? $data['issue'] : [];
+        $event = is_array($data['event'] ?? null) ? $data['event'] : (is_array($payload['event'] ?? null) ? $payload['event'] : []);
+        $metric = is_array($data['metric_alert'] ?? null) ? $data['metric_alert'] : [];
+
+        $projectName = (string) ($payload['project_name'] ?? $payload['project_slug'] ?? $payload['project'] ?? ($issue['project']['slug'] ?? $issue['project']['name'] ?? 'sentry'));
+        $level = strtoupper((string) ($issue['level'] ?? $event['level'] ?? $payload['level'] ?? 'error'));
+        $shortId = (string) ($issue['shortId'] ?? '');
+        $title = (string) ($issue['title'] ?? $event['title'] ?? $metric['description_title'] ?? $payload['message'] ?? 'Sentry Alert');
+        $culprit = (string) ($issue['culprit'] ?? $event['culprit'] ?? $payload['culprit'] ?? '');
+        $link = (string) ($issue['permalink'] ?? $event['web_url'] ?? $metric['web_url'] ?? $payload['url'] ?? '');
+
+        $prefix = $shortId !== '' ? "[{$shortId}] " : '';
+        $alertTitle = "Sentry {$level} ({$projectName}): {$prefix}{$title}";
+
+        $lines = array_filter([
+            $culprit !== '' ? "Location: {$culprit}" : null,
+            isset($metric['description_text']) && is_string($metric['description_text']) && $metric['description_text'] !== '' ? $metric['description_text'] : null,
+            $link !== '' ? "Link: {$link}" : null,
+        ]);
+
+        return [mb_substr($alertTitle, 0, 200), implode("\n", $lines) ?: $title];
     }
 
     /** @return array{0: string, 1: string, 2: string} */

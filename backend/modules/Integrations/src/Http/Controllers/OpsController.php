@@ -132,6 +132,31 @@ class OpsController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
+    public function rotateSentryWebhook(Request $request): JsonResponse
+    {
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->sentry->rotateWebhookToken($user),
+            'Sentry webhook URL rotated',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:60,1'])]
+    public function sentryWebhook(Request $request): JsonResponse
+    {
+        return $this->handleServiceException(function () use ($request): JsonResponse {
+            $token = (string) ($request->query('token') ?? $request->input('token', ''));
+            $resource = $request->header('Sentry-Hook-Resource');
+            $result = $this->sentry->handleIncomingWebhook(
+                $token,
+                $request->all(),
+                is_string($resource) ? $resource : null,
+            );
+
+            return $this->respondSuccess($result, 'Sentry webhook processed');
+        });
+    }
+
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function webhooks(Request $request): JsonResponse
     {

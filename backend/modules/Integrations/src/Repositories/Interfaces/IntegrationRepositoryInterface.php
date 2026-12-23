@@ -16,6 +16,8 @@ interface IntegrationRepositoryInterface
 
     public function findConnection(int $userId, string $provider): ?UserIntegration;
 
+    public function findSentryConnectionByWebhookToken(string $token): ?UserIntegration;
+
     /** @param array<string, mixed> $metadata */
     public function upsertConnection(
         int $userId,

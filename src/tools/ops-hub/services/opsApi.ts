@@ -55,6 +55,10 @@ export const opsApi = {
     const r = await authHttp.get<ApiEnvelope<SentryKeyItem[]>>('/integrations/ops/sentry-keys', { params: { project } })
     return r.data.data
   },
+  async rotateSentryWebhook(): Promise<{ webhook_url: string }> {
+    const r = await authHttp.post<ApiEnvelope<{ webhook_url: string }>>('/integrations/ops/rotate-sentry-webhook')
+    return r.data.data
+  },
   async listWebhooks(): Promise<AlertWebhookItem[]> {
     const r = await authHttp.get<ApiEnvelope<AlertWebhookItem[]>>('/integrations/ops/webhooks')
     return r.data.data
