@@ -173,9 +173,10 @@ class DatabaseConnectorService
 
         $ssl = (string) ($cfg['ssl_mode'] ?? 'prefer');
         $resolvedIp = $this->assertSafeHost($host);
-        $connectHost = $resolvedIp;
-        if (str_contains($connectHost, ':') && ! str_starts_with($connectHost, '[')) {
-            $connectHost = "[{$connectHost}]";
+        $isDomain = ! filter_var(trim($host, '[]'), FILTER_VALIDATE_IP);
+        $mysqlHost = ($ssl === 'require' && $isDomain) ? $host : $resolvedIp;
+        if (str_contains($mysqlHost, ':') && ! str_starts_with($mysqlHost, '[')) {
+            $mysqlHost = "[{$mysqlHost}]";
         }
         $port = (int) $cfg['port'];
 
@@ -199,9 +200,11 @@ class DatabaseConnectorService
             }
         }
 
+        // For pgsql, pass both host (for TLS SNI on Neon/Supabase) and hostaddr (anti-DNS-rebinding)
+        $pgsqlHostPart = $isDomain ? "host={$host};hostaddr={$resolvedIp}" : "host={$resolvedIp}";
         $dsn = $driver === 'pgsql'
-            ? "pgsql:host={$connectHost};port={$port};dbname={$db};sslmode={$ssl};connect_timeout=5"
-            : "mysql:host={$connectHost};port={$port};dbname={$db};charset=utf8mb4";
+            ? "pgsql:{$pgsqlHostPart};port={$port};dbname={$db};sslmode={$ssl};connect_timeout=5"
+            : "mysql:host={$mysqlHost};port={$port};dbname={$db};charset=utf8mb4";
 
         try {
             return new PDO($dsn, $cfg['username'], $cfg['password'], $options);
