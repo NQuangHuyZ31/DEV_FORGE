@@ -1,4 +1,12 @@
 export type WebhookChannel = 'slack' | 'discord' | 'telegram'
+export type WebhookEventCategory = 'uptime' | 'ssl' | 'deploy' | 'sentry'
+
+export const WEBHOOK_EVENT_DEFS: Array<{ value: WebhookEventCategory; labelKey: string }> = [
+  { value: 'uptime', labelKey: 'opsHub.evtUptime' },
+  { value: 'ssl', labelKey: 'opsHub.evtSsl' },
+  { value: 'deploy', labelKey: 'opsHub.evtDeploy' },
+  { value: 'sentry', labelKey: 'opsHub.evtSentry' },
+]
 
 export interface UptimeMonitorItem {
   id: number
@@ -44,5 +52,6 @@ export interface AlertWebhookItem {
   channel: WebhookChannel
   chat_id: string | null
   notify_on_down: boolean
+  events: WebhookEventCategory[]
   is_active: boolean
 }

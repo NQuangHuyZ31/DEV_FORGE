@@ -1,6 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
 import type { ApiEnvelope } from '@/core/services/http/apiClient'
-import type { AlertWebhookItem, SentryIssueItem, SentryProjectItem, SentryStatus, UptimeMonitorItem, WebhookChannel } from '../types/ops'
+import type { AlertWebhookItem, SentryIssueItem, SentryProjectItem, SentryStatus, UptimeMonitorItem, WebhookChannel, WebhookEventCategory } from '../types/ops'
 
 export const opsApi = {
   async listMonitors(): Promise<UptimeMonitorItem[]> {
@@ -48,8 +48,12 @@ export const opsApi = {
     const r = await authHttp.get<ApiEnvelope<AlertWebhookItem[]>>('/integrations/ops/webhooks')
     return r.data.data
   },
-  async saveWebhook(payload: { name: string; channel: WebhookChannel; target: string; chat_id?: string; notify_on_down: boolean }): Promise<AlertWebhookItem> {
+  async saveWebhook(payload: { name: string; channel: WebhookChannel; target: string; chat_id?: string; notify_on_down: boolean; events: WebhookEventCategory[] }): Promise<AlertWebhookItem> {
     const r = await authHttp.post<ApiEnvelope<AlertWebhookItem>>('/integrations/ops/save-webhook', payload)
+    return r.data.data
+  },
+  async updateWebhookConfig(id: number, payload: { notify_on_down: boolean; events: WebhookEventCategory[] }): Promise<AlertWebhookItem> {
+    const r = await authHttp.post<ApiEnvelope<AlertWebhookItem>>('/integrations/ops/update-webhook-config', { id, ...payload })
     return r.data.data
   },
   async deleteWebhook(id: number): Promise<void> {

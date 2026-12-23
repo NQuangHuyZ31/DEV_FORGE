@@ -13,6 +13,8 @@ use RuntimeException;
 
 class WebhookAlertService
 {
+    public const ALL_EVENTS = ['uptime', 'ssl', 'deploy', 'sentry'];
+
     public function __construct(
         private readonly OpsRepositoryInterface $opsRepo,
     ) {}
@@ -57,6 +59,7 @@ class WebhookAlertService
             'encrypted_target' => Crypt::encryptString($target),
             'chat_id' => $chatId ? mb_substr($chatId, 0, 120) : null,
             'notify_on_down' => (bool) ($payload['notify_on_down'] ?? false),
+            'events' => $this->sanitizeEvents($payload['events'] ?? null),
             'is_active' => (bool) ($payload['is_active'] ?? true),
         ]);
 
@@ -82,6 +85,25 @@ class WebhookAlertService
         return $this->format($updated);
     }
 
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function updateConfig(User $user, int $id, array $payload): array
+    {
+        $hook = $this->opsRepo->findWebhookForUser((int) $user->id, $id);
+        if (! $hook) {
+            throw new RuntimeException('Webhook not found.', 404);
+        }
+        $attrs = ['events' => $this->sanitizeEvents($payload['events'] ?? null)];
+        if (array_key_exists('notify_on_down', $payload)) {
+            $attrs['notify_on_down'] = (bool) $payload['notify_on_down'];
+        }
+        $updated = $this->opsRepo->saveWebhookForUser((int) $user->id, $id, $attrs);
+
+        return $this->format($updated);
+    }
+
     /** @return array{ok: bool, status: int} */
     public function send(User $user, int $id, string $title, string $message): array
     {
@@ -98,9 +120,13 @@ class WebhookAlertService
         $this->notifyEvent($user, "Downtime Alert: {$monitorName}", "URL: {$url}\nReason: {$reason}");
     }
 
-    public function notifyEvent(User $user, string $title, string $message): void
+    public function notifyEvent(User $user, string $title, string $message, ?string $category = null): void
     {
         foreach ($this->opsRepo->listActiveDownWebhooksForUser((int) $user->id) as $hook) {
+            $allowed = is_array($hook->events) ? $hook->events : self::ALL_EVENTS;
+            if ($category !== null && ! in_array(strtolower($category), $allowed, true)) {
+                continue;
+            }
             try {
                 $this->dispatch($hook, $title, $message);
             } catch (\Throwable) {
@@ -144,7 +170,22 @@ class WebhookAlertService
             'channel' => $w->channel,
             'chat_id' => $w->chat_id,
             'notify_on_down' => (bool) $w->notify_on_down,
+            'events' => is_array($w->events) ? $w->events : self::ALL_EVENTS,
             'is_active' => (bool) $w->is_active,
         ];
+    }
+
+    /** @return list<string> */
+    private function sanitizeEvents(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return self::ALL_EVENTS;
+        }
+        $filtered = array_values(array_unique(array_filter(
+            array_map(static fn (mixed $v): string => strtolower(trim((string) $v)), $raw),
+            static fn (string $v): bool => in_array($v, self::ALL_EVENTS, true),
+        )));
+
+        return $filtered;
     }
 }

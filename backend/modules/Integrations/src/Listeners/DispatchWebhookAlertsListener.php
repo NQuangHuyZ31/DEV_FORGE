@@ -19,6 +19,6 @@ class DispatchWebhookAlertsListener
     public function handle(SystemAlertTriggered $event): void
     {
         $prefix = '['.strtoupper($event->category).'] ';
-        $this->webhooks->notifyEvent($event->user, $prefix.$event->title, $event->message);
+        $this->webhooks->notifyEvent($event->user, $prefix.$event->title, $event->message, $event->category);
     }
 }

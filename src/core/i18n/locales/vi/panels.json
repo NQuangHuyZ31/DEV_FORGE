@@ -1239,6 +1239,12 @@
     "alertTitleLabel": "Tiêu đề thông báo",
     "alertMessageLabel": "Nội dung tin nhắn...",
     "sendAlertBtn": "Gửi thông báo",
-    "alertSent": "Đã gửi thông báo"
+    "alertSent": "Đã gửi thông báo",
+    "configTitle": "Cấu hình sự kiện Webhook",
+    "eventsSelectLabel": "Chọn các loại sự kiện cần gửi cảnh báo:",
+    "evtUptime": "Uptime (Down & Khôi phục)",
+    "evtSsl": "Hạn chứng chỉ SSL (< 14 ngày)",
+    "evtDeploy": "Deploy Hub (Deploy / Redeploy)",
+    "evtSentry": "Tổng hợp lỗi Sentry"
   }
 }

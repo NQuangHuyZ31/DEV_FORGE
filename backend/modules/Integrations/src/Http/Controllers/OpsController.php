@@ -145,6 +145,16 @@ class OpsController extends BaseController
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function updateWebhookConfig(Request $request): JsonResponse
+    {
+        $id = (int) $request->input('id', 0);
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->webhooks->updateConfig($user, $id, $request->all()),
+            'Webhook event config updated',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
     public function sendWebhook(Request $request): JsonResponse
     {
         return $this->handle($request, fn (User $user) => $this->respondSuccess(

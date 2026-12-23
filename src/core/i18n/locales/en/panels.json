@@ -1239,6 +1239,12 @@
     "alertTitleLabel": "Alert title",
     "alertMessageLabel": "Message content...",
     "sendAlertBtn": "Send Alert",
-    "alertSent": "Alert delivered"
+    "alertSent": "Alert delivered",
+    "configTitle": "Webhook Event Config",
+    "eventsSelectLabel": "Select event categories to notify:",
+    "evtUptime": "Uptime (Down & Recovery)",
+    "evtSsl": "SSL Expiry (< 14 days)",
+    "evtDeploy": "Deploy Hub (Deploy / Redeploy)",
+    "evtSentry": "Sentry Error Summary"
   }
 }
