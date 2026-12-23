@@ -1096,7 +1096,17 @@
     "resultsTitle": "Query Results",
     "rowsLabel": "rows",
     "truncatedTag": "Truncated at 500 rows",
-    "noResults": "Run a SQL query to see results here"
+    "noResults": "Run a SQL query to see results here",
+    "formatSql": "Format",
+    "historyBtn": "History",
+    "historyTitle": "Recent Queries",
+    "clearHistory": "Clear",
+    "noHistory": "No query history yet",
+    "filterTables": "Filter tables...",
+    "clickColToInsert": "Click to insert column",
+    "filterRows": "Search in results...",
+    "cellInspector": "Cell Value Inspector",
+    "exportSql": "SQL"
   },
   "regexTester": {
     "batchHint": "One test case per line:",

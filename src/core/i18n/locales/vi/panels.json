@@ -1096,7 +1096,17 @@
     "resultsTitle": "Kết quả truy vấn",
     "rowsLabel": "dòng",
     "truncatedTag": "Giới hạn 500 dòng",
-    "noResults": "Chạy truy vấn SQL để xem kết quả tại đây"
+    "noResults": "Chạy truy vấn SQL để xem kết quả tại đây",
+    "formatSql": "Làm đẹp",
+    "historyBtn": "Lịch sử",
+    "historyTitle": "Truy vấn gần đây",
+    "clearHistory": "Xóa",
+    "noHistory": "Chưa có lịch sử truy vấn",
+    "filterTables": "Lọc tên bảng...",
+    "clickColToInsert": "Nhấn để chèn tên cột",
+    "filterRows": "Tìm trong kết quả...",
+    "cellInspector": "Chi tiết giá trị ô",
+    "exportSql": "SQL"
   },
   "regexTester": {
     "batchHint": "Mỗi dòng là một trường hợp kiểm thử:",

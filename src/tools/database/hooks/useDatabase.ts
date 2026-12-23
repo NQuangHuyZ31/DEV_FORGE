@@ -5,6 +5,7 @@ import { useAuth } from '@/core/hooks/useAuth'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { databaseApi } from '../services/databaseApi'
 import type { DbColumnItem, DbConnectionItem, DbQueryResult, DbTableItem } from '../types/database'
+import { loadQueryHistory, saveQueryHistory, type QueryHistoryEntry } from '../utils/sqlHelpers'
 
 export function useDatabase() {
   const { user } = useAuth()
@@ -21,6 +22,7 @@ export function useDatabase() {
   const [loadingConns, setLoadingConns] = useState(false)
   const [loadingSchema, setLoadingSchema] = useState(false)
   const [running, setRunning] = useState(false)
+  const [history, setHistory] = useState<QueryHistoryEntry[]>(() => loadQueryHistory())
 
   const refreshConnections = useCallback(async () => {
     if (!user) return
@@ -104,23 +106,34 @@ export function useDatabase() {
     }
     const queryText = (overrideSql ?? sql).trim()
     if (!queryText) return
+    const activeConn = connections.find((c) => c.id === selectedId)
+    const driver = activeConn?.driver ?? 'mysql'
     setRunning(true)
     setQueryError(null)
     try {
-      setResult(await databaseApi.runQuery(selectedId, queryText, allowWrite))
+      const res = await databaseApi.runQuery(selectedId, queryText, allowWrite)
+      setResult(res)
+      const entry: QueryHistoryEntry = { id: `${Date.now()}`, sql: queryText, driver, ok: true, durationMs: res.duration_ms, at: Date.now() }
+      setHistory((prev) => { const next = [entry, ...prev.filter((h) => h.sql !== queryText)].slice(0, 30); saveQueryHistory(next); return next })
     } catch (err) {
       setResult(null)
       setQueryError(extractApiErrorMessage(err, t('dbStudio.queryError')))
+      const entry: QueryHistoryEntry = { id: `${Date.now()}`, sql: queryText, driver, ok: false, at: Date.now() }
+      setHistory((prev) => { const next = [entry, ...prev.filter((h) => h.sql !== queryText)].slice(0, 30); saveQueryHistory(next); return next })
     } finally {
       setRunning(false)
     }
-  }, [selectedId, sql, allowWrite, t])
+  }, [selectedId, sql, allowWrite, connections, t])
+
+  const clearHistory = useCallback(() => { setHistory([]); saveQueryHistory([]) }, [])
+  const activeDriver = connections.find((c) => c.id === selectedId)?.driver ?? 'mysql'
 
   return {
-    user, connections, selectedId, setSelectedId,
+    user, connections, selectedId, setSelectedId, activeDriver,
     tables, selectedTable, selectTable, columns,
     sql, setSql, allowWrite, setAllowWrite,
     result, queryError, loadingConns, loadingSchema, running,
+    history, clearHistory,
     refreshConnections, loadTables, runQuery,
   }
 }

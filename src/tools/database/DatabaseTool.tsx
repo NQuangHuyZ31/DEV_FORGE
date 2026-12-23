@@ -75,21 +75,30 @@ export const DatabaseTool: React.FC = () => {
                   db.setSql(q)
                   void db.runQuery(q)
                 }}
+                onQuickCount={(tbl) => {
+                  const q = `SELECT COUNT(*) AS total FROM ${tbl};`
+                  db.setSql(q)
+                  void db.runQuery(q)
+                }}
+                onInsertColumn={(col) => db.setSql((prev) => (prev.trim() ? `${prev.trimEnd()} ${col}` : col))}
               />
             </Col>
             <Col xs={24} lg={17}>
               <Space orientation="vertical" size="middle" className="w-full">
                 <QueryEditorPanel
                   sql={db.sql}
+                  driver={db.activeDriver}
                   allowWrite={db.allowWrite}
                   running={db.running}
                   error={db.queryError}
                   disabled={!db.selectedId}
+                  history={db.history}
                   onSqlChange={db.setSql}
                   onAllowWriteChange={db.setAllowWrite}
                   onRun={() => void db.runQuery()}
+                  onClearHistory={db.clearHistory}
                 />
-                <QueryResultTable result={db.result} loading={db.running} />
+                <QueryResultTable result={db.result} tableName={db.selectedTable} loading={db.running} />
               </Space>
             </Col>
           </Row>
