@@ -24,6 +24,14 @@ export interface SentryStatus {
   connected: boolean
   org_slug: string | null
   base_url: string | null
+  sdk_enabled?: boolean
+  frontend_dsn?: string | null
+}
+
+export interface SentryKeyItem {
+  id: string
+  name: string
+  dsn: string
 }
 
 export interface SentryProjectItem {

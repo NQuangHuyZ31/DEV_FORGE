@@ -111,6 +111,27 @@ class OpsController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:10,1'])]
+    public function saveSentrySdk(Request $request): JsonResponse
+    {
+        $dsn = $request->input('frontend_dsn');
+        $enabled = (bool) $request->input('sdk_enabled', false);
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->sentry->saveSdkConfig($user, is_string($dsn) ? $dsn : null, $enabled),
+            'Sentry SDK configuration saved',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
+    public function sentryKeys(Request $request): JsonResponse
+    {
+        $project = (string) $request->query('project', '');
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->sentry->projectKeys($user, $project),
+            'Sentry project keys loaded',
+        ));
+    }
+
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function webhooks(Request $request): JsonResponse
     {

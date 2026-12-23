@@ -17,12 +17,12 @@ class SentryService
         private readonly IntegrationRepositoryInterface $integrations,
     ) {}
 
-    /** @return array{connected: bool, org_slug: string|null, base_url: string|null} */
+    /** @return array{connected: bool, org_slug: string|null, base_url: string|null, sdk_enabled: bool, frontend_dsn: string|null} */
     public function status(User $user): array
     {
         $conn = $this->integrations->findConnection((int) $user->id, 'sentry');
         if (! $conn) {
-            return ['connected' => false, 'org_slug' => null, 'base_url' => null];
+            return ['connected' => false, 'org_slug' => null, 'base_url' => null, 'sdk_enabled' => false, 'frontend_dsn' => null];
         }
 
         $meta = is_array($conn->metadata) ? $conn->metadata : [];
@@ -30,6 +30,8 @@ class SentryService
             'connected' => true,
             'org_slug' => (string) ($conn->account_username ?? $meta['org_slug'] ?? ''),
             'base_url' => (string) ($meta['base_url'] ?? 'https://sentry.io'),
+            'sdk_enabled' => (bool) ($meta['sdk_enabled'] ?? false),
+            'frontend_dsn' => isset($meta['frontend_dsn']) ? (string) $meta['frontend_dsn'] : null,
         ];
     }
 
@@ -145,6 +147,67 @@ class SentryService
         SystemAlertTriggered::dispatch($user, 'sentry', 'Sentry Unresolved Issues ('.count($issues).')', implode("\n", $lines));
 
         return count($issues);
+    }
+
+    /** @return array{sdk_enabled: bool, frontend_dsn: string|null} */
+    public function saveSdkConfig(User $user, ?string $dsn, bool $enabled): array
+    {
+        $conn = $this->integrations->findConnection((int) $user->id, 'sentry');
+        if (! $conn) {
+            throw new RuntimeException('Sentry is not connected.', 404);
+        }
+        $cleanDsn = $dsn !== null ? trim($dsn) : '';
+        if ($cleanDsn !== '') {
+            OpsUrlGuard::assertSafeUrl($cleanDsn, true);
+        } elseif ($enabled) {
+            throw new RuntimeException('Frontend DSN is required to enable error capture.', 422);
+        }
+
+        $meta = is_array($conn->metadata) ? $conn->metadata : [];
+        $meta['sdk_enabled'] = $enabled;
+        $meta['frontend_dsn'] = $cleanDsn !== '' ? $cleanDsn : null;
+
+        $this->integrations->upsertConnection(
+            (int) $user->id,
+            'sentry',
+            $conn->encrypted_token,
+            $conn->account_username,
+            $meta,
+        );
+
+        return ['sdk_enabled' => $enabled, 'frontend_dsn' => $meta['frontend_dsn']];
+    }
+
+    /** @return list<array{id: string, name: string, dsn: string}> */
+    public function projectKeys(User $user, string $projectSlug): array
+    {
+        $cleanSlug = trim($projectSlug);
+        if ($cleanSlug === '' || preg_match('/^[a-zA-Z0-9._-]+$/', $cleanSlug) !== 1) {
+            throw new RuntimeException('Invalid project slug.', 422);
+        }
+        [$token, $org, $base] = $this->resolve($user);
+        $resp = Http::withToken($token)->timeout(10)->get("{$base}/api/0/projects/{$org}/{$cleanSlug}/keys/");
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to load Sentry project keys.', 422);
+        }
+
+        $items = $resp->json();
+        if (! is_array($items)) {
+            return [];
+        }
+
+        $out = [];
+        foreach ($items as $k) {
+            if (! is_array($k)) {
+                continue;
+            }
+            $dsn = (string) ($k['dsn']['public'] ?? '');
+            if ($dsn !== '') {
+                $out[] = ['id' => (string) ($k['id'] ?? ''), 'name' => (string) ($k['name'] ?? 'Default'), 'dsn' => $dsn];
+            }
+        }
+
+        return $out;
     }
 
     /** @return array{0: string, 1: string, 2: string} */

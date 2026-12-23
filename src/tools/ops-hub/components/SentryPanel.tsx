@@ -4,8 +4,10 @@ import { CheckOutlined, DisconnectOutlined, EyeInvisibleOutlined, LinkOutlined, 
 import { useTranslation } from 'react-i18next'
 import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { saveStoredSentrySdk } from '@/core/services/telemetry/sentryRuntime'
 import { opsApi } from '../services/opsApi'
 import type { SentryIssueItem, SentryProjectItem, SentryStatus } from '../types/ops'
+import { SentrySdkCard } from './SentrySdkCard'
 
 const { Text } = Typography
 
@@ -46,6 +48,7 @@ export const SentryPanel: React.FC = () => {
         if (cancelled) return
         setStatus(s)
         if (s.connected) {
+          saveStoredSentrySdk(Boolean(s.sdk_enabled), s.frontend_dsn ?? null)
           const [projs, iss] = await Promise.all([opsApi.sentryProjects(), opsApi.sentryIssues('', 'unresolved')])
           if (!cancelled) { setProjects(projs); setIssues(iss) }
         }
@@ -58,8 +61,7 @@ export const SentryPanel: React.FC = () => {
     setLoading(true)
     try {
       const s = await opsApi.connectSentry(token, orgSlug, baseUrl)
-      setStatus(s); setToken('')
-      message.success(t('opsHub.sentryConnected'))
+      setStatus(s); setToken(''); message.success(t('opsHub.sentryConnected'))
       await loadInit()
     } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) } finally { setLoading(false) }
   }
@@ -67,17 +69,13 @@ export const SentryPanel: React.FC = () => {
   const handleStatus = async (issueId: string, next: 'resolved' | 'ignored') => {
     try {
       await opsApi.updateSentryIssue(issueId, next)
-      setIssues((p) => p.filter((i) => i.id !== issueId))
-      message.success(t('opsHub.issueUpdated'))
+      setIssues((p) => p.filter((i) => i.id !== issueId)); message.success(t('opsHub.issueUpdated'))
     } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) }
   }
 
   if (!status.connected) {
     return (
-      <Card
-        size="small"
-        title={<Space><span>{t('opsHub.connectSentry')}</span><Tooltip title={t('opsHub.sentryTokenHint')}><QuestionCircleOutlined /></Tooltip></Space>}
-      >
+      <Card size="small" title={<Space><span>{t('opsHub.connectSentry')}</span><Tooltip title={t('opsHub.sentryTokenHint')}><QuestionCircleOutlined /></Tooltip></Space>}>
         <Space orientation="vertical" size="small" className="w-full max-w-lg">
           <Input.Password placeholder="Sentry Auth Token (sntrys_...)" value={token} onChange={(e) => setToken(e.target.value)} />
           <Input placeholder={t('opsHub.sentryOrgPlaceholder')} value={orgSlug} onChange={(e) => setOrgSlug(e.target.value)} />
@@ -116,9 +114,16 @@ export const SentryPanel: React.FC = () => {
               {t('opsHub.sendToWebhook')}
             </Button>
           </Space>
-          <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => setStatus({ connected: false, org_slug: null, base_url: null }))}>{t('integrations.disconnectBtn')}</Button>
+          <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => { saveStoredSentrySdk(false, null); setStatus({ connected: false, org_slug: null, base_url: null }) })}>{t('integrations.disconnectBtn')}</Button>
         </Space>
       </Card>
+      <SentrySdkCard
+        key={`${status.sdk_enabled}-${status.frontend_dsn ?? ''}`}
+        initialEnabled={Boolean(status.sdk_enabled)}
+        initialDsn={status.frontend_dsn ?? ''}
+        selectedProject={project}
+        onSaved={(en, dsn) => setStatus((prev) => ({ ...prev, sdk_enabled: en, frontend_dsn: dsn }))}
+      />
       <Card size="small" title={t('opsHub.sentryIssuesTitle', { count: issues.length })}>
         {issues.length === 0 ? <Empty description={t('opsHub.noIssues')} /> : (
           <ResponsiveTable<SentryIssueItem>

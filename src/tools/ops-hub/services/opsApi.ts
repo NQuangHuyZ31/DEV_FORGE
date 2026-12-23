@@ -1,6 +1,6 @@
 import { authHttp } from '@/core/services/auth/authApi'
 import type { ApiEnvelope } from '@/core/services/http/apiClient'
-import type { AlertWebhookItem, SentryIssueItem, SentryProjectItem, SentryStatus, UptimeMonitorItem, WebhookChannel, WebhookEventCategory } from '../types/ops'
+import type { AlertWebhookItem, SentryIssueItem, SentryKeyItem, SentryProjectItem, SentryStatus, UptimeMonitorItem, WebhookChannel, WebhookEventCategory } from '../types/ops'
 
 export const opsApi = {
   async listMonitors(): Promise<UptimeMonitorItem[]> {
@@ -42,6 +42,17 @@ export const opsApi = {
   },
   async notifySentry(project: string): Promise<{ count: number }> {
     const r = await authHttp.post<ApiEnvelope<{ count: number }>>('/integrations/ops/notify-sentry', { project })
+    return r.data.data
+  },
+  async saveSentrySdk(frontendDsn: string | null, sdkEnabled: boolean): Promise<{ sdk_enabled: boolean; frontend_dsn: string | null }> {
+    const r = await authHttp.post<ApiEnvelope<{ sdk_enabled: boolean; frontend_dsn: string | null }>>('/integrations/ops/save-sentry-sdk', {
+      frontend_dsn: frontendDsn,
+      sdk_enabled: sdkEnabled,
+    })
+    return r.data.data
+  },
+  async sentryKeys(project: string): Promise<SentryKeyItem[]> {
+    const r = await authHttp.get<ApiEnvelope<SentryKeyItem[]>>('/integrations/ops/sentry-keys', { params: { project } })
     return r.data.data
   },
   async listWebhooks(): Promise<AlertWebhookItem[]> {
