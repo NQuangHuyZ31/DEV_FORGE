@@ -66,7 +66,7 @@ export const SentryPanel: React.FC = () => {
     } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) } finally { setLoading(false) }
   }
 
-  const handleStatus = async (issueId: string, next: 'resolved' | 'ignored') => {
+  const handleStatus = async (issueId: string, next: 'resolved' | 'ignored' | 'unresolved') => {
     try {
       await opsApi.updateSentryIssue(issueId, next)
       setIssues((p) => p.filter((i) => i.id !== issueId)); message.success(t('opsHub.issueUpdated'))
@@ -86,19 +86,24 @@ export const SentryPanel: React.FC = () => {
     )
   }
 
+  const renderActions = (r: SentryIssueItem) => (
+    <Space size={4}>
+      {r.status === 'unresolved' ? (
+        <>
+          <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => void handleStatus(r.id, 'resolved')}>{t('opsHub.resolveBtn')}</Button>
+          <Button size="small" icon={<EyeInvisibleOutlined />} onClick={() => void handleStatus(r.id, 'ignored')} />
+        </>
+      ) : (
+        <Button size="small" onClick={() => void handleStatus(r.id, 'unresolved')}>{t('opsHub.unresolveBtn')}</Button>
+      )}
+    </Space>
+  )
+
   const columns = [
     { title: 'Issue', key: 'title', render: (_: unknown, r: SentryIssueItem) => <div><a href={r.permalink} target="_blank" rel="noreferrer" className="font-medium">{r.shortId}: {r.title}</a><Text type="secondary" className="block text-xs">{r.culprit}</Text></div> },
     { title: 'Level', dataIndex: 'level', key: 'level', width: 90, render: (v: string) => <Tag color={v === 'fatal' || v === 'error' ? 'red' : 'orange'}>{v}</Tag> },
     { title: 'Events', key: 'count', width: 90, render: (_: unknown, r: SentryIssueItem) => <Text className="text-xs font-mono">{r.count} ({r.userCount}u)</Text> },
-    {
-      title: t('common.actions'), key: 'act', width: 150,
-      render: (_: unknown, r: SentryIssueItem) => (
-        <Space size="small">
-          <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => void handleStatus(r.id, 'resolved')}>{t('opsHub.resolveBtn')}</Button>
-          <Button size="small" icon={<EyeInvisibleOutlined />} onClick={() => void handleStatus(r.id, 'ignored')} />
-        </Space>
-      ),
-    },
+    { title: t('common.actions'), key: 'act', width: 150, render: (_: unknown, r: SentryIssueItem) => renderActions(r) },
   ]
 
   return (
@@ -114,7 +119,7 @@ export const SentryPanel: React.FC = () => {
               {t('opsHub.sendToWebhook')}
             </Button>
           </Space>
-          <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => { saveStoredSentrySdk(false, null); setStatus({ connected: false, org_slug: null, base_url: null }) })}>{t('integrations.disconnectBtn')}</Button>
+          <Button size="small" danger icon={<DisconnectOutlined />} onClick={() => void opsApi.disconnectSentry().then(() => { saveStoredSentrySdk(false, null); setStatus({ connected: false, org_slug: null, base_url: null }) })}>{t('integrations.disconnect')}</Button>
         </Space>
       </Card>
       <SentrySdkCard
@@ -133,10 +138,7 @@ export const SentryPanel: React.FC = () => {
                 <a href={r.permalink} target="_blank" rel="noreferrer" className="font-medium text-xs">{r.shortId}: {r.title}</a>
                 <div className="flex justify-between items-center gap-2">
                   <Space size={4}><Tag color={r.level === 'fatal' || r.level === 'error' ? 'red' : 'orange'} className="!m-0">{r.level}</Tag><Text className="text-xs font-mono">{r.count} ({r.userCount}u)</Text></Space>
-                  <Space size={4}>
-                    <Button size="small" type="primary" icon={<CheckOutlined />} onClick={() => void handleStatus(r.id, 'resolved')}>{t('opsHub.resolveBtn')}</Button>
-                    <Button size="small" icon={<EyeInvisibleOutlined />} onClick={() => void handleStatus(r.id, 'ignored')} />
-                  </Space>
+                  {renderActions(r)}
                 </div>
               </div>
             )}

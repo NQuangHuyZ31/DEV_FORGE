@@ -1221,6 +1221,7 @@
     "sentryIssuesTitle": "Danh sách lỗi Sentry ({{count}})",
     "noIssues": "Không có lỗi nào",
     "resolveBtn": "Đã xử lý",
+    "unresolveBtn": "Mở lại",
     "issueUpdated": "Đã cập nhật trạng thái lỗi",
     "sendToWebhook": "Gửi Webhook",
     "addWebhookTitle": "Thêm Webhook cảnh báo",

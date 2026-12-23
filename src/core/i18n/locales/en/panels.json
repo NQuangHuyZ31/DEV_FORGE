@@ -1221,6 +1221,7 @@
     "sentryIssuesTitle": "Sentry Issues ({{count}})",
     "noIssues": "No issues found",
     "resolveBtn": "Resolve",
+    "unresolveBtn": "Reopen",
     "issueUpdated": "Issue updated",
     "sendToWebhook": "Send Summary",
     "addWebhookTitle": "Add Alert Webhook",

@@ -128,10 +128,16 @@ class SentryService
         if (! in_array($status, ['resolved', 'ignored', 'unresolved'], true)) {
             throw new RuntimeException('Invalid Sentry issue status.', 422);
         }
-        [$token, , $base] = $this->resolve($user);
-        $resp = Http::withToken($token)->timeout(10)->put("{$base}/api/0/issues/{$issueId}/", ['status' => $status]);
+        [$token, $org, $base] = $this->resolve($user);
+        $cleanId = rawurlencode(trim($issueId));
+        $resp = Http::withToken($token)->timeout(10)->put("{$base}/api/0/organizations/{$org}/issues/{$cleanId}/", ['status' => $status]);
+        if ($resp->status() === 404) {
+            $resp = Http::withToken($token)->timeout(10)->put("{$base}/api/0/issues/{$cleanId}/", ['status' => $status]);
+        }
         if (! $resp->successful()) {
-            throw new RuntimeException('Failed to update Sentry issue.', 422);
+            $detail = (string) ($resp->json('detail') ?? '');
+            $hint = $resp->status() === 403 ? ' Ensure Auth Token has event:write scope.' : '';
+            throw new RuntimeException("Failed to update Sentry issue (HTTP {$resp->status()}). {$detail}{$hint}", 422);
         }
 
         return ['id' => $issueId, 'status' => $status];
