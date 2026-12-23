@@ -1054,7 +1054,8 @@
     "gifTransPull": "Phóng hút (Pull In)",
     "gifTransSpin": "Xoay thu phóng (Spin)",
     "gifTransFlash": "Chớp sáng (Flash White)",
-    "gifTransGlitch": "Nhiễu kỹ thuật số (Glitch)"
+    "gifTransGlitch": "Nhiễu kỹ thuật số (Glitch)",
+    "trimAndOutput": "Cắt đoạn & Đầu ra"
   },
   "dbStudio": {
     "openWorkbench": "Mở Workbench",

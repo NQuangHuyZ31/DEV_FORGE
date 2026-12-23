@@ -38,6 +38,7 @@ export const VideoExportResultCard: React.FC<VideoExportResultCardProps> = ({
           {t('common.download')}
         </Button>
       </div>
+      <video src={result.url} controls playsInline className="w-full max-h-[260px] rounded bg-black mt-2" />
     </Card>
   )
 }

@@ -1054,7 +1054,8 @@
     "gifTransPull": "Pull In / Zoom",
     "gifTransSpin": "Spin Zoom",
     "gifTransFlash": "Flash White",
-    "gifTransGlitch": "Digital Glitch"
+    "gifTransGlitch": "Digital Glitch",
+    "trimAndOutput": "Trim & Output Settings"
   },
   "dbStudio": {
     "openWorkbench": "Open Workbench",

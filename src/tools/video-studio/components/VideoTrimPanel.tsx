@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Button, Card, Col, Progress, Row, Select, Slider, Space, Switch, Tag, Typography, message } from 'antd'
+import { Button, Card, Col, Progress, Row, Select, Space, Switch, Tag, Typography, message } from 'antd'
 import { ScissorOutlined, StopOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { BITRATE_OPTIONS, RESOLUTION_OPTIONS, SPEED_OPTIONS } from '../configs/videoPresets'
 import type { VideoExportResult, VideoMetadata } from '../types/video'
 import { exportProcessedVideo } from '../utils/videoExporter'
-import { computeOutputDimensions, formatDuration } from '../utils/videoFormat'
+import { computeOutputDimensions } from '../utils/videoFormat'
+import { ClipRangeControls } from './ClipRangeControls'
 import { VideoExportResultCard } from './VideoExportResultCard'
 
 const { Text } = Typography
@@ -53,16 +54,6 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
     setResult((prev) => { if (prev) URL.revokeObjectURL(prev.url); return null })
   }
 
-  const handleRangeChange = (val: number | number[]) => {
-    const next = val as [number, number]
-    const el = videoRef.current
-    if (el) {
-      if (next[0] !== effectiveRange[0]) el.currentTime = next[0]
-      else if (next[1] !== effectiveRange[1]) el.currentTime = next[1]
-    }
-    setRange(next)
-  }
-
   const handleTimeUpdate = (el: HTMLVideoElement) => {
     if (el.currentTime < effectiveRange[0] || el.currentTime >= effectiveRange[1]) {
       if (!el.paused && el.currentTime >= effectiveRange[1]) el.currentTime = effectiveRange[0]
@@ -107,13 +98,7 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
       <Col xs={24} lg={10}>
         <Card size="small" title={t('videoStudio.trimSettings')}>
           <Space orientation="vertical" size="middle" className="w-full">
-            <div>
-              <div className="flex justify-between text-xs mb-1">
-                <Text>{t('videoStudio.trimRange')}</Text>
-                <Text strong>{formatDuration(effectiveRange[0])} → {formatDuration(effectiveRange[1])}</Text>
-              </div>
-              <Slider range min={0} max={maxDuration} step={0.1} value={effectiveRange} onChange={handleRangeChange} />
-            </div>
+            <ClipRangeControls range={effectiveRange} maxDuration={maxDuration} videoRef={videoRef} onChange={setRange} />
 
             <Row gutter={[12, 12]}>
               <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.resolution')}</Text><Select value={resolution} onChange={setResolution} style={{ width: '100%' }} options={RESOLUTION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))} /></Col>
