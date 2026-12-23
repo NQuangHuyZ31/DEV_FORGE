@@ -1,19 +1,5 @@
 import type { VideoFrameFormat } from '../types/video'
-
-function seekTo(video: HTMLVideoElement, timeSec: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const clamped = Math.max(0, Math.min(video.duration || 0, timeSec))
-    const onSeeked = () => { cleanup(); resolve() }
-    const onError = () => { cleanup(); reject(new Error('Seek failed')) }
-    const cleanup = () => {
-      video.removeEventListener('seeked', onSeeked)
-      video.removeEventListener('error', onError)
-    }
-    video.addEventListener('seeked', onSeeked, { once: true })
-    video.addEventListener('error', onError, { once: true })
-    video.currentTime = clamped
-  })
-}
+import { seekTo } from './videoFormat'
 
 export function captureCurrentFrameBlob(
   video: HTMLVideoElement,

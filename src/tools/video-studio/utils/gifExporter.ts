@@ -1,3 +1,5 @@
+import { seekTo } from './videoFormat'
+
 export interface GifExportOptions {
   startTime: number
   endTime: number
@@ -5,21 +7,6 @@ export interface GifExportOptions {
   width: number
   onProgress?: (pct: number) => void
   signal?: AbortSignal
-}
-
-function seekTo(video: HTMLVideoElement, timeSec: number): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const clamped = Math.max(0, Math.min(video.duration || 0, timeSec))
-    const cleanup = () => {
-      video.removeEventListener('seeked', onSeeked)
-      video.removeEventListener('error', onError)
-    }
-    const onSeeked = () => { cleanup(); resolve() }
-    const onError = () => { cleanup(); reject(new Error('Seek failed')) }
-    video.addEventListener('seeked', onSeeked, { once: true })
-    video.addEventListener('error', onError, { once: true })
-    video.currentTime = clamped
-  })
 }
 
 export async function exportVideoToGif(srcUrl: string, options: GifExportOptions): Promise<Blob> {

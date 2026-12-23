@@ -12,19 +12,19 @@ export const DEFAULT_VIDEO_FILTERS: VideoFilterState = {
   aspect: 'original',
 }
 
-export const RESOLUTION_OPTIONS: Array<{ value: string; label: string; maxHeight: number | null }> = [
-  { value: 'original', label: 'Original', maxHeight: null },
-  { value: '1080', label: '1080p (Full HD)', maxHeight: 1080 },
-  { value: '720', label: '720p (HD)', maxHeight: 720 },
-  { value: '480', label: '480p (SD)', maxHeight: 480 },
-  { value: '360', label: '360p (Small)', maxHeight: 360 },
+export const RESOLUTION_OPTIONS: Array<{ value: string; labelKey: string; maxHeight: number | null }> = [
+  { value: 'original', labelKey: 'videoStudio.resOriginal', maxHeight: null },
+  { value: '1080', labelKey: 'videoStudio.res1080', maxHeight: 1080 },
+  { value: '720', labelKey: 'videoStudio.res720', maxHeight: 720 },
+  { value: '480', labelKey: 'videoStudio.res480', maxHeight: 480 },
+  { value: '360', labelKey: 'videoStudio.res360', maxHeight: 360 },
 ]
 
-export const BITRATE_OPTIONS: Array<{ value: number; label: string }> = [
-  { value: 8_000_000, label: 'High (8 Mbps)' },
-  { value: 4_000_000, label: 'Balanced (4 Mbps)' },
-  { value: 2_000_000, label: 'Compact (2 Mbps)' },
-  { value: 1_000_000, label: 'Low (1 Mbps)' },
+export const BITRATE_OPTIONS: Array<{ value: number; labelKey: string }> = [
+  { value: 8_000_000, labelKey: 'videoStudio.bitrateHigh' },
+  { value: 4_000_000, labelKey: 'videoStudio.bitrateBalanced' },
+  { value: 2_000_000, labelKey: 'videoStudio.bitrateCompact' },
+  { value: 1_000_000, labelKey: 'videoStudio.bitrateLow' },
 ]
 
 export const SPEED_OPTIONS: Array<{ value: number; label: string }> = [
@@ -42,18 +42,18 @@ export const FRAME_FORMAT_OPTIONS: Array<{ value: VideoFrameFormat; label: strin
   { value: 'image/jpeg', label: 'JPEG', ext: 'jpg' },
 ]
 
-export const ASPECT_OPTIONS: Array<{ value: VideoAspectPreset; label: string; ratio: number | null }> = [
-  { value: 'original', label: 'Original', ratio: null },
-  { value: '16:9', label: '16:9 (YouTube)', ratio: 16 / 9 },
-  { value: '9:16', label: '9:16 (Reels/TikTok)', ratio: 9 / 16 },
-  { value: '1:1', label: '1:1 (Square)', ratio: 1 },
-  { value: '4:5', label: '4:5 (Social)', ratio: 4 / 5 },
+export const ASPECT_OPTIONS: Array<{ value: VideoAspectPreset; labelKey: string; ratio: number | null }> = [
+  { value: 'original', labelKey: 'videoStudio.aspectOriginal', ratio: null },
+  { value: '16:9', labelKey: 'videoStudio.aspect16x9', ratio: 16 / 9 },
+  { value: '9:16', labelKey: 'videoStudio.aspect9x16', ratio: 9 / 16 },
+  { value: '1:1', labelKey: 'videoStudio.aspect1x1', ratio: 1 },
+  { value: '4:5', labelKey: 'videoStudio.aspect4x5', ratio: 4 / 5 },
 ]
 
-export const CONTACT_SHEET_GRIDS: Array<{ value: string; cols: number; rows: number; label: string }> = [
-  { value: '2x2', cols: 2, rows: 2, label: '2×2 (4 frames)' },
-  { value: '3x3', cols: 3, rows: 3, label: '3×3 (9 frames)' },
-  { value: '4x4', cols: 4, rows: 4, label: '4×4 (16 frames)' },
+export const CONTACT_SHEET_GRIDS: Array<{ value: string; cols: number; rows: number; labelKey: string }> = [
+  { value: '2x2', cols: 2, rows: 2, labelKey: 'videoStudio.grid2x2' },
+  { value: '3x3', cols: 3, rows: 3, labelKey: 'videoStudio.grid3x3' },
+  { value: '4x4', cols: 4, rows: 4, labelKey: 'videoStudio.grid4x4' },
 ]
 
 export const PREFERRED_MIME_TYPES = [

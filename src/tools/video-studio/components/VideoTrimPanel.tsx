@@ -96,7 +96,7 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
             <Space size={4}>
               {outDims && <Tag color="blue" className="!m-0">{outDims.width}×{outDims.height}</Tag>}
               {speed !== 1 && <Tag color="purple" className="!m-0">{speed}x</Tag>}
-              {mute && <Tag color="orange" className="!m-0">Muted</Tag>}
+              {mute && <Tag color="orange" className="!m-0">{t('videoStudio.mutedTag')}</Tag>}
             </Space>
           }
         >
@@ -116,8 +116,8 @@ export const VideoTrimPanel: React.FC<VideoTrimPanelProps> = ({ srcUrl, meta, on
             </div>
 
             <Row gutter={[12, 12]}>
-              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.resolution')}</Text><Select value={resolution} onChange={setResolution} style={{ width: '100%' }} options={RESOLUTION_OPTIONS} /></Col>
-              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.quality')}</Text><Select value={bitrate} onChange={setBitrate} style={{ width: '100%' }} options={BITRATE_OPTIONS} /></Col>
+              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.resolution')}</Text><Select value={resolution} onChange={setResolution} style={{ width: '100%' }} options={RESOLUTION_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))} /></Col>
+              <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.quality')}</Text><Select value={bitrate} onChange={setBitrate} style={{ width: '100%' }} options={BITRATE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))} /></Col>
               <Col span={12}><Text className="text-xs block mb-1">{t('videoStudio.speed')}</Text><Select value={speed} onChange={setSpeed} style={{ width: '100%' }} options={SPEED_OPTIONS} /></Col>
               <Col span={12} className="flex items-end pb-1"><Space size="small"><Switch checked={mute} onChange={setMute} /><Text className="text-xs">{t('videoStudio.muteAudio')}</Text></Space></Col>
             </Row>

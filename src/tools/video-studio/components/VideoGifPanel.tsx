@@ -102,7 +102,7 @@ export const VideoGifPanel: React.FC<VideoGifPanelProps> = ({ srcUrl, meta, onLo
 
             {gifResult && (
               <div className="flex flex-col gap-2">
-                <img src={gifResult.url} alt="Generated GIF" className="w-full rounded border border-black/15 dark:border-white/15" />
+                <img src={gifResult.url} alt={t('videoStudio.generatedGifAlt')} className="w-full rounded border border-black/15 dark:border-white/15" />
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <Space size={4}>
                     <Tag color="green" className="!m-0">GIF</Tag>

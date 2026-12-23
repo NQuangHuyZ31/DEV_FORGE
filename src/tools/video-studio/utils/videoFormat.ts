@@ -92,3 +92,18 @@ export function stripExtension(name: string): string {
   }).join('').trim().slice(0, 120)
   return cleaned || 'video'
 }
+
+export function seekTo(video: HTMLVideoElement, timeSec: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const clamped = Math.max(0, Math.min(video.duration || 0, timeSec))
+    const cleanup = () => {
+      video.removeEventListener('seeked', onSeeked)
+      video.removeEventListener('error', onError)
+    }
+    const onSeeked = () => { cleanup(); resolve() }
+    const onError = () => { cleanup(); reject(new Error('Seek failed')) }
+    video.addEventListener('seeked', onSeeked, { once: true })
+    video.addEventListener('error', onError, { once: true })
+    video.currentTime = clamped
+  })
+}

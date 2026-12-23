@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Button, Card, Col, Progress, Row, Select, Slider, Space, Typography, message } from 'antd'
-import { ReloadOutlined, RotateRightOutlined, SwapOutlined, VideoCameraOutlined } from '@ant-design/icons'
+import { ReloadOutlined, RotateRightOutlined, StopOutlined, SwapOutlined, VideoCameraOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ASPECT_OPTIONS, DEFAULT_VIDEO_FILTERS, VIDEO_FILTER_PRESETS } from '../configs/videoPresets'
 import type { VideoAspectPreset, VideoExportResult, VideoFilterState, VideoMetadata } from '../types/video'
@@ -18,6 +18,7 @@ export interface VideoEditorPanelProps {
 
 export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta, onLoadedMetadata }) => {
   const { t } = useTranslation()
+  const abortRef = useRef<AbortController | null>(null)
   const [filters, setFilters] = useState<VideoFilterState>(DEFAULT_VIDEO_FILTERS)
   const [exporting, setExporting] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -31,10 +32,12 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
     setFilters((prev) => ({ ...prev, [key]: value }))
 
   const previewTransform = `rotate(${filters.rotate}deg) scaleX(${filters.flipH ? -1 : 1}) scaleY(${filters.flipV ? -1 : 1})`
+  const targetRatio = ASPECT_OPTIONS.find((a) => a.value === filters.aspect)?.ratio ?? null
 
   const handleExport = async () => {
-    setExporting(true)
-    setProgress(0)
+    const controller = new AbortController()
+    abortRef.current = controller
+    setExporting(true); setProgress(0)
     try {
       const res = await exportProcessedVideo(srcUrl, {
         startTime: 0,
@@ -45,14 +48,13 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
         mute: false,
         filters,
         onProgress: setProgress,
+        signal: controller.signal,
       })
       setResult((prev) => { if (prev) URL.revokeObjectURL(prev.url); return res })
       message.success(t('videoStudio.exportSuccess'))
     } catch (err) {
       message.error(err instanceof Error ? err.message : t('videoStudio.exportError'))
-    } finally {
-      setExporting(false)
-    }
+    } finally { setExporting(false); abortRef.current = null }
   }
 
   const sliderItems: Array<{ key: 'brightness' | 'contrast' | 'saturation' | 'grayscale' | 'blur'; label: string; min: number; max: number }> = [
@@ -63,19 +65,25 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
     { key: 'blur', label: t('videoStudio.blur'), min: 0, max: 12 },
   ]
 
+  const cropBoxStyle: React.CSSProperties = targetRatio
+    ? { aspectRatio: String(targetRatio), maxHeight: 420, height: targetRatio < 1 ? 420 : 'auto', width: targetRatio >= 1 ? '100%' : 'auto', maxWidth: '100%' }
+    : {}
+
   return (
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={13}>
         <Card size="small" title={t('videoStudio.previewTitle')}>
-          <div className="overflow-hidden rounded bg-black flex justify-center">
-            <video
-              src={srcUrl}
-              controls
-              playsInline
-              onLoadedMetadata={(e) => onLoadedMetadata(e.currentTarget)}
-              className="max-h-[420px] max-w-full"
-              style={{ filter: buildCssFilterString(filters), transform: previewTransform }}
-            />
+          <div className="overflow-hidden rounded bg-black flex justify-center items-center">
+            <div className="overflow-hidden flex items-center justify-center bg-black" style={cropBoxStyle}>
+              <video
+                src={srcUrl}
+                controls
+                playsInline
+                onLoadedMetadata={(e) => onLoadedMetadata(e.currentTarget)}
+                className={targetRatio ? 'w-full h-full object-cover' : 'max-h-[420px] max-w-full'}
+                style={{ filter: buildCssFilterString(filters), transform: previewTransform }}
+              />
+            </div>
           </div>
         </Card>
       </Col>
@@ -93,7 +101,7 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
                 value={filters.aspect}
                 onChange={(v) => update('aspect', v as VideoAspectPreset)}
                 style={{ width: '100%' }}
-                options={ASPECT_OPTIONS}
+                options={ASPECT_OPTIONS.map((a) => ({ value: a.value, label: t(a.labelKey) }))}
               />
             </div>
 
@@ -113,31 +121,23 @@ export const VideoEditorPanel: React.FC<VideoEditorPanelProps> = ({ srcUrl, meta
 
             {sliderItems.map((item) => (
               <div key={item.key}>
-                <div className="flex justify-between text-xs">
-                  <Text>{item.label}</Text>
-                  <Text type="secondary">{filters[item.key]}</Text>
-                </div>
+                <div className="flex justify-between text-xs"><Text>{item.label}</Text><Text type="secondary">{filters[item.key]}</Text></div>
                 <Slider min={item.min} max={item.max} value={filters[item.key]} onChange={(v) => update(item.key, v)} />
               </div>
             ))}
 
             <Space wrap>
-              <Button size="small" icon={<RotateRightOutlined />} onClick={() => update('rotate', ((filters.rotate + 90) % 360) as 0 | 90 | 180 | 270)}>
-                {t('videoStudio.rotate90')} ({filters.rotate}°)
-              </Button>
-              <Button size="small" type={filters.flipH ? 'primary' : 'default'} icon={<SwapOutlined />} onClick={() => update('flipH', !filters.flipH)}>
-                {t('videoStudio.flipH')}
-              </Button>
-              <Button size="small" type={filters.flipV ? 'primary' : 'default'} icon={<SwapOutlined rotate={90} />} onClick={() => update('flipV', !filters.flipV)}>
-                {t('videoStudio.flipV')}
-              </Button>
+              <Button size="small" icon={<RotateRightOutlined />} onClick={() => update('rotate', ((filters.rotate + 90) % 360) as 0 | 90 | 180 | 270)}>{t('videoStudio.rotate90')} ({filters.rotate}°)</Button>
+              <Button size="small" type={filters.flipH ? 'primary' : 'default'} icon={<SwapOutlined />} onClick={() => update('flipH', !filters.flipH)}>{t('videoStudio.flipH')}</Button>
+              <Button size="small" type={filters.flipV ? 'primary' : 'default'} icon={<SwapOutlined rotate={90} />} onClick={() => update('flipV', !filters.flipV)}>{t('videoStudio.flipV')}</Button>
             </Space>
 
             {exporting && <Progress percent={progress} status="active" />}
 
-            <Button type="primary" icon={<VideoCameraOutlined />} loading={exporting} onClick={() => void handleExport()}>
-              {t('videoStudio.exportFiltered')}
-            </Button>
+            <Space wrap>
+              <Button type="primary" icon={<VideoCameraOutlined />} loading={exporting} onClick={() => void handleExport()}>{t('videoStudio.exportFiltered')}</Button>
+              {exporting && <Button danger icon={<StopOutlined />} onClick={() => abortRef.current?.abort()}>{t('common.cancel')}</Button>}
+            </Space>
 
             {result && <VideoExportResultCard result={result} sourceName={meta.name} suffix="edited" />}
           </Space>

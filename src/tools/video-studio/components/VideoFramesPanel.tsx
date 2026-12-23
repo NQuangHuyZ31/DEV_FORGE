@@ -106,7 +106,7 @@ export const VideoFramesPanel: React.FC<VideoFramesPanelProps> = ({ srcUrl, meta
               </Col>
               <Col span={12}>
                 <Text className="text-xs block mb-1">{t('videoStudio.gridLayout')}</Text>
-                <Select value={gridKey} onChange={setGridKey} style={{ width: '100%' }} options={CONTACT_SHEET_GRIDS} />
+                <Select value={gridKey} onChange={setGridKey} style={{ width: '100%' }} options={CONTACT_SHEET_GRIDS.map((g) => ({ value: g.value, label: t(g.labelKey) }))} />
               </Col>
             </Row>
 
@@ -123,7 +123,7 @@ export const VideoFramesPanel: React.FC<VideoFramesPanelProps> = ({ srcUrl, meta
 
             {capturedUrl && capturedBlob && (
               <div className="flex flex-col gap-2">
-                <img src={capturedUrl} alt="Captured frame" className="w-full rounded border border-black/15 dark:border-white/15" />
+                <img src={capturedUrl} alt={t('videoStudio.capturedFrameAlt')} className="w-full rounded border border-black/15 dark:border-white/15" />
                 <Button
                   icon={<DownloadOutlined />}
                   onClick={() => downloadBlob(capturedBlob, `${stripExtension(meta.name)}-frame.${ext}`, format)}

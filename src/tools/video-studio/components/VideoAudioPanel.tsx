@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Alert, Button, Card, Col, Progress, Radio, Row, Slider, Space, Tag, Typography, message } from 'antd'
-import { CustomerServiceOutlined, DownloadOutlined } from '@ant-design/icons'
+import { CustomerServiceOutlined, DownloadOutlined, StopOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { downloadBlob } from '@/core/utils/file'
 import type { VideoMetadata } from '../types/video'
@@ -20,6 +20,7 @@ export interface VideoAudioPanelProps {
 
 export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, meta, onLoadedMetadata }) => {
   const { t } = useTranslation()
+  const abortRef = useRef<AbortController | null>(null)
   const maxDuration = Math.max(0.5, Number((meta.duration || 10).toFixed(1)))
   const [format, setFormat] = useState<OutputFormat>('wav')
   const [range, setRange] = useState<[number, number]>([0, maxDuration])
@@ -31,6 +32,8 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
   const effectiveRange: [number, number] = [Math.min(range[0], maxDuration), Math.min(range[1], maxDuration)]
 
   const handleConvert = async () => {
+    const controller = new AbortController()
+    abortRef.current = controller
     setBusy(true); setProgress(0); setStatusKey(null)
     try {
       if (format === 'wav') {
@@ -42,13 +45,14 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
           file, format, effectiveRange[0], effectiveRange[1],
           setProgress,
           (st) => setStatusKey(st === 'loading_core' ? 'videoStudio.ffmpegLoading' : 'videoStudio.ffmpegConverting'),
+          controller.signal,
         )
         setResult({ blob: res.blob, ext: res.extension, mimeType: res.mimeType })
       }
       message.success(t('videoStudio.convertSuccess'))
     } catch (err) {
       message.error(err instanceof Error ? err.message : t('videoStudio.convertError'))
-    } finally { setBusy(false); setStatusKey(null) }
+    } finally { setBusy(false); setStatusKey(null); abortRef.current = null }
   }
 
   return (
@@ -77,9 +81,7 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
               </Radio.Group>
             </div>
 
-            {format !== 'wav' && (
-              <Alert type="info" showIcon title={t('videoStudio.ffmpegHint')} />
-            )}
+            {format !== 'wav' && <Alert type="info" showIcon title={t('videoStudio.ffmpegHint')} />}
 
             <div>
               <div className="flex justify-between text-xs mb-1">
@@ -96,9 +98,16 @@ export const VideoAudioPanel: React.FC<VideoAudioPanelProps> = ({ file, srcUrl, 
               </div>
             )}
 
-            <Button type="primary" icon={<CustomerServiceOutlined />} loading={busy} onClick={() => void handleConvert()}>
-              {t('videoStudio.convertBtn', { format: format.toUpperCase() })}
-            </Button>
+            <Space wrap>
+              <Button type="primary" icon={<CustomerServiceOutlined />} loading={busy} onClick={() => void handleConvert()}>
+                {t('videoStudio.convertBtn', { format: format.toUpperCase() })}
+              </Button>
+              {busy && format !== 'wav' && (
+                <Button danger icon={<StopOutlined />} onClick={() => abortRef.current?.abort()}>
+                  {t('common.cancel')}
+                </Button>
+              )}
+            </Space>
 
             {result && (
               <Card size="small">

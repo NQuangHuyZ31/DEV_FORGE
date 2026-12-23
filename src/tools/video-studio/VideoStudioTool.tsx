@@ -47,15 +47,15 @@ export const VideoStudioTool: React.FC = () => {
 
         {source.url && source.meta && source.file && (
           activeView === 'frames' ? (
-            <VideoFramesPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+            <VideoFramesPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'editor' ? (
-            <VideoEditorPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+            <VideoEditorPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'gif' ? (
-            <VideoGifPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+            <VideoGifPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : activeView === 'audio' ? (
-            <VideoAudioPanel file={source.file} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+            <VideoAudioPanel key={source.url} file={source.file} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           ) : (
-            <VideoTrimPanel srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
+            <VideoTrimPanel key={source.url} srcUrl={source.url} meta={source.meta} onLoadedMetadata={source.updateMetaFromElement} />
           )
         )}
       </Space>
