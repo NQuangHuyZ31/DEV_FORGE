@@ -1,5 +1,16 @@
 import type { HmacPreset, WebhookRequestItem } from '../types/webhook'
 
+export interface SignedHeaderResult {
+  headerName: string
+  headerValue: string
+  timestamp?: number
+}
+
+interface HmacStrategy {
+  sign: (secret: string, rawBody: string, customHeader: string, timestampSec: number) => Promise<SignedHeaderResult>
+  verify: (secret: string, rawBody: string, received: string) => Promise<{ valid: boolean; expected: string }>
+}
+
 function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer))
     .map((b) => b.toString(16).padStart(2, '0'))
@@ -15,65 +26,80 @@ function toBase64(buffer: ArrayBuffer): string {
 
 async function hmacSha256Raw(secret: string, payload: string): Promise<ArrayBuffer> {
   const enc = new TextEncoder()
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign'],
-  )
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
   return crypto.subtle.sign('HMAC', key, enc.encode(payload))
 }
 
-export interface SignedHeaderResult {
-  headerName: string
-  headerValue: string
-  timestamp?: number
+const HMAC_STRATEGIES: Record<HmacPreset, HmacStrategy> = {
+  github: {
+    sign: async (secret, rawBody) => ({
+      headerName: 'X-Hub-Signature-256',
+      headerValue: `sha256=${toHex(await hmacSha256Raw(secret, rawBody))}`,
+    }),
+    verify: async (secret, rawBody, received) => {
+      const expected = (await HMAC_STRATEGIES.github.sign(secret, rawBody, '', 0)).headerValue
+      return { valid: received.trim() === expected, expected }
+    },
+  },
+  stripe: {
+    sign: async (secret, rawBody, _custom, ts) => ({
+      headerName: 'Stripe-Signature',
+      headerValue: `t=${ts},v1=${toHex(await hmacSha256Raw(secret, `${ts}.${rawBody}`))}`,
+      timestamp: ts,
+    }),
+    verify: async (secret, rawBody, received) => {
+      const trimmed = received.trim()
+      const tsMatch = /(?:^|,)t=(\d+)/.exec(trimmed)
+      const ts = tsMatch ? Number(tsMatch[1]) : Math.floor(Date.now() / 1000)
+      const expected = (await HMAC_STRATEGIES.stripe.sign(secret, rawBody, '', ts)).headerValue
+      const v1Match = /(?:^|,)v1=([a-fA-F0-9]+)/.exec(trimmed)
+      const expV1 = /(?:^|,)v1=([a-fA-F0-9]+)/.exec(expected)?.[1] ?? ''
+      return { valid: Boolean(v1Match && expV1 && v1Match[1].toLowerCase() === expV1.toLowerCase()), expected }
+    },
+  },
+  shopify: {
+    sign: async (secret, rawBody) => ({
+      headerName: 'X-Shopify-Hmac-Sha256',
+      headerValue: toBase64(await hmacSha256Raw(secret, rawBody)),
+    }),
+    verify: async (secret, rawBody, received) => {
+      const expected = (await HMAC_STRATEGIES.shopify.sign(secret, rawBody, '', 0)).headerValue
+      return { valid: received.trim() === expected, expected }
+    },
+  },
+  custom: {
+    sign: async (secret, rawBody, customHeader) => ({
+      headerName: customHeader.trim() || 'X-Webhook-Signature',
+      headerValue: `sha256=${toHex(await hmacSha256Raw(secret, rawBody))}`,
+    }),
+    verify: async (secret, rawBody, received) => {
+      const trimmed = received.trim()
+      const expected = (await HMAC_STRATEGIES.custom.sign(secret, rawBody, 'X-Webhook-Signature', 0)).headerValue
+      const valid = trimmed.startsWith('sha256=')
+        ? trimmed === expected
+        : trimmed.toLowerCase() === expected.replace(/^sha256=/, '').toLowerCase()
+      return { valid, expected }
+    },
+  },
 }
 
-export async function generateWebhookSignature(
+export function generateWebhookSignature(
   preset: HmacPreset,
   secret: string,
   rawBody: string,
   customHeader = 'X-Webhook-Signature',
   timestampSec = Math.floor(Date.now() / 1000),
 ): Promise<SignedHeaderResult> {
-  if (preset === 'stripe') {
-    const signedPayload = `${timestampSec}.${rawBody}`
-    const hex = toHex(await hmacSha256Raw(secret, signedPayload))
-    return { headerName: 'Stripe-Signature', headerValue: `t=${timestampSec},v1=${hex}`, timestamp: timestampSec }
-  }
-  if (preset === 'shopify') {
-    const b64 = toBase64(await hmacSha256Raw(secret, rawBody))
-    return { headerName: 'X-Shopify-Hmac-Sha256', headerValue: b64 }
-  }
-  const hex = toHex(await hmacSha256Raw(secret, rawBody))
-  if (preset === 'github') {
-    return { headerName: 'X-Hub-Signature-256', headerValue: `sha256=${hex}` }
-  }
-  return { headerName: customHeader.trim() || 'X-Webhook-Signature', headerValue: `sha256=${hex}` }
+  return HMAC_STRATEGIES[preset].sign(secret, rawBody, customHeader, timestampSec)
 }
 
-export async function verifyWebhookSignature(
+export function verifyWebhookSignature(
   preset: HmacPreset,
   secret: string,
   rawBody: string,
   receivedSignature: string,
 ): Promise<{ valid: boolean; expected: string }> {
-  const trimmed = receivedSignature.trim()
-  if (preset === 'stripe') {
-    const match = /(?:^|,)t=(\d+)/.exec(trimmed)
-    const ts = match ? Number(match[1]) : Math.floor(Date.now() / 1000)
-    const expected = (await generateWebhookSignature('stripe', secret, rawBody, 'Stripe-Signature', ts)).headerValue
-    const v1Match = /(?:^|,)v1=([a-fA-F0-9]+)/.exec(trimmed)
-    const expV1 = /(?:^|,)v1=([a-fA-F0-9]+)/.exec(expected)?.[1] ?? ''
-    return { valid: Boolean(v1Match && expV1 && v1Match[1].toLowerCase() === expV1.toLowerCase()), expected }
-  }
-  const expected = (await generateWebhookSignature(preset, secret, rawBody)).headerValue
-  if (preset === 'custom' && !trimmed.startsWith('sha256=')) {
-    return { valid: trimmed.toLowerCase() === expected.replace(/^sha256=/, '').toLowerCase(), expected }
-  }
-  return { valid: trimmed === expected, expected }
+  return HMAC_STRATEGIES[preset].verify(secret, rawBody, receivedSignature)
 }
 
 export function buildCurlCommand(url: string, req: WebhookRequestItem): string {
