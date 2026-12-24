@@ -225,5 +225,28 @@
     "fallbackBadge": "Dự phòng",
     "errorFallback": "Không thể nhận phản hồi từ AI.",
     "sessionNotice": "Lưu tạm theo phiên — tự xóa khi đóng tab"
+  },
+  "maintenance": {
+    "menuItem": "Chế độ bảo trì",
+    "modalTitle": "Cấu hình Bảo trì Trang web",
+    "adminBanner": "Chế độ bảo trì đang BẬT — người dùng thường đang thấy màn hình bảo trì.",
+    "manageBtn": "Cấu hình",
+    "enableLabel": "Bật chế độ bảo trì",
+    "titleLabel": "Tiêu đề thông báo",
+    "messageLabel": "Nội dung chi tiết",
+    "etaLabel": "Thời gian dự kiến hoàn tất (tùy chọn)",
+    "allowAdminLabel": "Cho phép Admin truy cập khi bảo trì",
+    "saveSuccess": "Đã cập nhật trạng thái bảo trì",
+    "saveError": "Không thể cập nhật trạng thái bảo trì",
+    "badge": "HỆ THỐNG ĐANG BẢO TRÌ & NÂNG CẤP",
+    "defaultTitle": "DevForge đang được nâng cấp",
+    "defaultMessage": "Hệ thống đang thực hiện bảo trì định kỳ để tối ưu hiệu năng và độ ổn định. Chúng tôi sẽ quay lại trong thời gian sớm nhất.",
+    "estimatedReturn": "Dự kiến hoạt động lại",
+    "days": "Ngày",
+    "hours": "Giờ",
+    "minutes": "Phút",
+    "seconds": "Giây",
+    "reload": "Kiểm tra lại",
+    "apologyFooter": "Cảm ơn bạn đã kiên nhẫn chờ đợi."
   }
 }
