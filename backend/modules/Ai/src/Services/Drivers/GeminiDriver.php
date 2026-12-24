@@ -68,27 +68,15 @@ class GeminiDriver implements AiDriverInterface
     public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
         $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
-        $targetModel = trim($model ?: $this->defaultModel());
-        $body = [
-            'contents' => [['parts' => [['text' => $prompt]]]],
-            'generationConfig' => [
-                'temperature' => (float) ($options['temperature'] ?? 0.3),
-                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
-            ],
-        ];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $body['systemInstruction'] = ['parts' => [['text' => trim($systemPrompt)]]];
-        }
+        $targetModel = $this->validateModel($model);
+        $timeout = (int) config('ai.http_timeout', 45);
+        $url = "{$endpoint}/models/{$targetModel}:generateContent";
 
         $start = microtime(true);
-        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
-            throw new RuntimeException('Invalid Gemini model identifier.', 422);
+        $resp = $this->postGemini($url, $apiKey, $this->buildRequestBody($prompt, $systemPrompt, $options), $timeout, false);
+        if (! $resp->successful() && $this->shouldRetryInlineSystem($resp->json('error.message'), $systemPrompt)) {
+            $resp = $this->postGemini($url, $apiKey, $this->buildRequestBody($prompt, $systemPrompt, $options, true), $timeout, false);
         }
-
-        $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
-            ->withoutRedirecting()
-            ->timeout((int) config('ai.http_timeout', 45))
-            ->post("{$endpoint}/models/{$targetModel}:generateContent", $body);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -108,28 +96,15 @@ class GeminiDriver implements AiDriverInterface
     public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array
     {
         $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
-        $targetModel = trim($model ?: $this->defaultModel());
-        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
-            throw new RuntimeException('Invalid Gemini model identifier.', 422);
-        }
-
-        $body = [
-            'contents' => [['parts' => [['text' => $prompt]]]],
-            'generationConfig' => [
-                'temperature' => (float) ($options['temperature'] ?? 0.3),
-                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
-            ],
-        ];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $body['systemInstruction'] = ['parts' => [['text' => trim($systemPrompt)]]];
-        }
+        $targetModel = $this->validateModel($model);
+        $timeout = (int) config('ai.stream_timeout', 90);
+        $url = "{$endpoint}/models/{$targetModel}:streamGenerateContent?alt=sse";
 
         $start = microtime(true);
-        $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
-            ->withOptions(['stream' => true])
-            ->withoutRedirecting()
-            ->timeout((int) config('ai.stream_timeout', 90))
-            ->post("{$endpoint}/models/{$targetModel}:streamGenerateContent?alt=sse", $body);
+        $resp = $this->postGemini($url, $apiKey, $this->buildRequestBody($prompt, $systemPrompt, $options), $timeout, true);
+        if (! $resp->successful() && $this->shouldRetryInlineSystem($resp->json('error.message'), $systemPrompt)) {
+            $resp = $this->postGemini($url, $apiKey, $this->buildRequestBody($prompt, $systemPrompt, $options, true), $timeout, true);
+        }
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -156,5 +131,56 @@ class GeminiDriver implements AiDriverInterface
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => $tokens,
         ];
+    }
+
+    private function validateModel(string $model): string
+    {
+        $targetModel = trim($model ?: $this->defaultModel());
+        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
+            throw new RuntimeException('Invalid Gemini model identifier.', 422);
+        }
+
+        return $targetModel;
+    }
+
+    /**
+     * @param  array{temperature?: float, max_tokens?: int}  $options
+     * @return array<string, mixed>
+     */
+    private function buildRequestBody(string $prompt, ?string $systemPrompt, array $options, bool $inlineSystem = false): array
+    {
+        $cleanSys = $systemPrompt !== null ? trim($systemPrompt) : '';
+        $text = $inlineSystem && $cleanSys !== '' ? "{$cleanSys}\n\n{$prompt}" : $prompt;
+        $body = [
+            'contents' => [['parts' => [['text' => $text]]]],
+            'generationConfig' => [
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
+            ],
+        ];
+        if (! $inlineSystem && $cleanSys !== '') {
+            $body['systemInstruction'] = ['parts' => [['text' => $cleanSys]]];
+        }
+
+        return $body;
+    }
+
+    /** @param array<string, mixed> $body */
+    private function postGemini(string $url, string $apiKey, array $body, int $timeout, bool $stream): \Illuminate\Http\Client\Response
+    {
+        $req = Http::withHeaders(['x-goog-api-key' => $apiKey])->withoutRedirecting()->timeout($timeout);
+        if ($stream) {
+            $req = $req->withOptions(['stream' => true]);
+        }
+
+        return $req->post($url, $body);
+    }
+
+    private function shouldRetryInlineSystem(mixed $errorMessage, ?string $systemPrompt): bool
+    {
+        return $systemPrompt !== null
+            && trim($systemPrompt) !== ''
+            && is_string($errorMessage)
+            && str_contains(strtolower($errorMessage), 'developer instruction is not enabled');
     }
 }

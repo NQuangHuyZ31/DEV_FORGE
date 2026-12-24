@@ -70,9 +70,10 @@ export function useFloatingAiChat(userId: number, activeToolName: string | undef
 
     try {
       const prompt = buildConversationPrompt(messages, text)
+      const nowStr = new Date().toLocaleString()
       const systemPrompt = activeToolName
-        ? `User is currently using DevForge tool "${activeToolName}". Be concise, accurate, and practical.`
-        : 'Be concise, accurate, and practical.'
+        ? `Current local date/time: ${nowStr}. User is currently using DevForge tool "${activeToolName}". Be concise, accurate, and practical.`
+        : `Current local date/time: ${nowStr}. Be concise, accurate, and practical.`
 
       await aiApi.streamComplete(
         prompt,
