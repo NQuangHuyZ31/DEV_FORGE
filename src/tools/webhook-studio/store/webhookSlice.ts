@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction, type WithSlice } from '@reduxjs/toolkit'
 import { rootReducer, type RootState } from '@/core/store/store'
+import { getJsonStorageItem, setStorageItem } from '@/core/utils/storage'
 import type { SenderDraft, SentHistoryItem, WebhookEndpointItem, WebhookRequestItem } from '../types/webhook'
 import {
   clearRequestsThunk,
@@ -25,6 +26,13 @@ interface WebhookStudioState {
   error: string | null
 }
 
+const SENT_HISTORY_KEY = 'devforge_webhook_sent_history_v1'
+
+function loadStoredHistory(): SentHistoryItem[] {
+  const loaded = getJsonStorageItem<unknown>(SENT_HISTORY_KEY, [])
+  return Array.isArray(loaded) ? (loaded as SentHistoryItem[]).slice(0, 20) : []
+}
+
 const initialState: WebhookStudioState = {
   endpoints: [],
   selectedEndpointId: null,
@@ -34,7 +42,7 @@ const initialState: WebhookStudioState = {
   loadingRequests: false,
   autoRefresh: true,
   senderDraft: null,
-  sentHistory: [],
+  sentHistory: loadStoredHistory(),
   error: null,
 }
 
@@ -60,10 +68,13 @@ export const webhookSlice = createSlice({
       state.senderDraft = null
     },
     addSentHistory(state, action: PayloadAction<SentHistoryItem>) {
-      state.sentHistory = [action.payload, ...state.sentHistory].slice(0, 20)
+      const item = { ...action.payload, responseBody: action.payload.responseBody.slice(0, 2048) }
+      state.sentHistory = [item, ...state.sentHistory].slice(0, 20)
+      setStorageItem(SENT_HISTORY_KEY, JSON.stringify(state.sentHistory))
     },
     clearSentHistory(state) {
       state.sentHistory = []
+      setStorageItem(SENT_HISTORY_KEY, '[]')
     },
   },
   extraReducers: (builder) => {
