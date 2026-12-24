@@ -51,7 +51,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
   }
 
   return (
-    <div style={{ width: 300, maxHeight: '75vh', overflowY: 'auto' }}>
+    <div style={{ width: 300, maxWidth: 'calc(100vw - 32px)', maxHeight: '75vh', overflowY: 'auto' }}>
       {props.isAdmin && (
         <>
           <Space direction="vertical" style={{ width: '100%' }} size="small">

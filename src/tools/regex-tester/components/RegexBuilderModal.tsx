@@ -78,9 +78,9 @@ export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCa
           <Button size="small" icon={<PlusOutlined />} onClick={() => setBlocks((prev) => [...prev, createBlock('letters')])}>
             {t('regexTester.addBlockBtn')}
           </Button>
-          <Space size="small">
+          <Space wrap size="small">
             <Text strong>{t('regexTester.anchorLabel')}</Text>
-            <Select size="small" value={anchor} onChange={setAnchor} style={{ width: 200 }} options={BUILDER_ANCHOR_OPTIONS} />
+            <Select size="small" value={anchor} onChange={setAnchor} className="w-full sm:w-[200px]" options={BUILDER_ANCHOR_OPTIONS} />
           </Space>
         </div>
 

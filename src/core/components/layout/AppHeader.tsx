@@ -61,8 +61,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   }, [])
 
   return (
-    <Header className="!sticky top-0 z-100 !flex items-center justify-between gap-3 !h-16 !px-3 md:!px-6 !leading-normal border-b border-slate-200 dark:border-gray-800 !bg-white/95 dark:!bg-[#111827]/90 backdrop-blur-md">
-      <div className="flex items-center gap-2.5 leading-normal min-w-0">
+    <Header className="!sticky top-0 z-100 !flex items-center justify-between gap-2 sm:gap-3 !h-16 !px-2.5 sm:!px-3 md:!px-6 !leading-normal border-b border-slate-200 dark:border-gray-800 !bg-white/95 dark:!bg-[#111827]/90 backdrop-blur-md">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 leading-normal min-w-0">
         {isMobile && (
           <Button
             type="text"
@@ -94,7 +94,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       </div>
 
       <div className="flex items-center leading-normal shrink-0">
-        <Space size={isMobile ? 'small' : 'middle'}>
+        <Space size={isMobile ? 4 : 'middle'}>
           <LanguageSwitcher />
           <Tooltip title={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}>
             <Button
