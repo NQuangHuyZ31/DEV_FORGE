@@ -69,6 +69,6 @@ export function buildConversationPrompt(history: ChatMessage[], latestUserText: 
 }
 
 export function renderSafeMarkdown(markdownText: string): string {
-  const html = marked.parse(markdownText, { async: false }) as string
+  const html = marked.parse(markdownText, { async: false, breaks: true, gfm: true }) as string
   return DOMPurify.sanitize(html)
 }
