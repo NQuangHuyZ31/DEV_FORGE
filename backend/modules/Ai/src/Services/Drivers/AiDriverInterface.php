@@ -18,6 +18,9 @@ interface AiDriverInterface
     /** @return list<string> */
     public function models(): array;
 
+    /** @return list<string> */
+    public function fetchModels(string $apiKey, ?string $baseUrl = null): array;
+
     public function requiresBaseUrl(): bool;
 
     /** @return array{ok: bool, latency_ms: int, model: string} */

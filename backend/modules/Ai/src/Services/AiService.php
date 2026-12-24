@@ -29,6 +29,31 @@ class AiService
         return $this->providers->catalog();
     }
 
+    /** @return list<string> */
+    public function fetchModels(User $user, string $provider, ?string $rawApiKey = null, ?int $connectionId = null, ?string $baseUrl = null): array
+    {
+        $cleanProvider = strtolower(trim($provider));
+        $driver = $this->providers->driver($cleanProvider);
+        $cleanBase = $baseUrl !== null && trim($baseUrl) !== '' ? rtrim(trim($baseUrl), '/') : null;
+        if ($cleanBase !== null) {
+            SafeUrlValidator::assertSafeUrl($cleanBase, 422);
+        }
+
+        $apiKey = $rawApiKey !== null ? trim($rawApiKey) : '';
+        if ($apiKey === '' && $connectionId !== null) {
+            $conn = $this->requireConnection($user, $connectionId);
+            $apiKey = Crypt::decryptString($conn->encrypted_api_key);
+            if ($cleanBase === null && $conn->base_url !== null) {
+                $cleanBase = $conn->base_url;
+            }
+        }
+        if ($apiKey === '') {
+            throw new RuntimeException('API key is required to fetch models.', 422);
+        }
+
+        return $driver->fetchModels($apiKey, $cleanBase);
+    }
+
     /** @return list<array<string, mixed>> */
     public function list(User $user): array
     {

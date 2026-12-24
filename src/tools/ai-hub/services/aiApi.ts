@@ -7,6 +7,15 @@ export const aiApi = {
     const r = await authHttp.get<ApiEnvelope<AiProviderCatalogItem[]>>('/ai/ai/providers')
     return r.data.data
   },
+  async fetchModels(provider: string, apiKey?: string, connectionId?: number, baseUrl?: string): Promise<string[]> {
+    const r = await authHttp.post<ApiEnvelope<string[]>>('/ai/ai/fetch-models', {
+      provider,
+      api_key: apiKey || undefined,
+      connection_id: connectionId || undefined,
+      base_url: baseUrl || undefined,
+    })
+    return r.data.data
+  },
   async listConnections(): Promise<AiConnectionItem[]> {
     const r = await authHttp.get<ApiEnvelope<AiConnectionItem[]>>('/ai/ai/list')
     return r.data.data

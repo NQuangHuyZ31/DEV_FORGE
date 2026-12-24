@@ -19,6 +19,11 @@ class AiHubTest extends TestCase
         $other = User::factory()->create();
 
         Http::fake([
+            'https://generativelanguage.googleapis.com/v1beta/models?*' => Http::response([
+                'models' => [
+                    ['name' => 'models/gemini-3.5-flash-lite', 'supportedGenerationMethods' => ['generateContent']],
+                ],
+            ], 200),
             'https://generativelanguage.googleapis.com/*' => Http::response([
                 'candidates' => [['content' => ['parts' => [['text' => 'OK']]]]],
             ], 200),
@@ -28,13 +33,22 @@ class AiHubTest extends TestCase
             ], 200),
         ]);
 
+        // 0. Fetch live Gemini models
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/fetch-models', [
+                'provider' => 'gemini',
+                'api_key' => 'AIzaSyTest1234567890',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.0', 'gemini-3.5-flash-lite');
+
         // 1. Save Gemini (first connection becomes default automatically)
         $g = $this->actingAs($owner, 'api')
             ->postJson('/api/ai/ai/save', [
                 'provider' => 'gemini',
                 'label' => 'My Gemini',
                 'api_key' => 'AIzaSyTest1234567890',
-                'model' => 'gemini-2.5-flash',
+                'model' => 'gemini-3.5-flash-lite',
             ])
             ->assertOk()
             ->assertJsonPath('data.is_default', true);

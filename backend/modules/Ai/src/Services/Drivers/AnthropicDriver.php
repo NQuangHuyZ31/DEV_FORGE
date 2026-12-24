@@ -19,6 +19,33 @@ class AnthropicDriver implements AiDriverInterface
 
     public function requiresBaseUrl(): bool { return false; }
 
+    public function fetchModels(string $apiKey, ?string $baseUrl = null): array
+    {
+        $resp = Http::withHeaders([
+            'x-api-key' => $apiKey,
+            'anthropic-version' => '2023-06-01',
+        ])->timeout(15)->get('https://api.anthropic.com/v1/models');
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Anthropic API error: {$err}", 422);
+        }
+
+        $items = $resp->json('data');
+        if (! is_array($items)) {
+            return $this->models();
+        }
+
+        $out = [];
+        foreach ($items as $item) {
+            if (is_array($item) && isset($item['id']) && is_string($item['id']) && $item['id'] !== '') {
+                $out[] = $item['id'];
+            }
+        }
+
+        return $out !== [] ? array_values(array_unique($out)) : $this->models();
+    }
+
     public function test(string $apiKey, string $model, ?string $baseUrl = null): array
     {
         $res = $this->complete($apiKey, $model, 'Reply with OK only.');

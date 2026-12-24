@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Ai\Http\Requests\AiConnectionIdRequest;
 use Modules\Ai\Http\Requests\CompleteAiPromptRequest;
+use Modules\Ai\Http\Requests\FetchAiModelsRequest;
 use Modules\Ai\Http\Requests\SaveAiConnectionRequest;
 use Modules\Ai\Services\AiService;
 use Modules\Core\Attributes\RoutePolicy;
@@ -26,6 +27,23 @@ class AiController extends BaseController
         return $this->handle($request, fn () => $this->respondSuccess(
             $this->ai->catalog(),
             'AI providers loaded',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function fetchModels(FetchAiModelsRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->ai->fetchModels(
+                $user,
+                (string) $v['provider'],
+                isset($v['api_key']) ? (string) $v['api_key'] : null,
+                isset($v['connection_id']) ? (int) $v['connection_id'] : null,
+                isset($v['base_url']) ? (string) $v['base_url'] : null,
+            ),
+            'AI models fetched',
         ));
     }
 

@@ -20,6 +20,35 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         return false;
     }
 
+    public function fetchModels(string $apiKey, ?string $baseUrl = null): array
+    {
+        $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
+        SafeUrlValidator::assertSafeUrl($endpoint, 422);
+
+        $resp = Http::withToken($apiKey)->timeout(15)->get("{$endpoint}/models");
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Failed to fetch models: {$err}", 422);
+        }
+
+        $items = $resp->json('data');
+        if (! is_array($items)) {
+            return $this->models();
+        }
+
+        $ids = [];
+        foreach ($items as $item) {
+            if (is_array($item) && isset($item['id']) && is_string($item['id']) && $item['id'] !== '') {
+                $ids[] = $item['id'];
+            }
+        }
+
+        $unique = array_values(array_unique($ids));
+        sort($unique);
+
+        return $unique !== [] ? $unique : $this->models();
+    }
+
     public function test(string $apiKey, string $model, ?string $baseUrl = null): array
     {
         $res = $this->complete($apiKey, $model, 'Reply with OK only.', null, $baseUrl);
