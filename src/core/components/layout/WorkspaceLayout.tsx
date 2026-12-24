@@ -20,6 +20,9 @@ const { Text } = Typography
 const LazyThemeOverlay = lazy(() =>
   import('@/core/components/theme/ThemeOverlay').then((m) => ({ default: m.ThemeOverlay })),
 )
+const LazyFloatingAiChat = lazy(() =>
+  import('@/core/components/ai/FloatingAiChat').then((m) => ({ default: m.FloatingAiChat })),
+)
 
 interface WorkspaceLayoutProps {
   tools: ToolMetadata[]
@@ -157,6 +160,15 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
 
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
       <ChangePasswordModal open={ws.changePasswordOpen} onClose={() => ws.setChangePasswordOpen(false)} />
+      {user && (
+        <Suspense fallback={null}>
+          <LazyFloatingAiChat
+            key={user.id}
+            userId={user.id}
+            activeToolName={activeTool ? t(`tools.${activeTool.id}`, { defaultValue: activeTool.name }) : undefined}
+          />
+        </Suspense>
+      )}
     </Layout>
   )
 }

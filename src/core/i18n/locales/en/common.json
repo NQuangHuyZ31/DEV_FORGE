@@ -209,5 +209,21 @@
     "cloud-storage": "Cloud Storage",
     "deploy-hub": "Deploy Hub",
     "ops-hub": "Monitor & Alerts"
+  },
+  "aiChat": {
+    "title": "AI Assistant",
+    "openTooltip": "Open AI Assistant",
+    "close": "Close chat",
+    "clear": "Clear conversation",
+    "selectModel": "Select AI connection",
+    "placeholder": "Ask AI anything... (Enter to send, Shift+Enter for new line)",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "emptyTitle": "Ready to assist",
+    "emptyHint": "Ask about code, JSON, SQL, regex, errors, or anything you are working on.",
+    "emptyToolHint": "Currently in {{tool}} — ask anything related.",
+    "fallbackBadge": "Fallback",
+    "errorFallback": "Failed to get AI response.",
+    "sessionNotice": "Temporary session chat — cleared when closing tab"
   }
 }
