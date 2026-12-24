@@ -161,6 +161,30 @@
         "manage vercel deployments and env vars",
         "deploy github repository to vercel"
       ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:database",
+      "displayName": "Database Studio",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/database",
+      "description": "Safely connect to remote MySQL and PostgreSQL databases, browse tables and columns, format SQL, and run guarded queries.",
+      "tags": ["database", "sql", "mysql", "postgresql", "schema"],
+      "representativeQueries": [
+        "connect to remote mysql or postgresql database",
+        "run read-only sql query and export csv"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:ops-hub",
+      "displayName": "Ops Monitor & Alerts",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/ops-hub",
+      "description": "Track website uptime and SSL expiry, triage Sentry errors and incoming webhooks, and dispatch Slack, Discord, or Telegram alerts.",
+      "tags": ["monitoring", "uptime", "ssl", "sentry", "alerts", "webhooks"],
+      "representativeQueries": [
+        "monitor website uptime and ssl certificate expiry",
+        "triage sentry issues and send telegram alerts"
+      ]
     }
   ]
 }

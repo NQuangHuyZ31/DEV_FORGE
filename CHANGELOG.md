@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-24
+
+### Added
+- **Database Studio (`src/tools/database/`, `backend/modules/Database/`):** Connect to remote MySQL and PostgreSQL databases with encrypted credentials, inspect tables/columns, format & highlight SQL (`@codemirror/lang-sql`), browse query history, and run guarded read-only or write-enabled SQL queries with CSV/JSON export.
+- **Ops Monitor & Alerts (`src/tools/ops-hub/`, `backend/modules/Integrations/`):** Website uptime & SSL certificate monitoring, Sentry issue triage with UI-configurable `@sentry/react` browser error capture, incoming Sentry webhook receiver, and Slack/Discord/Telegram webhook alerts with per-webhook event categories and auto-notification toggles.
+- **Video Studio (`src/tools/video-studio/`):** Browser-based video trimmer/compressor, frame capture & contact sheets, filter/aspect editor, dual-engine GIF & Images-to-GIF maker (boomerang, reverse, captions, CapCut-style transitions, Web Worker encoding), WAV extractor, and FFmpeg WASM MP3/MP4 converter.
+- **Deploy Hub Upgrades (`src/tools/deploy-hub/`):** Deploy GitHub repositories directly to Vercel, edit Vercel project build settings, and manage/import `.env` environment variables (CRUD + dotenv import modal).
+- **Notes & Spreadsheets (`src/tools/notes/`):** Added rich-text/DOCX import-export and Excel-compatible spreadsheets with formula parsing and templates.
+
+### Changed
+- Replaced `ajv` with CSP-safe `@cfworker/json-schema` for JSON Schema validation in JSON Formatter.
+- Self-hosted Inter and JetBrains Mono variable fonts and removed forced `vendor-antd`/`vendor-icons` chunks for cleaner route-level code splitting.
+- Enforced `BaseRepository` query helpers, promoted `BaseController::handle`, centralized `Core` `SystemAlertTriggered` events, and refactored deploy drivers with `AbstractDeployDriver`.
+
+### Fixed & Security
+- Hardened Database Studio against PDO `LOCAL INFILE`, DSN injection, MySQL TLS enforcement, read-only transaction guards, IPv6 SSRF, and raw PDO error leakage; preserved PostgreSQL TLS SNI via `host` + `hostaddr`.
+- Prevented browser password manager autofill on token, env, and DB credential inputs.
+- Fixed Video Studio FFmpeg progress/abort handling, crop preview, silent `AudioContext` export, and layout sticky footer (`100dvh`).
+- Updated `sitemap.xml`, `site.webmanifest`, `llms.txt`, and `.well-known/ard.json` for all new tools and routes.
+
 ## [1.5.0] - 2026-12-18
 
 ### Added
