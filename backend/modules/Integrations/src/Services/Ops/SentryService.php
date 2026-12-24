@@ -253,6 +253,9 @@ class SentryService
         $this->integrations->upsertConnection((int) $conn->user_id, 'sentry', $conn->encrypted_token, $conn->account_username, $meta);
 
         $action = strtolower((string) ($payload['action'] ?? ''));
+        if ($resourceHeader === 'installation') {
+            return ['received' => true, 'dispatched' => false];
+        }
         if ($resourceHeader === 'issue' && $action !== '' && $action !== 'created') {
             return ['received' => true, 'dispatched' => false];
         }
@@ -294,15 +297,24 @@ class SentryService
     {
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
         $issue = is_array($data['issue'] ?? null) ? $data['issue'] : [];
+        $error = is_array($data['error'] ?? null) ? $data['error'] : [];
         $event = is_array($data['event'] ?? null) ? $data['event'] : (is_array($payload['event'] ?? null) ? $payload['event'] : []);
         $metric = is_array($data['metric_alert'] ?? null) ? $data['metric_alert'] : [];
+        $metaBlock = is_array($error['metadata'] ?? null)
+            ? $error['metadata']
+            : (is_array($event['metadata'] ?? null) ? $event['metadata'] : (is_array($issue['metadata'] ?? null) ? $issue['metadata'] : []));
 
-        $projectName = (string) ($payload['project_name'] ?? $payload['project_slug'] ?? $payload['project'] ?? ($issue['project']['slug'] ?? $issue['project']['name'] ?? 'sentry'));
-        $level = strtoupper((string) ($issue['level'] ?? $event['level'] ?? $payload['level'] ?? 'error'));
+        $projectRaw = $payload['project_name'] ?? $payload['project_slug'] ?? $payload['project'] ?? ($issue['project']['slug'] ?? $issue['project']['name'] ?? $error['project'] ?? null);
+        $projectName = is_scalar($projectRaw) && (string) $projectRaw !== '' ? (string) $projectRaw : 'sentry';
+        $level = strtoupper((string) ($issue['level'] ?? $error['level'] ?? $event['level'] ?? $payload['level'] ?? 'error'));
         $shortId = (string) ($issue['shortId'] ?? '');
-        $title = (string) ($issue['title'] ?? $event['title'] ?? $metric['description_title'] ?? $payload['message'] ?? 'Sentry Alert');
-        $culprit = (string) ($issue['culprit'] ?? $event['culprit'] ?? $payload['culprit'] ?? '');
-        $link = (string) ($issue['permalink'] ?? $event['web_url'] ?? $metric['web_url'] ?? $payload['url'] ?? '');
+
+        $metaTitle = trim(((string) ($metaBlock['type'] ?? '')).' '.((string) ($metaBlock['value'] ?? '')));
+        $title = (string) ($issue['title'] ?? $error['title'] ?? $event['title'] ?? $metric['description_title'] ?? $payload['message'] ?? ($metaTitle !== '' ? $metaTitle : 'Sentry Alert'));
+        $culprit = (string) ($issue['culprit'] ?? $error['culprit'] ?? $event['culprit'] ?? $payload['culprit'] ?? ($metaBlock['filename'] ?? ''));
+        $rule = (string) ($data['triggered_rule'] ?? '');
+        $env = (string) ($error['environment'] ?? $event['environment'] ?? '');
+        $link = (string) ($issue['permalink'] ?? $issue['web_url'] ?? $error['web_url'] ?? $event['web_url'] ?? $metric['web_url'] ?? $payload['url'] ?? '');
 
         if ($link === '' && $conn !== null) {
             $meta = is_array($conn->metadata) ? $conn->metadata : [];
@@ -317,9 +329,11 @@ class SentryService
         $alertTitle = "Sentry {$level} ({$projectName}): {$prefix}{$title}";
 
         $lines = array_filter([
-            $link !== '' ? "Sentry: {$link}" : null,
+            $rule !== '' ? "Rule: {$rule}" : null,
             $culprit !== '' ? "Location: {$culprit}" : null,
+            $env !== '' ? "Env: {$env}" : null,
             isset($metric['description_text']) && is_string($metric['description_text']) && $metric['description_text'] !== '' ? $metric['description_text'] : null,
+            $link !== '' ? "Sentry: {$link}" : null,
         ]);
 
         return [mb_substr($alertTitle, 0, 200), implode("\n", $lines) ?: $title];

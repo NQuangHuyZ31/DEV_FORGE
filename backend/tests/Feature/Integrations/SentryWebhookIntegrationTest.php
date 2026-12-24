@@ -80,13 +80,42 @@ class SentryWebhookIntegrationTest extends TestCase
                 && str_contains((string) $request['text'], 'TypeError');
         });
 
-        // 5. Resolved issue action is ignored (no spam)
+        // 5. Resolved issue & installation webhooks are ignored (no spam)
         $this->postJson("/api/integrations/ops/sentry-webhook?token={$token}", [
             'action' => 'resolved',
             'data' => ['issue' => ['shortId' => 'DEV-42', 'title' => 'Resolved']],
         ], ['Sentry-Hook-Resource' => 'issue'])
             ->assertOk()
             ->assertJsonPath('data.dispatched', false);
+
+        $this->postJson("/api/integrations/ops/sentry-webhook?token={$token}", [
+            'action' => 'created',
+            'data' => ['installation' => ['uuid' => 'abc']],
+        ], ['Sentry-Hook-Resource' => 'installation'])
+            ->assertOk()
+            ->assertJsonPath('data.dispatched', false);
+
+        // 5b. Sentry Internal Integration `error` webhook (data.error) extracts title, location & web_url
+        $this->postJson("/api/integrations/ops/sentry-webhook?token={$token}", [
+            'action' => 'created',
+            'data' => [
+                'error' => [
+                    'title' => 'ReferenceError: foo is not defined',
+                    'culprit' => 'App.tsx',
+                    'level' => 'error',
+                    'environment' => 'production',
+                    'web_url' => 'https://sentry.io/organizations/devforge-org/issues/99/events/1/',
+                ],
+            ],
+        ], ['Sentry-Hook-Resource' => 'error'])
+            ->assertOk()
+            ->assertJsonPath('data.dispatched', true);
+
+        Http::assertSent(static function ($request): bool {
+            return str_contains($request->url(), 'api.telegram.org/bot123456:ABC-DEF/sendMessage')
+                && str_contains((string) $request['text'], 'ReferenceError: foo is not defined')
+                && str_contains((string) $request['text'], 'Location: App.tsx');
+        });
 
         // 6. Rotating token invalidates the old token
         $rotateResp = $this->actingAs($user, 'api')
