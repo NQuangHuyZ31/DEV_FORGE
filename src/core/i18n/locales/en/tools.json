@@ -97,10 +97,6 @@
     "webhook-studio": {
       "inspector": "Inspector",
       "sender": "Sender & HMAC"
-    },
-    "ai-hub": {
-      "playground": "AI Assistant",
-      "settings": "AI Settings"
     }
   },
   "toolMeta": {

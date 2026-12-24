@@ -97,10 +97,6 @@
     "webhook-studio": {
       "inspector": "Hứng & Soi Request",
       "sender": "Gửi & Test HMAC"
-    },
-    "ai-hub": {
-      "playground": "Trợ lý AI",
-      "settings": "Cài đặt AI"
     }
   },
   "toolMeta": {

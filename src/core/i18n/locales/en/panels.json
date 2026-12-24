@@ -1358,18 +1358,6 @@
     "baseUrlLabel": "Base URL (OpenAI-Compatible)",
     "setDefaultLabel": "Use as Default AI",
     "activeLabel": "Active",
-    "playgroundTitle": "AI Assistant Playground",
-    "goToSettings": "Open AI Settings",
-    "useDefaultAi": "Use Default AI",
-    "presetPlaceholder": "Load dev prompt...",
-    "presetSql": "SQL Query Generator",
-    "presetRegex": "Regex Builder",
-    "presetDebug": "Error Root Cause",
-    "systemPromptLabel": "System Instructions (Optional)",
-    "systemPromptPlaceholder": "Define role or output rules...",
-    "promptPlaceholder": "Ask anything or paste code/logs/schema...",
-    "sendPromptBtn": "Run Prompt",
-    "responseTitle": "AI Response",
     "actionError": "AI request failed"
   }
 }

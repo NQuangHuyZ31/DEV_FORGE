@@ -1358,18 +1358,6 @@
     "baseUrlLabel": "Base URL (chuẩn OpenAI)",
     "setDefaultLabel": "Đặt làm AI mặc định",
     "activeLabel": "Đang kích hoạt",
-    "playgroundTitle": "Thử nghiệm Trợ lý AI",
-    "goToSettings": "Mở Cài đặt AI",
-    "useDefaultAi": "Dùng AI mặc định",
-    "presetPlaceholder": "Chọn mẫu câu lệnh...",
-    "presetSql": "Sinh câu truy vấn SQL",
-    "presetRegex": "Tạo biểu thức Regex",
-    "presetDebug": "Phân tích lỗi / Stacktrace",
-    "systemPromptLabel": "Chỉ dẫn hệ thống (System Prompt - Tùy chọn)",
-    "systemPromptPlaceholder": "Quy định vai trò hoặc định dạng trả lời...",
-    "promptPlaceholder": "Nhập câu hỏi hoặc dán code / log / schema vào đây...",
-    "sendPromptBtn": "Gửi tới AI",
-    "responseTitle": "Phản hồi từ AI",
     "actionError": "Gọi AI thất bại"
   }
 }
