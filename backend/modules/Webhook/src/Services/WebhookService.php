@@ -67,6 +67,8 @@ class WebhookService
             'response_status' => (int) ($payload['response_status'] ?? $endpoint->response_status),
             'response_content_type' => mb_substr(trim((string) ($payload['response_content_type'] ?? $endpoint->response_content_type)), 0, 120),
             'response_body' => isset($payload['response_body']) ? (string) $payload['response_body'] : null,
+            'response_headers' => $this->sanitizeHeaders($payload['response_headers'] ?? $endpoint->response_headers),
+            'response_delay_ms' => max(0, min(5000, (int) ($payload['response_delay_ms'] ?? $endpoint->response_delay_ms))),
             'is_active' => array_key_exists('is_active', $payload) ? (bool) $payload['is_active'] : $endpoint->is_active,
         ]);
 
@@ -107,6 +109,46 @@ class WebhookService
         $this->requireEndpoint($user, $endpointId);
 
         return $this->repo->clearRequestsForEndpoint($endpointId);
+    }
+
+    public function deleteRequest(User $user, int $endpointId, int $requestId): void
+    {
+        $this->requireEndpoint($user, $endpointId);
+        if (! $this->repo->deleteRequestForEndpoint($endpointId, $requestId)) {
+            throw new RuntimeException('Webhook request not found.', 404);
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     * @return array{status: int, latency_ms: int, body: string}
+     */
+    public function sendOutbound(string $url, string $method, array $headers = [], string $body = ''): array
+    {
+        $cleanUrl = trim($url);
+        SafeUrlValidator::assertSafeUrl($cleanUrl, 422);
+
+        $safeHeaders = $this->sanitizeHeaders($headers);
+        $contentType = $safeHeaders['Content-Type'] ?? $safeHeaders['content-type'] ?? 'application/json';
+        $upperMethod = strtoupper(trim($method));
+
+        $start = microtime(true);
+        try {
+            $pending = Http::withHeaders($safeHeaders)->timeout(10)->withoutRedirecting();
+            if ($upperMethod !== 'GET') {
+                $pending = $pending->withBody($body, $contentType);
+            }
+            $resp = $pending->send($upperMethod, $cleanUrl);
+        } catch (Throwable $e) {
+            Log::warning('Webhook outbound proxy failed', ['error' => $e->getMessage()]);
+            throw new RuntimeException('Failed to reach target webhook URL.', 502);
+        }
+
+        return [
+            'status' => $resp->status(),
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'body' => mb_substr($resp->body(), 0, 16384),
+        ];
     }
 
     /** @return array{status: int, latency_ms: int, body: string} */
@@ -201,6 +243,8 @@ class WebhookService
             'response_status' => (int) $e->response_status,
             'response_content_type' => $e->response_content_type,
             'response_body' => $e->response_body ?? '',
+            'response_headers' => is_array($e->response_headers) ? $e->response_headers : [],
+            'response_delay_ms' => (int) ($e->response_delay_ms ?? 0),
             'is_active' => (bool) $e->is_active,
             'requests_count' => isset($e->requests_count) ? (int) $e->requests_count : 0,
             'created_at' => $e->created_at?->toIso8601String(),
@@ -222,6 +266,27 @@ class WebhookService
             'size_bytes' => (int) $r->size_bytes,
             'received_at' => $r->received_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * @param  mixed  $raw
+     * @return array<string, string>
+     */
+    private function sanitizeHeaders(mixed $raw): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+        $clean = [];
+        foreach ($raw as $k => $v) {
+            $name = preg_replace('/[\r\n]/', '', trim((string) $k)) ?? '';
+            if ($name === '' || in_array(strtolower($name), self::HOP_HEADERS, true) || ! is_scalar($v)) {
+                continue;
+            }
+            $clean[mb_substr($name, 0, 100)] = mb_substr(preg_replace('/[\r\n]/', '', (string) $v) ?? '', 0, 1000);
+        }
+
+        return $clean;
     }
 
     private function buildEndpointUrl(string $token): string

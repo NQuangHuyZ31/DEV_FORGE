@@ -122,4 +122,12 @@ class WebhookRepository extends BaseRepository implements WebhookRepositoryInter
     {
         return $this->requestModel->newQuery()->where('endpoint_id', $endpointId)->delete();
     }
+
+    public function deleteRequestForEndpoint(int $endpointId, int $requestId): bool
+    {
+        return $this->requestModel->newQuery()
+            ->where('endpoint_id', $endpointId)
+            ->where('id', $requestId)
+            ->delete() > 0;
+    }
 }

@@ -32,11 +32,23 @@ export const webhookApi = {
   async clearRequests(endpointId: number): Promise<void> {
     await authHttp.post('/webhook/endpoint/clear', { endpoint_id: endpointId })
   },
+  async deleteRequest(endpointId: number, requestId: number): Promise<void> {
+    await authHttp.post('/webhook/endpoint/delete-request', { endpoint_id: endpointId, request_id: requestId })
+  },
   async replayRequest(endpointId: number, requestId: number, targetUrl: string): Promise<ReplayResult> {
     const r = await authHttp.post<ApiEnvelope<ReplayResult>>('/webhook/endpoint/replay', {
       endpoint_id: endpointId,
       request_id: requestId,
       target_url: targetUrl,
+    })
+    return r.data.data
+  },
+  async sendOutboundViaBackend(url: string, method: string, headers: Record<string, string>, body: string): Promise<ReplayResult> {
+    const r = await authHttp.post<ApiEnvelope<ReplayResult>>('/webhook/endpoint/send-outbound', {
+      url,
+      method,
+      headers,
+      body,
     })
     return r.data.data
   },

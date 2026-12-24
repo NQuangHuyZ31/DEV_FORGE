@@ -38,4 +38,6 @@ interface WebhookRepositoryInterface
     public function pruneOldRequests(int $endpointId, int $keep = 100): void;
 
     public function clearRequestsForEndpoint(int $endpointId): int;
+
+    public function deleteRequestForEndpoint(int $endpointId, int $requestId): bool;
 }

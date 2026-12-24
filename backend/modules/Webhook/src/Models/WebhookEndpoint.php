@@ -18,11 +18,15 @@ class WebhookEndpoint extends Model
         'response_status',
         'response_content_type',
         'response_body',
+        'response_headers',
+        'response_delay_ms',
         'is_active',
     ];
 
     protected $casts = [
         'response_status' => 'integer',
+        'response_headers' => 'array',
+        'response_delay_ms' => 'integer',
         'is_active' => 'boolean',
     ];
 

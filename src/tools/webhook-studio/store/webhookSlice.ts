@@ -1,10 +1,11 @@
 import { createSlice, type PayloadAction, type WithSlice } from '@reduxjs/toolkit'
 import { rootReducer, type RootState } from '@/core/store/store'
-import type { WebhookEndpointItem, WebhookRequestItem } from '../types/webhook'
+import type { SenderDraft, SentHistoryItem, WebhookEndpointItem, WebhookRequestItem } from '../types/webhook'
 import {
   clearRequestsThunk,
   createEndpointThunk,
   deleteEndpointThunk,
+  deleteRequestThunk,
   fetchEndpointsThunk,
   fetchRequestsThunk,
   rotateEndpointThunk,
@@ -19,6 +20,8 @@ interface WebhookStudioState {
   loadingEndpoints: boolean
   loadingRequests: boolean
   autoRefresh: boolean
+  senderDraft: SenderDraft | null
+  sentHistory: SentHistoryItem[]
   error: string | null
 }
 
@@ -30,6 +33,8 @@ const initialState: WebhookStudioState = {
   loadingEndpoints: false,
   loadingRequests: false,
   autoRefresh: true,
+  senderDraft: null,
+  sentHistory: [],
   error: null,
 }
 
@@ -48,8 +53,17 @@ export const webhookSlice = createSlice({
     setAutoRefresh(state, action: PayloadAction<boolean>) {
       state.autoRefresh = action.payload
     },
-    resetWebhookState() {
-      return initialState
+    loadIntoSender(state, action: PayloadAction<SenderDraft>) {
+      state.senderDraft = action.payload
+    },
+    clearSenderDraft(state) {
+      state.senderDraft = null
+    },
+    addSentHistory(state, action: PayloadAction<SentHistoryItem>) {
+      state.sentHistory = [action.payload, ...state.sentHistory].slice(0, 20)
+    },
+    clearSentHistory(state) {
+      state.sentHistory = []
     },
   },
   extraReducers: (builder) => {
@@ -95,17 +109,20 @@ export const webhookSlice = createSlice({
         }
       })
       .addCase(fetchRequestsThunk.rejected, (state) => { state.loadingRequests = false })
-      .addCase(clearRequestsThunk.fulfilled, (state) => {
-        state.requests = []
-        state.selectedRequestId = null
+      .addCase(clearRequestsThunk.fulfilled, (state) => { state.requests = []; state.selectedRequestId = null })
+      .addCase(deleteRequestThunk.fulfilled, (state, action) => {
+        state.requests = state.requests.filter((r) => r.id !== action.payload)
+        if (state.selectedRequestId === action.payload) {
+          state.selectedRequestId = state.requests[0]?.id ?? null
+        }
       })
   },
 })
 
-export const { selectEndpoint, selectRequest, setAutoRefresh, resetWebhookState } = webhookSlice.actions
+export const { selectEndpoint, selectRequest, setAutoRefresh, loadIntoSender, clearSenderDraft, addSentHistory, clearSentHistory } =
+  webhookSlice.actions
 
 export const injectedWebhookSlice = webhookSlice.injectInto(rootReducer)
-
 export const selectWebhookStudio = (state: RootState): WebhookStudioState => state.webhookStudio ?? initialState
 
 declare module '@/core/store/store' {

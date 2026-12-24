@@ -71,6 +71,28 @@ const HMAC_STRATEGIES: Record<HmacPreset, HmacStrategy> = {
       return { valid: received.trim() === expected, expected }
     },
   },
+  slack: {
+    sign: async (secret, rawBody, _custom, ts) => ({
+      headerName: 'X-Slack-Signature',
+      headerValue: `v0=${toHex(await hmacSha256Raw(secret, `v0:${ts}:${rawBody}`))}`,
+      timestamp: ts,
+    }),
+    verify: async (secret, rawBody, received) => {
+      const expected = (await HMAC_STRATEGIES.slack.sign(secret, rawBody, '', Math.floor(Date.now() / 1000))).headerValue
+      return { valid: received.trim().toLowerCase() === expected.toLowerCase(), expected }
+    },
+  },
+  svix: {
+    sign: async (secret, rawBody, _custom, ts) => ({
+      headerName: 'svix-signature',
+      headerValue: `v1,${toBase64(await hmacSha256Raw(secret, `${ts}.${rawBody}`))}`,
+      timestamp: ts,
+    }),
+    verify: async (secret, rawBody, received) => {
+      const expected = (await HMAC_STRATEGIES.svix.sign(secret, rawBody, '', Math.floor(Date.now() / 1000))).headerValue
+      return { valid: received.trim() === expected, expected }
+    },
+  },
   custom: {
     sign: async (secret, rawBody, customHeader) => ({
       headerName: customHeader.trim() || 'X-Webhook-Signature',
@@ -115,4 +137,13 @@ export function buildCurlCommand(url: string, req: WebhookRequestItem): string {
     .join(' \\\n  ')
   const bodyFlag = req.body ? ` \\\n  -d '${req.body.replace(/'/g, "'\\''")}'` : ''
   return `curl -X ${req.method} '${clean(url)}'${headerFlags ? ` \\\n  ${headerFlags}` : ''}${bodyFlag}`
+}
+
+export function detectSignatureFromHeaders(headers: Record<string, string>): { preset: HmacPreset; receivedSignature: string } {
+  const lowerMap = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]))
+  if (lowerMap['x-hub-signature-256']) return { preset: 'github', receivedSignature: lowerMap['x-hub-signature-256'] }
+  if (lowerMap['stripe-signature']) return { preset: 'stripe', receivedSignature: lowerMap['stripe-signature'] }
+  if (lowerMap['x-shopify-hmac-sha256']) return { preset: 'shopify', receivedSignature: lowerMap['x-shopify-hmac-sha256'] }
+  if (lowerMap['x-webhook-signature']) return { preset: 'custom', receivedSignature: lowerMap['x-webhook-signature'] }
+  return { preset: 'custom', receivedSignature: '' }
 }

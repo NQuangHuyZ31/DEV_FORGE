@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
 use Modules\Webhook\Http\Requests\CreateEndpointRequest;
+use Modules\Webhook\Http\Requests\DeleteRequestActionRequest;
 use Modules\Webhook\Http\Requests\EndpointActionRequest;
 use Modules\Webhook\Http\Requests\ReplayWebhookRequest;
+use Modules\Webhook\Http\Requests\SendOutboundWebhookRequest;
 use Modules\Webhook\Http\Requests\UpdateMockResponseRequest;
 use Modules\Webhook\Services\WebhookService;
 
@@ -104,6 +106,34 @@ class EndpointController extends BaseController
         return $this->handle($request, fn (User $user) => $this->respondSuccess(
             $this->webhooks->replayRequest($user, (int) $v['endpoint_id'], (int) $v['request_id'], (string) $v['target_url']),
             'Webhook request replayed',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function deleteRequest(DeleteRequestActionRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, function (User $user) use ($v): JsonResponse {
+            $this->webhooks->deleteRequest($user, (int) $v['endpoint_id'], (int) $v['request_id']);
+
+            return $this->respondSuccess(null, 'Webhook request deleted');
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function sendOutbound(SendOutboundWebhookRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, fn () => $this->respondSuccess(
+            $this->webhooks->sendOutbound(
+                (string) $v['url'],
+                (string) $v['method'],
+                is_array($v['headers'] ?? null) ? $v['headers'] : [],
+                (string) ($v['body'] ?? ''),
+            ),
+            'Outbound webhook sent',
         ));
     }
 }

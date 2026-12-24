@@ -81,3 +81,15 @@ export const clearRequestsThunk = createAsyncThunk(
     }
   },
 )
+
+export const deleteRequestThunk = createAsyncThunk(
+  'webhookStudio/deleteRequest',
+  async ({ endpointId, requestId }: { endpointId: number; requestId: number }, { rejectWithValue }) => {
+    try {
+      await webhookApi.deleteRequest(endpointId, requestId)
+      return requestId
+    } catch (err) {
+      return rejectWithValue(extractApiErrorMessage(err, 'Failed to delete request'))
+    }
+  },
+)

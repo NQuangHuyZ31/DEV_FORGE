@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCurlCommand, generateWebhookSignature, verifyWebhookSignature } from '../utils/hmacSigner'
+import { buildCurlCommand, detectSignatureFromHeaders, generateWebhookSignature, verifyWebhookSignature } from '../utils/hmacSigner'
 
 describe('hmacSigner', () => {
   it('generates and verifies GitHub SHA-256 signature', async () => {
@@ -56,5 +56,20 @@ describe('hmacSigner', () => {
     expect(cmd).toContain("-H 'Content-Type: application/json'")
     expect(cmd).not.toContain('Host:')
     expect(cmd).toContain(`-d '{"ok":true}'`)
+  })
+
+  it('generates Slack/Svix signatures and detects preset from headers', async () => {
+    const slack = await generateWebhookSignature('slack', 'slack_sec', '{"text":"hi"}', '', 1700000000)
+    expect(slack.headerName).toBe('X-Slack-Signature')
+    expect(slack.headerValue.startsWith('v0=')).toBe(true)
+
+    const svix = await generateWebhookSignature('svix', 'svix_sec', '{"type":"ping"}', '', 1700000000)
+    expect(svix.headerName).toBe('svix-signature')
+    expect(svix.headerValue.startsWith('v1,')).toBe(true)
+
+    expect(detectSignatureFromHeaders({ 'X-Hub-Signature-256': 'sha256=abc' })).toEqual({
+      preset: 'github',
+      receivedSignature: 'sha256=abc',
+    })
   })
 })

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
-import { Alert, Button, Descriptions, Empty, Input, Space, Tabs, Tag, Typography, message } from 'antd'
-import { CopyOutlined, SendOutlined } from '@ant-design/icons'
+import { Alert, Button, Descriptions, Empty, Input, Space, Tabs, Tag, Tooltip, Typography, message } from 'antd'
+import { CopyOutlined, DeleteOutlined, DownloadOutlined, SafetyCertificateOutlined, SendOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
@@ -13,6 +13,8 @@ const { Text } = Typography
 export interface RequestDetailPanelProps {
   endpointUrl: string
   request: WebhookRequestItem | null
+  onDeleteRequest: (requestId: number) => Promise<void>
+  onVerifyInSender: (request: WebhookRequestItem) => void
 }
 
 function tryPrettyJson(raw: string): { formatted: string; isJson: boolean } {
@@ -23,17 +25,19 @@ function tryPrettyJson(raw: string): { formatted: string; isJson: boolean } {
   }
 }
 
-export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({ endpointUrl, request }) => {
+export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({
+  endpointUrl,
+  request,
+  onDeleteRequest,
+  onVerifyInSender,
+}) => {
   const { t } = useTranslation()
   const [replayUrl, setReplayUrl] = useState('')
   const [replaying, setReplaying] = useState(false)
   const [replayResult, setReplayResult] = useState<ReplayResult | null>(null)
-
   const parsedBody = useMemo(() => tryPrettyJson(request?.body ?? ''), [request?.body])
 
-  if (!request) {
-    return <Empty description={t('webhookStudio.selectRequestHint')} />
-  }
+  if (!request) return <Empty description={t('webhookStudio.selectRequestHint')} />
 
   const handleCopyCurl = async () => {
     try {
@@ -42,6 +46,13 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({ endpoint
     } catch {
       message.error(t('webhookStudio.actionError'))
     }
+  }
+
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(request, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    Object.assign(document.createElement('a'), { href: url, download: `webhook-request-${request.id}.json` }).click()
+    URL.revokeObjectURL(url)
   }
 
   const handleReplay = async () => {
@@ -62,6 +73,18 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({ endpoint
   const headerEntries = Object.entries(request.headers)
   const queryEntries = Object.entries(request.query_params)
 
+  const renderKvTable = (entries: Array<[string, string]>) => (
+    <div className="max-h-60 overflow-auto">
+      <Descriptions size="small" column={1} bordered>
+        {entries.map(([k, v]) => (
+          <Descriptions.Item key={k} label={<span className="font-mono text-xs">{k}</span>}>
+            <span className="font-mono text-xs break-all">{String(v)}</span>
+          </Descriptions.Item>
+        ))}
+      </Descriptions>
+    </div>
+  )
+
   return (
     <Space orientation="vertical" size="small" className="w-full">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -71,7 +94,12 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({ endpoint
           <Text type="secondary" className="text-xs">{request.size_bytes} B</Text>
           {request.received_at && <Text type="secondary" className="text-xs">{new Date(request.received_at).toLocaleString()}</Text>}
         </Space>
-        <Button size="small" icon={<CopyOutlined />} onClick={() => void handleCopyCurl()}>{t('webhookStudio.copyCurl')}</Button>
+        <Space size={4} wrap>
+          <Button size="small" icon={<SafetyCertificateOutlined />} onClick={() => onVerifyInSender(request)}>{t('webhookStudio.verifyInSender')}</Button>
+          <Button size="small" icon={<CopyOutlined />} onClick={() => void handleCopyCurl()}>{t('webhookStudio.copyCurl')}</Button>
+          <Tooltip title={t('webhookStudio.exportJson')}><Button size="small" icon={<DownloadOutlined />} onClick={handleExport} /></Tooltip>
+          <Tooltip title={t('common.delete')}><Button size="small" danger icon={<DeleteOutlined />} onClick={() => void onDeleteRequest(request.id)} /></Tooltip>
+        </Space>
       </div>
 
       <Space.Compact className="w-full" size="small">
@@ -97,36 +125,18 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({ endpoint
             key: 'body',
             label: t('webhookStudio.tabBody'),
             children: request.body
-              ? <CodeEditor value={parsedBody.formatted} readOnly language={parsedBody.isJson ? 'json' : 'text'} height="260px" />
+              ? <CodeEditor value={parsedBody.formatted} readOnly language={parsedBody.isJson ? 'json' : 'text'} height="240px" />
               : <Empty description={t('webhookStudio.emptyBody')} />,
           },
           {
             key: 'headers',
             label: `${t('webhookStudio.tabHeaders')} (${headerEntries.length})`,
-            children: (
-              <div className="max-h-64 overflow-auto">
-                <Descriptions size="small" column={1} bordered>
-                  {headerEntries.map(([k, v]) => (
-                    <Descriptions.Item key={k} label={<span className="font-mono text-xs">{k}</span>}>
-                      <span className="font-mono text-xs break-all">{v}</span>
-                    </Descriptions.Item>
-                  ))}
-                </Descriptions>
-              </div>
-            ),
+            children: renderKvTable(headerEntries),
           },
           {
             key: 'query',
             label: `${t('webhookStudio.tabQuery')} (${queryEntries.length})`,
-            children: queryEntries.length === 0 ? <Empty description={t('webhookStudio.emptyQuery')} /> : (
-              <Descriptions size="small" column={1} bordered>
-                {queryEntries.map(([k, v]) => (
-                  <Descriptions.Item key={k} label={<span className="font-mono text-xs">{k}</span>}>
-                    <span className="font-mono text-xs break-all">{String(v)}</span>
-                  </Descriptions.Item>
-                ))}
-              </Descriptions>
-            ),
+            children: queryEntries.length === 0 ? <Empty description={t('webhookStudio.emptyQuery')} /> : renderKvTable(queryEntries),
           },
         ]}
       />

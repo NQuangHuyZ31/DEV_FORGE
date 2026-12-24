@@ -1,4 +1,4 @@
-export type HmacPreset = 'none' | 'github' | 'stripe' | 'shopify' | 'custom'
+export type HmacPreset = 'none' | 'github' | 'stripe' | 'shopify' | 'slack' | 'svix' | 'custom'
 
 export interface WebhookEndpointItem {
   id: number
@@ -8,6 +8,8 @@ export interface WebhookEndpointItem {
   response_status: number
   response_content_type: string
   response_body: string
+  response_headers: Record<string, string>
+  response_delay_ms: number
   is_active: boolean
   requests_count: number
   created_at: string | null
@@ -38,5 +40,27 @@ export interface MockResponsePayload {
   response_status: number
   response_content_type: string
   response_body: string
+  response_headers: Record<string, string>
+  response_delay_ms: number
   is_active: boolean
+}
+
+export interface SenderDraft {
+  preset: HmacPreset
+  payload: string
+  receivedSignature: string
+}
+
+export interface SentHistoryItem {
+  id: string
+  method: string
+  url: string
+  preset: HmacPreset
+  status: number
+  latencyMs?: number
+  viaBackend: boolean
+  payload: string
+  headers: Record<string, string>
+  responseBody: string
+  sentAt: string
 }

@@ -12,6 +12,8 @@ export const HMAC_PRESET_OPTIONS: HmacPresetOption[] = [
   { value: 'github', label: 'GitHub (X-Hub-Signature-256)', headerName: 'X-Hub-Signature-256', hintKey: 'webhookStudio.hintGithub' },
   { value: 'stripe', label: 'Stripe (Stripe-Signature)', headerName: 'Stripe-Signature', hintKey: 'webhookStudio.hintStripe' },
   { value: 'shopify', label: 'Shopify (X-Shopify-Hmac-Sha256)', headerName: 'X-Shopify-Hmac-Sha256', hintKey: 'webhookStudio.hintShopify' },
+  { value: 'slack', label: 'Slack (X-Slack-Signature)', headerName: 'X-Slack-Signature', hintKey: 'webhookStudio.hintSlack' },
+  { value: 'svix', label: 'Svix / Standard Webhooks (svix-signature)', headerName: 'svix-signature', hintKey: 'webhookStudio.hintSvix' },
   { value: 'custom', label: 'Custom HMAC-SHA256', headerName: 'X-Webhook-Signature', hintKey: 'webhookStudio.hintCustom' },
 ]
 
