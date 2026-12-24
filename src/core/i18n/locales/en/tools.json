@@ -93,6 +93,10 @@
       "uptime": "Uptime & SSL",
       "sentry": "Sentry Errors",
       "webhooks": "Webhook Alerts"
+    },
+    "webhook-studio": {
+      "inspector": "Inspector",
+      "sender": "Sender & HMAC"
     }
   },
   "toolMeta": {
@@ -112,7 +116,8 @@
     "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." },
     "cloud-storage": { "title": "Cloud Storage Integrations", "desc": "Connect AWS S3 (or R2/MinIO) and Cloudinary with encrypted credentials for direct browser image uploads." },
     "deploy-hub": { "title": "Deploy & Hosting Hub", "desc": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare env vars across Vercel, Netlify, and Cloudflare Pages." },
-    "ops-hub": { "title": "Ops Monitor & Alerts", "desc": "Track website uptime & SSL expiry, triage Sentry errors, and dispatch Slack, Discord, or Telegram alerts." }
+    "ops-hub": { "title": "Ops Monitor & Alerts", "desc": "Track website uptime & SSL expiry, triage Sentry errors, and dispatch Slack, Discord, or Telegram alerts." },
+    "webhook-studio": { "title": "Webhook Studio", "desc": "Capture incoming webhooks in real time, configure mock responses, replay requests, and test HMAC-SHA256 signatures." }
   },
   "notes": {
     "cloudSynced": "Cloud Synced",
@@ -120,10 +125,6 @@
     "savedToast": "Note saved",
     "untitled": "Untitled Note",
     "newNote": "New Note"
-  },
-  "webhookStudio": {
-    "title": "Webhook Studio",
-    "description": "Capture incoming webhooks in real time, configure mock responses, replay requests, and test HMAC-SHA256 signatures."
   },
   "seo": {
     "json-formatter": { "title": "JSON Formatter, Tree Viewer & Diff — DevForge", "description": "Format, minify, validate, query with JSONPath, convert to TypeScript/YAML/CSV, and compare JSON diffs 100% in your browser." },

@@ -20,8 +20,8 @@ export const WebhookStudioTool: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolHeader
-        title={t('tools.webhookStudio.title')}
-        description={t('tools.webhookStudio.description')}
+        title={t('toolMeta.webhook-studio.title')}
+        description={t('toolMeta.webhook-studio.desc')}
       />
       <Tabs
         activeKey={activeKey}
@@ -30,7 +30,7 @@ export const WebhookStudioTool: React.FC = () => {
           {
             key: 'inspector',
             label: <span><BugOutlined /> {t('webhookStudio.tabInspector')}</span>,
-            children: user ? <InspectorPanel /> : <AuthRequiredAlert title={t('tools.webhookStudio.title')} />,
+            children: user ? <InspectorPanel /> : <AuthRequiredAlert title={t('toolMeta.webhook-studio.title')} />,
           },
           {
             key: 'sender',
