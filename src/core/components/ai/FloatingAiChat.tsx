@@ -1,6 +1,7 @@
 import React from 'react'
 import { Button, Input, Select, Tooltip, Typography, theme } from 'antd'
 import { CloseOutlined, DeleteOutlined, RobotOutlined, SendOutlined } from '@ant-design/icons'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { FloatingChatMessageList } from './FloatingChatMessageList'
 import { useFloatingAiChat } from './useFloatingAiChat'
@@ -28,43 +29,43 @@ export const FloatingAiChat: React.FC<FloatingAiChatProps> = ({ userId, activeTo
     }
   }
 
-  if (!chat.isOpen) {
-    return (
-      <div style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 1000 }}>
-        <Tooltip title={t('aiChat.openTooltip')} placement="left">
-          <Button
-            type="primary"
-            shape="circle"
-            size="large"
-            aria-label={t('aiChat.openTooltip')}
-            icon={<RobotOutlined style={{ fontSize: 20 }} />}
-            onClick={() => chat.setOpen(true)}
-            style={{ width: 50, height: 50, boxShadow: token.boxShadowSecondary }}
-          />
-        </Tooltip>
-      </div>
-    )
-  }
-
   return (
-    <section
-      aria-label={t('aiChat.title')}
-      style={{
-        position: 'fixed',
-        right: 16,
-        bottom: 16,
-        width: 'min(420px, calc(100vw - 24px))',
-        height: 'min(580px, calc(100dvh - 88px))',
-        zIndex: 1050,
-        backgroundColor: token.colorBgElevated,
-        border: `1px solid ${token.colorBorderSecondary}`,
-        borderRadius: token.borderRadiusLG,
-        boxShadow: token.boxShadowSecondary,
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}
-    >
+    <AnimatePresence initial={false}>
+      {!chat.isOpen ? (
+        <motion.div
+          key="ai-chat-trigger"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ duration: 0.16, ease: 'easeOut' }}
+          style={{ position: 'fixed', right: 20, bottom: 20, zIndex: 1000 }}
+        >
+          <Tooltip title={t('aiChat.openTooltip')} placement="left">
+            <Button
+              type="primary" shape="circle" size="large"
+              aria-label={t('aiChat.openTooltip')}
+              icon={<RobotOutlined style={{ fontSize: 20 }} />}
+              onClick={() => chat.setOpen(true)}
+              style={{ width: 50, height: 50, boxShadow: token.boxShadowSecondary }}
+            />
+          </Tooltip>
+        </motion.div>
+      ) : (
+        <motion.section
+          key="ai-chat-panel"
+          aria-label={t('aiChat.title')}
+          initial={{ opacity: 0, scale: 0.9, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.92, y: 16 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            position: 'fixed', right: 16, bottom: 16, transformOrigin: 'bottom right',
+            width: 'min(420px, calc(100vw - 24px))', height: 'min(580px, calc(100dvh - 88px))',
+            zIndex: 1050, backgroundColor: token.colorBgElevated,
+            border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadiusLG,
+            boxShadow: token.boxShadowSecondary, display: 'flex', flexDirection: 'column', overflow: 'hidden',
+          }}
+        >
       <div
         style={{
           padding: '10px 12px', borderBottom: `1px solid ${token.colorBorderSecondary}`,
@@ -143,6 +144,8 @@ export const FloatingAiChat: React.FC<FloatingAiChatProps> = ({ userId, activeTo
           {t('aiChat.sessionNotice')}
         </Text>
       </div>
-    </section>
+        </motion.section>
+      )}
+    </AnimatePresence>
   )
 }
