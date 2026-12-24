@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Ai\Services\Drivers;
+
+use Illuminate\Support\Facades\Http;
+use Modules\Core\Support\SafeUrlValidator;
+use RuntimeException;
+
+/**
+ * Shared implementation for OpenAI-compatible Chat Completions providers.
+ */
+abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
+{
+    abstract protected function defaultBaseUrl(): string;
+
+    public function requiresBaseUrl(): bool
+    {
+        return false;
+    }
+
+    public function test(string $apiKey, string $model, ?string $baseUrl = null): array
+    {
+        $res = $this->complete($apiKey, $model, 'Reply with OK only.', null, $baseUrl);
+
+        return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
+    }
+
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null): array
+    {
+        $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
+        SafeUrlValidator::assertSafeUrl($endpoint, 422);
+
+        $messages = [];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $messages[] = ['role' => 'system', 'content' => trim($systemPrompt)];
+        }
+        $messages[] = ['role' => 'user', 'content' => $prompt];
+
+        $start = microtime(true);
+        $resp = Http::withToken($apiKey)
+            ->timeout(25)
+            ->post("{$endpoint}/chat/completions", [
+                'model' => $model ?: $this->defaultModel(),
+                'messages' => $messages,
+                'temperature' => 0.3,
+            ]);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("AI provider error: {$err}", 422);
+        }
+
+        $content = (string) ($resp->json('choices.0.message.content') ?? '');
+
+        return [
+            'content' => trim($content),
+            'model' => (string) ($resp->json('model') ?? ($model ?: $this->defaultModel())),
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+        ];
+    }
+}

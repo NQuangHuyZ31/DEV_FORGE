@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0b27656ca8293220735982f65415ee51",
+    "content-hash": "141df8835fd33e4e6ed78b977f54ecd7",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -290,6 +290,41 @@
                 }
             ],
             "time": "2026-09-06T14:11:38+00:00"
+        },
+        {
+            "name": "devforge/ai",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Ai",
+                "reference": "4a0255cf0e94dfcf12e841d6d3c9263c01ead921"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Ai\\Providers\\AiServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Ai\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge AI Integration module supporting multi-provider BYOK connections (Gemini, OpenAI, Anthropic, Groq, OpenRouter, Custom).",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "devforge/api-client",
@@ -9831,6 +9866,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "devforge/ai": 20,
         "devforge/api-client": 20,
         "devforge/auth": 20,
         "devforge/core": 20,

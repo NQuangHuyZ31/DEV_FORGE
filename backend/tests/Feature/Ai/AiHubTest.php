@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Ai;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class AiHubTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_manages_multiple_ai_connections_and_completes_prompts(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [['content' => ['parts' => [['text' => 'OK']]]]],
+            ], 200),
+            'https://api.openai.com/*' => Http::response([
+                'model' => 'gpt-4o-mini',
+                'choices' => [['message' => ['content' => 'SELECT * FROM users LIMIT 10;']]],
+            ], 200),
+        ]);
+
+        // 1. Save Gemini (first connection becomes default automatically)
+        $g = $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/save', [
+                'provider' => 'gemini',
+                'label' => 'My Gemini',
+                'api_key' => 'AIzaSyTest1234567890',
+                'model' => 'gemini-2.5-flash',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.is_default', true);
+
+        $geminiId = (int) $g->json('data.id');
+        $this->assertStringNotContainsString('Test1234567890', (string) $g->json('data.masked_key'));
+
+        // 2. Save OpenAI and set as default
+        $o = $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/save', [
+                'provider' => 'openai',
+                'label' => 'My OpenAI',
+                'api_key' => 'sk-test-abcdef123456',
+                'model' => 'gpt-4o-mini',
+                'is_default' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.is_default', true);
+
+        $openaiId = (int) $o->json('data.id');
+
+        // 3. Test Gemini connection & complete using default (OpenAI)
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/test', ['id' => $geminiId])
+            ->assertOk()
+            ->assertJsonPath('data.ok', true);
+
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/complete', ['prompt' => 'Top 10 users'])
+            ->assertOk()
+            ->assertJsonPath('data.provider', 'openai');
+
+        // 4. IDOR protection: other user cannot test or delete owner's AI connection
+        $this->actingAs($other, 'api')
+            ->postJson('/api/ai/ai/delete', ['id' => $openaiId])
+            ->assertStatus(404);
+    }
+}

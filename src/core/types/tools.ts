@@ -21,6 +21,7 @@ export type ToolId =
   | 'deploy-hub'
   | 'ops-hub'
   | 'webhook-studio'
+  | 'ai-hub'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'integrations' | 'workspace'
 
