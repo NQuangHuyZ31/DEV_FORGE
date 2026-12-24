@@ -7,8 +7,14 @@ import type {
   AiTaskRole,
   SaveAiConnectionPayload,
 } from '@/core/types/ai'
+import { postAiStream, type AiStreamHandlers } from './aiStream'
+
+export type { AiStreamHandlers }
 
 export const AI_CONNECTIONS_UPDATED_EVENT = 'devforge:ai-connections-updated'
+
+const AI_COMPLETE_TIMEOUT_MS = 60_000
+const AI_TEST_TIMEOUT_MS = 30_000
 
 export function notifyAiConnectionsUpdated(): void {
   if (typeof window !== 'undefined') {
@@ -22,12 +28,16 @@ export const aiApi = {
     return r.data.data
   },
   async fetchModels(provider: string, apiKey?: string, connectionId?: number, baseUrl?: string): Promise<string[]> {
-    const r = await authHttp.post<ApiEnvelope<string[]>>('/ai/ai/fetch-models', {
-      provider,
-      api_key: apiKey || undefined,
-      connection_id: connectionId || undefined,
-      base_url: baseUrl || undefined,
-    })
+    const r = await authHttp.post<ApiEnvelope<string[]>>(
+      '/ai/ai/fetch-models',
+      {
+        provider,
+        api_key: apiKey || undefined,
+        connection_id: connectionId || undefined,
+        base_url: baseUrl || undefined,
+      },
+      { timeout: AI_TEST_TIMEOUT_MS },
+    )
     return r.data.data
   },
   async listConnections(): Promise<AiConnectionItem[]> {
@@ -40,7 +50,11 @@ export const aiApi = {
     return r.data.data
   },
   async testConnection(id: number): Promise<{ ok: boolean; latency_ms: number; model: string }> {
-    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test', { id })
+    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>(
+      '/ai/ai/test',
+      { id },
+      { timeout: AI_TEST_TIMEOUT_MS },
+    )
     return r.data.data
   },
   async testInline(payload: {
@@ -50,7 +64,11 @@ export const aiApi = {
     base_url?: string | null
     model: string
   }): Promise<{ ok: boolean; latency_ms: number; model: string }> {
-    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test-inline', payload)
+    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>(
+      '/ai/ai/test-inline',
+      payload,
+      { timeout: AI_TEST_TIMEOUT_MS },
+    )
     return r.data.data
   },
   async toggleActive(id: number, isActive: boolean): Promise<AiConnectionItem> {
@@ -73,12 +91,35 @@ export const aiApi = {
     connectionId?: number,
     taskRole?: AiTaskRole,
   ): Promise<AiCompletionResult> {
-    const r = await authHttp.post<ApiEnvelope<AiCompletionResult>>('/ai/ai/complete', {
-      prompt,
-      system_prompt: systemPrompt || undefined,
-      connection_id: connectionId || undefined,
-      task_role: taskRole || undefined,
-    })
+    const r = await authHttp.post<ApiEnvelope<AiCompletionResult>>(
+      '/ai/ai/complete',
+      {
+        prompt,
+        system_prompt: systemPrompt || undefined,
+        connection_id: connectionId || undefined,
+        task_role: taskRole || undefined,
+      },
+      { timeout: AI_COMPLETE_TIMEOUT_MS },
+    )
     return r.data.data
+  },
+  async streamComplete(
+    prompt: string,
+    systemPrompt: string | undefined,
+    connectionId: number | undefined,
+    handlers: AiStreamHandlers,
+    signal?: AbortSignal,
+    taskRole?: AiTaskRole,
+  ): Promise<void> {
+    await postAiStream(
+      {
+        prompt,
+        system_prompt: systemPrompt || undefined,
+        connection_id: connectionId || undefined,
+        task_role: taskRole || undefined,
+      },
+      handlers,
+      signal,
+    )
   },
 }

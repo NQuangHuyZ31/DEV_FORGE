@@ -21,6 +21,7 @@ vi.mock('@/core/services/ai/aiApi', async (importOriginal) => {
       ...actual.aiApi,
       listConnections: vi.fn(),
       complete: vi.fn(),
+      streamComplete: vi.fn(),
     },
   }
 })
@@ -65,11 +66,10 @@ describe('FloatingAiChat', () => {
 
   it('opens chat, sends prompt, renders markdown reply, and clears session history', async () => {
     vi.mocked(aiApi.listConnections).mockResolvedValue([makeConnection()])
-    vi.mocked(aiApi.complete).mockResolvedValue({
-      content: 'Hello **DevForge**!',
-      model: 'gemini-3.5-flash-lite',
-      latency_ms: 120,
-      provider: 'gemini',
+    vi.mocked(aiApi.streamComplete).mockImplementation(async (_prompt, _sys, _connId, handlers) => {
+      handlers.onDelta('Hello ')
+      handlers.onDelta('**DevForge**!')
+      handlers.onDone({ model: 'gemini-3.5-flash-lite', latency_ms: 120, provider: 'gemini' })
     })
 
     render(<FloatingAiChat userId={10} activeToolName="JSON Formatter" />)
@@ -84,10 +84,12 @@ describe('FloatingAiChat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'aiChat.send' }))
 
     await waitFor(() =>
-      expect(aiApi.complete).toHaveBeenCalledWith(
+      expect(aiApi.streamComplete).toHaveBeenCalledWith(
         'Explain JSON',
         expect.stringContaining('JSON Formatter'),
         1,
+        expect.any(Object),
+        expect.any(AbortSignal),
       ),
     )
 

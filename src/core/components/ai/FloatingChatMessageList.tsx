@@ -43,7 +43,9 @@ export const FloatingChatMessageList: React.FC<FloatingChatMessageListProps> = (
           </Text>
         </div>
       ) : (
-        messages.map((msg) => {
+        messages
+          .filter((msg) => msg.role === 'user' || msg.isError || msg.content !== '')
+          .map((msg) => {
           const isUser = msg.role === 'user'
           return (
             <div

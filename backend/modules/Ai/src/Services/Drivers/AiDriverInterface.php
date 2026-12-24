@@ -31,4 +31,13 @@ interface AiDriverInterface
      * @return array{content: string, model: string, latency_ms: int, tokens: int}
      */
     public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array;
+
+    /**
+     * Stream completion deltas via callback.
+     *
+     * @param  array{temperature?: float, max_tokens?: int}  $options
+     * @param  callable(string): void  $onDelta
+     * @return array{content: string, model: string, latency_ms: int, tokens: int}
+     */
+    public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array;
 }

@@ -81,7 +81,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $messages[] = ['role' => 'user', 'content' => $prompt];
 
         $start = microtime(true);
-        $timeout = (int) config('ai.http_timeout', 25);
+        $timeout = (int) config('ai.http_timeout', 45);
         $resp = Http::withToken($apiKey)
             ->withoutRedirecting()
             ->timeout($timeout)
@@ -104,6 +104,62 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
             'model' => (string) ($resp->json('model') ?? ($model ?: $this->defaultModel())),
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => (int) ($resp->json('usage.total_tokens') ?? 0),
+        ];
+    }
+
+    public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array
+    {
+        $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
+        SafeUrlValidator::assertSafeUrl($endpoint, 422);
+
+        $messages = [];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $messages[] = ['role' => 'system', 'content' => trim($systemPrompt)];
+        }
+        $messages[] = ['role' => 'user', 'content' => $prompt];
+
+        $targetModel = $model ?: $this->defaultModel();
+        $start = microtime(true);
+        $resp = Http::withToken($apiKey)
+            ->withOptions(['stream' => true])
+            ->withoutRedirecting()
+            ->timeout((int) config('ai.stream_timeout', 90))
+            ->post("{$endpoint}/chat/completions", [
+                'model' => $targetModel,
+                'messages' => $messages,
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+                'stream' => true,
+            ]);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("AI provider error: {$err}", 422);
+        }
+
+        $fullText = '';
+        $resolvedModel = $targetModel;
+        $tokens = 0;
+
+        SseStreamReader::readJsonEvents($resp->toPsrResponse()->getBody(), function (array $ev) use (&$fullText, &$resolvedModel, &$tokens, $onDelta): void {
+            if (isset($ev['model']) && is_string($ev['model'])) {
+                $resolvedModel = $ev['model'];
+            }
+            $delta = $ev['choices'][0]['delta']['content'] ?? null;
+            if (is_string($delta) && $delta !== '') {
+                $fullText .= $delta;
+                $onDelta($delta);
+            }
+            if (isset($ev['usage']['total_tokens'])) {
+                $tokens = (int) $ev['usage']['total_tokens'];
+            }
+        });
+
+        return [
+            'content' => trim($fullText),
+            'model' => $resolvedModel,
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => $tokens,
         ];
     }
 }

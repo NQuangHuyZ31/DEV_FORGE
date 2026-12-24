@@ -87,7 +87,7 @@ class GeminiDriver implements AiDriverInterface
 
         $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
             ->withoutRedirecting()
-            ->timeout((int) config('ai.http_timeout', 25))
+            ->timeout((int) config('ai.http_timeout', 45))
             ->post("{$endpoint}/models/{$targetModel}:generateContent", $body);
 
         if (! $resp->successful()) {
@@ -102,6 +102,59 @@ class GeminiDriver implements AiDriverInterface
             'model' => $targetModel,
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => (int) ($resp->json('usageMetadata.totalTokenCount') ?? 0),
+        ];
+    }
+
+    public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array
+    {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
+        $targetModel = trim($model ?: $this->defaultModel());
+        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
+            throw new RuntimeException('Invalid Gemini model identifier.', 422);
+        }
+
+        $body = [
+            'contents' => [['parts' => [['text' => $prompt]]]],
+            'generationConfig' => [
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
+            ],
+        ];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $body['systemInstruction'] = ['parts' => [['text' => trim($systemPrompt)]]];
+        }
+
+        $start = microtime(true);
+        $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->withOptions(['stream' => true])
+            ->withoutRedirecting()
+            ->timeout((int) config('ai.stream_timeout', 90))
+            ->post("{$endpoint}/models/{$targetModel}:streamGenerateContent?alt=sse", $body);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Gemini API error: {$err}", 422);
+        }
+
+        $fullText = '';
+        $tokens = 0;
+
+        SseStreamReader::readJsonEvents($resp->toPsrResponse()->getBody(), function (array $ev) use (&$fullText, &$tokens, $onDelta): void {
+            $chunk = $ev['candidates'][0]['content']['parts'][0]['text'] ?? null;
+            if (is_string($chunk) && $chunk !== '') {
+                $fullText .= $chunk;
+                $onDelta($chunk);
+            }
+            if (isset($ev['usageMetadata']['totalTokenCount'])) {
+                $tokens = (int) $ev['usageMetadata']['totalTokenCount'];
+            }
+        });
+
+        return [
+            'content' => trim($fullText),
+            'model' => $targetModel,
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => $tokens,
         ];
     }
 }

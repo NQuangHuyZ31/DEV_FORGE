@@ -16,6 +16,7 @@ use Modules\Ai\Http\Requests\ToggleAiConnectionRequest;
 use Modules\Ai\Services\AiService;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AiController extends BaseController
 {
@@ -140,5 +141,50 @@ class AiController extends BaseController
             ),
             'AI completion succeeded',
         ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function stream(CompleteAiPromptRequest $request): StreamedResponse
+    {
+        $v = $request->validated();
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->stream(function () use ($user, $v): void {
+            @ini_set('output_buffering', 'off');
+            @ini_set('zlib.output_compression', '0');
+
+            $emit = static function (string $event, array $payload): void {
+                echo "event: {$event}\n";
+                echo 'data: '.json_encode($payload, JSON_UNESCAPED_UNICODE)."\n\n";
+                if (ob_get_level() > 0) {
+                    @ob_flush();
+                }
+                flush();
+            };
+
+            try {
+                $res = $this->ai->stream(
+                    $user,
+                    (string) $v['prompt'],
+                    isset($v['system_prompt']) ? (string) $v['system_prompt'] : null,
+                    isset($v['connection_id']) ? (int) $v['connection_id'] : null,
+                    isset($v['task_role']) ? (string) $v['task_role'] : null,
+                    static fn (string $chunk) => $emit('delta', ['text' => $chunk]),
+                );
+                $emit('done', [
+                    'model' => $res['model'],
+                    'provider' => $res['provider'],
+                    'latency_ms' => $res['latency_ms'],
+                    'fallback_used' => $res['fallback_used'],
+                ]);
+            } catch (\Throwable $e) {
+                $emit('error', ['message' => $e->getMessage() ?: 'AI streaming failed.']);
+            }
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache',
+            'X-Accel-Buffering' => 'no',
+        ]);
     }
 }

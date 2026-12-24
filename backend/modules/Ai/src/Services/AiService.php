@@ -214,24 +214,57 @@ class AiService
     /** @return array{content: string, model: string, latency_ms: int, provider: string, fallback_used: bool} */
     public function complete(User $user, string $prompt, ?string $systemPrompt = null, ?int $connectionId = null, ?string $taskRole = null): array
     {
+        return $this->runWithFallback($user, $connectionId, $taskRole, function (AiConnection $conn) use ($user, $prompt, $systemPrompt): array {
+            return $this->executeOnConnection($user, $conn, $prompt, $systemPrompt, null);
+        });
+    }
+
+    /**
+     * @param  callable(string): void  $onDelta
+     * @return array{content: string, model: string, latency_ms: int, provider: string, fallback_used: bool}
+     */
+    public function stream(User $user, string $prompt, ?string $systemPrompt, ?int $connectionId, ?string $taskRole, callable $onDelta): array
+    {
+        $emitted = false;
+        $wrappedDelta = function (string $chunk) use (&$emitted, $onDelta): void {
+            $emitted = true;
+            $onDelta($chunk);
+        };
+
+        return $this->runWithFallback(
+            $user,
+            $connectionId,
+            $taskRole,
+            fn (AiConnection $conn): array => $this->executeOnConnection($user, $conn, $prompt, $systemPrompt, $wrappedDelta),
+            static fn (): bool => ! $emitted,
+        );
+    }
+
+    /**
+     * @param  callable(AiConnection): array{content: string, model: string, latency_ms: int, tokens: int}  $runner
+     * @param  null|callable(): bool  $canFallback
+     * @return array{content: string, model: string, latency_ms: int, provider: string, fallback_used: bool}
+     */
+    private function runWithFallback(User $user, ?int $connectionId, ?string $taskRole, callable $runner, ?callable $canFallback = null): array
+    {
         $conn = $this->resolvePrimaryConnection($user, $connectionId, $taskRole);
         if (! $conn || ! $conn->is_active) {
             throw new RuntimeException('No active AI connection configured. Please add one in AI Settings.', 422);
         }
 
         try {
-            $res = $this->executeCompletion($user, $conn, $prompt, $systemPrompt);
+            $res = $runner($conn);
 
             return [...$res, 'provider' => $conn->provider, 'fallback_used' => false];
         } catch (RuntimeException $primaryErr) {
-            if ($connectionId !== null) {
+            if ($connectionId !== null || ($canFallback !== null && ! $canFallback())) {
                 throw $primaryErr;
             }
             $fallback = $this->repo->findFallbackForUser((int) $user->id, (int) $conn->id);
             if (! $fallback) {
                 throw $primaryErr;
             }
-            $res = $this->executeCompletion($user, $fallback, $prompt, $systemPrompt);
+            $res = $runner($fallback);
 
             return [...$res, 'provider' => $fallback->provider, 'fallback_used' => true];
         }
@@ -252,8 +285,11 @@ class AiService
         return $this->repo->findDefaultForUser((int) $user->id);
     }
 
-    /** @return array{content: string, model: string, latency_ms: int, tokens: int} */
-    private function executeCompletion(User $user, AiConnection $conn, string $prompt, ?string $systemPrompt): array
+    /**
+     * @param  null|callable(string): void  $onDelta
+     * @return array{content: string, model: string, latency_ms: int, tokens: int}
+     */
+    private function executeOnConnection(User $user, AiConnection $conn, string $prompt, ?string $systemPrompt, ?callable $onDelta): array
     {
         $driver = $this->providers->driver($conn->provider);
         $apiKey = Crypt::decryptString($conn->encrypted_api_key);
@@ -261,12 +297,16 @@ class AiService
             $conn->system_instruction ? trim($conn->system_instruction) : null,
             $systemPrompt !== null && trim($systemPrompt) !== '' ? trim($systemPrompt) : null,
         ])));
+        $options = [
+            'temperature' => (float) ($conn->temperature ?? 0.3),
+            'max_tokens' => (int) ($conn->max_tokens ?? 2048),
+        ];
 
         try {
-            $res = $driver->complete($apiKey, $conn->model, $prompt, $mergedSystem !== '' ? $mergedSystem : null, $conn->base_url, [
-                'temperature' => (float) ($conn->temperature ?? 0.3),
-                'max_tokens' => (int) ($conn->max_tokens ?? 2048),
-            ]);
+            $sys = $mergedSystem !== '' ? $mergedSystem : null;
+            $res = $onDelta !== null
+                ? $driver->stream($apiKey, $conn->model, $prompt, $sys, $conn->base_url, $options, $onDelta)
+                : $driver->complete($apiKey, $conn->model, $prompt, $sys, $conn->base_url, $options);
             $this->repo->saveForUser((int) $user->id, (int) $conn->id, [
                 'total_requests' => (int) $conn->total_requests + 1,
                 'total_tokens' => (int) $conn->total_tokens + (int) ($res['tokens'] ?? 0),

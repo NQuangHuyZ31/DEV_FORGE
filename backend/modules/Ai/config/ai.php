@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 return [
-    'http_timeout' => (int) env('AI_HTTP_TIMEOUT', 25),
-    'fetch_models_timeout' => (int) env('AI_FETCH_MODELS_TIMEOUT', 15),
+    'http_timeout' => (int) env('AI_HTTP_TIMEOUT', 45),
+    'stream_timeout' => (int) env('AI_STREAM_TIMEOUT', 90),
+    'fetch_models_timeout' => (int) env('AI_FETCH_MODELS_TIMEOUT', 25),
     'max_connections_per_user' => (int) env('AI_MAX_CONNECTIONS', 15),
 
     'ignored_model_keywords' => [

@@ -72,7 +72,7 @@ class AnthropicDriver implements AiDriverInterface
         $resp = Http::withHeaders([
             'x-api-key' => $apiKey,
             'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->withoutRedirecting()->timeout((int) config('ai.http_timeout', 25))->post("{$endpoint}/messages", $payload);
+        ])->withoutRedirecting()->timeout((int) config('ai.http_timeout', 45))->post("{$endpoint}/messages", $payload);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -85,6 +85,60 @@ class AnthropicDriver implements AiDriverInterface
         return [
             'content' => trim($text),
             'model' => (string) ($resp->json('model') ?? $targetModel),
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => $tokens,
+        ];
+    }
+
+    public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array
+    {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
+        $targetModel = trim($model ?: $this->defaultModel());
+        $payload = [
+            'model' => $targetModel,
+            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+            'temperature' => (float) ($options['temperature'] ?? 0.3),
+            'messages' => [['role' => 'user', 'content' => $prompt]],
+            'stream' => true,
+        ];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $payload['system'] = trim($systemPrompt);
+        }
+
+        $start = microtime(true);
+        $resp = Http::withHeaders([
+            'x-api-key' => $apiKey,
+            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
+        ])->withOptions(['stream' => true])->withoutRedirecting()->timeout((int) config('ai.stream_timeout', 90))->post("{$endpoint}/messages", $payload);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Anthropic API error: {$err}", 422);
+        }
+
+        $fullText = '';
+        $resolvedModel = $targetModel;
+        $tokens = 0;
+
+        SseStreamReader::readJsonEvents($resp->toPsrResponse()->getBody(), function (array $ev) use (&$fullText, &$resolvedModel, &$tokens, $onDelta): void {
+            if (($ev['type'] ?? '') === 'message_start' && isset($ev['message']['model']) && is_string($ev['message']['model'])) {
+                $resolvedModel = $ev['message']['model'];
+            }
+            if (($ev['type'] ?? '') === 'content_block_delta') {
+                $chunk = $ev['delta']['text'] ?? null;
+                if (is_string($chunk) && $chunk !== '') {
+                    $fullText .= $chunk;
+                    $onDelta($chunk);
+                }
+            }
+            if (($ev['type'] ?? '') === 'message_delta' && isset($ev['usage']['output_tokens'])) {
+                $tokens += (int) $ev['usage']['output_tokens'];
+            }
+        });
+
+        return [
+            'content' => trim($fullText),
+            'model' => $resolvedModel,
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => $tokens,
         ];
