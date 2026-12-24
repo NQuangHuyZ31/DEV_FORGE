@@ -4,7 +4,7 @@ import { CheckCircleOutlined, KeyOutlined, SendOutlined } from '@ant-design/icon
 import { useTranslation } from 'react-i18next'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
-import { DEFAULT_WEBHOOK_PAYLOAD, HMAC_PRESET_OPTIONS } from '../configs/webhookConfig'
+import { DEFAULT_WEBHOOK_PAYLOAD, HMAC_PRESET_OPTIONS, WEBHOOK_HTTP_METHODS } from '../configs/webhookConfig'
 import { webhookApi } from '../services/webhookApi'
 import type { HmacPreset } from '../types/webhook'
 import { generateWebhookSignature, verifyWebhookSignature } from '../utils/hmacSigner'
@@ -13,6 +13,7 @@ const { Text } = Typography
 
 export const HmacSenderPanel: React.FC = () => {
   const { t } = useTranslation()
+  const [method, setMethod] = useState('POST')
   const [url, setUrl] = useState('')
   const [preset, setPreset] = useState<HmacPreset>('github')
   const [secret, setSecret] = useState('whsec_devforge_secret')
@@ -44,7 +45,7 @@ export const HmacSenderPanel: React.FC = () => {
       if (sig && sig.headerName) {
         headers[sig.headerName] = sig.headerValue
       }
-      const res = await webhookApi.sendOutboundWebhook(url.trim(), 'POST', headers, payload)
+      const res = await webhookApi.sendOutboundWebhook(url.trim(), method, headers, payload)
       setSendResult(res)
       message.success(t('webhookStudio.outboundSent', { status: res.status }))
     } catch (err) {
@@ -64,7 +65,10 @@ export const HmacSenderPanel: React.FC = () => {
       <Col xs={24} lg={14}>
         <Card size="small" title={t('webhookStudio.senderTitle')}>
           <Space orientation="vertical" size="small" className="w-full">
-            <Input placeholder="https://example.com/webhook" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <Space.Compact className="w-full">
+              <Select value={method} onChange={setMethod} style={{ width: 110 }} options={WEBHOOK_HTTP_METHODS} />
+              <Input placeholder="https://example.com/webhook" value={url} onChange={(e) => setUrl(e.target.value)} />
+            </Space.Compact>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Select
                 value={preset}

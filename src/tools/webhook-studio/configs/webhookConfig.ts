@@ -33,6 +33,14 @@ export const MOCK_CONTENT_TYPES = [
   { value: 'text/html', label: 'text/html' },
 ]
 
+export const WEBHOOK_HTTP_METHODS = [
+  { value: 'POST', label: 'POST' },
+  { value: 'PUT', label: 'PUT' },
+  { value: 'PATCH', label: 'PATCH' },
+  { value: 'DELETE', label: 'DELETE' },
+  { value: 'GET', label: 'GET' },
+]
+
 export const DEFAULT_WEBHOOK_PAYLOAD = JSON.stringify(
   {
     event: 'order.completed',

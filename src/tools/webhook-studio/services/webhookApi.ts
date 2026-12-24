@@ -41,7 +41,14 @@ export const webhookApi = {
     return r.data.data
   },
   async sendOutboundWebhook(url: string, method: string, headers: Record<string, string>, data: string): Promise<{ status: number; body: string }> {
-    const resp = await axios.request({ url, method, headers, data, timeout: 10000, validateStatus: () => true })
+    const resp = await axios.request({
+      url,
+      method,
+      headers,
+      data: method.toUpperCase() === 'GET' ? undefined : data,
+      timeout: 10000,
+      validateStatus: () => true,
+    })
     const body = typeof resp.data === 'string' ? resp.data : JSON.stringify(resp.data, null, 2)
     return { status: resp.status, body }
   },
