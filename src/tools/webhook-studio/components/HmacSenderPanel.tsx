@@ -73,21 +73,31 @@ export const HmacSenderPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={14}>
         <Card
-          size="small" title={t('webhookStudio.senderTitle')}
+          size="small"
+          title={t('webhookStudio.senderTitle')}
           extra={
             <Select
-              size="small" style={{ width: 180 }} placeholder={t('webhookStudio.templatePlaceholder')} value={undefined}
+              size="small"
+              className="w-36 sm:w-44"
+              placeholder={t('webhookStudio.templatePlaceholder')}
+              value={undefined}
               onChange={(key) => { const tpl = WEBHOOK_PAYLOAD_TEMPLATES.find((x) => x.key === key); if (tpl) { setPreset(tpl.preset); setPayload(tpl.payload) } }}
               options={WEBHOOK_PAYLOAD_TEMPLATES.map((tpl) => ({ value: tpl.key, label: tpl.label }))}
             />
           }
         >
           <Space orientation="vertical" size="small" className="w-full">
-            <Space.Compact className="w-full">
-              <Select value={method} onChange={setMethod} style={{ width: 105 }} options={WEBHOOK_HTTP_METHODS} />
-              <Input placeholder="https://example.com/webhook" value={url} onChange={(e) => setUrl(e.target.value)} />
-              {activeEndpoint && <Button icon={<LinkOutlined />} onClick={() => setUrl(activeEndpoint.url)}>{t('webhookStudio.useEndpointBtn')}</Button>}
-            </Space.Compact>
+            <div className="flex flex-col sm:flex-row gap-2 w-full">
+              <Space.Compact className="w-full flex-1 min-w-0">
+                <Select value={method} onChange={setMethod} style={{ width: 98 }} options={WEBHOOK_HTTP_METHODS} />
+                <Input className="min-w-0" placeholder="https://example.com/webhook" value={url} onChange={(e) => setUrl(e.target.value)} />
+              </Space.Compact>
+              {activeEndpoint && (
+                <Button className="w-full sm:w-auto shrink-0" icon={<LinkOutlined />} onClick={() => setUrl(activeEndpoint.url)}>
+                  {t('webhookStudio.useEndpointBtn')}
+                </Button>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Select value={preset} onChange={(v) => { setPreset(v); if (v === 'none') setGeneratedSig(null) }} options={HMAC_PRESET_OPTIONS.map((o) => ({ value: o.value, label: o.value === 'none' ? t('webhookStudio.noSigOption') : o.label }))} />
               {preset !== 'none' && <Input.Password name="webhook-hmac-secret" autoComplete="new-password" placeholder={t('webhookStudio.secretPlaceholder')} value={secret} onChange={(e) => setSecret(e.target.value)} />}
@@ -102,8 +112,8 @@ export const HmacSenderPanel: React.FC = () => {
               </Space>
               {user && <Space size={6}><Switch size="small" checked={viaBackend} onChange={setViaBackend} /><Text className="text-xs">{t('webhookStudio.viaBackendLabel')}</Text></Space>}
             </div>
-            {generatedSig && <Alert type="info" showIcon title={`${generatedSig.headerName}: ${generatedSig.headerValue}`} />}
-            {sendResult && <Alert type={sendResult.status >= 200 && sendResult.status < 300 ? 'success' : 'warning'} showIcon title={`HTTP ${sendResult.status}`} description={sendResult.body ? <pre className="text-xs m-0 max-h-24 overflow-auto">{sendResult.body}</pre> : undefined} />}
+            {generatedSig && <Alert type="info" showIcon title={<span className="text-xs font-mono break-all">{`${generatedSig.headerName}: ${generatedSig.headerValue}`}</span>} />}
+            {sendResult && <Alert type={sendResult.status >= 200 && sendResult.status < 300 ? 'success' : 'warning'} showIcon title={`HTTP ${sendResult.status}`} description={sendResult.body ? <pre className="text-xs m-0 max-h-24 overflow-auto whitespace-pre-wrap break-all">{sendResult.body}</pre> : undefined} />}
           </Space>
         </Card>
       </Col>

@@ -75,9 +75,9 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({
 
   const renderKvTable = (entries: Array<[string, string]>) => (
     <div className="max-h-60 overflow-auto">
-      <Descriptions size="small" column={1} bordered>
+      <Descriptions size="small" column={1} bordered className="min-w-0">
         {entries.map(([k, v]) => (
-          <Descriptions.Item key={k} label={<span className="font-mono text-xs">{k}</span>}>
+          <Descriptions.Item key={k} label={<span className="font-mono text-xs break-all">{k}</span>}>
             <span className="font-mono text-xs break-all">{String(v)}</span>
           </Descriptions.Item>
         ))}
@@ -114,7 +114,7 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({
           type={replayResult.status >= 200 && replayResult.status < 300 ? 'success' : 'warning'}
           showIcon
           title={`HTTP ${replayResult.status} · ${replayResult.latency_ms}ms`}
-          description={replayResult.body ? <pre className="text-xs m-0 max-h-24 overflow-auto">{replayResult.body}</pre> : undefined}
+          description={replayResult.body ? <pre className="text-xs m-0 max-h-24 overflow-auto whitespace-pre-wrap break-all">{replayResult.body}</pre> : undefined}
         />
       )}
 

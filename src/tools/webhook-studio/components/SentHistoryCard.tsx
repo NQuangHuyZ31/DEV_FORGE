@@ -29,10 +29,10 @@ export const SentHistoryCard: React.FC<SentHistoryCardProps> = ({ items, onRepla
           renderItem={(item) => (
             <List.Item onClick={() => onReplayItem(item)} className="cursor-pointer hover:bg-blue-500/10 rounded px-2">
               <div className="flex items-center justify-between w-full gap-2">
-                <Space size={6} className="min-w-0">
-                  <Tag color={item.status >= 200 && item.status < 300 ? 'green' : 'orange'} className="!m-0">{item.status}</Tag>
-                  <Tag className="!m-0">{item.method}</Tag>
-                  <Text className="text-xs font-mono truncate max-w-[200px]">{item.url}</Text>
+                <Space size={6} className="min-w-0 flex-1 overflow-hidden">
+                  <Tag color={item.status >= 200 && item.status < 300 ? 'green' : 'orange'} className="!m-0 shrink-0">{item.status}</Tag>
+                  <Tag className="!m-0 shrink-0">{item.method}</Tag>
+                  <Text className="text-xs font-mono truncate">{item.url}</Text>
                 </Space>
                 <Text type="secondary" className="text-xs shrink-0">{new Date(item.sentAt).toLocaleTimeString()}</Text>
               </div>

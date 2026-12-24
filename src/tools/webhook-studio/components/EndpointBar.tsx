@@ -67,29 +67,29 @@ export const EndpointBar: React.FC<EndpointBarProps> = ({
   return (
     <Card size="small">
       <Space orientation="vertical" size="small" className="w-full">
-        <div className="flex flex-wrap gap-2 items-center justify-between">
-          <Space wrap className="flex-1 min-w-0">
+        <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2 items-center flex-1 min-w-0">
             <Select
               loading={loading}
-              style={{ minWidth: 220, maxWidth: '100%' }}
+              className="w-full sm:w-56"
               value={selected?.id}
               placeholder={t('webhookStudio.selectEndpoint')}
               onChange={onSelect}
               options={endpoints.map((e) => ({ value: e.id, label: `${e.name} (${e.requests_count})` }))}
             />
             {selected && (
-              <Tag color={selected.is_active ? 'green' : 'default'}>
+              <Tag color={selected.is_active ? 'green' : 'default'} className="!m-0">
                 {selected.is_active ? `HTTP ${selected.response_status}` : t('webhookStudio.inactive')}
               </Tag>
             )}
-          </Space>
-          <Space.Compact size="small">
+          </div>
+          <Space.Compact size="small" className="w-full sm:w-auto">
             <Input
+              className="flex-1 sm:w-44"
               placeholder={t('webhookStudio.newEndpointPlaceholder')}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onPressEnter={() => void handleCreate()}
-              style={{ width: 180 }}
             />
             <Button type="primary" icon={<PlusOutlined />} loading={creating} onClick={() => void handleCreate()}>
               {t('common.add')}
@@ -98,8 +98,8 @@ export const EndpointBar: React.FC<EndpointBarProps> = ({
         </div>
 
         {selected && (
-          <div className="flex flex-wrap gap-2 items-center">
-            <Input size="small" readOnly value={selected.url} className="flex-1 min-w-[220px] font-mono text-xs" />
+          <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+            <Input size="small" readOnly value={selected.url} className="w-full sm:flex-1 font-mono text-xs" />
             <Space wrap size="small">
               <Button size="small" icon={<CopyOutlined />} onClick={() => void handleCopy()}>{t('common.copy')}</Button>
               <Button size="small" icon={<ThunderboltOutlined />} loading={pinging} onClick={() => void handlePing()}>{t('webhookStudio.sendTestBtn')}</Button>
