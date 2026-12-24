@@ -25,6 +25,10 @@ export const HmacSenderPanel: React.FC = () => {
   const [verifyOut, setVerifyOut] = useState<{ valid: boolean; expected: string } | null>(null)
 
   const handleGenerate = async () => {
+    if (preset === 'none') {
+      setGeneratedSig(null)
+      return null
+    }
     const res = await generateWebhookSignature(preset, secret, payload, customHeader)
     setGeneratedSig({ headerName: res.headerName, headerValue: res.headerValue })
     return res
@@ -36,10 +40,11 @@ export const HmacSenderPanel: React.FC = () => {
     setSendResult(null)
     try {
       const sig = await handleGenerate()
-      const res = await webhookApi.sendOutboundWebhook(url.trim(), 'POST', {
-        'Content-Type': 'application/json',
-        [sig.headerName]: sig.headerValue,
-      }, payload)
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (sig && sig.headerName) {
+        headers[sig.headerName] = sig.headerValue
+      }
+      const res = await webhookApi.sendOutboundWebhook(url.trim(), 'POST', headers, payload)
       setSendResult(res)
       message.success(t('webhookStudio.outboundSent', { status: res.status }))
     } catch (err) {
@@ -61,15 +66,23 @@ export const HmacSenderPanel: React.FC = () => {
           <Space orientation="vertical" size="small" className="w-full">
             <Input placeholder="https://example.com/webhook" value={url} onChange={(e) => setUrl(e.target.value)} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Select value={preset} onChange={setPreset} options={HMAC_PRESET_OPTIONS.map((o) => ({ value: o.value, label: o.label }))} />
-              <Input.Password name="webhook-hmac-secret" autoComplete="new-password" placeholder={t('webhookStudio.secretPlaceholder')} value={secret} onChange={(e) => setSecret(e.target.value)} />
+              <Select
+                value={preset}
+                onChange={(v) => { setPreset(v); if (v === 'none') setGeneratedSig(null) }}
+                options={HMAC_PRESET_OPTIONS.map((o) => ({ value: o.value, label: o.value === 'none' ? t('webhookStudio.noSigOption') : o.label }))}
+              />
+              {preset !== 'none' && (
+                <Input.Password name="webhook-hmac-secret" autoComplete="new-password" placeholder={t('webhookStudio.secretPlaceholder')} value={secret} onChange={(e) => setSecret(e.target.value)} />
+              )}
             </div>
             {preset === 'custom' && (
               <Input size="small" placeholder="X-Webhook-Signature" value={customHeader} onChange={(e) => setCustomHeader(e.target.value)} />
             )}
             <CodeEditor value={payload} onChange={setPayload} language="json" enableJsonLint height="200px" />
             <Space wrap>
-              <Button icon={<KeyOutlined />} onClick={() => void handleGenerate()}>{t('webhookStudio.signOnlyBtn')}</Button>
+              {preset !== 'none' && (
+                <Button icon={<KeyOutlined />} onClick={() => void handleGenerate()}>{t('webhookStudio.signOnlyBtn')}</Button>
+              )}
               <Button type="primary" icon={<SendOutlined />} loading={sending} disabled={!url.trim()} onClick={() => void handleSend()}>
                 {t('webhookStudio.sendSignedBtn')}
               </Button>
@@ -98,7 +111,7 @@ export const HmacSenderPanel: React.FC = () => {
               value={receivedSig}
               onChange={(e) => setReceivedSig(e.target.value)}
             />
-            <Button icon={<CheckCircleOutlined />} disabled={!receivedSig.trim()} onClick={() => void handleVerify()}>
+            <Button icon={<CheckCircleOutlined />} disabled={!receivedSig.trim() || preset === 'none'} onClick={() => void handleVerify()}>
               {t('webhookStudio.verifyBtn')}
             </Button>
             {verifyOut && (

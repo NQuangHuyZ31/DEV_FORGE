@@ -31,6 +31,10 @@ async function hmacSha256Raw(secret: string, payload: string): Promise<ArrayBuff
 }
 
 const HMAC_STRATEGIES: Record<HmacPreset, HmacStrategy> = {
+  none: {
+    sign: async () => ({ headerName: '', headerValue: '' }),
+    verify: async () => ({ valid: true, expected: '' }),
+  },
   github: {
     sign: async (secret, rawBody) => ({
       headerName: 'X-Hub-Signature-256',

@@ -1,4 +1,4 @@
-export type HmacPreset = 'github' | 'stripe' | 'shopify' | 'custom'
+export type HmacPreset = 'none' | 'github' | 'stripe' | 'shopify' | 'custom'
 
 export interface WebhookEndpointItem {
   id: number

@@ -15,6 +15,12 @@ describe('hmacSigner', () => {
     expect(bad.valid).toBe(false)
   })
 
+  it('returns empty header when preset is none', async () => {
+    const sig = await generateWebhookSignature('none', '', '{"ping":1}')
+    expect(sig.headerName).toBe('')
+    expect(sig.headerValue).toBe('')
+  })
+
   it('generates and verifies Stripe timestamped signature', async () => {
     const body = '{"id":"evt_1"}'
     const sig = await generateWebhookSignature('stripe', 'whsec_123', body, 'Stripe-Signature', 1700000000)

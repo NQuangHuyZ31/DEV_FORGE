@@ -8,6 +8,7 @@ export interface HmacPresetOption {
 }
 
 export const HMAC_PRESET_OPTIONS: HmacPresetOption[] = [
+  { value: 'none', label: 'No Signature (Plain)', headerName: '', hintKey: 'webhookStudio.hintNone' },
   { value: 'github', label: 'GitHub (X-Hub-Signature-256)', headerName: 'X-Hub-Signature-256', hintKey: 'webhookStudio.hintGithub' },
   { value: 'stripe', label: 'Stripe (Stripe-Signature)', headerName: 'Stripe-Signature', hintKey: 'webhookStudio.hintStripe' },
   { value: 'shopify', label: 'Shopify (X-Shopify-Hmac-Sha256)', headerName: 'X-Shopify-Hmac-Sha256', hintKey: 'webhookStudio.hintShopify' },
