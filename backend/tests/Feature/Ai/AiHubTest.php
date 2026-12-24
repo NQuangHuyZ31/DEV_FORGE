@@ -99,7 +99,26 @@ class AiHubTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.is_active', false);
 
-        // 4. IDOR protection: other user cannot test or delete owner's AI connection
+        // 4. Security: reject plaintext http base_url and model path traversal
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/save', [
+                'provider' => 'custom',
+                'label' => 'Insecure HTTP',
+                'api_key' => 'sk-test-http',
+                'base_url' => 'http://api.example.com/v1',
+                'model' => 'gpt-4o-mini',
+            ])
+            ->assertStatus(422);
+
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/test-inline', [
+                'provider' => 'gemini',
+                'api_key' => 'AIzaSyTest1234567890',
+                'model' => '../v1beta/projects',
+            ])
+            ->assertStatus(422);
+
+        // 5. IDOR protection: other user cannot test or delete owner's AI connection
         $this->actingAs($other, 'api')
             ->postJson('/api/ai/ai/delete', ['id' => $openaiId])
             ->assertStatus(404);

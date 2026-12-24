@@ -23,6 +23,7 @@ class GeminiDriver implements AiDriverInterface
     {
         $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
         $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->withoutRedirecting()
             ->timeout((int) config('ai.fetch_models_timeout', 15))
             ->get("{$endpoint}/models", ['pageSize' => 100]);
 
@@ -80,7 +81,12 @@ class GeminiDriver implements AiDriverInterface
         }
 
         $start = microtime(true);
+        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
+            throw new RuntimeException('Invalid Gemini model identifier.', 422);
+        }
+
         $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->withoutRedirecting()
             ->timeout((int) config('ai.http_timeout', 25))
             ->post("{$endpoint}/models/{$targetModel}:generateContent", $body);
 

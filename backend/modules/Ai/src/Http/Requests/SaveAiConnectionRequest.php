@@ -17,7 +17,7 @@ class SaveAiConnectionRequest extends ApiFormRequest
             'label' => ['required', 'string', 'max:120'],
             'api_key' => ['nullable', 'string', 'max:500'],
             'base_url' => ['nullable', 'url', 'max:500'],
-            'model' => ['required', 'string', 'max:120'],
+            'model' => ['required', 'string', 'max:120', 'regex:/^[A-Za-z0-9._:\/-]+$/', 'not_regex:/\.\./'],
             'temperature' => ['sometimes', 'numeric', 'min:0', 'max:2'],
             'max_tokens' => ['sometimes', 'integer', 'min:128', 'max:32768'],
             'system_instruction' => ['nullable', 'string', 'max:4000'],

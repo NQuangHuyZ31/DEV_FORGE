@@ -36,7 +36,7 @@ class AiService
         $driver = $this->providers->driver($cleanProvider);
         $cleanBase = $baseUrl !== null && trim($baseUrl) !== '' ? rtrim(trim($baseUrl), '/') : null;
         if ($cleanBase !== null) {
-            SafeUrlValidator::assertSafeUrl($cleanBase, 422);
+            $this->assertSafeHttpsBaseUrl($cleanBase);
         }
 
         $apiKey = $rawApiKey !== null ? trim($rawApiKey) : '';
@@ -80,7 +80,7 @@ class AiService
             throw new RuntimeException('Base URL is required for custom AI provider.', 422);
         }
         if ($baseUrl !== null) {
-            SafeUrlValidator::assertSafeUrl($baseUrl, 422);
+            $this->assertSafeHttpsBaseUrl($baseUrl);
         }
 
         $rawKey = trim((string) ($payload['api_key'] ?? ''));
@@ -164,7 +164,7 @@ class AiService
             throw new RuntimeException('Base URL is required for custom AI provider.', 422);
         }
         if ($baseUrl !== null) {
-            SafeUrlValidator::assertSafeUrl($baseUrl, 422);
+            $this->assertSafeHttpsBaseUrl($baseUrl);
         }
 
         $apiKey = trim((string) ($payload['api_key'] ?? ''));
@@ -315,6 +315,14 @@ class AiService
             'last_latency_ms' => $c->last_latency_ms !== null ? (int) $c->last_latency_ms : null,
             'last_error' => $c->last_error,
         ];
+    }
+
+    private function assertSafeHttpsBaseUrl(string $baseUrl): void
+    {
+        if (! str_starts_with(strtolower($baseUrl), 'https://')) {
+            throw new RuntimeException('Only HTTPS base URLs are allowed for AI providers.', 422);
+        }
+        SafeUrlValidator::assertSafeUrl($baseUrl, 422);
     }
 
     private function maskKey(string $encrypted): string

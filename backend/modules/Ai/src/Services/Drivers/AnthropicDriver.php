@@ -25,7 +25,7 @@ class AnthropicDriver implements AiDriverInterface
         $resp = Http::withHeaders([
             'x-api-key' => $apiKey,
             'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->timeout((int) config('ai.fetch_models_timeout', 15))->get("{$endpoint}/models");
+        ])->withoutRedirecting()->timeout((int) config('ai.fetch_models_timeout', 15))->get("{$endpoint}/models");
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -72,7 +72,7 @@ class AnthropicDriver implements AiDriverInterface
         $resp = Http::withHeaders([
             'x-api-key' => $apiKey,
             'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->timeout((int) config('ai.http_timeout', 25))->post("{$endpoint}/messages", $payload);
+        ])->withoutRedirecting()->timeout((int) config('ai.http_timeout', 25))->post("{$endpoint}/messages", $payload);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");

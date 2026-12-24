@@ -26,7 +26,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
 
         $timeout = (int) config('ai.fetch_models_timeout', 15);
-        $resp = Http::withToken($apiKey)->timeout($timeout)->get("{$endpoint}/models");
+        $resp = Http::withToken($apiKey)->withoutRedirecting()->timeout($timeout)->get("{$endpoint}/models");
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
             throw new RuntimeException("Failed to fetch models: {$err}", 422);
@@ -83,6 +83,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $start = microtime(true);
         $timeout = (int) config('ai.http_timeout', 25);
         $resp = Http::withToken($apiKey)
+            ->withoutRedirecting()
             ->timeout($timeout)
             ->post("{$endpoint}/chat/completions", [
                 'model' => $model ?: $this->defaultModel(),

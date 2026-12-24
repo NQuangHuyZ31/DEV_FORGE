@@ -16,7 +16,7 @@ class TestInlineAiRequest extends ApiFormRequest
             'api_key' => ['nullable', 'string', 'max:500'],
             'connection_id' => ['nullable', 'integer', 'min:1'],
             'base_url' => ['nullable', 'url', 'max:500'],
-            'model' => ['required', 'string', 'max:120'],
+            'model' => ['required', 'string', 'max:120', 'regex:/^[A-Za-z0-9._:\/-]+$/', 'not_regex:/\.\./'],
         ];
     }
 }
