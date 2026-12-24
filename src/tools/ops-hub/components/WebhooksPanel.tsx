@@ -103,8 +103,8 @@ export const WebhooksPanel: React.FC = () => {
                 {channel === 'telegram' && <Input placeholder="Telegram Chat ID (-100...)" value={chatId} onChange={(e) => setChatId(e.target.value)} />}
                 <Checkbox.Group value={events} onChange={(v) => setEvents(v as WebhookEventCategory[])} options={WEBHOOK_EVENT_DEFS.map((d) => ({ value: d.value, label: d.value.toUpperCase() }))} />
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
-                  <div className="flex items-start sm:items-center gap-2 min-w-0">
-                    <Switch checked={notifyDown} onChange={setNotifyDown} className="shrink-0 mt-0.5 sm:mt-0" />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Switch checked={notifyDown} onChange={setNotifyDown} className="shrink-0" />
                     <Text className="text-xs leading-snug">{t('opsHub.notifyOnDownLabel')}</Text>
                   </div>
                   <Button type="primary" icon={<PlusOutlined />} loading={saving} onClick={() => void handleSave()} className="w-full sm:w-auto shrink-0">{t('common.save')}</Button>
