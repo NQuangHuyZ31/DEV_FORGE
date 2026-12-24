@@ -44,6 +44,8 @@ class WebhookStudioTest extends TestCase
             'X-Stripe-Test' => 'yes',
         ])
             ->assertStatus(202)
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox")
             ->assertExactJson(['accepted' => true]);
 
         // 4. Owner lists requests; other user gets 404 (IDOR protection)

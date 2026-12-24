@@ -103,11 +103,12 @@ export function verifyWebhookSignature(
 }
 
 export function buildCurlCommand(url: string, req: WebhookRequestItem): string {
+  const clean = (val: string) => val.replace(/[\r\n]+/g, ' ').replace(/'/g, "'\\''")
   const headerFlags = Object.entries(req.headers)
-    .filter(([k]) => !['host', 'content-length', 'connection'].includes(k.toLowerCase()))
+    .filter(([k]) => !['host', 'content-length', 'connection', 'cookie'].includes(k.toLowerCase()))
     .slice(0, 12)
-    .map(([k, v]) => `-H '${k}: ${v.replace(/'/g, "'\\''")}'`)
+    .map(([k, v]) => `-H '${clean(k)}: ${clean(v)}'`)
     .join(' \\\n  ')
   const bodyFlag = req.body ? ` \\\n  -d '${req.body.replace(/'/g, "'\\''")}'` : ''
-  return `curl -X ${req.method} '${url}'${headerFlags ? ` \\\n  ${headerFlags}` : ''}${bodyFlag}`
+  return `curl -X ${req.method} '${clean(url)}'${headerFlags ? ` \\\n  ${headerFlags}` : ''}${bodyFlag}`
 }

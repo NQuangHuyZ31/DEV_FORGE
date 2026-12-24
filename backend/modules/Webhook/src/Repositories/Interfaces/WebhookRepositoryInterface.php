@@ -13,6 +13,8 @@ interface WebhookRepositoryInterface
     /** @return Collection<int, WebhookEndpoint> */
     public function listEndpointsForUser(int $userId): Collection;
 
+    public function countEndpointsForUser(int $userId): int;
+
     public function findEndpointForUser(int $userId, int $endpointId): ?WebhookEndpoint;
 
     public function findActiveEndpointByToken(string $token): ?WebhookEndpoint;

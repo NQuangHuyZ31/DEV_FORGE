@@ -25,6 +25,8 @@ class InController extends BaseController
         }
 
         return response($endpoint->response_body ?? '', $endpoint->response_status)
-            ->header('Content-Type', $endpoint->response_content_type ?: 'application/json');
+            ->header('Content-Type', $endpoint->response_content_type ?: 'application/json')
+            ->header('X-Content-Type-Options', 'nosniff')
+            ->header('Content-Security-Policy', "default-src 'none'; sandbox");
     }
 }

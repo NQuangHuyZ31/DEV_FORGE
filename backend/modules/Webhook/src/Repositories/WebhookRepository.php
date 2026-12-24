@@ -27,6 +27,11 @@ class WebhookRepository extends BaseRepository implements WebhookRepositoryInter
             ->get();
     }
 
+    public function countEndpointsForUser(int $userId): int
+    {
+        return $this->queryOwnedByUser($this->model, $userId)->count();
+    }
+
     public function findEndpointForUser(int $userId, int $endpointId): ?WebhookEndpoint
     {
         /** @var WebhookEndpoint|null $record */

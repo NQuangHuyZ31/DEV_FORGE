@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Modules\Core\Support\SafeUrlValidator;
 use Modules\Webhook\Models\WebhookEndpoint;
 use Modules\Webhook\Models\WebhookRequest;
@@ -19,7 +20,8 @@ class WebhookService
 {
     private const MAX_BODY_BYTES = 262144;
     private const MAX_STORED_REQUESTS = 100;
-    private const HOP_HEADERS = ['host', 'content-length', 'connection', 'accept-encoding', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto'];
+    private const MAX_ENDPOINTS_PER_USER = 20;
+    private const HOP_HEADERS = ['host', 'content-length', 'connection', 'accept-encoding', 'cookie', 'cf-connecting-ip', 'true-client-ip', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto'];
 
     public function __construct(
         private readonly WebhookRepositoryInterface $repo,
@@ -37,6 +39,10 @@ class WebhookService
     /** @return array<string, mixed> */
     public function createEndpoint(User $user, string $name): array
     {
+        if ($this->repo->countEndpointsForUser((int) $user->id) >= self::MAX_ENDPOINTS_PER_USER) {
+            throw new RuntimeException('Maximum of 20 webhook endpoints reached.', 422);
+        }
+
         $endpoint = $this->repo->createEndpointForUser((int) $user->id, [
             'name' => mb_substr(trim($name), 0, 120),
             'token' => bin2hex(random_bytes(20)),
@@ -131,7 +137,8 @@ class WebhookService
                 ->withoutRedirecting()
                 ->send($record->method, $cleanUrl, ['query' => is_array($record->query_params) ? $record->query_params : []]);
         } catch (Throwable $e) {
-            throw new RuntimeException('Replay failed: '.mb_substr($e->getMessage(), 0, 180), 502);
+            Log::warning('Webhook replay failed', ['endpoint_id' => $endpointId, 'error' => $e->getMessage()]);
+            throw new RuntimeException('Failed to reach replay target URL.', 502);
         }
 
         return [
