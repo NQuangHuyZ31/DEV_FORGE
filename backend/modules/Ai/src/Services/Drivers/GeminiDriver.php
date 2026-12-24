@@ -11,19 +11,20 @@ class GeminiDriver implements AiDriverInterface
 {
     public function provider(): string { return 'gemini'; }
 
-    public function label(): string { return 'Google Gemini'; }
+    public function label(): string { return (string) config('ai.providers.gemini.label', 'Google Gemini'); }
 
-    public function defaultModel(): string { return 'gemini-3.5-flash-lite'; }
+    public function defaultModel(): string { return (string) config('ai.providers.gemini.default_model', 'gemini-3.5-flash-lite'); }
 
-    public function models(): array { return ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro']; }
+    public function models(): array { return array_values((array) config('ai.providers.gemini.models', [])); }
 
     public function requiresBaseUrl(): bool { return false; }
 
     public function fetchModels(string $apiKey, ?string $baseUrl = null): array
     {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
         $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
-            ->timeout(15)
-            ->get('https://generativelanguage.googleapis.com/v1beta/models', ['pageSize' => 100]);
+            ->timeout((int) config('ai.fetch_models_timeout', 15))
+            ->get("{$endpoint}/models", ['pageSize' => 100]);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -58,13 +59,14 @@ class GeminiDriver implements AiDriverInterface
 
     public function test(string $apiKey, string $model, ?string $baseUrl = null): array
     {
-        $res = $this->complete($apiKey, $model, 'Reply with OK only.');
+        $res = $this->complete($apiKey, $model, 'Reply with OK only.', null, $baseUrl);
 
         return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
     }
 
     public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
         $targetModel = trim($model ?: $this->defaultModel());
         $body = [
             'contents' => [['parts' => [['text' => $prompt]]]],
@@ -79,8 +81,8 @@ class GeminiDriver implements AiDriverInterface
 
         $start = microtime(true);
         $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
-            ->timeout(25)
-            ->post("https://generativelanguage.googleapis.com/v1beta/models/{$targetModel}:generateContent", $body);
+            ->timeout((int) config('ai.http_timeout', 25))
+            ->post("{$endpoint}/models/{$targetModel}:generateContent", $body);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");

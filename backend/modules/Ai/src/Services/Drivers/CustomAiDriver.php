@@ -10,11 +10,11 @@ class CustomAiDriver extends AbstractOpenAiCompatibleDriver
 {
     public function provider(): string { return 'custom'; }
 
-    public function label(): string { return 'Custom (OpenAI-Compatible)'; }
+    public function label(): string { return (string) config('ai.providers.custom.label', 'Custom (OpenAI-Compatible)'); }
 
-    public function defaultModel(): string { return 'gpt-4o-mini'; }
+    public function defaultModel(): string { return (string) config('ai.providers.custom.default_model', 'gpt-4o-mini'); }
 
-    public function models(): array { return []; }
+    public function models(): array { return array_values((array) config('ai.providers.custom.models', [])); }
 
     public function requiresBaseUrl(): bool { return true; }
 

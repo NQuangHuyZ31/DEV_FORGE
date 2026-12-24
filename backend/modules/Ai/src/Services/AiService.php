@@ -88,8 +88,9 @@ class AiService
             if ($rawKey === '') {
                 throw new RuntimeException('API key is required.', 422);
             }
-            if ($this->repo->countForUser((int) $user->id) >= self::MAX_CONNECTIONS_PER_USER) {
-                throw new RuntimeException('Maximum of 15 AI connections reached.', 422);
+            $max = (int) config('ai.max_connections_per_user', self::MAX_CONNECTIONS_PER_USER);
+            if ($this->repo->countForUser((int) $user->id) >= $max) {
+                throw new RuntimeException("Maximum of {$max} AI connections reached.", 422);
             }
         }
 

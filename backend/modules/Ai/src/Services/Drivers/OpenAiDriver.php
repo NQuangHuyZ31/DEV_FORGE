@@ -8,11 +8,11 @@ class OpenAiDriver extends AbstractOpenAiCompatibleDriver
 {
     public function provider(): string { return 'openai'; }
 
-    public function label(): string { return 'OpenAI (ChatGPT)'; }
+    public function label(): string { return (string) config('ai.providers.openai.label', 'OpenAI (ChatGPT)'); }
 
-    public function defaultModel(): string { return 'gpt-4o-mini'; }
+    public function defaultModel(): string { return (string) config('ai.providers.openai.default_model', 'gpt-4o-mini'); }
 
-    public function models(): array { return ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4.1', 'o4-mini']; }
+    public function models(): array { return array_values((array) config('ai.providers.openai.models', [])); }
 
-    protected function defaultBaseUrl(): string { return 'https://api.openai.com/v1'; }
+    protected function defaultBaseUrl(): string { return (string) config('ai.providers.openai.base_url', 'https://api.openai.com/v1'); }
 }

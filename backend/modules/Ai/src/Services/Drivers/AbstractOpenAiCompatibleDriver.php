@@ -25,7 +25,8 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
 
-        $resp = Http::withToken($apiKey)->timeout(15)->get("{$endpoint}/models");
+        $timeout = (int) config('ai.fetch_models_timeout', 15);
+        $resp = Http::withToken($apiKey)->timeout($timeout)->get("{$endpoint}/models");
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
             throw new RuntimeException("Failed to fetch models: {$err}", 422);
@@ -37,7 +38,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         }
 
         $ids = [];
-        $ignored = ['whisper', 'tts', 'dall-e', 'embedding', 'moderation', 'realtime', 'transcribe', 'sora', 'babbage', 'davinci'];
+        $ignored = (array) config('ai.ignored_model_keywords', []);
         foreach ($items as $item) {
             if (! is_array($item) || ! isset($item['id']) || ! is_string($item['id']) || $item['id'] === '') {
                 continue;
@@ -80,8 +81,9 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $messages[] = ['role' => 'user', 'content' => $prompt];
 
         $start = microtime(true);
+        $timeout = (int) config('ai.http_timeout', 25);
         $resp = Http::withToken($apiKey)
-            ->timeout(25)
+            ->timeout($timeout)
             ->post("{$endpoint}/chat/completions", [
                 'model' => $model ?: $this->defaultModel(),
                 'messages' => $messages,

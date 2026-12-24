@@ -8,11 +8,11 @@ class OpenRouterDriver extends AbstractOpenAiCompatibleDriver
 {
     public function provider(): string { return 'openrouter'; }
 
-    public function label(): string { return 'OpenRouter (Multi-Model)'; }
+    public function label(): string { return (string) config('ai.providers.openrouter.label', 'OpenRouter (Multi-Model)'); }
 
-    public function defaultModel(): string { return 'deepseek/deepseek-chat-v3-0324:free'; }
+    public function defaultModel(): string { return (string) config('ai.providers.openrouter.default_model', 'deepseek/deepseek-chat-v3-0324:free'); }
 
-    public function models(): array { return ['deepseek/deepseek-chat-v3-0324:free', 'google/gemini-2.5-flash', 'anthropic/claude-sonnet-4']; }
+    public function models(): array { return array_values((array) config('ai.providers.openrouter.models', [])); }
 
-    protected function defaultBaseUrl(): string { return 'https://openrouter.ai/api/v1'; }
+    protected function defaultBaseUrl(): string { return (string) config('ai.providers.openrouter.base_url', 'https://openrouter.ai/api/v1'); }
 }

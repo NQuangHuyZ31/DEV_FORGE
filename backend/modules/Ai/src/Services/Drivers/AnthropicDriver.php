@@ -11,20 +11,21 @@ class AnthropicDriver implements AiDriverInterface
 {
     public function provider(): string { return 'anthropic'; }
 
-    public function label(): string { return 'Anthropic Claude'; }
+    public function label(): string { return (string) config('ai.providers.anthropic.label', 'Anthropic Claude'); }
 
-    public function defaultModel(): string { return 'claude-sonnet-4-20250514'; }
+    public function defaultModel(): string { return (string) config('ai.providers.anthropic.default_model', 'claude-sonnet-4-20250514'); }
 
-    public function models(): array { return ['claude-sonnet-4-20250514', 'claude-3-5-haiku-20241022']; }
+    public function models(): array { return array_values((array) config('ai.providers.anthropic.models', [])); }
 
     public function requiresBaseUrl(): bool { return false; }
 
     public function fetchModels(string $apiKey, ?string $baseUrl = null): array
     {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
         $resp = Http::withHeaders([
             'x-api-key' => $apiKey,
-            'anthropic-version' => '2023-06-01',
-        ])->timeout(15)->get('https://api.anthropic.com/v1/models');
+            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
+        ])->timeout((int) config('ai.fetch_models_timeout', 15))->get("{$endpoint}/models");
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -48,13 +49,14 @@ class AnthropicDriver implements AiDriverInterface
 
     public function test(string $apiKey, string $model, ?string $baseUrl = null): array
     {
-        $res = $this->complete($apiKey, $model, 'Reply with OK only.');
+        $res = $this->complete($apiKey, $model, 'Reply with OK only.', null, $baseUrl);
 
         return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
     }
 
     public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
         $targetModel = trim($model ?: $this->defaultModel());
         $payload = [
             'model' => $targetModel,
@@ -69,8 +71,8 @@ class AnthropicDriver implements AiDriverInterface
         $start = microtime(true);
         $resp = Http::withHeaders([
             'x-api-key' => $apiKey,
-            'anthropic-version' => '2023-06-01',
-        ])->timeout(25)->post('https://api.anthropic.com/v1/messages', $payload);
+            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
+        ])->timeout((int) config('ai.http_timeout', 25))->post("{$endpoint}/messages", $payload);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");

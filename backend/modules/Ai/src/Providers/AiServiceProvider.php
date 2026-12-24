@@ -12,6 +12,7 @@ class AiServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../../config/ai.php', 'ai');
         $this->app->bind(AiRepositoryInterface::class, AiRepository::class);
     }
 

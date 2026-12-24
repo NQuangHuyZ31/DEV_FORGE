@@ -8,11 +8,11 @@ class GroqDriver extends AbstractOpenAiCompatibleDriver
 {
     public function provider(): string { return 'groq'; }
 
-    public function label(): string { return 'Groq (Fast Inference)'; }
+    public function label(): string { return (string) config('ai.providers.groq.label', 'Groq (Fast Inference)'); }
 
-    public function defaultModel(): string { return 'llama-3.3-70b-versatile'; }
+    public function defaultModel(): string { return (string) config('ai.providers.groq.default_model', 'llama-3.3-70b-versatile'); }
 
-    public function models(): array { return ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen-qwq-32b']; }
+    public function models(): array { return array_values((array) config('ai.providers.groq.models', [])); }
 
-    protected function defaultBaseUrl(): string { return 'https://api.groq.com/openai/v1'; }
+    protected function defaultBaseUrl(): string { return (string) config('ai.providers.groq.base_url', 'https://api.groq.com/openai/v1'); }
 }
