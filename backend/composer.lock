@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "55cd8a612cad6bca415974bb84b0dbc8",
+    "content-hash": "0b27656ca8293220735982f65415ee51",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -573,6 +573,41 @@
                 "MIT"
             ],
             "description": "DevForge Theme module providing admin-configurable seasonal and festival UI themes.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "devforge/webhook",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "./modules/Webhook",
+                "reference": "02a2ed623f950240cbaab7fa3949d5bd403e206a"
+            },
+            "require": {
+                "devforge/core": "@dev",
+                "laravel/framework": "^13.0",
+                "php": "^8.3"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Modules\\Webhook\\Providers\\WebhookServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Modules\\Webhook\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "DevForge Webhook Studio module for inspecting incoming webhooks, configuring mock responses, and replaying requests.",
             "transport-options": {
                 "symlink": true,
                 "relative": true
@@ -9803,7 +9838,8 @@
         "devforge/integrations": 20,
         "devforge/notes": 20,
         "devforge/regex": 20,
-        "devforge/theme": 20
+        "devforge/theme": 20,
+        "devforge/webhook": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

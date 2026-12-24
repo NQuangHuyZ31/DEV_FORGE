@@ -121,6 +121,10 @@
     "untitled": "Ghi chú chưa đặt tên",
     "newNote": "Ghi chú mới"
   },
+  "webhookStudio": {
+    "title": "Webhook Studio",
+    "description": "Hứng và soi webhook request theo thời gian thực, giả lập response, replay request và kiểm thử chữ ký HMAC-SHA256."
+  },
   "seo": {
     "json-formatter": { "title": "Định dạng JSON, Cây dữ liệu & So sánh Diff — DevForge", "description": "Format, nén, kiểm tra cú pháp JSON, truy vấn JSONPath, chuyển đổi TypeScript/YAML/CSV và so sánh Diff ngay trên trình duyệt." },
     "base64": { "title": "Mã hóa Base64, Hex & Kiểm tra JWT Token — DevForge", "description": "Mã hóa và giải mã Base64 cho văn bản, tệp, hình ảnh, Hex bytes và phân tích JWT token an toàn 100% trên trình duyệt." },
@@ -138,6 +142,7 @@
     "integrations": { "title": "Quản lý GitHub — Branch, Commit & PR — DevForge", "description": "Kết nối tài khoản GitHub để xem danh sách repo, nhánh, lịch sử commit, diff code, pull request và CI workflow." },
     "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." },
     "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Theo dõi trạng thái deploy, xem build logs, kích hoạt redeploy 1 click và so sánh biến môi trường." },
-    "ops-hub": { "title": "Giám sát Uptime, Sentry & Webhook — DevForge", "description": "Theo dõi trạng thái website, hạn chứng chỉ SSL, xử lý lỗi Sentry và gửi cảnh báo tới Slack, Discord, Telegram." }
+    "ops-hub": { "title": "Giám sát Uptime, Sentry & Webhook — DevForge", "description": "Theo dõi trạng thái website, hạn chứng chỉ SSL, xử lý lỗi Sentry và gửi cảnh báo tới Slack, Discord, Telegram." },
+    "webhook-studio": { "title": "Webhook Studio — Hứng Request, Mock & Test HMAC — DevForge", "description": "Tạo URL hứng webhook thật, soi headers/body/query, cấu hình mock response, replay request và kiểm tra chữ ký HMAC-SHA256." }
   }
 }

@@ -20,6 +20,7 @@ export type ToolId =
   | 'cloud-storage'
   | 'deploy-hub'
   | 'ops-hub'
+  | 'webhook-studio'
 
 export type ToolCategory = 'data' | 'generators' | 'api' | 'devops' | 'integrations' | 'workspace'
 

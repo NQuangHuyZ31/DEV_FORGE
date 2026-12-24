@@ -121,6 +121,10 @@
     "untitled": "Untitled Note",
     "newNote": "New Note"
   },
+  "webhookStudio": {
+    "title": "Webhook Studio",
+    "description": "Capture incoming webhooks in real time, configure mock responses, replay requests, and test HMAC-SHA256 signatures."
+  },
   "seo": {
     "json-formatter": { "title": "JSON Formatter, Tree Viewer & Diff — DevForge", "description": "Format, minify, validate, query with JSONPath, convert to TypeScript/YAML/CSV, and compare JSON diffs 100% in your browser." },
     "base64": { "title": "Base64 Encoder, Decoder, Hex & JWT Inspector — DevForge", "description": "Encode and decode Base64 strings, files, images, hex bytes, and inspect JWT tokens locally without uploading data." },
@@ -138,6 +142,7 @@
     "integrations": { "title": "GitHub Cockpit — Branches, Commits & PRs — DevForge", "description": "Connect GitHub to browse repositories, branches, commits, file diffs, pull requests, and CI workflow status." },
     "cloud-storage": { "title": "AWS S3 & Cloudinary Cloud Storage — DevForge", "description": "Connect AWS S3, Cloudflare R2, MinIO, or Cloudinary using encrypted credentials for presigned direct image uploads." },
     "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare environment variables across hosting providers." },
-    "ops-hub": { "title": "Ops Monitor, Sentry & Webhooks — DevForge", "description": "Monitor website uptime and SSL expiry, triage Sentry errors, and send Slack, Discord, or Telegram webhook alerts." }
+    "ops-hub": { "title": "Ops Monitor, Sentry & Webhooks — DevForge", "description": "Monitor website uptime and SSL expiry, triage Sentry errors, and send Slack, Discord, or Telegram webhook alerts." },
+    "webhook-studio": { "title": "Webhook Studio — Inspector, Mock & HMAC Tester — DevForge", "description": "Create live webhook endpoints, inspect headers/body/query, configure mock responses, replay requests, and verify HMAC-SHA256 signatures." }
   }
 }

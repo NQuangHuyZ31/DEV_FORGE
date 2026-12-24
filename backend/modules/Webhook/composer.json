@@ -1,0 +1,25 @@
+{
+    "name": "devforge/webhook",
+    "description": "DevForge Webhook Studio module for inspecting incoming webhooks, configuring mock responses, and replaying requests.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "devforge/core": "@dev",
+        "laravel/framework": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Webhook\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Webhook\\Providers\\WebhookServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
