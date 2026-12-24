@@ -225,5 +225,28 @@
     "fallbackBadge": "Fallback",
     "errorFallback": "Failed to get AI response.",
     "sessionNotice": "Temporary session chat — cleared when closing tab"
+  },
+  "maintenance": {
+    "menuItem": "Maintenance Mode",
+    "modalTitle": "Website Maintenance Mode",
+    "adminBanner": "Maintenance mode is currently ACTIVE — regular visitors see the maintenance screen.",
+    "manageBtn": "Configure",
+    "enableLabel": "Enable Maintenance Mode",
+    "titleLabel": "Headline",
+    "messageLabel": "Notice Message",
+    "etaLabel": "Estimated Completion (optional)",
+    "allowAdminLabel": "Allow Admins to Bypass",
+    "saveSuccess": "Maintenance settings updated",
+    "saveError": "Failed to update maintenance settings",
+    "badge": "SYSTEM UPGRADE IN PROGRESS",
+    "defaultTitle": "We're Upgrading DevForge",
+    "defaultMessage": "Our engineering team is performing scheduled maintenance to improve performance and reliability. We'll be back online shortly.",
+    "estimatedReturn": "Estimated return",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "reload": "Check Again",
+    "apologyFooter": "Thank you for your patience."
   }
 }

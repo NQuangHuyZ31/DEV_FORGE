@@ -1,12 +1,13 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useRoutes } from 'react-router-dom'
-import { Layout, Typography, Spin } from 'antd'
+import { Alert, Button, Layout, Typography, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools'
 import { useTheme } from '@/core/hooks/useTheme'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
+import { useMaintenanceMode } from '@/core/hooks/useMaintenanceMode'
 import { useRouteSeo } from '@/core/hooks/useRouteSeo'
 import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
@@ -23,6 +24,12 @@ const LazyThemeOverlay = lazy(() =>
 const LazyFloatingAiChat = lazy(() =>
   import('@/core/components/ai/FloatingAiChat').then((m) => ({ default: m.FloatingAiChat })),
 )
+const LazyMaintenanceScreen = lazy(() =>
+  import('@/core/components/maintenance/MaintenanceScreen').then((m) => ({ default: m.MaintenanceScreen })),
+)
+const LazyMaintenanceControlModal = lazy(() =>
+  import('@/core/components/maintenance/MaintenanceControlModal').then((m) => ({ default: m.MaintenanceControlModal })),
+)
 
 interface WorkspaceLayoutProps {
   tools: ToolMetadata[]
@@ -35,6 +42,8 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const { user, loading: authLoading, logout } = useAuth()
   const themeFx = useThemeEffects()
   const ws = useWorkspaceLayout(tools)
+  const maintenance = useMaintenanceMode()
+  const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false)
   const activeTool = tools.find((item) => item.id === ws.selectedToolId)
   const [overlayReady, setOverlayReady] = useState(false)
 
@@ -61,8 +70,29 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
     }),
   )
 
+  const isAdmin = user?.role === 'admin'
+  if (maintenance.settings.enabled && !(isAdmin && maintenance.settings.allow_admin_bypass)) {
+    return (
+      <Suspense fallback={null}>
+        <LazyMaintenanceScreen settings={maintenance.settings} onReload={() => void maintenance.refresh()} />
+      </Suspense>
+    )
+  }
+
   return (
     <Layout className="min-h-screen" style={{ minHeight: '100dvh' }}>
+      {maintenance.settings.enabled && isAdmin && (
+        <Alert
+          banner
+          type="warning"
+          message={t('maintenance.adminBanner')}
+          action={
+            <Button size="small" type="primary" onClick={() => setMaintenanceModalOpen(true)}>
+              {t('maintenance.manageBtn')}
+            </Button>
+          }
+        />
+      )}
       <AppHeader
         searchQuery={ws.searchQuery}
         onSearchChange={ws.setSearchQuery}
@@ -75,6 +105,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)}
         onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
+        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined}
         onLogout={() => void logout()}
         effectsControl={
           <ThemeControl
@@ -160,6 +191,17 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
 
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
       <ChangePasswordModal open={ws.changePasswordOpen} onClose={() => ws.setChangePasswordOpen(false)} />
+      {isAdmin && maintenanceModalOpen && (
+        <Suspense fallback={null}>
+          <LazyMaintenanceControlModal
+            open={maintenanceModalOpen}
+            settings={maintenance.settings}
+            saving={maintenance.saving}
+            onClose={() => setMaintenanceModalOpen(false)}
+            onSave={maintenance.updateSettings}
+          />
+        </Suspense>
+      )}
       {user && (
         <Suspense fallback={null}>
           <LazyFloatingAiChat
