@@ -19,6 +19,7 @@ import {
   CloudOutlined,
   RocketOutlined,
   BellOutlined,
+  RobotOutlined,
 } from '@ant-design/icons'
 import type { ToolCategory, ToolMetadata } from '@/core/types/tools'
 
@@ -41,6 +42,7 @@ export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   CloudOutlined: <CloudOutlined />,
   RocketOutlined: <RocketOutlined />,
   BellOutlined: <BellOutlined />,
+  RobotOutlined: <RobotOutlined />,
 }
 
 export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{

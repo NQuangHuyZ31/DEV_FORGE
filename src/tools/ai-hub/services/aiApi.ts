@@ -1,0 +1,54 @@
+import { authHttp } from '@/core/services/auth/authApi'
+import type { ApiEnvelope } from '@/core/services/http/apiClient'
+import type { AiCompletionResult, AiConnectionItem, AiProviderCatalogItem, SaveAiConnectionPayload } from '../types/ai'
+
+export const aiApi = {
+  async listProviders(): Promise<AiProviderCatalogItem[]> {
+    const r = await authHttp.get<ApiEnvelope<AiProviderCatalogItem[]>>('/ai/ai/providers')
+    return r.data.data
+  },
+  async fetchModels(provider: string, apiKey?: string, connectionId?: number, baseUrl?: string): Promise<string[]> {
+    const r = await authHttp.post<ApiEnvelope<string[]>>('/ai/ai/fetch-models', {
+      provider,
+      api_key: apiKey || undefined,
+      connection_id: connectionId || undefined,
+      base_url: baseUrl || undefined,
+    })
+    return r.data.data
+  },
+  async listConnections(): Promise<AiConnectionItem[]> {
+    const r = await authHttp.get<ApiEnvelope<AiConnectionItem[]>>('/ai/ai/list')
+    return r.data.data
+  },
+  async saveConnection(payload: SaveAiConnectionPayload): Promise<AiConnectionItem> {
+    const r = await authHttp.post<ApiEnvelope<AiConnectionItem>>('/ai/ai/save', payload)
+    return r.data.data
+  },
+  async testConnection(id: number): Promise<{ ok: boolean; latency_ms: number; model: string }> {
+    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test', { id })
+    return r.data.data
+  },
+  async testInline(payload: { provider: string; api_key?: string; connection_id?: number; base_url?: string | null; model: string }): Promise<{ ok: boolean; latency_ms: number; model: string }> {
+    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test-inline', payload)
+    return r.data.data
+  },
+  async toggleActive(id: number, isActive: boolean): Promise<AiConnectionItem> {
+    const r = await authHttp.post<ApiEnvelope<AiConnectionItem>>('/ai/ai/toggle', { id, is_active: isActive })
+    return r.data.data
+  },
+  async setDefault(id: number): Promise<AiConnectionItem> {
+    const r = await authHttp.post<ApiEnvelope<AiConnectionItem>>('/ai/ai/set-default', { id })
+    return r.data.data
+  },
+  async deleteConnection(id: number): Promise<void> {
+    await authHttp.post('/ai/ai/delete', { id })
+  },
+  async complete(prompt: string, systemPrompt?: string, connectionId?: number): Promise<AiCompletionResult> {
+    const r = await authHttp.post<ApiEnvelope<AiCompletionResult>>('/ai/ai/complete', {
+      prompt,
+      system_prompt: systemPrompt || undefined,
+      connection_id: connectionId || undefined,
+    })
+    return r.data.data
+  },
+}

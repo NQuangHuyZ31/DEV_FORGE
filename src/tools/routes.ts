@@ -16,6 +16,8 @@ import { integrationsRoute } from './integrations/route'
 import { cloudStorageRoute } from './cloud-storage/route'
 import { deployHubRoute } from './deploy-hub/route'
 import { opsHubRoute } from './ops-hub/route'
+import { webhookStudioRoute } from './webhook-studio/route'
+import { aiHubRoute } from './ai-hub/route'
 import { notesRoute } from './notes/route'
 import { imageStudioRoute } from './image-studio/route'
 import { videoStudioRoute } from './video-studio/route'
@@ -35,12 +37,14 @@ export const toolRouteModules: ToolRouteModule[] = [
   videoStudioRoute,
   databaseRoute,
   apiClientRoute,
+  webhookStudioRoute,
   dockerInfraRoute,
   devopsCliRoute,
   integrationsRoute,
   cloudStorageRoute,
   deployHubRoute,
   opsHubRoute,
+  aiHubRoute,
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {

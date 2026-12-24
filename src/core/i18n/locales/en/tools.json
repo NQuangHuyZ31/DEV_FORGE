@@ -93,6 +93,10 @@
       "uptime": "Uptime & SSL",
       "sentry": "Sentry Errors",
       "webhooks": "Webhook Alerts"
+    },
+    "webhook-studio": {
+      "inspector": "Inspector",
+      "sender": "Sender & HMAC"
     }
   },
   "toolMeta": {
@@ -112,7 +116,9 @@
     "integrations": { "title": "GitHub Cockpit", "desc": "Connect your GitHub account to inspect repositories, branches, commits, diffs, pull requests, and CI workflow runs." },
     "cloud-storage": { "title": "Cloud Storage Integrations", "desc": "Connect AWS S3 (or R2/MinIO) and Cloudinary with encrypted credentials for direct browser image uploads." },
     "deploy-hub": { "title": "Deploy & Hosting Hub", "desc": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare env vars across Vercel, Netlify, and Cloudflare Pages." },
-    "ops-hub": { "title": "Ops Monitor & Alerts", "desc": "Track website uptime & SSL expiry, triage Sentry errors, and dispatch Slack, Discord, or Telegram alerts." }
+    "ops-hub": { "title": "Ops Monitor & Alerts", "desc": "Track website uptime & SSL expiry, triage Sentry errors, and dispatch Slack, Discord, or Telegram alerts." },
+    "webhook-studio": { "title": "Webhook Studio", "desc": "Capture incoming webhooks in real time, configure mock responses, replay requests, and test HMAC-SHA256 signatures." },
+    "ai-hub": { "title": "AI Hub & Settings", "desc": "Connect and manage multiple AI providers (Gemini, OpenAI, Claude, Groq, OpenRouter, Custom) with encrypted BYOK keys." }
   },
   "notes": {
     "cloudSynced": "Cloud Synced",
@@ -138,6 +144,8 @@
     "integrations": { "title": "GitHub Cockpit — Branches, Commits & PRs — DevForge", "description": "Connect GitHub to browse repositories, branches, commits, file diffs, pull requests, and CI workflow status." },
     "cloud-storage": { "title": "AWS S3 & Cloudinary Cloud Storage — DevForge", "description": "Connect AWS S3, Cloudflare R2, MinIO, or Cloudinary using encrypted credentials for presigned direct image uploads." },
     "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Monitor deployments, inspect build logs, trigger 1-click redeploys, and compare environment variables across hosting providers." },
-    "ops-hub": { "title": "Ops Monitor, Sentry & Webhooks — DevForge", "description": "Monitor website uptime and SSL expiry, triage Sentry errors, and send Slack, Discord, or Telegram webhook alerts." }
+    "ops-hub": { "title": "Ops Monitor, Sentry & Webhooks — DevForge", "description": "Monitor website uptime and SSL expiry, triage Sentry errors, and send Slack, Discord, or Telegram webhook alerts." },
+    "webhook-studio": { "title": "Webhook Studio — Inspector, Mock & HMAC Tester — DevForge", "description": "Create live webhook endpoints, inspect headers/body/query, configure mock responses, replay requests, and verify HMAC-SHA256 signatures." },
+    "ai-hub": { "title": "AI Hub & Provider Settings — DevForge", "description": "Connect Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, or custom OpenAI-compatible AI models with encrypted BYOK storage." }
   }
 }

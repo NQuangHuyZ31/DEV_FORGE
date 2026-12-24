@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Ai\Services\Drivers;
+
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class GeminiDriver implements AiDriverInterface
+{
+    public function provider(): string { return 'gemini'; }
+
+    public function label(): string { return (string) config('ai.providers.gemini.label', 'Google Gemini'); }
+
+    public function defaultModel(): string { return (string) config('ai.providers.gemini.default_model', 'gemini-3.5-flash-lite'); }
+
+    public function models(): array { return array_values((array) config('ai.providers.gemini.models', [])); }
+
+    public function requiresBaseUrl(): bool { return false; }
+
+    public function fetchModels(string $apiKey, ?string $baseUrl = null): array
+    {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
+        $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->withoutRedirecting()
+            ->timeout((int) config('ai.fetch_models_timeout', 15))
+            ->get("{$endpoint}/models", ['pageSize' => 100]);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Gemini API error: {$err}", 422);
+        }
+
+        $items = $resp->json('models');
+        if (! is_array($items)) {
+            return $this->models();
+        }
+
+        $out = [];
+        foreach ($items as $m) {
+            if (! is_array($m)) {
+                continue;
+            }
+            $methods = is_array($m['supportedGenerationMethods'] ?? null) ? $m['supportedGenerationMethods'] : [];
+            if (! in_array('generateContent', $methods, true)) {
+                continue;
+            }
+            $name = (string) ($m['name'] ?? '');
+            $id = str_starts_with($name, 'models/') ? substr($name, 7) : $name;
+            if ($id !== '' && str_contains($id, 'gemini')) {
+                $out[] = $id;
+            }
+        }
+
+        $unique = array_values(array_unique($out));
+
+        return $unique !== [] ? array_reverse($unique) : $this->models();
+    }
+
+    public function test(string $apiKey, string $model, ?string $baseUrl = null): array
+    {
+        $res = $this->complete($apiKey, $model, 'Reply with OK only.', null, $baseUrl);
+
+        return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
+    }
+
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
+    {
+        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
+        $targetModel = trim($model ?: $this->defaultModel());
+        $body = [
+            'contents' => [['parts' => [['text' => $prompt]]]],
+            'generationConfig' => [
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
+            ],
+        ];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $body['systemInstruction'] = ['parts' => [['text' => trim($systemPrompt)]]];
+        }
+
+        $start = microtime(true);
+        if (preg_match('/^[A-Za-z0-9._-]+$/', $targetModel) !== 1 || str_contains($targetModel, '..')) {
+            throw new RuntimeException('Invalid Gemini model identifier.', 422);
+        }
+
+        $resp = Http::withHeaders(['x-goog-api-key' => $apiKey])
+            ->withoutRedirecting()
+            ->timeout((int) config('ai.http_timeout', 25))
+            ->post("{$endpoint}/models/{$targetModel}:generateContent", $body);
+
+        if (! $resp->successful()) {
+            $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
+            throw new RuntimeException("Gemini API error: {$err}", 422);
+        }
+
+        $text = (string) ($resp->json('candidates.0.content.parts.0.text') ?? '');
+
+        return [
+            'content' => trim($text),
+            'model' => $targetModel,
+            'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => (int) ($resp->json('usageMetadata.totalTokenCount') ?? 0),
+        ];
+    }
+}

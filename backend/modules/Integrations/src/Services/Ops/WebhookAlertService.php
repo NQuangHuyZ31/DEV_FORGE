@@ -6,9 +6,9 @@ namespace Modules\Integrations\Services\Ops;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Http;
 use Modules\Integrations\Models\AlertWebhook;
 use Modules\Integrations\Repositories\Interfaces\OpsRepositoryInterface;
+use Modules\Integrations\Services\Ops\Channels\WebhookChannelManager;
 use RuntimeException;
 
 class WebhookAlertService
@@ -17,6 +17,7 @@ class WebhookAlertService
 
     public function __construct(
         private readonly OpsRepositoryInterface $opsRepo,
+        private readonly WebhookChannelManager $channels,
     ) {}
 
     /** @return list<array<string, mixed>> */
@@ -35,9 +36,7 @@ class WebhookAlertService
     public function save(User $user, array $payload): array
     {
         $channel = strtolower((string) ($payload['channel'] ?? ''));
-        if (! in_array($channel, ['slack', 'discord', 'telegram'], true)) {
-            throw new RuntimeException('Unsupported webhook channel.', 422);
-        }
+        $driver = $this->channels->driver($channel);
 
         $name = trim((string) ($payload['name'] ?? ''));
         $target = trim((string) ($payload['target'] ?? ''));
@@ -45,12 +44,7 @@ class WebhookAlertService
         if ($name === '' || $target === '') {
             throw new RuntimeException('Name and webhook target/token are required.', 422);
         }
-        if ($channel === 'telegram' && ($chatId === null || $chatId === '')) {
-            throw new RuntimeException('Telegram chat_id is required.', 422);
-        }
-        if ($channel !== 'telegram') {
-            OpsUrlGuard::assertSafeUrl($target, true);
-        }
+        $driver->validate($target, $chatId);
 
         $id = isset($payload['id']) && $payload['id'] ? (int) $payload['id'] : null;
         $record = $this->opsRepo->saveWebhookForUser((int) $user->id, $id, [
@@ -139,21 +133,7 @@ class WebhookAlertService
     private function dispatch(AlertWebhook $hook, string $title, string $message): array
     {
         $secret = Crypt::decryptString($hook->encrypted_target);
-        $text = trim($title) !== '' ? "{$title}\n{$message}" : $message;
-
-        if ($hook->channel === 'telegram') {
-            $resp = Http::timeout(8)->post("https://api.telegram.org/bot{$secret}/sendMessage", [
-                'chat_id' => $hook->chat_id,
-                'text' => $text,
-                'disable_web_page_preview' => true,
-            ]);
-        } else {
-            OpsUrlGuard::assertSafeUrl($secret, true);
-            $body = $hook->channel === 'discord'
-                ? ['content' => "**{$title}**\n{$message}"]
-                : ['text' => "*{$title}*\n{$message}"];
-            $resp = Http::timeout(8)->post($secret, $body);
-        }
+        $resp = $this->channels->driver($hook->channel)->send($secret, $hook->chat_id, $title, $message);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Webhook delivery failed with HTTP '.$resp->status().'.', 422);

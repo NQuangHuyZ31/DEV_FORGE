@@ -7,6 +7,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "devforge/ai": "@dev",
         "devforge/api-client": "@dev",
         "devforge/auth": "@dev",
         "devforge/core": "@dev",
@@ -15,6 +16,7 @@
         "devforge/notes": "@dev",
         "devforge/regex": "@dev",
         "devforge/theme": "@dev",
+        "devforge/webhook": "@dev",
         "firebase/php-jwt": "^7.3",
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.33",

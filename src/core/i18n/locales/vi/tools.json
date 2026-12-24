@@ -93,6 +93,10 @@
       "uptime": "Uptime & SSL",
       "sentry": "Lỗi Sentry",
       "webhooks": "Cảnh báo Webhook"
+    },
+    "webhook-studio": {
+      "inspector": "Hứng & Soi Request",
+      "sender": "Gửi & Test HMAC"
     }
   },
   "toolMeta": {
@@ -112,7 +116,9 @@
     "integrations": { "title": "Quản lý GitHub", "desc": "Kết nối tài khoản GitHub để chọn kho mã, theo dõi branch, commit, diff, pull request và trạng thái CI workflow." },
     "cloud-storage": { "title": "Tích hợp Lưu trữ Cloud", "desc": "Kết nối AWS S3 (hoặc R2/MinIO) và Cloudinary với thông tin mã hóa để upload ảnh trực tiếp từ trình duyệt." },
     "deploy-hub": { "title": "Quản lý Deploy & Hosting", "desc": "Theo dõi dự án, trạng thái deploy, đọc build logs, redeploy 1 click và so sánh biến môi trường trên Vercel, Netlify, Cloudflare Pages." },
-    "ops-hub": { "title": "Giám sát Ops & Cảnh báo", "desc": "Kiểm tra Uptime & hạn SSL website, xử lý lỗi Sentry và gửi thông báo qua Slack, Discord, Telegram." }
+    "ops-hub": { "title": "Giám sát Ops & Cảnh báo", "desc": "Kiểm tra Uptime & hạn SSL website, xử lý lỗi Sentry và gửi thông báo qua Slack, Discord, Telegram." },
+    "webhook-studio": { "title": "Webhook Studio", "desc": "Hứng và soi webhook request theo thời gian thực, giả lập response, replay request và kiểm thử chữ ký HMAC-SHA256." },
+    "ai-hub": { "title": "Tích hợp & Cài đặt AI", "desc": "Kết nối và quản lý nhiều nhà cung cấp AI (Gemini, OpenAI, Claude, Groq, OpenRouter, Custom) với API Key mã hóa." }
   },
   "notes": {
     "cloudSynced": "Đã đồng bộ Cloud",
@@ -138,6 +144,8 @@
     "integrations": { "title": "Quản lý GitHub — Branch, Commit & PR — DevForge", "description": "Kết nối tài khoản GitHub để xem danh sách repo, nhánh, lịch sử commit, diff code, pull request và CI workflow." },
     "cloud-storage": { "title": "Tích hợp AWS S3 & Cloudinary — DevForge", "description": "Kết nối AWS S3, Cloudflare R2, MinIO hoặc Cloudinary với khóa mã hóa để upload ảnh trực tiếp bằng Presigned URL." },
     "deploy-hub": { "title": "Deploy Hub — Vercel, Netlify & Cloudflare Pages — DevForge", "description": "Theo dõi trạng thái deploy, xem build logs, kích hoạt redeploy 1 click và so sánh biến môi trường." },
-    "ops-hub": { "title": "Giám sát Uptime, Sentry & Webhook — DevForge", "description": "Theo dõi trạng thái website, hạn chứng chỉ SSL, xử lý lỗi Sentry và gửi cảnh báo tới Slack, Discord, Telegram." }
+    "ops-hub": { "title": "Giám sát Uptime, Sentry & Webhook — DevForge", "description": "Theo dõi trạng thái website, hạn chứng chỉ SSL, xử lý lỗi Sentry và gửi cảnh báo tới Slack, Discord, Telegram." },
+    "webhook-studio": { "title": "Webhook Studio — Hứng Request, Mock & Test HMAC — DevForge", "description": "Tạo URL hứng webhook thật, soi headers/body/query, cấu hình mock response, replay request và kiểm tra chữ ký HMAC-SHA256." },
+    "ai-hub": { "title": "Tích hợp AI & Cài đặt Model — DevForge", "description": "Kết nối Google Gemini, OpenAI, Claude, Groq, OpenRouter hoặc Custom API với khóa mã hóa an toàn." }
   }
 }
