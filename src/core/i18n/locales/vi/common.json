@@ -209,5 +209,21 @@
     "cloud-storage": "Lưu trữ Cloud",
     "deploy-hub": "Deploy Hub",
     "ops-hub": "Giám sát & Cảnh báo"
+  },
+  "aiChat": {
+    "title": "Trợ lý AI",
+    "openTooltip": "Mở trợ lý AI",
+    "close": "Đóng khung chat",
+    "clear": "Xóa hội thoại",
+    "selectModel": "Chọn kết nối AI",
+    "placeholder": "Hỏi AI bất kỳ điều gì... (Enter để gửi, Shift+Enter xuống dòng)",
+    "send": "Gửi",
+    "thinking": "Đang suy nghĩ...",
+    "emptyTitle": "Sẵn sàng hỗ trợ",
+    "emptyHint": "Hỏi về code, JSON, SQL, regex, sửa lỗi hoặc bất kỳ tác vụ nào bạn đang làm.",
+    "emptyToolHint": "Đang mở {{tool}} — hỏi nhanh tại đây.",
+    "fallbackBadge": "Dự phòng",
+    "errorFallback": "Không thể nhận phản hồi từ AI.",
+    "sessionNotice": "Lưu tạm theo phiên — tự xóa khi đóng tab"
   }
 }
