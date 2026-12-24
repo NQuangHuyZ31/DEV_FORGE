@@ -66,33 +66,39 @@ export const SentryWebhookCard: React.FC<SentryWebhookCardProps> = ({ webhookUrl
       items={[{
         key: 'sentry-webhook',
         label: (
-          <Space size={8}>
-            <span>{t('opsHub.sentryWebhookTitle')}</span>
-            {lastWebhookAt && <Tag color="green" className="!m-0">{t('opsHub.lastWebhookAt', { time: new Date(lastWebhookAt).toLocaleString() })}</Tag>}
-          </Space>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+            <span className="min-w-0 break-words">{t('opsHub.sentryWebhookTitle')}</span>
+            {lastWebhookAt && (
+              <Tag color="green" className="!m-0 !whitespace-normal break-words max-w-full">
+                {t('opsHub.lastWebhookAt', { time: new Date(lastWebhookAt).toLocaleString() })}
+              </Tag>
+            )}
+          </div>
         ),
         children: (
           <Space orientation="vertical" size="small" className="w-full">
             <Text type="secondary" className="text-xs">{t('opsHub.sentryWebhookDesc')}</Text>
-            <Space.Compact className="w-full">
-              <Input size="small" readOnly value={webhookUrl} />
-              <Button size="small" icon={<CopyOutlined />} disabled={!webhookUrl} onClick={() => void handleCopy()}>
-                {t('opsHub.copyWebhookBtn')}
-              </Button>
-              <Button size="small" icon={<SendOutlined />} loading={testing} disabled={!webhookUrl} onClick={() => void handleTest()}>
-                {t('opsHub.testWebhookBtn')}
-              </Button>
-              <Popconfirm
-                title={t('opsHub.rotateWebhookConfirm')}
-                onConfirm={() => void handleRotate()}
-                okText={t('common.confirm')}
-                cancelText={t('common.cancel')}
-              >
-                <Button size="small" icon={<SyncOutlined />} loading={rotating}>
-                  {t('opsHub.rotateWebhookBtn')}
+            <div className="flex flex-col sm:flex-row gap-2 w-full">
+              <Input size="small" readOnly value={webhookUrl} className="w-full sm:flex-1" />
+              <Space wrap size="small">
+                <Button size="small" icon={<CopyOutlined />} disabled={!webhookUrl} onClick={() => void handleCopy()}>
+                  {t('opsHub.copyWebhookBtn')}
                 </Button>
-              </Popconfirm>
-            </Space.Compact>
+                <Button size="small" icon={<SendOutlined />} loading={testing} disabled={!webhookUrl} onClick={() => void handleTest()}>
+                  {t('opsHub.testWebhookBtn')}
+                </Button>
+                <Popconfirm
+                  title={t('opsHub.rotateWebhookConfirm')}
+                  onConfirm={() => void handleRotate()}
+                  okText={t('common.confirm')}
+                  cancelText={t('common.cancel')}
+                >
+                  <Button size="small" icon={<SyncOutlined />} loading={rotating}>
+                    {t('opsHub.rotateWebhookBtn')}
+                  </Button>
+                </Popconfirm>
+              </Space>
+            </div>
             <Alert
               type="info"
               showIcon

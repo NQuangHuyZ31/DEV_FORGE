@@ -64,10 +64,10 @@ export const IntegrationsTool: React.FC = () => {
         <>
           <Card className="config-card" style={{ margin: '14px 0' }}>
             <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-              <Space wrap>
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <Select
                   showSearch
-                  style={{ width: 300 }}
+                  className="w-full sm:w-[300px]"
                   loading={cockpit.reposLoading}
                   placeholder={t('integrations.selectRepoPlaceholder')}
                   value={cockpit.repoInput || undefined}
@@ -79,7 +79,7 @@ export const IntegrationsTool: React.FC = () => {
                   }))}
                 />
                 <Input
-                  style={{ width: 220 }}
+                  className="w-full sm:w-[220px]"
                   prefix={<GithubOutlined />}
                   value={cockpit.repoInput}
                   onChange={(e) => cockpit.setRepoInput(e.target.value)}
@@ -89,7 +89,7 @@ export const IntegrationsTool: React.FC = () => {
                 <Button type="primary" icon={<ReloadOutlined />} loading={cockpit.loading} onClick={() => void cockpit.loadRepository()}>
                   {t('integrations.loadRepoBtn')}
                 </Button>
-              </Space>
+              </div>
               <Button icon={<SyncOutlined spin={cockpit.reposLoading} />} onClick={() => void cockpit.loadUserRepos()}>
                 {t('integrations.refreshRepos')}
               </Button>

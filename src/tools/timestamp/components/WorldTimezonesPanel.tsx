@@ -25,16 +25,15 @@ export const WorldTimezonesPanel: React.FC<WorldTimezonesPanelProps> = ({ defaul
     <Space direction="vertical" style={{ width: '100%' }} size="middle">
       <Card className="config-card">
         <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Space wrap>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Text strong>{t('timestamp.epochOrIsoLabel')}</Text>
             <Input
               value={sourceInput}
               onChange={(e) => setSourceInput(e.target.value)}
               placeholder={t('timestamp.epochOrIsoPlaceholder')}
-              style={{ width: 280 }}
-              className="monospace-editor"
+              className="monospace-editor w-full sm:w-[280px]"
             />
-          </Space>
+          </div>
           <Button
             icon={<ThunderboltOutlined />}
             onClick={() => setSourceInput(String(Math.floor(Date.now() / 1000)))}

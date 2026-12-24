@@ -97,11 +97,11 @@ export const UptimePanel: React.FC = () => {
   return (
     <Space orientation="vertical" size="middle" className="w-full">
       <Card size="small" title={t('opsHub.addMonitorTitle')} extra={<Button size="small" icon={<ReloadOutlined />} onClick={() => void load()} />}>
-        <Space wrap className="w-full">
-          <Input placeholder={t('opsHub.sitePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} style={{ width: 200 }} />
-          <Input placeholder="https://example.com" value={url} onChange={(e) => setUrl(e.target.value)} style={{ width: 280 }} />
+        <div className="flex flex-wrap items-center gap-2 w-full">
+          <Input placeholder={t('opsHub.sitePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="w-full sm:w-[200px]" />
+          <Input placeholder="https://example.com" value={url} onChange={(e) => setUrl(e.target.value)} className="w-full sm:w-[280px]" />
           <Button type="primary" icon={<PlusOutlined />} loading={saving} onClick={() => void handleAdd()}>{t('opsHub.addAndCheck')}</Button>
-        </Space>
+        </div>
       </Card>
       <Card size="small" title={t('opsHub.monitorsList', { count: monitors.length })}>
         {monitors.length === 0 ? <Empty description={t('opsHub.noMonitors')} /> : (

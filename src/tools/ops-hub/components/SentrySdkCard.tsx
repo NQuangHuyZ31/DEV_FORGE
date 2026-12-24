@@ -73,10 +73,14 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
       items={[{
         key: 'sdk',
         label: (
-          <Space size={8}>
-            <span>{t('opsHub.sdkCardTitle')}</span>
-            {activeDsnProject && <Tag color="blue" className="!m-0">{activeDsnProject}</Tag>}
-          </Space>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+            <span className="min-w-0 break-words">{t('opsHub.sdkCardTitle')}</span>
+            {activeDsnProject && (
+              <Tag color="blue" className="!m-0 !whitespace-normal break-words max-w-full">
+                {activeDsnProject}
+              </Tag>
+            )}
+          </div>
         ),
         children: (
           <Space orientation="vertical" size="small" className="w-full">
@@ -84,22 +88,22 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
               <Switch size="small" checked={enabled} onChange={setEnabled} />
               <Text className="text-xs">{t('opsHub.sdkEnableLabel')}</Text>
             </Space>
-            <Space.Compact className="w-full">
+            <div className="flex flex-col sm:flex-row gap-2 w-full">
               {projects.length > 0 && (
                 <Select
                   size="small"
-                  style={{ width: 200 }}
+                  className="w-full sm:w-[200px] shrink-0"
                   value={targetProject || undefined}
                   placeholder={t('opsHub.selectSdkProject')}
                   onChange={(v) => { setTargetProject(v); void handleFetchDsn(v) }}
                   options={projects.map((p) => ({ value: p.slug, label: p.name }))}
                 />
               )}
-              <Input size="small" placeholder="https://...@...ingest.sentry.io/..." value={dsn} onChange={(e) => setDsn(e.target.value)} />
-              <Button size="small" icon={<KeyOutlined />} loading={fetchingKey} onClick={() => void handleFetchDsn()}>
+              <Input size="small" className="w-full sm:flex-1" placeholder="https://...@...ingest.sentry.io/..." value={dsn} onChange={(e) => setDsn(e.target.value)} />
+              <Button size="small" className="self-start sm:self-auto shrink-0" icon={<KeyOutlined />} loading={fetchingKey} onClick={() => void handleFetchDsn()}>
                 {t('opsHub.fetchDsnBtn')}
               </Button>
-            </Space.Compact>
+            </div>
             <Space wrap>
               <Button size="small" type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => void handleSave()}>
                 {t('opsHub.saveAndActivate')}
