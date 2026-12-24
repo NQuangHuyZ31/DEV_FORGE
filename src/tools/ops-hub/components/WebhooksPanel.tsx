@@ -95,17 +95,20 @@ export const WebhooksPanel: React.FC = () => {
           <Space orientation="vertical" size="middle" className="w-full">
             <Card size="small" title={<Space><span>{t('opsHub.addWebhookTitle')}</span><Tooltip title={t('opsHub.webhookHint')}><QuestionCircleOutlined /></Tooltip></Space>}>
               <Space orientation="vertical" size="small" className="w-full">
-                <Space wrap className="w-full">
-                  <Input placeholder={t('opsHub.webhookName')} value={name} onChange={(e) => setName(e.target.value)} style={{ width: 180 }} />
-                  <Select value={channel} onChange={setChannel} style={{ width: 140 }} options={[{ value: 'discord', label: 'Discord' }, { value: 'slack', label: 'Slack' }, { value: 'telegram', label: 'Telegram' }]} />
-                </Space>
+                <div className="flex flex-col sm:flex-row gap-2 w-full">
+                  <Input placeholder={t('opsHub.webhookName')} value={name} onChange={(e) => setName(e.target.value)} className="w-full sm:w-[180px]" />
+                  <Select value={channel} onChange={setChannel} className="w-full sm:w-[140px]" options={[{ value: 'discord', label: 'Discord' }, { value: 'slack', label: 'Slack' }, { value: 'telegram', label: 'Telegram' }]} />
+                </div>
                 <Input.Password name="webhook-target-secret" autoComplete="new-password" data-lpignore="true" placeholder={channel === 'telegram' ? 'Bot Token (123456:ABC...)' : 'https://discord.com/api/webhooks/...'} value={target} onChange={(e) => setTarget(e.target.value)} />
                 {channel === 'telegram' && <Input placeholder="Telegram Chat ID (-100...)" value={chatId} onChange={(e) => setChatId(e.target.value)} />}
                 <Checkbox.Group value={events} onChange={(v) => setEvents(v as WebhookEventCategory[])} options={WEBHOOK_EVENT_DEFS.map((d) => ({ value: d.value, label: d.value.toUpperCase() }))} />
-                <Space className="w-full justify-between">
-                  <Space size="small"><Switch checked={notifyDown} onChange={setNotifyDown} /><Text className="text-xs">{t('opsHub.notifyOnDownLabel')}</Text></Space>
-                  <Button type="primary" icon={<PlusOutlined />} loading={saving} onClick={() => void handleSave()}>{t('common.save')}</Button>
-                </Space>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 w-full">
+                  <div className="flex items-start sm:items-center gap-2 min-w-0">
+                    <Switch checked={notifyDown} onChange={setNotifyDown} className="shrink-0 mt-0.5 sm:mt-0" />
+                    <Text className="text-xs leading-snug">{t('opsHub.notifyOnDownLabel')}</Text>
+                  </div>
+                  <Button type="primary" icon={<PlusOutlined />} loading={saving} onClick={() => void handleSave()} className="w-full sm:w-auto shrink-0">{t('common.save')}</Button>
+                </div>
               </Space>
             </Card>
             <Card size="small" title={t('opsHub.webhooksList', { count: webhooks.length })}>
@@ -115,8 +118,11 @@ export const WebhooksPanel: React.FC = () => {
                   renderMobileCard={(r) => (
                     <div className="flex flex-col gap-1.5">
                       <div className="flex justify-between items-center gap-2">
-                        <Space wrap size={6}><Text strong>{r.name}</Text><Tag color="blue" className="!m-0">{r.channel.toUpperCase()}</Tag></Space>
-                        <Space size={4}>
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <Text strong className="break-words">{r.name}</Text>
+                          <Tag color="blue" className="!m-0">{r.channel.toUpperCase()}</Tag>
+                        </div>
+                        <Space size={4} className="shrink-0">
                           <Switch size="small" checked={r.notify_on_down} loading={togglingId === r.id} onChange={(v) => void handleToggle(r.id, v)} />
                           <Button size="small" icon={<SettingOutlined />} onClick={() => setEditingHook(r)} />
                           <Popconfirm title={t('opsHub.deleteConfirm')} onConfirm={() => void opsApi.deleteWebhook(r.id).then(() => setWebhooks((p) => p.filter((x) => x.id !== r.id)))}><Button size="small" danger icon={<DeleteOutlined />} /></Popconfirm>
