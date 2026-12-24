@@ -37,8 +37,20 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         }
 
         $ids = [];
+        $ignored = ['whisper', 'tts', 'dall-e', 'embedding', 'moderation', 'realtime', 'transcribe', 'sora', 'babbage', 'davinci'];
         foreach ($items as $item) {
-            if (is_array($item) && isset($item['id']) && is_string($item['id']) && $item['id'] !== '') {
+            if (! is_array($item) || ! isset($item['id']) || ! is_string($item['id']) || $item['id'] === '') {
+                continue;
+            }
+            $lower = strtolower($item['id']);
+            $skip = false;
+            foreach ($ignored as $word) {
+                if (str_contains($lower, $word)) {
+                    $skip = true;
+                    break;
+                }
+            }
+            if (! $skip) {
                 $ids[] = $item['id'];
             }
         }
@@ -56,7 +68,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
     }
 
-    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null): array
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
         $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
@@ -73,7 +85,8 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
             ->post("{$endpoint}/chat/completions", [
                 'model' => $model ?: $this->defaultModel(),
                 'messages' => $messages,
-                'temperature' => 0.3,
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
             ]);
 
         if (! $resp->successful()) {
@@ -87,6 +100,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
             'content' => trim($content),
             'model' => (string) ($resp->json('model') ?? ($model ?: $this->defaultModel())),
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => (int) ($resp->json('usage.total_tokens') ?? 0),
         ];
     }
 }

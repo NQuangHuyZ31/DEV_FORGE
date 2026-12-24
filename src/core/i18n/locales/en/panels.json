@@ -1360,6 +1360,16 @@
     "keepExistingKey": "Leave blank to keep existing encrypted key",
     "baseUrlLabel": "Base URL (OpenAI-Compatible)",
     "setDefaultLabel": "Use as Default AI",
+    "setFallbackLabel": "Use as Fallback (on 429/error)",
+    "fallbackBadge": "Fallback",
+    "temperatureLabel": "Temperature",
+    "maxTokensLabel": "Max Tokens",
+    "taskRoleLabel": "Task Role",
+    "roleGeneral": "General (Default)",
+    "roleFast": "Fast (Regex / JSON)",
+    "roleCoding": "Coding / SQL / Debug",
+    "systemInstructionLabel": "Default System Instruction (Optional)",
+    "systemInstructionPlaceholder": "e.g. Always respond concisely in English.",
     "activeLabel": "Active",
     "actionError": "AI request failed"
   }

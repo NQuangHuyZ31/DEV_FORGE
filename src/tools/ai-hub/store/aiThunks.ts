@@ -39,6 +39,17 @@ export const setDefaultAiThunk = createAsyncThunk(
   },
 )
 
+export const toggleAiConnectionThunk = createAsyncThunk(
+  'aiHub/toggleConnection',
+  async ({ id, isActive }: { id: number; isActive: boolean }, { rejectWithValue }) => {
+    try {
+      return await aiApi.toggleActive(id, isActive)
+    } catch (err) {
+      return rejectWithValue(extractApiErrorMessage(err, 'Failed to toggle AI connection'))
+    }
+  },
+)
+
 export const deleteAiConnectionThunk = createAsyncThunk(
   'aiHub/deleteConnection',
   async (id: number, { rejectWithValue }) => {

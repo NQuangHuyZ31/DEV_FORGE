@@ -11,6 +11,8 @@ use Modules\Ai\Http\Requests\AiConnectionIdRequest;
 use Modules\Ai\Http\Requests\CompleteAiPromptRequest;
 use Modules\Ai\Http\Requests\FetchAiModelsRequest;
 use Modules\Ai\Http\Requests\SaveAiConnectionRequest;
+use Modules\Ai\Http\Requests\TestInlineAiRequest;
+use Modules\Ai\Http\Requests\ToggleAiConnectionRequest;
 use Modules\Ai\Services\AiService;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
@@ -78,6 +80,28 @@ class AiController extends BaseController
         ));
     }
 
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:15,1'])]
+    public function testInline(TestInlineAiRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->ai->testInline($user, $v),
+            'AI credentials verified',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function toggle(ToggleAiConnectionRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->ai->toggleActive($user, (int) $v['id'], (bool) $v['is_active']),
+            'AI connection status updated',
+        ));
+    }
+
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
     public function setDefault(AiConnectionIdRequest $request): JsonResponse
     {
@@ -112,6 +136,7 @@ class AiController extends BaseController
                 (string) $v['prompt'],
                 isset($v['system_prompt']) ? (string) $v['system_prompt'] : null,
                 isset($v['connection_id']) ? (int) $v['connection_id'] : null,
+                isset($v['task_role']) ? (string) $v['task_role'] : null,
             ),
             'AI completion succeeded',
         ));

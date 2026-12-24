@@ -18,6 +18,10 @@ interface AiRepositoryInterface
 
     public function findDefaultForUser(int $userId): ?AiConnection;
 
+    public function findByRoleForUser(int $userId, string $role): ?AiConnection;
+
+    public function findFallbackForUser(int $userId, int $excludeId): ?AiConnection;
+
     /** @param array<string, mixed> $attributes */
     public function saveForUser(int $userId, ?int $id, array $attributes): AiConnection;
 

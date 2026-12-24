@@ -63,12 +63,15 @@ class GeminiDriver implements AiDriverInterface
         return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
     }
 
-    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null): array
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
         $targetModel = trim($model ?: $this->defaultModel());
         $body = [
             'contents' => [['parts' => [['text' => $prompt]]]],
-            'generationConfig' => ['temperature' => 0.3],
+            'generationConfig' => [
+                'temperature' => (float) ($options['temperature'] ?? 0.3),
+                'maxOutputTokens' => (int) ($options['max_tokens'] ?? 2048),
+            ],
         ];
         if ($systemPrompt !== null && trim($systemPrompt) !== '') {
             $body['systemInstruction'] = ['parts' => [['text' => trim($systemPrompt)]]];
@@ -90,6 +93,7 @@ class GeminiDriver implements AiDriverInterface
             'content' => trim($text),
             'model' => $targetModel,
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => (int) ($resp->json('usageMetadata.totalTokenCount') ?? 0),
         ];
     }
 }

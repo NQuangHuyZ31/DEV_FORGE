@@ -53,12 +53,13 @@ class AnthropicDriver implements AiDriverInterface
         return ['ok' => true, 'latency_ms' => $res['latency_ms'], 'model' => $res['model']];
     }
 
-    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null): array
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
         $targetModel = trim($model ?: $this->defaultModel());
         $payload = [
             'model' => $targetModel,
-            'max_tokens' => 2048,
+            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+            'temperature' => (float) ($options['temperature'] ?? 0.3),
             'messages' => [['role' => 'user', 'content' => $prompt]],
         ];
         if ($systemPrompt !== null && trim($systemPrompt) !== '') {
@@ -77,11 +78,13 @@ class AnthropicDriver implements AiDriverInterface
         }
 
         $text = (string) ($resp->json('content.0.text') ?? '');
+        $tokens = (int) ($resp->json('usage.input_tokens') ?? 0) + (int) ($resp->json('usage.output_tokens') ?? 0);
 
         return [
             'content' => trim($text),
             'model' => (string) ($resp->json('model') ?? $targetModel),
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+            'tokens' => $tokens,
         ];
     }
 }

@@ -1,7 +1,7 @@
 import { createSlice, type WithSlice } from '@reduxjs/toolkit'
 import { rootReducer, type RootState } from '@/core/store/store'
 import type { AiConnectionItem, AiProviderCatalogItem } from '../types/ai'
-import { deleteAiConnectionThunk, fetchAiDataThunk, saveAiConnectionThunk, setDefaultAiThunk } from './aiThunks'
+import { deleteAiConnectionThunk, fetchAiDataThunk, saveAiConnectionThunk, setDefaultAiThunk, toggleAiConnectionThunk } from './aiThunks'
 
 interface AiHubState {
   providers: AiProviderCatalogItem[]
@@ -38,6 +38,9 @@ export const aiSlice = createSlice({
       })
       .addCase(setDefaultAiThunk.fulfilled, (state, action) => {
         state.connections = action.payload
+      })
+      .addCase(toggleAiConnectionThunk.fulfilled, (state, action) => {
+        state.connections = state.connections.map((c) => (c.id === action.payload.id ? action.payload : c))
       })
       .addCase(deleteAiConnectionThunk.fulfilled, (state, action) => {
         state.connections = state.connections.filter((c) => c.id !== action.payload)

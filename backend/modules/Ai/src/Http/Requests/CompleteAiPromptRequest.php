@@ -15,6 +15,7 @@ class CompleteAiPromptRequest extends ApiFormRequest
             'prompt' => ['required', 'string', 'max:16000'],
             'system_prompt' => ['nullable', 'string', 'max:4000'],
             'connection_id' => ['nullable', 'integer', 'min:1'],
+            'task_role' => ['nullable', 'string', 'in:general,fast,coding'],
         ];
     }
 }

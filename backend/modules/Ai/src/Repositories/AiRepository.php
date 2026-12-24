@@ -49,6 +49,32 @@ class AiRepository extends BaseRepository implements AiRepositoryInterface
         return $record;
     }
 
+    public function findByRoleForUser(int $userId, string $role): ?AiConnection
+    {
+        /** @var AiConnection|null $record */
+        $record = $this->queryOwnedByUser($this->model, $userId)
+            ->where('is_active', true)
+            ->where('task_role', $role)
+            ->orderByDesc('is_default')
+            ->orderByDesc('id')
+            ->first();
+
+        return $record;
+    }
+
+    public function findFallbackForUser(int $userId, int $excludeId): ?AiConnection
+    {
+        /** @var AiConnection|null $record */
+        $record = $this->queryOwnedByUser($this->model, $userId)
+            ->where('is_active', true)
+            ->where('is_fallback', true)
+            ->where('id', '!=', $excludeId)
+            ->orderByDesc('id')
+            ->first();
+
+        return $record;
+    }
+
     public function saveForUser(int $userId, ?int $id, array $attributes): AiConnection
     {
         if ($id !== null) {

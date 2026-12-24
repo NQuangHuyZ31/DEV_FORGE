@@ -56,30 +56,48 @@ class AiHubTest extends TestCase
         $geminiId = (int) $g->json('data.id');
         $this->assertStringNotContainsString('Test1234567890', (string) $g->json('data.masked_key'));
 
-        // 2. Save OpenAI and set as default
+        // 2. Save OpenAI with coding role, temperature & fallback flag
         $o = $this->actingAs($owner, 'api')
             ->postJson('/api/ai/ai/save', [
                 'provider' => 'openai',
                 'label' => 'My OpenAI',
                 'api_key' => 'sk-test-abcdef123456',
                 'model' => 'gpt-4o-mini',
+                'temperature' => 0.1,
+                'max_tokens' => 4096,
+                'task_role' => 'coding',
                 'is_default' => true,
             ])
             ->assertOk()
-            ->assertJsonPath('data.is_default', true);
+            ->assertJsonPath('data.is_default', true)
+            ->assertJsonPath('data.task_role', 'coding');
 
         $openaiId = (int) $o->json('data.id');
 
-        // 3. Test Gemini connection & complete using default (OpenAI)
+        // 3. Test inline credentials, saved connection, toggle, and complete with usage tracking
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/test-inline', [
+                'provider' => 'gemini',
+                'api_key' => 'AIzaSyTest1234567890',
+                'model' => 'gemini-3.5-flash-lite',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.ok', true);
+
         $this->actingAs($owner, 'api')
             ->postJson('/api/ai/ai/test', ['id' => $geminiId])
             ->assertOk()
             ->assertJsonPath('data.ok', true);
 
         $this->actingAs($owner, 'api')
-            ->postJson('/api/ai/ai/complete', ['prompt' => 'Top 10 users'])
+            ->postJson('/api/ai/ai/complete', ['prompt' => 'Top 10 users', 'task_role' => 'coding'])
             ->assertOk()
             ->assertJsonPath('data.provider', 'openai');
+
+        $this->actingAs($owner, 'api')
+            ->postJson('/api/ai/ai/toggle', ['id' => $geminiId, 'is_active' => false])
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
 
         // 4. IDOR protection: other user cannot test or delete owner's AI connection
         $this->actingAs($other, 'api')

@@ -1360,6 +1360,16 @@
     "keepExistingKey": "Để trống nếu giữ nguyên API key cũ",
     "baseUrlLabel": "Base URL (chuẩn OpenAI)",
     "setDefaultLabel": "Đặt làm AI mặc định",
+    "setFallbackLabel": "Dùng làm AI dự phòng (khi lỗi/429)",
+    "fallbackBadge": "Dự phòng",
+    "temperatureLabel": "Temperature",
+    "maxTokensLabel": "Max Tokens",
+    "taskRoleLabel": "Vai trò tác vụ",
+    "roleGeneral": "Tổng quát (Mặc định)",
+    "roleFast": "Tốc độ cao (Regex / JSON)",
+    "roleCoding": "Code / SQL / Debug",
+    "systemInstructionLabel": "Chỉ dẫn mặc định (System Instruction)",
+    "systemInstructionPlaceholder": "vd: Luôn trả lời ngắn gọn bằng tiếng Việt.",
     "activeLabel": "Đang kích hoạt",
     "actionError": "Gọi AI thất bại"
   }

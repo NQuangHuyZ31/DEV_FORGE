@@ -28,6 +28,14 @@ export const aiApi = {
     const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test', { id })
     return r.data.data
   },
+  async testInline(payload: { provider: string; api_key?: string; connection_id?: number; base_url?: string | null; model: string }): Promise<{ ok: boolean; latency_ms: number; model: string }> {
+    const r = await authHttp.post<ApiEnvelope<{ ok: boolean; latency_ms: number; model: string }>>('/ai/ai/test-inline', payload)
+    return r.data.data
+  },
+  async toggleActive(id: number, isActive: boolean): Promise<AiConnectionItem> {
+    const r = await authHttp.post<ApiEnvelope<AiConnectionItem>>('/ai/ai/toggle', { id, is_active: isActive })
+    return r.data.data
+  },
   async setDefault(id: number): Promise<AiConnectionItem> {
     const r = await authHttp.post<ApiEnvelope<AiConnectionItem>>('/ai/ai/set-default', { id })
     return r.data.data

@@ -26,6 +26,9 @@ interface AiDriverInterface
     /** @return array{ok: bool, latency_ms: int, model: string} */
     public function test(string $apiKey, string $model, ?string $baseUrl = null): array;
 
-    /** @return array{content: string, model: string, latency_ms: int} */
-    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null): array;
+    /**
+     * @param  array{temperature?: float, max_tokens?: int}  $options
+     * @return array{content: string, model: string, latency_ms: int, tokens: int}
+     */
+    public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array;
 }
