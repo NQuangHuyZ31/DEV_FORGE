@@ -32,10 +32,11 @@ export async function readTextFile(file: File): Promise<string> {
 }
 
 /**
- * Format a byte count as a human-readable string (B, KB, MB).
+ * Format a byte count as a human-readable string (B, KB, MB, GB).
  */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
 }

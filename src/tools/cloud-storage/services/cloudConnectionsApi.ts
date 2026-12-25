@@ -5,6 +5,7 @@ import type {
   CloudConnection,
   CloudRemoteFile,
   CloudStorageProvider,
+  CloudStorageStats,
   CloudSyncResult,
   CloudTransferResult,
   ConnectCloudPayload,
@@ -127,5 +128,13 @@ export const cloudConnectionsApi = {
     size_bytes: number
   }): Promise<void> {
     await authHttp.post('/integrations/cloud-storage/confirm', payload)
+  },
+
+  async getStats(provider: CloudStorageProvider, cursor?: string | null): Promise<CloudStorageStats> {
+    const res = await authHttp.get<ApiEnvelope<CloudStorageStats>>('/integrations/cloud-storage/stats', {
+      params: cursor ? { provider, cursor } : { provider },
+      timeout: 30_000,
+    })
+    return res.data.data
   },
 }

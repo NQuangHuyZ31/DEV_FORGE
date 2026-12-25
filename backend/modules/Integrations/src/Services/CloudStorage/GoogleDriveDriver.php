@@ -135,14 +135,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
                 continue;
             }
 
-            $files[] = [
-                'object_key' => $id,
-                'name' => $name,
-                'url' => (string) ($item['thumbnailLink'] ?? $item['webViewLink'] ?? "https://drive.google.com/uc?id={$id}"),
-                'size_bytes' => (int) ($item['size'] ?? 0),
-                'mime_type' => $mime,
-                'updated_at' => isset($item['modifiedTime']) ? (string) $item['modifiedTime'] : null,
-            ];
+            $files[] = $this->mapDriveFile($item);
         }
 
         return ['folder' => $cleanFolder, 'folders' => $folders, 'files' => $files];
@@ -244,6 +237,90 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
             'object_key' => (string) ($data['id'] ?? $fileId),
             'name' => (string) ($data['name'] ?? $cleanName),
             'url' => (string) ($data['webViewLink'] ?? "https://drive.google.com/uc?id={$fileId}"),
+        ];
+    }
+
+    public function stats(array $credentials, array $config, ?string $cursor = null): array
+    {
+        $token = $this->resolveAccessToken($credentials);
+        $usedBytes = 0;
+        $quotaBytes = null;
+        $accountLabel = 'Google Drive';
+        $details = [];
+
+        if ($cursor === null || $cursor === '') {
+            $aboutResp = $this->driveHttp($token)
+                ->get($this->driveApiBase().'/about', ['fields' => 'user(emailAddress,displayName),storageQuota(limit,usage,usageInDrive,usageInDriveTrash)']);
+
+            if (! $aboutResp->successful()) {
+                throw new RuntimeException('Failed to fetch Google Drive storage quota.', 502);
+            }
+
+            $quota = (array) $aboutResp->json('storageQuota', []);
+            $accountLabel = (string) ($aboutResp->json('user.emailAddress') ?? $aboutResp->json('user.displayName') ?? 'Google Drive');
+            $usedBytes = (int) ($quota['usage'] ?? 0);
+            $quotaBytes = isset($quota['limit']) ? (int) $quota['limit'] : null;
+            $details = [
+                'email' => $accountLabel,
+                'usage_in_drive_bytes' => (int) ($quota['usageInDrive'] ?? 0),
+                'trash_bytes' => (int) ($quota['usageInDriveTrash'] ?? 0),
+            ];
+        }
+
+        $query = [
+            'q' => "trashed = false and mimeType != 'application/vnd.google-apps.folder'",
+            'pageSize' => 500,
+            'orderBy' => 'modifiedTime desc',
+            'fields' => 'nextPageToken,files(id,name,mimeType,size,modifiedTime,webContentLink,webViewLink,thumbnailLink)',
+        ];
+        if ($cursor !== null && $cursor !== '') {
+            $query['pageToken'] = $cursor;
+        }
+
+        $filesResp = $this->driveHttp($token)->get($this->driveApiBase().'/files', $query);
+        if (! $filesResp->successful()) {
+            throw new RuntimeException('Failed to list Google Drive files.', 502);
+        }
+
+        $files = [];
+        foreach ((array) $filesResp->json('files', []) as $item) {
+            if (! is_array($item) || empty($item['id'])) {
+                continue;
+            }
+            $files[] = $this->mapDriveFile($item);
+        }
+
+        $nextCursor = $filesResp->json('nextPageToken');
+        $nextCursor = is_string($nextCursor) && $nextCursor !== '' ? $nextCursor : null;
+
+        return [
+            'provider' => $this->provider(),
+            'account_label' => $accountLabel,
+            'used_bytes' => $usedBytes,
+            'quota_bytes' => $quotaBytes,
+            'file_count' => count($files),
+            'truncated' => $nextCursor !== null,
+            'next_cursor' => $nextCursor,
+            'details' => $details,
+            'files' => $files,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array{object_key: string, name: string, url: string, size_bytes: int, mime_type: string, updated_at: string|null}
+     */
+    private function mapDriveFile(array $item): array
+    {
+        $id = (string) $item['id'];
+
+        return [
+            'object_key' => $id,
+            'name' => (string) ($item['name'] ?? $id),
+            'url' => (string) ($item['thumbnailLink'] ?? $item['webViewLink'] ?? "https://drive.google.com/uc?id={$id}"),
+            'size_bytes' => (int) ($item['size'] ?? 0),
+            'mime_type' => (string) ($item['mimeType'] ?? 'application/octet-stream'),
+            'updated_at' => isset($item['modifiedTime']) ? (string) $item['modifiedTime'] : null,
         ];
     }
 

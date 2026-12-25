@@ -182,25 +182,90 @@ class AwsS3Driver implements CloudStorageDriverInterface
 
         $files = [];
         foreach ((array) ($res['Contents'] ?? []) as $obj) {
-            $key = (string) ($obj['Key'] ?? '');
-            if ($key === '' || $key === $prefix || str_ends_with($key, '/')) {
-                continue;
+            $mapped = $this->mapS3Object($obj, $prefix, $bucket, $region, $config);
+            if ($mapped !== null) {
+                $files[] = $mapped;
             }
-            $lastMod = $obj['LastModified'] ?? null;
-            $files[] = [
-                'object_key' => $key,
-                'name' => basename($key),
-                'url' => $this->buildPublicUrl($key, $bucket, $region, $config),
-                'size_bytes' => (int) ($obj['Size'] ?? 0),
-                'mime_type' => 'application/octet-stream',
-                'updated_at' => $lastMod instanceof \DateTimeInterface ? $lastMod->format(\DateTimeInterface::ATOM) : null,
-            ];
         }
 
         return [
             'folder' => $cleanFolder,
             'folders' => $folders,
             'files' => $files,
+        ];
+    }
+
+    public function stats(array $credentials, array $config, ?string $cursor = null): array
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+        $region = trim((string) ($config['region'] ?? ''));
+        $params = [
+            'Bucket' => $bucket,
+            'MaxKeys' => 1000,
+        ];
+        if ($cursor !== null && $cursor !== '') {
+            $params['ContinuationToken'] = $cursor;
+        }
+
+        try {
+            $res = $this->buildS3Client($credentials, $config)->listObjectsV2($params);
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to fetch AWS S3 storage stats.', 502, $e);
+        }
+
+        $files = [];
+        $usedBytes = 0;
+        foreach ((array) ($res['Contents'] ?? []) as $obj) {
+            $mapped = $this->mapS3Object($obj, '', $bucket, $region, $config);
+            if ($mapped !== null) {
+                $usedBytes += $mapped['size_bytes'];
+                $files[] = $mapped;
+            }
+        }
+
+        $nextCursor = isset($res['NextContinuationToken']) && is_string($res['NextContinuationToken']) && $res['NextContinuationToken'] !== ''
+            ? $res['NextContinuationToken']
+            : null;
+
+        return [
+            'provider' => $this->provider(),
+            'account_label' => "{$bucket} ({$region})",
+            'used_bytes' => $usedBytes,
+            'quota_bytes' => null,
+            'file_count' => count($files),
+            'truncated' => (bool) ($res['IsTruncated'] ?? false),
+            'next_cursor' => $nextCursor,
+            'details' => [
+                'bucket' => $bucket,
+                'region' => $region,
+                'prefix' => $this->normalizePrefix((string) ($config['prefix'] ?? '')),
+            ],
+            'files' => $files,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $obj
+     * @param  array<string, mixed>  $config
+     * @return array{object_key: string, name: string, url: string, size_bytes: int, mime_type: string, updated_at: string|null}|null
+     */
+    private function mapS3Object(array $obj, string $skipPrefix, string $bucket, string $region, array $config): ?array
+    {
+        $key = (string) ($obj['Key'] ?? '');
+        if ($key === '' || $key === $skipPrefix || str_ends_with($key, '/')) {
+            return null;
+        }
+        $lastMod = $obj['LastModified'] ?? null;
+
+        return [
+            'object_key' => $key,
+            'name' => basename($key),
+            'url' => $this->buildPublicUrl($key, $bucket, $region, $config),
+            'size_bytes' => (int) ($obj['Size'] ?? 0),
+            'mime_type' => 'application/octet-stream',
+            'updated_at' => $lastMod instanceof \DateTimeInterface ? $lastMod->format(\DateTimeInterface::ATOM) : null,
         ];
     }
 

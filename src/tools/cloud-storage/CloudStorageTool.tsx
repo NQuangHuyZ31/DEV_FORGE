@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Col, Row, Spin, Tabs, Tag } from 'antd'
-import { CloudOutlined, FolderOpenOutlined, LinkOutlined, SettingOutlined } from '@ant-design/icons'
+import { CloudOutlined, DatabaseOutlined, FolderOpenOutlined, LinkOutlined, SettingOutlined } from '@ant-design/icons'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
@@ -9,6 +9,7 @@ import { AwsS3ConnectionCard } from './components/AwsS3ConnectionCard'
 import { CloudinaryConnectionCard } from './components/CloudinaryConnectionCard'
 import { GoogleDriveConnectionCard } from './components/GoogleDriveConnectionCard'
 import { CloudDualPaneExplorer } from './components/CloudDualPaneExplorer'
+import { CloudStorageOverview } from './components/CloudStorageOverview'
 import { cloudConnectionsApi } from './services/cloudConnectionsApi'
 import type { CloudConnection } from './types'
 
@@ -20,7 +21,11 @@ export const CloudStorageTool: React.FC = () => {
   const [connections, setConnections] = useState<CloudConnection[]>([])
   const [loading, setLoading] = useState(false)
 
-  const activeTab = location.pathname.startsWith('/cloud-storage/explorer') ? 'explorer' : 'connections'
+  const activeTab = location.pathname.startsWith('/cloud-storage/explorer')
+    ? 'explorer'
+    : location.pathname.startsWith('/cloud-storage/overview')
+      ? 'overview'
+      : 'connections'
 
   const refreshConnections = useCallback(async () => {
     if (!user) return
@@ -78,7 +83,15 @@ export const CloudStorageTool: React.FC = () => {
         <Tabs
           activeKey={activeTab}
           style={{ marginTop: 10 }}
-          onChange={(key) => void navigate(key === 'explorer' ? '/cloud-storage/explorer' : '/cloud-storage')}
+          onChange={(key) =>
+            void navigate(
+              key === 'explorer'
+                ? '/cloud-storage/explorer'
+                : key === 'overview'
+                  ? '/cloud-storage/overview'
+                  : '/cloud-storage',
+            )
+          }
           items={[
             {
               key: 'connections',
@@ -111,6 +124,15 @@ export const CloudStorageTool: React.FC = () => {
                 </span>
               ),
               children: <CloudDualPaneExplorer connections={connections} />,
+            },
+            {
+              key: 'overview',
+              label: (
+                <span>
+                  <DatabaseOutlined /> {t('cloudExplorer.tabOverview')}
+                </span>
+              ),
+              children: <CloudStorageOverview connections={connections} />,
             },
           ]}
         />
