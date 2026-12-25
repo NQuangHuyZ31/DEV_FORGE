@@ -69,13 +69,15 @@ export const ToolLauncherCard: React.FC<ToolLauncherCardProps> = ({
                 </Tooltip>
               )}
             </div>
-            <Tag
-              color={accentColor}
-              variant="filled"
-              className="!m-0 !mt-0.5 !text-[10px] !px-1.5 !leading-4 !rounded"
-            >
-              {tool.code}
-            </Tag>
+            {tool.badge && (
+              <Tag
+                color={accentColor}
+                variant="filled"
+                className="!m-0 !mt-0.5 !text-[10px] !px-1.5 !leading-4 !rounded"
+              >
+                {tool.badge}
+              </Tag>
+            )}
           </div>
         </div>
 
