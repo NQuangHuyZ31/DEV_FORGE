@@ -30,6 +30,7 @@ class UserResource extends JsonResource
             'two_factor_feature_enabled' => (bool) config('auth_module.two_factor_enabled', true),
             'has_google' => $this->google_id !== null,
             'has_password' => $this->password !== null,
+            'ui_preferences' => $this->ui_preferences,
         ];
     }
 }
