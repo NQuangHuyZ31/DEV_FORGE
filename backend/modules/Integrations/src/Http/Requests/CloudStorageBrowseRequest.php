@@ -12,7 +12,7 @@ class CloudStorageBrowseRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary'],
+            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
             'folder' => ['nullable', 'string', 'max:300', 'not_regex:/\.\./'],
         ];
     }

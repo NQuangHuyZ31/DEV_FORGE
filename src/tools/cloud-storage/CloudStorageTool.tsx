@@ -7,6 +7,7 @@ import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useAuth } from '@/core/hooks/useAuth'
 import { AwsS3ConnectionCard } from './components/AwsS3ConnectionCard'
 import { CloudinaryConnectionCard } from './components/CloudinaryConnectionCard'
+import { GoogleDriveConnectionCard } from './components/GoogleDriveConnectionCard'
 import { CloudDualPaneExplorer } from './components/CloudDualPaneExplorer'
 import { cloudConnectionsApi } from './services/cloudConnectionsApi'
 import type { CloudConnection } from './types'
@@ -43,7 +44,8 @@ export const CloudStorageTool: React.FC = () => {
 
   const s3Conn = connections.find((c) => c.provider === 'aws_s3') ?? null
   const cloudinaryConn = connections.find((c) => c.provider === 'cloudinary') ?? null
-  const connectedCount = Number(Boolean(s3Conn)) + Number(Boolean(cloudinaryConn))
+  const gdriveConn = connections.find((c) => c.provider === 'google_drive') ?? null
+  const connectedCount = Number(Boolean(s3Conn)) + Number(Boolean(cloudinaryConn)) + Number(Boolean(gdriveConn))
 
   return (
     <div className="tool-container">
@@ -53,7 +55,7 @@ export const CloudStorageTool: React.FC = () => {
         extra={
           user ? (
             <Tag color={connectedCount > 0 ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
-              <CloudOutlined /> {connectedCount}/2
+              <CloudOutlined /> {connectedCount}/3
             </Tag>
           ) : undefined
         }
@@ -93,6 +95,9 @@ export const CloudStorageTool: React.FC = () => {
                     </Col>
                     <Col xs={24} lg={12}>
                       <CloudinaryConnectionCard connection={cloudinaryConn} onRefresh={refreshConnections} />
+                    </Col>
+                    <Col xs={24}>
+                      <GoogleDriveConnectionCard connection={gdriveConn} onRefresh={refreshConnections} />
                     </Col>
                   </Row>
                 </Spin>

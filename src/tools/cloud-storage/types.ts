@@ -1,4 +1,4 @@
-export type CloudStorageProvider = 'aws_s3' | 'cloudinary'
+export type CloudStorageProvider = 'aws_s3' | 'cloudinary' | 'google_drive'
 
 export interface CloudConnection {
   provider: string

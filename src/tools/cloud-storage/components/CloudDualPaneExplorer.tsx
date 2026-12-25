@@ -6,23 +6,25 @@ import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import { transferFilesClientFirst } from '../services/directTransfer'
 import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
-import { CloudExplorerPane } from './CloudExplorerPane'
+import { CloudExplorerPane, type BreadcrumbCrumb } from './CloudExplorerPane'
 
 const { Text } = Typography
 
 interface PaneState {
   provider: CloudStorageProvider | undefined
   folder: string
+  breadcrumbs: BreadcrumbCrumb[]
   data: CloudBrowseResult | null
   loading: boolean
   selected: string[]
 }
 
-const CLOUD_PROVIDERS = new Set<string>(['aws_s3', 'cloudinary'])
+const CLOUD_PROVIDERS = new Set<string>(['aws_s3', 'cloudinary', 'google_drive'])
 
 const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
   provider,
   folder: '',
+  breadcrumbs: [],
   data: null,
   loading: false,
   selected: [],
@@ -43,9 +45,18 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const initializedRef = useRef(false)
 
-  const loadPane = useCallback(async (side: 'left' | 'right', provider: CloudStorageProvider, folder: string) => {
+  const loadPane = useCallback(async (side: 'left' | 'right', provider: CloudStorageProvider, folder: string, label?: string) => {
     const setter = side === 'left' ? setLeft : setRight
-    setter((prev) => ({ ...prev, provider, folder, loading: true, selected: [] }))
+    setter((prev) => {
+      let nextCrumbs = prev.breadcrumbs
+      if (provider !== prev.provider || folder === '') {
+        nextCrumbs = []
+      } else if (label) {
+        const idx = prev.breadcrumbs.findIndex((c) => c.path === folder)
+        nextCrumbs = idx >= 0 ? prev.breadcrumbs.slice(0, idx + 1) : [...prev.breadcrumbs, { path: folder, label }]
+      }
+      return { ...prev, provider, folder, breadcrumbs: nextCrumbs, loading: true, selected: [] }
+    })
     try {
       const data = await cloudConnectionsApi.browse(provider, folder)
       setter((prev) => ({ ...prev, data, loading: false }))
@@ -249,11 +260,12 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
           provider={left.provider}
           connections={activeProviders}
           folder={left.folder}
+          breadcrumbs={left.breadcrumbs}
           data={left.data}
           loading={left.loading}
           selectedKeys={left.selected}
           onProviderChange={(p) => void loadPane('left', p, '')}
-          onNavigateFolder={(f) => left.provider && void loadPane('left', left.provider, f)}
+          onNavigateFolder={(f, lbl) => left.provider && void loadPane('left', left.provider, f, lbl)}
           onRefresh={() => left.provider && void loadPane('left', left.provider, left.folder)}
           onToggleSelect={(k) =>
             setLeft((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))
@@ -268,11 +280,12 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
           provider={right.provider}
           connections={activeProviders}
           folder={right.folder}
+          breadcrumbs={right.breadcrumbs}
           data={right.data}
           loading={right.loading}
           selectedKeys={right.selected}
           onProviderChange={(p) => void loadPane('right', p, '')}
-          onNavigateFolder={(f) => right.provider && void loadPane('right', right.provider, f)}
+          onNavigateFolder={(f, lbl) => right.provider && void loadPane('right', right.provider, f, lbl)}
           onRefresh={() => right.provider && void loadPane('right', right.provider, right.folder)}
           onToggleSelect={(k) =>
             setRight((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))

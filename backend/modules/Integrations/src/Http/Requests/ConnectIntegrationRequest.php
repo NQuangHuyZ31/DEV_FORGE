@@ -12,13 +12,16 @@ class ConnectIntegrationRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:github,aws_s3,cloudinary,vercel,netlify,cloudflare_pages'],
+            'provider' => ['required', 'string', 'in:github,aws_s3,cloudinary,google_drive,vercel,netlify,cloudflare_pages'],
             'token' => ['required_if:provider,github', 'nullable', 'string', 'min:10', 'max:300'],
             'credentials' => ['required_unless:provider,github', 'nullable', 'array'],
             'credentials.access_key_id' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:128'],
             'credentials.secret_access_key' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:256'],
             'credentials.api_key' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:128'],
             'credentials.api_secret' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:256'],
+            'credentials.client_id' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:256'],
+            'credentials.client_secret' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:256'],
+            'credentials.refresh_token' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:1024'],
             'credentials.token' => ['required_if:provider,vercel,netlify,cloudflare_pages', 'nullable', 'string', 'min:8', 'max:512'],
             'config' => ['required_if:provider,aws_s3,cloudinary,cloudflare_pages', 'nullable', 'array'],
             'config.region' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:64'],
@@ -28,6 +31,7 @@ class ConnectIntegrationRequest extends ApiFormRequest
             'config.public_url' => ['nullable', 'url', 'max:255'],
             'config.cloud_name' => ['required_if:provider,cloudinary', 'nullable', 'string', 'max:128'],
             'config.folder' => ['nullable', 'string', 'max:128'],
+            'config.root_folder_id' => ['nullable', 'string', 'max:128'],
             'config.team_id' => ['nullable', 'string', 'max:128'],
             'config.account_id' => ['required_if:provider,cloudflare_pages', 'nullable', 'string', 'max:128'],
         ];

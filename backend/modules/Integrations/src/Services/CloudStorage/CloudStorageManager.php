@@ -17,10 +17,12 @@ class CloudStorageManager
     public function __construct(
         AwsS3Driver $s3Driver,
         CloudinaryDriver $cloudinaryDriver,
+        GoogleDriveDriver $googleDriveDriver,
     ) {
         $this->drivers = [
             $s3Driver->provider() => $s3Driver,
             $cloudinaryDriver->provider() => $cloudinaryDriver,
+            $googleDriveDriver->provider() => $googleDriveDriver,
         ];
     }
 

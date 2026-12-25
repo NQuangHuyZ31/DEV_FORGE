@@ -12,8 +12,8 @@ class CloudStorageTransferRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'source_provider' => ['required', 'string', 'in:aws_s3,cloudinary'],
-            'target_provider' => ['required', 'string', 'in:aws_s3,cloudinary'],
+            'source_provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'target_provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
             'target_folder' => ['nullable', 'string', 'max:300', 'not_regex:/\.\./'],
             'mode' => ['required', 'string', 'in:copy,move'],
             'items' => ['required', 'array', 'min:1', 'max:20'],

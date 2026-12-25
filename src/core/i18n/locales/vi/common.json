@@ -302,6 +302,21 @@
     "renameFile": "Đổi tên file",
     "renamePlaceholder": "Nhập tên file mới",
     "fileRenamed": "Đã đổi tên file",
-    "actionError": "Thao tác trên cloud thất bại"
+    "actionError": "Thao tác trên cloud thất bại",
+    "gdriveCardTitle": "Google Drive",
+    "gdriveConnectedAs": "Đã kết nối: {{account}}",
+    "gdriveConnectTitle": "Kết nối Google Drive",
+    "gdriveConnectHint": "Refresh Token OAuth2 được mã hóa an toàn để duyệt file và đồng bộ giữa các cloud.",
+    "gdriveGuide1": "Vào Google Cloud Console -> bật Google Drive API và tạo OAuth Client ID.",
+    "gdriveGuide2": "Mở OAuth Playground, nhập Client ID & Secret để cấp quyền scope https://www.googleapis.com/auth/drive.",
+    "gdriveGuide3": "Đổi authorization code lấy Refresh Token rồi dán vào ô bên dưới.",
+    "gdriveGuideLink": "Mở OAuth Playground",
+    "gdriveConnectBtn": "Kết nối Google Drive",
+    "gdriveMissingFields": "Vui lòng nhập đủ Client ID, Client Secret và Refresh Token.",
+    "gdriveConnectSuccess": "Đã kết nối Google Drive",
+    "gdriveConnectError": "Không thể kết nối Google Drive",
+    "gdriveDisconnectSuccess": "Đã ngắt kết nối Google Drive",
+    "gdriveDisconnectConfirm": "Ngắt kết nối Google Drive khỏi DevForge?",
+    "gdriveRootFolderPlaceholder": "ID thư mục gốc (mặc định: root)"
   }
 }

@@ -12,7 +12,7 @@ class CloudStorageRenameRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary'],
+            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
             'object_key' => ['required', 'string', 'max:500', 'not_regex:/\.\./'],
             'new_name' => ['required', 'string', 'max:200', 'not_regex:/\.\./'],
         ];

@@ -40,6 +40,17 @@ async function tryDirectBrowserTransfer(
     if (!putResp.ok) {
       throw new Error(`Direct upload failed (${putResp.status})`)
     }
+    if (!finalKey) {
+      try {
+        const putJson = (await putResp.json()) as { id?: string; webViewLink?: string }
+        if (putJson.id) {
+          finalKey = putJson.id
+          finalUrl = putJson.webViewLink ?? `https://drive.google.com/uc?id=${putJson.id}`
+        }
+      } catch {
+        // Ignore empty PUT response (S3)
+      }
+    }
   } else {
     const form = new FormData()
     Object.entries(presigned.fields).forEach(([k, v]) => form.append(k, v))

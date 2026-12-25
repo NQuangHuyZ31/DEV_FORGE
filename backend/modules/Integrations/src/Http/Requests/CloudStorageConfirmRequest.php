@@ -12,7 +12,7 @@ class CloudStorageConfirmRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary'],
+            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
             'bucket' => ['required', 'string', 'max:191'],
             'object_key' => ['required', 'string', 'max:512'],
             'url' => ['required', 'url', 'max:2048'],

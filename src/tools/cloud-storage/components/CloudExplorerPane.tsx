@@ -16,16 +16,28 @@ import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '.
 
 const { Text } = Typography
 
+export interface BreadcrumbCrumb {
+  path: string
+  label: string
+}
+
+const PROVIDER_LABELS: Record<CloudStorageProvider, string> = {
+  aws_s3: 'AWS S3',
+  cloudinary: 'Cloudinary',
+  google_drive: 'Google Drive',
+}
+
 interface CloudExplorerPaneProps {
   title: string
   provider: CloudStorageProvider | undefined
   connections: CloudConnection[]
   folder: string
+  breadcrumbs: BreadcrumbCrumb[]
   data: CloudBrowseResult | null
   loading: boolean
   selectedKeys: string[]
   onProviderChange: (p: CloudStorageProvider) => void
-  onNavigateFolder: (folder: string) => void
+  onNavigateFolder: (folder: string, label?: string) => void
   onRefresh: () => void
   onToggleSelect: (key: string) => void
   onDeleteFile: (objectKey: string) => void
@@ -41,7 +53,7 @@ function formatBytes(bytes: number): string {
 }
 
 export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
-  title, provider, connections, folder, data, loading, selectedKeys,
+  title, provider, connections, folder, breadcrumbs, data, loading, selectedKeys,
   onProviderChange, onNavigateFolder, onRefresh, onToggleSelect,
   onDeleteFile, onCreateFolder, onDeleteFolder, onRenameFile,
 }) => {
@@ -53,8 +65,7 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
   const [renameDraft, setRenameDraft] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const segments = folder ? folder.split('/').filter(Boolean) : []
-  const parentFolder = segments.length > 1 ? segments.slice(0, -1).join('/') : ''
+  const parentFolder = breadcrumbs.length > 1 ? breadcrumbs[breadcrumbs.length - 2].path : ''
 
   const submitNewFolder = async () => {
     const clean = folderDraft.trim().replace(/^\/+|\/+$/g, '')
@@ -93,10 +104,13 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
             placeholder={t('cloudExplorer.selectCloud')}
             style={{ minWidth: 185 }}
             onChange={(v) => onProviderChange(v)}
-            options={connections.map((c) => ({
-              value: c.provider as CloudStorageProvider,
-              label: `${c.provider === 'aws_s3' ? 'AWS S3' : 'Cloudinary'}${c.account_username ? ` (${c.account_username})` : ''}`,
-            }))}
+            options={connections.map((c) => {
+              const p = c.provider as CloudStorageProvider
+              return {
+                value: p,
+                label: `${PROVIDER_LABELS[p] ?? c.provider}${c.account_username ? ` (${c.account_username})` : ''}`,
+              }
+            })}
           />
         </div>
       }
@@ -105,10 +119,9 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
         <Breadcrumb
           items={[
             { title: <a onClick={() => onNavigateFolder('')}><HomeOutlined /> {t('cloudExplorer.root')}</a> },
-            ...segments.map((seg, idx) => {
-              const target = segments.slice(0, idx + 1).join('/')
-              return { title: <a onClick={() => onNavigateFolder(target)}>{seg}</a> }
-            }),
+            ...breadcrumbs.map((crumb) => ({
+              title: <a onClick={() => onNavigateFolder(crumb.path, crumb.label)}>{crumb.label}</a>,
+            })),
           ]}
         />
         <div className="flex items-center gap-1">
@@ -132,8 +145,8 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
                 key={f.path}
                 role="button"
                 tabIndex={0}
-                onClick={() => onNavigateFolder(f.path)}
-                onKeyDown={(e) => { if (e.key === 'Enter') onNavigateFolder(f.path) }}
+                onClick={() => onNavigateFolder(f.path, f.name)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onNavigateFolder(f.path, f.name) }}
                 className="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer hover:opacity-90"
                 style={{ backgroundColor: token.colorFillQuaternary, border: `1px solid ${token.colorBorderSecondary}` }}
               >
