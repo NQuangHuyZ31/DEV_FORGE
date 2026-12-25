@@ -17,6 +17,8 @@ interface PaneState {
   selected: string[]
 }
 
+const CLOUD_PROVIDERS = new Set<string>(['aws_s3', 'cloudinary'])
+
 const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
   provider,
   folder: '',
@@ -27,7 +29,10 @@ const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
 
 export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }> = ({ connections }) => {
   const { t } = useTranslation()
-  const activeProviders = useMemo(() => connections.filter((c) => c.connected), [connections])
+  const activeProviders = useMemo(
+    () => connections.filter((c) => c.connected && CLOUD_PROVIDERS.has(c.provider)),
+    [connections],
+  )
 
   const [left, setLeft] = useState<PaneState>(() => emptyPane(activeProviders[0]?.provider as CloudStorageProvider | undefined))
   const [right, setRight] = useState<PaneState>(() =>

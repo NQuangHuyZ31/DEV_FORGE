@@ -25,6 +25,8 @@ vi.mock('../services/cloudConnectionsApi', () => ({
 const conns: CloudConnection[] = [
   { provider: 'aws_s3', connected: true, account_username: 'my-bucket', metadata: {} },
   { provider: 'cloudinary', connected: true, account_username: 'my-cloud', metadata: {} },
+  { provider: 'github', connected: true, account_username: 'NQuangHuyZ31', metadata: {} },
+  { provider: 'sentry', connected: true, account_username: 'dev-forge-ik', metadata: {} },
 ]
 
 describe('CloudDualPaneExplorer', () => {
