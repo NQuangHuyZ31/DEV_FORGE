@@ -185,6 +185,42 @@
         "monitor website uptime and ssl certificate expiry",
         "triage sentry issues and send telegram alerts"
       ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:webhook-studio",
+      "displayName": "Webhook Studio",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/webhook-studio",
+      "description": "Capture and inspect incoming webhooks in real time, configure mock responses, replay requests, and test HMAC-SHA256 signatures.",
+      "tags": ["webhook", "inspector", "hmac", "mock", "replay"],
+      "representativeQueries": [
+        "inspect incoming webhook requests online",
+        "test and verify hmac sha256 webhook signature"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:cloud-storage",
+      "displayName": "Cloud Storage & Explorer",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/cloud-storage",
+      "description": "Connect AWS S3, Cloudinary, and Google Drive with dual-pane cross-cloud explorer, direct client transfers, and storage overview.",
+      "tags": ["cloud-storage", "s3", "cloudinary", "google-drive", "sync"],
+      "representativeQueries": [
+        "browse and sync files across s3 cloudinary and google drive",
+        "upload images directly to s3 or cloudinary"
+      ]
+    },
+    {
+      "identifier": "urn:air:dev-forge-pied.vercel.app:tools:ai-hub",
+      "displayName": "AI Integration & Settings",
+      "type": "text/html",
+      "url": "https://dev-forge-pied.vercel.app/ai-hub",
+      "description": "Connect multiple AI providers (Gemini, OpenAI, Claude, Groq, OpenRouter, Custom) with encrypted BYOK keys, task routing, and SSE Floating AI Chat.",
+      "tags": ["ai", "llm", "gemini", "openai", "claude", "byok"],
+      "representativeQueries": [
+        "configure multiple ai providers with byok keys",
+        "stream ai assistant responses across developer tools"
+      ]
     }
   ]
 }

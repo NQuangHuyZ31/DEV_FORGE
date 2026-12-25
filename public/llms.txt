@@ -14,11 +14,14 @@
 - [Image Studio](https://dev-forge-pied.vercel.app/image-studio): In-browser image editor, compression, format conversion, Base64 encoder, device framing, and favicon generator.
 - [Video Studio](https://dev-forge-pied.vercel.app/video-studio): Client-side video trimmer/compressor, frame extractor, filters/editor, dual-engine GIF & Images-to-GIF maker (boomerang, reverse, captions, transitions), and audio (WAV/MP3/MP4) converter.
 - [REST API Client](https://dev-forge-pied.vercel.app/api-client): Postman-style HTTP workbench with folders, environments, cURL/Postman import, and optional backend CORS proxy.
+- [Webhook Studio](https://dev-forge-pied.vercel.app/webhook-studio): Capture and inspect incoming webhooks in real time, configure mock responses, replay requests, and test/send HMAC-SHA256 signatures.
 - [Database Studio](https://dev-forge-pied.vercel.app/database): Connect to remote MySQL/PostgreSQL databases, inspect tables & columns, format/highlight SQL, and run read-only or guarded queries.
 - [Docker & Infra](https://dev-forge-pied.vercel.app/docker-infra): Compose, Dockerfile, and Kubernetes YAML helpers.
 - [Linux & Cron CLI](https://dev-forge-pied.vercel.app/devops-cli): Crontab builder, chmod calculator, and Linux CLI reference.
+- [Cloud Storage](https://dev-forge-pied.vercel.app/cloud-storage): Connect AWS S3/R2/MinIO, Cloudinary, and Google Drive with dual-pane cross-cloud explorer, direct transfers, and storage overview.
 - [Deploy Hub](https://dev-forge-pied.vercel.app/deploy-hub): Manage Vercel, Netlify, and Cloudflare Pages deployments, environment variables, build settings, and GitHub repo deploys.
 - [Ops Monitor & Alerts](https://dev-forge-pied.vercel.app/ops-hub): Track website uptime & SSL expiry, triage Sentry errors & webhooks, and dispatch Slack/Discord/Telegram alerts.
+- [AI Integration & Settings](https://dev-forge-pied.vercel.app/ai-hub): Connect Gemini, OpenAI, Claude, Groq, OpenRouter, or custom providers with BYOK keys, task routing, and global SSE Floating AI Chat.
 
 ## Discovery & Metadata
 
