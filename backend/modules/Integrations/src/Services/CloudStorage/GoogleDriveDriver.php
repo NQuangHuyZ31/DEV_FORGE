@@ -15,6 +15,9 @@ use RuntimeException;
  */
 class GoogleDriveDriver implements CloudStorageDriverInterface
 {
+    private const VIRTUAL_SHARED_WITH_ME = '__shared_with_me__';
+    private const VIRTUAL_COMPUTERS = '__computers__';
+
     public function provider(): string
     {
         return 'google_drive';
@@ -106,14 +109,23 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function browse(string $folder, array $credentials, array $config): array
     {
         $cleanFolder = trim($folder, '/');
-        $parentId = $this->resolveParentId($cleanFolder, $config);
+        $isShared = $cleanFolder === self::VIRTUAL_SHARED_WITH_ME;
+        $isComputers = $cleanFolder === self::VIRTUAL_COMPUTERS;
+
+        $query = match (true) {
+            $isShared => 'sharedWithMe = true and trashed = false',
+            $isComputers => "mimeType = 'application/vnd.google-apps.folder' and 'me' in owners and trashed = false",
+            default => "'{$this->resolveParentId($cleanFolder, $config)}' in parents and trashed = false",
+        };
 
         $resp = $this->driveHttp($this->resolveAccessToken($credentials))
             ->get($this->driveApiBase().'/files', [
-                'q' => "'{$parentId}' in parents and trashed = false",
+                'q' => $query,
                 'pageSize' => 200,
                 'orderBy' => 'folder,name',
-                'fields' => 'files(id,name,mimeType,size,modifiedTime,webContentLink,webViewLink,thumbnailLink)',
+                'supportsAllDrives' => 'true',
+                'includeItemsFromAllDrives' => 'true',
+                'fields' => 'files(id,name,mimeType,parents,size,modifiedTime,webContentLink,webViewLink,thumbnailLink)',
             ]);
 
         if (! $resp->successful()) {
@@ -126,6 +138,9 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
             if (! is_array($item) || empty($item['id'])) {
                 continue;
             }
+            if ($isComputers && ! empty($item['parents'])) {
+                continue;
+            }
             $id = (string) $item['id'];
             $name = (string) ($item['name'] ?? $id);
             $mime = (string) ($item['mimeType'] ?? 'application/octet-stream');
@@ -136,6 +151,14 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
             }
 
             $files[] = $this->mapDriveFile($item);
+        }
+
+        if ($cleanFolder === '') {
+            array_unshift(
+                $folders,
+                ['name' => 'Shared with me', 'path' => self::VIRTUAL_SHARED_WITH_ME],
+                ['name' => 'Computers', 'path' => self::VIRTUAL_COMPUTERS],
+            );
         }
 
         return ['folder' => $cleanFolder, 'folders' => $folders, 'files' => $files];
@@ -214,6 +237,10 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
     public function deleteFolder(string $folderPath, array $credentials, array $config): void
     {
+        $clean = trim($folderPath, '/');
+        if ($clean === self::VIRTUAL_SHARED_WITH_ME || $clean === self::VIRTUAL_COMPUTERS) {
+            throw new RuntimeException('Cannot delete virtual Google Drive root folder.', 422);
+        }
         $this->delete($folderPath, $credentials, $config);
     }
 

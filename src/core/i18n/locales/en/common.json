@@ -342,6 +342,8 @@
     "overviewDriveTrash": "Trash: {{size}}",
     "overviewCloudinaryPlan": "Plan: {{plan}}",
     "overviewCloudinaryBandwidth": "Bandwidth: {{size}}",
-    "overviewS3Bucket": "Bucket: {{bucket}} ({{region}})"
+    "overviewS3Bucket": "Bucket: {{bucket}} ({{region}})",
+    "gdriveSharedWithMe": "Shared with me",
+    "gdriveComputers": "Computers"
   }
 }

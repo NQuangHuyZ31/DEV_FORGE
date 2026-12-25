@@ -296,4 +296,44 @@ class CloudStorageIntegrationTest extends TestCase
             ->assertJsonPath('data.files.0.object_key', 'devforge/hero')
             ->assertJsonPath('data.files.0.name', 'hero.png');
     }
+
+    public function test_google_drive_browse_includes_virtual_shared_and_computers_folders(): void
+    {
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'tok-123'], 200),
+            'https://www.googleapis.com/drive/v3/about*' => Http::response([
+                'user' => ['emailAddress' => 'demo@gmail.com'],
+            ], 200),
+            'https://www.googleapis.com/drive/v3/files*' => Http::response([
+                'files' => [
+                    ['id' => 'f1', 'name' => 'My Folder', 'mimeType' => 'application/vnd.google-apps.folder'],
+                ],
+            ], 200),
+        ]);
+
+        $user = User::factory()->create();
+        $headers = $this->authHeader($user);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/integration/connect', [
+                'provider' => 'google_drive',
+                'credentials' => [
+                    'client_id' => 'cid',
+                    'client_secret' => 'csec',
+                    'refresh_token' => 'rtok',
+                ],
+                'config' => ['root_folder_id' => 'root'],
+            ])
+            ->assertOk();
+
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/cloud-storage/browse', [
+                'provider' => 'google_drive',
+                'folder' => '',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.folders.0.path', '__shared_with_me__')
+            ->assertJsonPath('data.folders.1.path', '__computers__')
+            ->assertJsonPath('data.folders.2.path', 'f1');
+    }
 }
