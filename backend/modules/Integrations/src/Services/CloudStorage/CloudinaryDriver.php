@@ -293,6 +293,97 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         ];
     }
 
+    public function createFolder(string $folderPath, array $credentials, array $config): void
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $clean = trim($folderPath, '/');
+        if ($clean === '') {
+            throw new RuntimeException('Folder name is required.', 422);
+        }
+
+        $resp = Http::withBasicAuth($apiKey, $apiSecret)
+            ->withoutRedirecting()
+            ->timeout((int) config('integrations.http_timeout', 20))
+            ->post($this->baseUrl()."/{$cloudName}/folders/{$clean}");
+
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to create folder on Cloudinary.', 502);
+        }
+    }
+
+    public function deleteFolder(string $folderPath, array $credentials, array $config): void
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $clean = trim($folderPath, '/');
+        if ($clean === '') {
+            throw new RuntimeException('Folder path is required.', 422);
+        }
+
+        $timeout = (int) config('integrations.http_timeout', 20);
+        Http::withBasicAuth($apiKey, $apiSecret)
+            ->withoutRedirecting()
+            ->timeout($timeout)
+            ->delete($this->baseUrl()."/{$cloudName}/resources/image/upload", ['prefix' => "{$clean}/"]);
+
+        $resp = Http::withBasicAuth($apiKey, $apiSecret)
+            ->withoutRedirecting()
+            ->timeout($timeout)
+            ->delete($this->baseUrl()."/{$cloudName}/folders/{$clean}");
+
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to delete folder from Cloudinary.', 502);
+        }
+    }
+
+    public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $cleanName = basename(str_replace('\\', '/', trim($newName)));
+        $stem = Str::slug(pathinfo($cleanName, PATHINFO_FILENAME)) ?: 'file';
+        $dir = str_replace('\\', '/', dirname($objectKey));
+        $toPublicId = ($dir !== '.' && $dir !== '' ? trim($dir, '/').'/' : '').$stem;
+
+        if ($toPublicId === $objectKey) {
+            return ['object_key' => $objectKey, 'name' => $cleanName, 'url' => ''];
+        }
+
+        $timestamp = time();
+        $signature = $this->signParams([
+            'from_public_id' => $objectKey,
+            'timestamp' => $timestamp,
+            'to_public_id' => $toPublicId,
+        ], $apiSecret);
+
+        $resp = Http::asForm()
+            ->withoutRedirecting()
+            ->timeout((int) config('integrations.http_timeout', 20))
+            ->post($this->baseUrl()."/{$cloudName}/image/rename", [
+                'from_public_id' => $objectKey,
+                'to_public_id' => $toPublicId,
+                'api_key' => $apiKey,
+                'timestamp' => (string) $timestamp,
+                'signature' => $signature,
+            ]);
+
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to rename file on Cloudinary.', 502);
+        }
+        $data = $resp->json();
+        $format = (string) ($data['format'] ?? pathinfo($cleanName, PATHINFO_EXTENSION) ?: 'png');
+
+        return [
+            'object_key' => (string) ($data['public_id'] ?? $toPublicId),
+            'name' => basename($toPublicId).($format !== '' ? ".{$format}" : ''),
+            'url' => (string) ($data['secure_url'] ?? $data['url'] ?? ''),
+        ];
+    }
+
     /** @param array<string, string|int> $params */
     private function signParams(array $params, string $apiSecret): string
     {

@@ -121,6 +121,43 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
     }
   }
 
+  const handleCreateFolder = async (side: 'left' | 'right', name: string) => {
+    const pane = side === 'left' ? left : right
+    if (!pane.provider) return
+    const fullPath = pane.folder ? `${pane.folder}/${name}` : name
+    try {
+      await cloudConnectionsApi.createFolder(pane.provider, fullPath)
+      message.success(t('cloudExplorer.folderCreated'))
+      await loadPane(side, pane.provider, pane.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.actionError')))
+    }
+  }
+
+  const handleDeleteFolder = async (side: 'left' | 'right', folderPath: string) => {
+    const pane = side === 'left' ? left : right
+    if (!pane.provider) return
+    try {
+      await cloudConnectionsApi.deleteFolder(pane.provider, folderPath)
+      message.success(t('cloudExplorer.folderDeleted'))
+      await loadPane(side, pane.provider, pane.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.actionError')))
+    }
+  }
+
+  const handleRenameFile = async (side: 'left' | 'right', objectKey: string, newName: string) => {
+    const pane = side === 'left' ? left : right
+    if (!pane.provider) return
+    try {
+      await cloudConnectionsApi.renameFile(pane.provider, objectKey, newName)
+      message.success(t('cloudExplorer.fileRenamed'))
+      await loadPane(side, pane.provider, pane.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.actionError')))
+    }
+  }
+
   if (activeProviders.length === 0) {
     return <Alert type="info" showIcon message={t('cloudExplorer.needConnection')} />
   }
@@ -178,6 +215,9 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
             setLeft((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))
           }
           onDeleteFile={(k) => void handleDelete('left', k)}
+          onCreateFolder={(name) => handleCreateFolder('left', name)}
+          onDeleteFolder={(path) => void handleDeleteFolder('left', path)}
+          onRenameFile={(k, newName) => handleRenameFile('left', k, newName)}
         />
         <CloudExplorerPane
           title={t('cloudExplorer.rightPane')}
@@ -194,6 +234,9 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
             setRight((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))
           }
           onDeleteFile={(k) => void handleDelete('right', k)}
+          onCreateFolder={(name) => handleCreateFolder('right', name)}
+          onDeleteFolder={(path) => void handleDeleteFolder('right', path)}
+          onRenameFile={(k, newName) => handleRenameFile('right', k, newName)}
         />
       </div>
     </div>

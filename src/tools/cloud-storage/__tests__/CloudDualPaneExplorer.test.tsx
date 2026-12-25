@@ -19,6 +19,9 @@ vi.mock('../services/cloudConnectionsApi', () => ({
     transfer: vi.fn(),
     sync: vi.fn(),
     deleteRemote: vi.fn(),
+    createFolder: vi.fn(),
+    deleteFolder: vi.fn(),
+    renameFile: vi.fn(),
   },
 }))
 

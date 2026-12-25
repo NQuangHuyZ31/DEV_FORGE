@@ -292,6 +292,16 @@
     "transferDone": "Đã chuyển {{count}} file ({{failed}} lỗi)",
     "transferError": "Không thể chuyển file giữa 2 cloud",
     "syncDone": "Đồng bộ xong: {{copied}} đã chép, {{skipped}} bỏ qua, {{failed}} lỗi",
-    "syncError": "Không thể đồng bộ thư mục"
+    "syncError": "Không thể đồng bộ thư mục",
+    "newFolder": "Tạo thư mục",
+    "newFolderTitle": "Tạo thư mục mới trên Cloud",
+    "newFolderPlaceholder": "Nhập tên thư mục (ví dụ: banners)",
+    "folderCreated": "Đã tạo thư mục",
+    "folderDeleted": "Đã xóa thư mục",
+    "deleteFolderConfirm": "Xóa thư mục này và toàn bộ file bên trong?",
+    "renameFile": "Đổi tên file",
+    "renamePlaceholder": "Nhập tên file mới",
+    "fileRenamed": "Đã đổi tên file",
+    "actionError": "Thao tác trên cloud thất bại"
   }
 }

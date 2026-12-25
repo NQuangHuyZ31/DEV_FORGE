@@ -94,4 +94,23 @@ interface CloudStorageDriverInterface
      * @return array{bucket: string, object_key: string, url: string, filename: string, mime_type: string, size_bytes: int}
      */
     public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    public function createFolder(string $folderPath, array $credentials, array $config): void;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    public function deleteFolder(string $folderPath, array $credentials, array $config): void;
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{object_key: string, name: string, url: string}
+     */
+    public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array;
 }

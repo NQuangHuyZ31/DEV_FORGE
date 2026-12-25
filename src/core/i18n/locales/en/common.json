@@ -292,6 +292,16 @@
     "transferDone": "Transferred {{count}} file(s) ({{failed}} failed)",
     "transferError": "Failed to transfer files",
     "syncDone": "Synced: {{copied}} copied, {{skipped}} skipped, {{failed}} failed",
-    "syncError": "Failed to sync folders"
+    "syncError": "Failed to sync folders",
+    "newFolder": "New folder",
+    "newFolderTitle": "Create Cloud Folder",
+    "newFolderPlaceholder": "Enter folder name (e.g. banners)",
+    "folderCreated": "Folder created",
+    "folderDeleted": "Folder deleted",
+    "deleteFolderConfirm": "Delete this folder and all files inside?",
+    "renameFile": "Rename file",
+    "renamePlaceholder": "Enter new filename",
+    "fileRenamed": "File renamed",
+    "actionError": "Cloud operation failed"
   }
 }

@@ -14,7 +14,9 @@ use Modules\Integrations\Http\Requests\CloudStorageBrowseRequest;
 use Modules\Integrations\Http\Requests\CloudStorageBulkDestroyRequest;
 use Modules\Integrations\Http\Requests\CloudStorageConfirmRequest;
 use Modules\Integrations\Http\Requests\CloudStorageDeleteRemoteRequest;
+use Modules\Integrations\Http\Requests\CloudStorageFolderRequest;
 use Modules\Integrations\Http\Requests\CloudStoragePresignRequest;
+use Modules\Integrations\Http\Requests\CloudStorageRenameRequest;
 use Modules\Integrations\Http\Requests\CloudStorageSyncRequest;
 use Modules\Integrations\Http\Requests\CloudStorageTransferRequest;
 use Modules\Integrations\Http\Requests\CloudStorageUploadRequest;
@@ -225,5 +227,45 @@ class CloudStorageController extends BaseController
 
             return $this->respondSuccess(null, 'Remote cloud file deleted');
         });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function createFolder(CloudStorageFolderRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, function (User $user) use ($v): JsonResponse {
+            $this->cloudStorage->createFolderForUser($user, (string) $v['provider'], (string) $v['folder']);
+
+            return $this->respondSuccess(null, 'Cloud folder created');
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST', 'DELETE'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function deleteFolder(CloudStorageFolderRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, function (User $user) use ($v): JsonResponse {
+            $this->cloudStorage->deleteFolderForUser($user, (string) $v['provider'], (string) $v['folder']);
+
+            return $this->respondSuccess(null, 'Cloud folder deleted');
+        });
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
+    public function renameFile(CloudStorageRenameRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->cloudStorage->renameFileForUser(
+                $user,
+                (string) $v['provider'],
+                (string) $v['object_key'],
+                (string) $v['new_name'],
+            ),
+            'Cloud file renamed',
+        ));
     }
 }

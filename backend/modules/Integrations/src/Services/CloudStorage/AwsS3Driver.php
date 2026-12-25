@@ -249,6 +249,68 @@ class AwsS3Driver implements CloudStorageDriverInterface
         ];
     }
 
+    public function createFolder(string $folderPath, array $credentials, array $config): void
+    {
+        $clean = $this->normalizePrefix($folderPath);
+        if ($clean === '') {
+            throw new RuntimeException('Folder name is required.', 422);
+        }
+
+        try {
+            $this->buildDisk($credentials, $config)->put("{$clean}/", '');
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to create folder on AWS S3.', 502, $e);
+        }
+    }
+
+    public function deleteFolder(string $folderPath, array $credentials, array $config): void
+    {
+        $clean = $this->normalizePrefix($folderPath);
+        if ($clean === '') {
+            throw new RuntimeException('Folder path is required.', 422);
+        }
+
+        try {
+            $disk = $this->buildDisk($credentials, $config);
+            $all = $disk->allFiles($clean);
+            if ($all !== []) {
+                $disk->delete($all);
+            }
+            $disk->delete("{$clean}/");
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to delete folder from AWS S3.', 502, $e);
+        }
+    }
+
+    public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+        $region = trim((string) ($config['region'] ?? ''));
+        $cleanName = basename(str_replace('\\', '/', trim($newName)));
+        $safeBase = Str::slug(pathinfo($cleanName, PATHINFO_FILENAME)) ?: 'file';
+        $ext = strtolower(pathinfo($cleanName, PATHINFO_EXTENSION) ?: pathinfo($objectKey, PATHINFO_EXTENSION) ?: 'png');
+        $finalName = "{$safeBase}.{$ext}";
+
+        $dir = str_replace('\\', '/', dirname($objectKey));
+        $newKey = ($dir !== '.' && $dir !== '' ? trim($dir, '/').'/' : '').$finalName;
+
+        if ($newKey !== $objectKey) {
+            try {
+                $disk = $this->buildDisk($credentials, $config);
+                $disk->copy($objectKey, $newKey);
+                $disk->delete($objectKey);
+            } catch (Throwable $e) {
+                throw new RuntimeException('Failed to rename file on AWS S3.', 502, $e);
+            }
+        }
+
+        return [
+            'object_key' => $newKey,
+            'name' => $finalName,
+            'url' => $this->buildPublicUrl($newKey, $bucket, $region, $config),
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config

@@ -255,6 +255,26 @@ class CloudStorageService
         $this->manager->driver($provider)->delete($objectKey, $conn['credentials'], $conn['config']);
     }
 
+    public function createFolderForUser(User $user, string $provider, string $folderPath): void
+    {
+        $conn = $this->requireCloudConnection($user, $provider);
+        $this->manager->driver($provider)->createFolder($folderPath, $conn['credentials'], $conn['config']);
+    }
+
+    public function deleteFolderForUser(User $user, string $provider, string $folderPath): void
+    {
+        $conn = $this->requireCloudConnection($user, $provider);
+        $this->manager->driver($provider)->deleteFolder($folderPath, $conn['credentials'], $conn['config']);
+    }
+
+    /** @return array{object_key: string, name: string, url: string} */
+    public function renameFileForUser(User $user, string $provider, string $objectKey, string $newName): array
+    {
+        $conn = $this->requireCloudConnection($user, $provider);
+
+        return $this->manager->driver($provider)->renameFile($objectKey, $newName, $conn['credentials'], $conn['config']);
+    }
+
     /**
      * @return array{credentials: array<string, mixed>, config: array<string, mixed>}
      */

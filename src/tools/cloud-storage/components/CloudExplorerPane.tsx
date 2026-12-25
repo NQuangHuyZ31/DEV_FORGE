@@ -1,9 +1,11 @@
-import React from 'react'
-import { Breadcrumb, Button, Card, Checkbox, Empty, Popconfirm, Select, Spin, Tag, Typography, theme } from 'antd'
+import React, { useState } from 'react'
+import { Breadcrumb, Button, Card, Checkbox, Empty, Input, Modal, Popconfirm, Select, Spin, Tag, Tooltip, Typography, theme } from 'antd'
 import {
   ArrowUpOutlined,
   DeleteOutlined,
+  EditOutlined,
   FileImageOutlined,
+  FolderAddOutlined,
   FolderOutlined,
   HomeOutlined,
   ReloadOutlined,
@@ -27,6 +29,9 @@ interface CloudExplorerPaneProps {
   onRefresh: () => void
   onToggleSelect: (key: string) => void
   onDeleteFile: (objectKey: string) => void
+  onCreateFolder: (name: string) => Promise<void>
+  onDeleteFolder: (folderPath: string) => void
+  onRenameFile: (objectKey: string, newName: string) => Promise<void>
 }
 
 function formatBytes(bytes: number): string {
@@ -36,23 +41,45 @@ function formatBytes(bytes: number): string {
 }
 
 export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
-  title,
-  provider,
-  connections,
-  folder,
-  data,
-  loading,
-  selectedKeys,
-  onProviderChange,
-  onNavigateFolder,
-  onRefresh,
-  onToggleSelect,
-  onDeleteFile,
+  title, provider, connections, folder, data, loading, selectedKeys,
+  onProviderChange, onNavigateFolder, onRefresh, onToggleSelect,
+  onDeleteFile, onCreateFolder, onDeleteFolder, onRenameFile,
 }) => {
   const { t } = useTranslation()
   const { token } = theme.useToken()
+  const [folderModalOpen, setFolderModalOpen] = useState(false)
+  const [folderDraft, setFolderDraft] = useState('')
+  const [renameTarget, setRenameTarget] = useState<{ key: string; name: string } | null>(null)
+  const [renameDraft, setRenameDraft] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
   const segments = folder ? folder.split('/').filter(Boolean) : []
   const parentFolder = segments.length > 1 ? segments.slice(0, -1).join('/') : ''
+
+  const submitNewFolder = async () => {
+    const clean = folderDraft.trim().replace(/^\/+|\/+$/g, '')
+    if (!clean) return
+    setSubmitting(true)
+    try {
+      await onCreateFolder(clean)
+      setFolderModalOpen(false)
+      setFolderDraft('')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const submitRename = async () => {
+    const clean = renameDraft.trim()
+    if (!renameTarget || !clean) return
+    setSubmitting(true)
+    try {
+      await onRenameFile(renameTarget.key, clean)
+      setRenameTarget(null)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <Card
@@ -77,13 +104,7 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
       <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
         <Breadcrumb
           items={[
-            {
-              title: (
-                <a onClick={() => onNavigateFolder('')}>
-                  <HomeOutlined /> {t('cloudExplorer.root')}
-                </a>
-              ),
-            },
+            { title: <a onClick={() => onNavigateFolder('')}><HomeOutlined /> {t('cloudExplorer.root')}</a> },
             ...segments.map((seg, idx) => {
               const target = segments.slice(0, idx + 1).join('/')
               return { title: <a onClick={() => onNavigateFolder(target)}>{seg}</a> }
@@ -91,6 +112,9 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
           ]}
         />
         <div className="flex items-center gap-1">
+          <Tooltip title={t('cloudExplorer.newFolder')}>
+            <Button size="small" icon={<FolderAddOutlined />} disabled={!provider || loading} onClick={() => { setFolderDraft(''); setFolderModalOpen(true) }} />
+          </Tooltip>
           <Button size="small" icon={<ArrowUpOutlined />} disabled={!folder || loading} onClick={() => onNavigateFolder(parentFolder)} />
           <Button size="small" icon={<ReloadOutlined />} loading={loading} disabled={!provider} onClick={onRefresh} />
         </div>
@@ -117,7 +141,12 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
                   <FolderOutlined style={{ color: '#faad14', fontSize: 16 }} />
                   <Text strong className="truncate">{f.name}</Text>
                 </span>
-                <Tag className="!m-0 !text-[11px]">{t('cloudExplorer.folder')}</Tag>
+                <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                  <Tag className="!m-0 !text-[11px]">{t('cloudExplorer.folder')}</Tag>
+                  <Popconfirm title={t('cloudExplorer.deleteFolderConfirm')} onConfirm={() => onDeleteFolder(f.path)}>
+                    <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
+                  </Popconfirm>
+                </div>
               </div>
             ))}
 
@@ -128,10 +157,7 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
                 style={{ border: `1px solid ${token.colorBorderSecondary}` }}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <Checkbox
-                    checked={selectedKeys.includes(file.object_key)}
-                    onChange={() => onToggleSelect(file.object_key)}
-                  />
+                  <Checkbox checked={selectedKeys.includes(file.object_key)} onChange={() => onToggleSelect(file.object_key)} />
                   {file.url ? (
                     <img src={file.url} alt={file.name} className="w-7 h-7 rounded object-cover shrink-0" />
                   ) : (
@@ -144,6 +170,15 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {file.url && <CopyButton text={file.url} size="small" type="text" />}
+                  <Tooltip title={t('cloudExplorer.renameFile')}>
+                    <Button
+                      size="small"
+                      type="text"
+                      icon={<EditOutlined />}
+                      aria-label={t('cloudExplorer.renameFile')}
+                      onClick={() => { setRenameTarget({ key: file.object_key, name: file.name }); setRenameDraft(file.name) }}
+                    />
+                  </Tooltip>
                   <Popconfirm title={t('cloudExplorer.deleteConfirm')} onConfirm={() => onDeleteFile(file.object_key)}>
                     <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
                   </Popconfirm>
@@ -153,6 +188,44 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
           </div>
         )}
       </Spin>
+
+      <Modal
+        open={folderModalOpen}
+        title={t('cloudExplorer.newFolderTitle')}
+        onCancel={() => setFolderModalOpen(false)}
+        onOk={() => void submitNewFolder()}
+        confirmLoading={submitting}
+        okText={t('common.create')}
+        cancelText={t('common.cancel')}
+        destroyOnHidden
+      >
+        <Input
+          autoFocus
+          value={folderDraft}
+          onChange={(e) => setFolderDraft(e.target.value)}
+          onPressEnter={() => void submitNewFolder()}
+          placeholder={t('cloudExplorer.newFolderPlaceholder')}
+        />
+      </Modal>
+
+      <Modal
+        open={Boolean(renameTarget)}
+        title={t('cloudExplorer.renameFile')}
+        onCancel={() => setRenameTarget(null)}
+        onOk={() => void submitRename()}
+        confirmLoading={submitting}
+        okText={t('common.save')}
+        cancelText={t('common.cancel')}
+        destroyOnHidden
+      >
+        <Input
+          autoFocus
+          value={renameDraft}
+          onChange={(e) => setRenameDraft(e.target.value)}
+          onPressEnter={() => void submitRename()}
+          placeholder={t('cloudExplorer.renamePlaceholder')}
+        />
+      </Modal>
     </Card>
   )
 }

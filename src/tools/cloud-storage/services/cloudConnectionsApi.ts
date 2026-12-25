@@ -67,4 +67,24 @@ export const cloudConnectionsApi = {
   async deleteRemote(provider: CloudStorageProvider, objectKey: string): Promise<void> {
     await authHttp.post('/integrations/cloud-storage/delete-remote', { provider, object_key: objectKey })
   },
+
+  async createFolder(provider: CloudStorageProvider, folder: string): Promise<void> {
+    await authHttp.post('/integrations/cloud-storage/create-folder', { provider, folder })
+  },
+
+  async deleteFolder(provider: CloudStorageProvider, folder: string): Promise<void> {
+    await authHttp.post('/integrations/cloud-storage/delete-folder', { provider, folder })
+  },
+
+  async renameFile(
+    provider: CloudStorageProvider,
+    objectKey: string,
+    newName: string,
+  ): Promise<{ object_key: string; name: string; url: string }> {
+    const res = await authHttp.post<ApiEnvelope<{ object_key: string; name: string; url: string }>>(
+      '/integrations/cloud-storage/rename-file',
+      { provider, object_key: objectKey, new_name: newName },
+    )
+    return res.data.data
+  },
 }
