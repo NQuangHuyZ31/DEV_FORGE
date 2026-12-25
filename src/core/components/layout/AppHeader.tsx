@@ -21,6 +21,7 @@ interface AppHeaderProps {
   onToggleTheme: () => void
   isMobile: boolean
   onOpenMobileMenu: () => void
+  onOpenMobileSearch?: () => void
   user: AuthUser | null
   authLoading?: boolean
   onOpenLogin: () => void
@@ -38,6 +39,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onToggleTheme,
   isMobile,
   onOpenMobileMenu,
+  onOpenMobileSearch,
   user,
   authLoading = false,
   onOpenLogin,
@@ -97,7 +99,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
       <div className="flex items-center leading-normal shrink-0">
         <Space size={isMobile ? 4 : 'middle'}>
-          <LanguageSwitcher />
+          {isMobile && onOpenMobileSearch && (
+            <Button
+              type="text"
+              icon={<SearchOutlined />}
+              onClick={onOpenMobileSearch}
+              aria-label={t('layout.searchShort')}
+            />
+          )}
+          {!isMobile && <LanguageSwitcher />}
           <Tooltip title={isDarkMode ? t('layout.switchToLight') : t('layout.switchToDark')}>
             <Button
               type="text"
@@ -107,7 +117,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             />
           </Tooltip>
 
-          {effectsControl}
+          {!isMobile && effectsControl}
 
           <HeaderAuthControl
             user={user}

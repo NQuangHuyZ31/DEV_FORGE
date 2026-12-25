@@ -1,27 +1,13 @@
 import React from 'react'
-import { Tag } from 'antd'
+import { Tag, Tooltip } from 'antd'
 import {
-  CodeOutlined,
-  SwapOutlined,
-  KeyOutlined,
-  ClockCircleOutlined,
-  LinkOutlined,
-  SendOutlined,
-  ApartmentOutlined,
-  SearchOutlined,
-  CloudServerOutlined,
-  FileTextOutlined,
-  DatabaseOutlined,
-  PictureOutlined,
-  VideoCameraOutlined,
-  SafetyCertificateOutlined,
-  GithubOutlined,
-  CloudOutlined,
-  RocketOutlined,
-  BellOutlined,
-  RobotOutlined,
+  CodeOutlined, SwapOutlined, KeyOutlined, ClockCircleOutlined, LinkOutlined,
+  SendOutlined, ApartmentOutlined, SearchOutlined, CloudServerOutlined, FileTextOutlined,
+  DatabaseOutlined, PictureOutlined, VideoCameraOutlined, SafetyCertificateOutlined,
+  GithubOutlined, CloudOutlined, RocketOutlined, BellOutlined, RobotOutlined,
+  LockOutlined, PushpinOutlined, PushpinFilled,
 } from '@ant-design/icons'
-import type { ToolCategory, ToolMetadata } from '@/core/types/tools'
+import type { ToolCategory, ToolId, ToolMetadata } from '@/core/types/tools'
 
 export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   CodeOutlined: <CodeOutlined />,
@@ -45,11 +31,7 @@ export const SIDEBAR_ICON_MAP: Record<string, React.ReactNode> = {
   RobotOutlined: <RobotOutlined />,
 }
 
-export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{
-  category: ToolCategory
-  label: string
-  color: string
-}> = [
+export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{ category: ToolCategory; label: string; color: string }> = [
   { category: 'data', label: 'DATA & ENCODING', color: 'blue' },
   { category: 'generators', label: 'GENERATORS & TESTING', color: 'geekblue' },
   { category: 'api', label: 'REST & APIS', color: 'purple' },
@@ -58,6 +40,14 @@ export const SIDEBAR_CATEGORY_BLOCKS: ReadonlyArray<{
   { category: 'workspace', label: 'MEDIA & NOTES', color: 'green' },
 ]
 
+export interface SidebarGroupOptions {
+  pinnedIds?: ToolId[]
+  onTogglePin?: (id: ToolId) => void
+  showGroupHeader?: boolean
+}
+
+const HIGHLIGHT_BADGES = new Set(['New', 'Beta'])
+
 export const buildSidebarGroupItems = (
   label: string,
   tools: ToolMetadata[],
@@ -65,50 +55,81 @@ export const buildSidebarGroupItems = (
   collapsed: boolean,
   translate?: (key: string, opts: { defaultValue: string }) => string,
   isAuthenticated = false,
+  options: SidebarGroupOptions = {},
 ) => {
   if (tools.length === 0) return []
-  return [
-    {
-      type: 'group' as const,
-      label,
-      children: tools.map((tool) => {
-        const displayName = translate ? translate(`tools.${tool.id}`, { defaultValue: tool.shortName }) : tool.shortName
-        const labelNode = (
-          <div className="flex justify-between items-center gap-2 pr-6 min-w-0">
-            <span className="truncate">{displayName}</span>
-            {tool.badge && !collapsed && (
-              <Tag
-                color={color}
-                variant="filled"
-                className="!m-0 shrink-0 !text-[10px] !px-1.5 !leading-4 !rounded"
-              >
-                {tool.code}
-              </Tag>
-            )}
-          </div>
-        )
+  const { pinnedIds = [], onTogglePin, showGroupHeader = true } = options
+  const authHint = translate ? translate('layout.authRequiredHint', { defaultValue: 'Sign in required' }) : 'Sign in required'
+  const pinLabel = translate ? translate('layout.pinTool', { defaultValue: 'Pin tool' }) : 'Pin tool'
+  const unpinLabel = translate ? translate('layout.unpinTool', { defaultValue: 'Unpin tool' }) : 'Unpin tool'
 
-        if (tool.children?.length) {
-          const visibleChildren = tool.children.filter((sub) => !sub.requiresAuth || isAuthenticated)
-          return {
-            key: tool.id,
-            icon: SIDEBAR_ICON_MAP[tool.icon],
-            label: labelNode,
-            children: visibleChildren.map((sub) => ({
-              key: sub.path,
-              label: translate ? translate(`submenus.${tool.id}.${sub.key}`, { defaultValue: sub.label }) : sub.label,
-            })),
-          }
-        }
+  const items = tools.map((tool) => {
+    const displayName = translate ? translate(`tools.${tool.id}`, { defaultValue: tool.shortName }) : tool.shortName
+    const showBadge = Boolean(tool.badge && HIGHLIGHT_BADGES.has(tool.badge) && !collapsed)
+    const showLock = Boolean(tool.requiresAuth && !isAuthenticated && !collapsed)
+    const isPinned = pinnedIds.includes(tool.id)
 
-        return {
-          key: tool.id,
-          icon: SIDEBAR_ICON_MAP[tool.icon],
-          label: labelNode,
-        }
-      }),
-    },
-  ]
+    const labelNode = (
+      <div className="group flex justify-between items-center gap-1.5 pr-5 min-w-0">
+        <span className="truncate">{displayName}</span>
+        <span className="flex items-center gap-1 shrink-0">
+          {showLock && (
+            <Tooltip title={authHint}>
+              <LockOutlined className="text-[11px] opacity-55" aria-label={authHint} />
+            </Tooltip>
+          )}
+          {showBadge && (
+            <Tag color={color} variant="filled" className="!m-0 !text-[10px] !px-1.5 !leading-4 !rounded">
+              {tool.badge}
+            </Tag>
+          )}
+          {onTogglePin && !collapsed && (
+            <span
+              role="button"
+              tabIndex={0}
+              aria-label={isPinned ? unpinLabel : pinLabel}
+              onClick={(e) => {
+                e.stopPropagation()
+                onTogglePin(tool.id)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onTogglePin(tool.id)
+                }
+              }}
+              className={
+                isPinned
+                  ? 'text-blue-500 opacity-90 hover:opacity-100'
+                  : 'opacity-50 md:opacity-0 md:group-hover:opacity-70 hover:!opacity-100 text-slate-400'
+              }
+            >
+              {isPinned ? <PushpinFilled className="text-[11px]" /> : <PushpinOutlined className="text-[11px]" />}
+            </span>
+          )}
+        </span>
+      </div>
+    )
+
+    if (tool.children?.length) {
+      const visibleChildren = tool.children.filter((sub) => !sub.requiresAuth || isAuthenticated)
+      return {
+        key: tool.id,
+        icon: SIDEBAR_ICON_MAP[tool.icon],
+        label: labelNode,
+        children: visibleChildren.map((sub) => ({
+          key: sub.path,
+          label: translate ? translate(`submenus.${tool.id}.${sub.key}`, { defaultValue: sub.label }) : sub.label,
+        })),
+      }
+    }
+
+    return { key: tool.id, icon: SIDEBAR_ICON_MAP[tool.icon], label: labelNode }
+  })
+
+  if (!showGroupHeader) return items
+  return [{ type: 'group' as const, label, children: items }]
 }
 
 export const buildSidebarBlocks = (
@@ -116,6 +137,7 @@ export const buildSidebarBlocks = (
   collapsed: boolean,
   translate?: (key: string, opts: { defaultValue: string }) => string,
   isAuthenticated = false,
+  options: Omit<SidebarGroupOptions, 'showGroupHeader'> = {},
 ) =>
   SIDEBAR_CATEGORY_BLOCKS.flatMap((block) => {
     const groupTools = tools.filter((t) => t.category === block.category)
@@ -127,7 +149,10 @@ export const buildSidebarBlocks = (
       {
         category: block.category,
         label: groupLabel,
-        items: buildSidebarGroupItems(groupLabel, groupTools, block.color, collapsed, translate, isAuthenticated),
+        items: buildSidebarGroupItems(groupLabel, groupTools, block.color, collapsed, translate, isAuthenticated, {
+          ...options,
+          showGroupHeader: collapsed,
+        }),
       },
     ]
   })

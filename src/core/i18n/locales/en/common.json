@@ -16,7 +16,12 @@
     },
     "backToWorkspace": "Back to Workspace",
     "home": "Home",
-    "notFoundSubtitle": "Sorry, the page you visited does not exist."
+    "notFoundSubtitle": "Sorry, the page you visited does not exist.",
+    "pinnedGroup": "PINNED",
+    "pinTool": "Pin tool",
+    "unpinTool": "Unpin tool",
+    "authRequiredHint": "Sign in required",
+    "settingsLabel": "Preferences"
   },
   "corsModal": {
     "title": "Understanding Browser CORS & Network Limits",

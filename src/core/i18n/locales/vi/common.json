@@ -16,7 +16,12 @@
     },
     "backToWorkspace": "Về không gian làm việc",
     "home": "Trang chủ",
-    "notFoundSubtitle": "Xin lỗi, trang bạn truy cập không tồn tại."
+    "notFoundSubtitle": "Xin lỗi, trang bạn truy cập không tồn tại.",
+    "pinnedGroup": "ĐÃ GHIM",
+    "pinTool": "Ghim công cụ",
+    "unpinTool": "Bỏ ghim",
+    "authRequiredHint": "Cần đăng nhập",
+    "settingsLabel": "Tùy chỉnh"
   },
   "corsModal": {
     "title": "Hiểu về CORS trên trình duyệt & Giới hạn mạng",
