@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button, Tag, Tooltip, Typography, theme } from 'antd'
+import { Button, Tooltip, Typography, theme } from 'antd'
 import { LockOutlined, StarFilled, StarOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { SIDEBAR_ICON_MAP } from '@/core/components/layout/sidebarConfig'
@@ -9,7 +9,6 @@ const { Text, Paragraph } = Typography
 
 interface ToolLauncherCardProps {
   tool: ToolMetadata
-  accentColor: string
   isFavorite: boolean
   isAuthenticated: boolean
   onSelect: () => void
@@ -18,7 +17,6 @@ interface ToolLauncherCardProps {
 
 export const ToolLauncherCard: React.FC<ToolLauncherCardProps> = ({
   tool,
-  accentColor,
   isFavorite,
   isAuthenticated,
   onSelect,
@@ -69,15 +67,6 @@ export const ToolLauncherCard: React.FC<ToolLauncherCardProps> = ({
                 </Tooltip>
               )}
             </div>
-            {tool.badge && (
-              <Tag
-                color={accentColor}
-                variant="filled"
-                className="!m-0 !mt-0.5 !text-[10px] !px-1.5 !leading-4 !rounded"
-              >
-                {tool.badge}
-              </Tag>
-            )}
           </div>
         </div>
 

@@ -9,7 +9,6 @@ import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import { ToolLauncherCard } from './ToolLauncherCard'
 
 const { Title, Text } = Typography
-const COLOR_BY_CATEGORY = new Map(SIDEBAR_CATEGORY_BLOCKS.map((block) => [block.category, block.color]))
 
 interface HomeLauncherPageProps { tools: ToolMetadata[]; onSelectTool: (id: ToolId) => void }
 
@@ -48,7 +47,7 @@ export const HomeLauncherPage: React.FC<HomeLauncherPageProps> = ({ tools, onSel
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
       {items.map((tool) => (
         <ToolLauncherCard
-          key={tool.id} tool={tool} accentColor={COLOR_BY_CATEGORY.get(tool.category) ?? 'blue'}
+          key={tool.id} tool={tool}
           isFavorite={favoriteIds.includes(tool.id)} isAuthenticated={isAuthenticated}
           onSelect={() => onSelectTool(tool.id)} onToggleFavorite={() => toggleFavorite(tool.id)}
         />
