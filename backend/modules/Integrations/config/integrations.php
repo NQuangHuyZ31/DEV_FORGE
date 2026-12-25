@@ -22,6 +22,13 @@ return [
         'base_url' => rtrim((string) env('CLOUDINARY_API_BASE_URL', 'https://api.cloudinary.com/v1_1'), '/'),
     ],
 
+    'google_drive' => [
+        'api_base_url' => rtrim((string) env('GOOGLE_DRIVE_API_BASE_URL', 'https://www.googleapis.com/drive/v3'), '/'),
+        'upload_base_url' => rtrim((string) env('GOOGLE_DRIVE_UPLOAD_BASE_URL', 'https://www.googleapis.com/upload/drive/v3'), '/'),
+        'oauth_token_url' => (string) env('GOOGLE_DRIVE_OAUTH_TOKEN_URL', 'https://oauth2.googleapis.com/token'),
+        'token_cache_minutes' => (int) env('GOOGLE_DRIVE_TOKEN_CACHE_MINUTES', 45),
+    ],
+
     'deploy' => [
         'vercel_base_url' => rtrim((string) env('VERCEL_API_BASE_URL', 'https://api.vercel.com'), '/'),
         'netlify_base_url' => rtrim((string) env('NETLIFY_API_BASE_URL', 'https://api.netlify.com/api/v1'), '/'),

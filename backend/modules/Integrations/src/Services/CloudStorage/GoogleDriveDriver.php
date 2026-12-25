@@ -14,12 +14,6 @@ use RuntimeException;
  */
 class GoogleDriveDriver implements CloudStorageDriverInterface
 {
-    private const DRIVE_API = 'https://www.googleapis.com/drive/v3';
-
-    private const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
-
-    private const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
-
     public function provider(): string
     {
         return 'google_drive';
@@ -31,7 +25,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout((int) config('integrations.http_timeout', 20))
-            ->get(self::DRIVE_API.'/about', ['fields' => 'user(emailAddress,displayName)']);
+            ->get($this->driveApiBase().'/about', ['fields' => 'user(emailAddress,displayName)']);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Unable to access Google Drive API. Ensure Drive API is enabled for your OAuth client.', 422);
@@ -64,7 +58,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
                 'X-Upload-Content-Type' => $mimeType,
                 'X-Upload-Content-Length' => (string) (int) ($meta['size_bytes'] ?? 0),
             ])
-            ->post(self::UPLOAD_API.'/files?uploadType=resumable', [
+            ->post($this->uploadApiBase().'/files?uploadType=resumable', [
                 'name' => $filename,
                 'parents' => [$parentId],
             ]);
@@ -110,7 +104,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout(20)
-            ->delete(self::DRIVE_API."/files/{$fileId}");
+            ->delete($this->driveApiBase()."/files/{$fileId}");
 
         if (! $resp->successful() && $resp->status() !== 404) {
             throw new RuntimeException('Failed to delete file from Google Drive.', 502);
@@ -126,7 +120,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout((int) config('integrations.http_timeout', 20))
-            ->get(self::DRIVE_API.'/files', [
+            ->get($this->driveApiBase().'/files', [
                 'q' => "'{$parentId}' in parents and trashed = false",
                 'pageSize' => 200,
                 'orderBy' => 'folder,name',
@@ -173,7 +167,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout(35)
-            ->get(self::DRIVE_API."/files/{$fileId}", ['alt' => 'media']);
+            ->get($this->driveApiBase()."/files/{$fileId}", ['alt' => 'media']);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to download file from Google Drive.', 502);
@@ -203,7 +197,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
             ->withoutRedirecting()
             ->timeout(35)
             ->withBody($body, "multipart/related; boundary={$boundary}")
-            ->post(self::UPLOAD_API.'/files?uploadType=multipart&fields=id,name,size,mimeType,webViewLink');
+            ->post($this->uploadApiBase().'/files?uploadType=multipart&fields=id,name,size,mimeType,webViewLink');
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to upload file to Google Drive.', 502);
@@ -237,7 +231,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout(20)
-            ->post(self::DRIVE_API.'/files', [
+            ->post($this->driveApiBase().'/files', [
                 'name' => $name,
                 'mimeType' => 'application/vnd.google-apps.folder',
                 'parents' => [$parentId],
@@ -265,7 +259,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::withToken($token)
             ->withoutRedirecting()
             ->timeout(20)
-            ->patch(self::DRIVE_API."/files/{$fileId}?fields=id,name,webViewLink", [
+            ->patch($this->driveApiBase()."/files/{$fileId}?fields=id,name,webViewLink", [
                 'name' => $cleanName,
             ]);
 
@@ -303,7 +297,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $resp = Http::asForm()
             ->withoutRedirecting()
             ->timeout(15)
-            ->post(self::OAUTH_TOKEN_URL, [
+            ->post($this->oauthTokenUrl(), [
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
                 'refresh_token' => $refreshToken,
@@ -316,9 +310,24 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
             throw new RuntimeException("Google Drive auth error: {$err}", 422);
         }
 
-        Cache::put($cacheKey, $accessToken, now()->addMinutes(45));
+        Cache::put($cacheKey, $accessToken, now()->addMinutes((int) config('integrations.google_drive.token_cache_minutes', 45)));
 
         return $accessToken;
+    }
+
+    private function driveApiBase(): string
+    {
+        return rtrim((string) config('integrations.google_drive.api_base_url', 'https://www.googleapis.com/drive/v3'), '/');
+    }
+
+    private function uploadApiBase(): string
+    {
+        return rtrim((string) config('integrations.google_drive.upload_base_url', 'https://www.googleapis.com/upload/drive/v3'), '/');
+    }
+
+    private function oauthTokenUrl(): string
+    {
+        return (string) config('integrations.google_drive.oauth_token_url', 'https://oauth2.googleapis.com/token');
     }
 
     private function normalizeFolderId(string $id): string
