@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { buildSidebarBlocks, buildSidebarGroupItems } from '../sidebarConfig'
 import type { ToolMetadata } from '@/core/types/tools'
 
@@ -15,7 +15,7 @@ const MOCK_TOOLS: ToolMetadata[] = [
     category: 'data',
     icon: 'CodeOutlined',
     tags: ['json'],
-    badge: 'F-01',
+    badge: 'Core',
     children: [{ key: '/json-formatter/format', label: 'Format & Tree', path: '/json-formatter/format' }],
   },
   {
@@ -29,6 +29,7 @@ const MOCK_TOOLS: ToolMetadata[] = [
     icon: 'GithubOutlined',
     tags: ['github'],
     badge: 'New',
+    requiresAuth: true,
   },
   {
     id: 'notes',
@@ -40,7 +41,7 @@ const MOCK_TOOLS: ToolMetadata[] = [
     category: 'workspace',
     icon: 'FileTextOutlined',
     tags: ['notes'],
-    badge: 'F-16',
+    badge: 'Pro',
   },
 ]
 
@@ -49,29 +50,10 @@ describe('buildSidebarGroupItems', () => {
     cleanup()
   })
 
-  it('reserves right padding on labelNode so submenu chevron does not overlap tool badges', () => {
+  it('hides internal code/category badges, keeps New/Beta badges, and reserves right padding', () => {
     const groups = buildSidebarGroupItems('DATA UTILITIES', MOCK_TOOLS, 'blue', false)
-    const items = groups[0]?.children ?? []
+    const items = (groups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
     expect(items).toHaveLength(3)
-
-    render(
-      <div>
-        {items.map((item) => (
-          <div key={item.key}>{item.label}</div>
-        ))}
-      </div>,
-    )
-
-    const badge = screen.getByText('F-01')
-    const wrapper = badge.closest('div')
-    expect(wrapper?.className).toContain('pr-6')
-    expect(badge.className).toContain('shrink-0')
-    expect(screen.getByText('JSON Formatter').className).toContain('truncate')
-  })
-
-  it('hides tool badges when sidebar is collapsed', () => {
-    const groups = buildSidebarGroupItems('DATA UTILITIES', MOCK_TOOLS, 'blue', true)
-    const items = groups[0]?.children ?? []
 
     render(
       <div>
@@ -83,6 +65,52 @@ describe('buildSidebarGroupItems', () => {
 
     expect(screen.queryByText('F-01')).toBeNull()
     expect(screen.queryByText('F-16')).toBeNull()
+    expect(screen.queryByText('Core')).toBeNull()
+
+    const newBadge = screen.getByText('New')
+    expect(newBadge.closest('div.group')?.className).toContain('pr-5')
+    expect(screen.getByText('JSON Formatter').className).toContain('truncate')
+  })
+
+  it('hides highlight badges and lock icons when sidebar is collapsed', () => {
+    const groups = buildSidebarGroupItems('DATA UTILITIES', MOCK_TOOLS, 'blue', true)
+    const items = (groups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
+
+    render(
+      <div>
+        {items.map((item) => (
+          <div key={item.key}>{item.label}</div>
+        ))}
+      </div>,
+    )
+
+    expect(screen.queryByText('New')).toBeNull()
+    expect(screen.queryByLabelText('Sign in required')).toBeNull()
+  })
+
+  it('shows lock icon for requiresAuth tools only when unauthenticated', () => {
+    const guestGroups = buildSidebarGroupItems('INT', [MOCK_TOOLS[1]], 'magenta', false, undefined, false)
+    const guestItems = (guestGroups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
+    const { rerender } = render(<div>{guestItems.map((i) => <div key={i.key}>{i.label}</div>)}</div>)
+    expect(screen.getByLabelText('Sign in required')).toBeTruthy()
+
+    const authGroups = buildSidebarGroupItems('INT', [MOCK_TOOLS[1]], 'magenta', false, undefined, true)
+    const authItems = (authGroups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
+    rerender(<div>{authItems.map((i) => <div key={i.key}>{i.label}</div>)}</div>)
+    expect(screen.queryByLabelText('Sign in required')).toBeNull()
+  })
+
+  it('invokes onTogglePin when clicking the pin button', () => {
+    const onTogglePin = vi.fn()
+    const groups = buildSidebarGroupItems('DATA', [MOCK_TOOLS[0]], 'blue', false, undefined, false, {
+      pinnedIds: [],
+      onTogglePin,
+    })
+    const items = (groups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
+    render(<div>{items.map((i) => <div key={i.key}>{i.label}</div>)}</div>)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pin tool' }))
+    expect(onTogglePin).toHaveBeenCalledWith('json-formatter')
   })
 
   it('splits tools into separate non-empty category blocks in configured order', () => {
@@ -102,12 +130,16 @@ describe('buildSidebarGroupItems', () => {
       },
     ]
 
-    const guestItems = buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, false)[0]?.children ?? []
-    const guestSubLabels = (guestItems[0] as { children?: Array<{ label: string }> })?.children?.map((c) => c.label) ?? []
-    expect(guestSubLabels).toEqual(['Public'])
+    const guestItems =
+      (buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, false)[0] as {
+        children?: Array<{ children?: Array<{ label: string }> }>
+      })?.children ?? []
+    expect(guestItems[0]?.children?.map((c) => c.label) ?? []).toEqual(['Public'])
 
-    const authItems = buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, true)[0]?.children ?? []
-    const authSubLabels = (authItems[0] as { children?: Array<{ label: string }> })?.children?.map((c) => c.label) ?? []
-    expect(authSubLabels).toEqual(['Public', 'Saved Images'])
+    const authItems =
+      (buildSidebarGroupItems('DATA', toolsWithAuthSubmenu, 'blue', false, undefined, true)[0] as {
+        children?: Array<{ children?: Array<{ label: string }> }>
+      })?.children ?? []
+    expect(authItems[0]?.children?.map((c) => c.label) ?? []).toEqual(['Public', 'Saved Images'])
   })
 })

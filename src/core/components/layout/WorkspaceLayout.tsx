@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { useRoutes } from 'react-router-dom'
-import { Layout, Typography, Spin } from 'antd'
+import { Layout, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { ToolMetadata, ToolRoutesBuilder } from '@/core/types/tools'
 import { useTheme } from '@/core/hooks/useTheme'
@@ -8,6 +8,8 @@ import { useAuth } from '@/core/hooks/useAuth'
 import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
 import { useRouteSeo } from '@/core/hooks/useRouteSeo'
+import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
+import { ToolPageSkeleton } from '@/core/components/common/ToolPageSkeleton'
 import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
 import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
 import { ChangePasswordModal } from '@/core/components/auth/ChangePasswordModal'
@@ -19,9 +21,6 @@ const { Content, Footer } = Layout
 const { Text } = Typography
 const LazyThemeOverlay = lazy(() =>
   import('@/core/components/theme/ThemeOverlay').then((m) => ({ default: m.ThemeOverlay })),
-)
-const LazyFloatingAiChat = lazy(() =>
-  import('@/core/components/ai/FloatingAiChat').then((m) => ({ default: m.FloatingAiChat })),
 )
 
 interface WorkspaceLayoutProps {
@@ -37,6 +36,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const ws = useWorkspaceLayout(tools)
   const activeTool = tools.find((item) => item.id === ws.selectedToolId)
   const [overlayReady, setOverlayReady] = useState(false)
+  const [focusMobileSearch, setFocusMobileSearch] = useState(false)
 
   useEffect(() => {
     const win = window as Window & {
@@ -61,6 +61,33 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
     }),
   )
 
+  const themeControl = (
+    <ThemeControl
+      globalTheme={themeFx.globalTheme}
+      activeTheme={themeFx.effective.activeTheme}
+      enabled={themeFx.effective.enabled}
+      clickBurst={themeFx.effective.clickBurst}
+      clickRipple={themeFx.effective.clickRipple}
+      cursorTrail={themeFx.effective.cursorTrail}
+      cardSpotlight={themeFx.effective.cardSpotlight}
+      ambientParticles={themeFx.effective.ambientParticles}
+      intensity={themeFx.effective.intensity}
+      customConfig={themeFx.effective.customConfig}
+      isPreviewing={themeFx.effective.isPreviewing}
+      hasLocalOverride={themeFx.hasLocalOverride}
+      isAdmin={user?.role === 'admin'}
+      savingGlobal={themeFx.savingGlobal}
+      compact={ws.isMobile}
+      onSetEnabled={themeFx.setEnabled}
+      onToggleEffect={themeFx.toggleEffect}
+      onSetIntensity={themeFx.setIntensity}
+      onSetPreviewTheme={themeFx.setPreviewTheme}
+      onSetCustomConfig={themeFx.setCustomConfig}
+      onResetLocal={themeFx.resetLocalPrefs}
+      onSaveGlobalTheme={themeFx.updateGlobalTheme}
+    />
+  )
+
   return (
     <Layout className="min-h-screen" style={{ minHeight: '100dvh' }}>
       <AppHeader
@@ -69,39 +96,15 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
         isMobile={ws.isMobile}
-        onOpenMobileMenu={() => ws.setMobileDrawerOpen(true)}
+        onOpenMobileMenu={() => { setFocusMobileSearch(false); ws.setMobileDrawerOpen(true) }}
+        onOpenMobileSearch={() => { setFocusMobileSearch(true); ws.setMobileDrawerOpen(true) }}
         user={user}
         authLoading={authLoading}
         onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)}
         onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
         onLogout={() => void logout()}
-        effectsControl={
-          <ThemeControl
-            globalTheme={themeFx.globalTheme}
-            activeTheme={themeFx.effective.activeTheme}
-            enabled={themeFx.effective.enabled}
-            clickBurst={themeFx.effective.clickBurst}
-            clickRipple={themeFx.effective.clickRipple}
-            cursorTrail={themeFx.effective.cursorTrail}
-            cardSpotlight={themeFx.effective.cardSpotlight}
-            ambientParticles={themeFx.effective.ambientParticles}
-            intensity={themeFx.effective.intensity}
-            customConfig={themeFx.effective.customConfig}
-            isPreviewing={themeFx.effective.isPreviewing}
-            hasLocalOverride={themeFx.hasLocalOverride}
-            isAdmin={user?.role === 'admin'}
-            savingGlobal={themeFx.savingGlobal}
-            compact={ws.isMobile}
-            onSetEnabled={themeFx.setEnabled}
-            onToggleEffect={themeFx.toggleEffect}
-            onSetIntensity={themeFx.setIntensity}
-            onSetPreviewTheme={themeFx.setPreviewTheme}
-            onSetCustomConfig={themeFx.setCustomConfig}
-            onResetLocal={themeFx.resetLocalPrefs}
-            onSaveGlobalTheme={themeFx.updateGlobalTheme}
-          />
-        }
+        effectsControl={themeControl}
       />
       {overlayReady && (
         <Suspense fallback={null}>
@@ -118,7 +121,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           />
         </Suspense>
       )}
-
       <Layout className="flex-1">
         <AppSidebar
           tools={tools}
@@ -133,42 +135,24 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           isDarkMode={isDarkMode}
           isMobile={ws.isMobile}
           mobileOpen={ws.mobileDrawerOpen}
+          focusMobileSearch={focusMobileSearch}
           onCloseMobile={() => ws.setMobileDrawerOpen(false)}
+          mobileControls={<><LanguageSwitcher />{themeControl}</>}
         />
-
         <Layout className="px-3 pb-4 md:px-6 md:pb-6 flex-1 flex flex-col">
           <Content className="py-4 md:py-6 flex-1 flex flex-col">
             <div className="flex-1">
-              <Suspense
-                fallback={
-                  <div className="flex justify-center items-center py-16 min-h-[480px]">
-                    <Spin size="large" />
-                  </div>
-                }
-              >
-                {routeElement}
-              </Suspense>
+              <Suspense fallback={<ToolPageSkeleton />}>{routeElement}</Suspense>
             </div>
             <ToolSeoSummary tool={activeTool} />
           </Content>
-
           <Footer className="text-center !py-4 !px-0 text-[13px]">
             <Text type="secondary">{t('layout.footer', { version: __APP_VERSION__ })}</Text>
           </Footer>
         </Layout>
       </Layout>
-
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
       <ChangePasswordModal open={ws.changePasswordOpen} onClose={() => ws.setChangePasswordOpen(false)} />
-      {user && (
-        <Suspense fallback={null}>
-          <LazyFloatingAiChat
-            key={user.id}
-            userId={user.id}
-            activeToolName={activeTool ? t(`tools.${activeTool.id}`, { defaultValue: activeTool.name }) : undefined}
-          />
-        </Suspense>
-      )}
     </Layout>
   )
 }
