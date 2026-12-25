@@ -66,4 +66,19 @@ describe('useSidebarPrefs', () => {
     expect(JSON.parse(localStorage.getItem('devforge_pinned_tools:user_5') ?? '[]')).toEqual(['uuid'])
     expect(authApi.updatePreferences).toHaveBeenCalledWith({ pinned_tools: ['uuid'] })
   })
+
+  it('synchronizes pinnedIds across separate mounted hook instances in the same tab', () => {
+    mockAuthUser(makeUser(7, { pinned_tools: [] }))
+
+    const sidebar = renderHook(() => useSidebarPrefs())
+    const home = renderHook(() => useSidebarPrefs())
+
+    act(() => sidebar.result.current.togglePin('base64'))
+    expect(sidebar.result.current.pinnedIds).toEqual(['base64'])
+    expect(home.result.current.pinnedIds).toEqual(['base64'])
+
+    act(() => home.result.current.togglePin('base64'))
+    expect(sidebar.result.current.pinnedIds).toEqual([])
+    expect(home.result.current.pinnedIds).toEqual([])
+  })
 })

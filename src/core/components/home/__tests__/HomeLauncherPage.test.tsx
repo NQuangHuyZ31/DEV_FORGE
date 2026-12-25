@@ -74,6 +74,6 @@ describe('HomeLauncherPage', () => {
     fireEvent.click(pinButtons[0])
 
     expect(screen.getByText('home.favorites')).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('devforge_favorite_tools') || '[]')).toContain('ai-hub')
+    expect(JSON.parse(localStorage.getItem('devforge_pinned_tools:guest') || '[]')).toContain('ai-hub')
   })
 })
