@@ -41,7 +41,7 @@ export const Base64BasicAuthPanel: React.FC<Base64BasicAuthPanelProps> = ({
           className="monospace-editor"
         />
         {basicDecodeResult.error && (
-          <Alert type="error" showIcon message={basicDecodeResult.error} style={{ marginTop: 12 }} />
+          <Alert type="error" showIcon title={basicDecodeResult.error} style={{ marginTop: 12 }} />
         )}
         {basicDecodeResult.success && (
           <Descriptions size="small" bordered column={1} style={{ marginTop: 12 }}>
@@ -67,7 +67,7 @@ export const Base64BasicAuthPanel: React.FC<Base64BasicAuthPanelProps> = ({
         extra={<CopyButton text={basicEncodeResult.header} size="small" />}
         className="editor-card"
       >
-        <Space direction="vertical" style={{ width: '100%' }} size="small">
+        <Space orientation="vertical" style={{ width: '100%' }} size="small">
           <Input addonBefore={t('base64.usernameLabel')} value={username} onChange={(e) => onUsernameChange(e.target.value)} />
           <Input addonBefore={t('base64.passwordLabel')} value={password} onChange={(e) => onPasswordChange(e.target.value)} />
           <TextArea value={basicEncodeResult.header} readOnly rows={3} className="monospace-editor" />

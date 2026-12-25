@@ -38,7 +38,7 @@ export const QrPreviewCard: React.FC<QrPreviewCardProps> = ({
   }
 
   return (
-    <Space direction="vertical" align="center" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" align="center" style={{ width: '100%' }} size="middle">
       <div className="p-3 rounded-lg inline-flex border border-black/10 dark:border-white/10" style={{ backgroundColor: bgColor }}>
         <QRCodeSVG
           ref={svgRef}

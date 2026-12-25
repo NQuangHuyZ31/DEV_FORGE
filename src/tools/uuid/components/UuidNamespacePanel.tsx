@@ -21,9 +21,9 @@ export const UuidNamespacePanel: React.FC = () => {
   )
 
   return (
-    <Space direction="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
       <Card className="config-card">
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <Space wrap>
             <Text strong>{t('uuid.algorithmLabel')}</Text>
             <Segmented
@@ -78,7 +78,7 @@ export const UuidNamespacePanel: React.FC = () => {
       </Card>
 
       {!output.success ? (
-        <Alert type="error" showIcon message={t('uuid.namespaceError')} description={output.error} />
+        <Alert type="error" showIcon title={t('uuid.namespaceError')} description={output.error} />
       ) : (
         <Card title={<Text strong>{t('uuid.deterministicResult', { version: version.toUpperCase() })}</Text>} extra={<CopyButton text={output.result} size="small" />}>
           <Text code style={{ fontSize: 16 }}>{output.result}</Text>

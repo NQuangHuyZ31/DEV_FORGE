@@ -32,7 +32,7 @@ export const ThemeCustomPanel: React.FC<ThemeCustomPanelProps> = ({
   const hasCustom = Object.values(customConfig).some((v) => Boolean(v))
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size={6}>
+    <Space orientation="vertical" style={{ width: '100%' }} size={6}>
       <div className="flex items-center justify-between">
         <Text strong style={{ fontSize: 12 }}>{t('theme.custom.title')}</Text>
         {hasCustom && (

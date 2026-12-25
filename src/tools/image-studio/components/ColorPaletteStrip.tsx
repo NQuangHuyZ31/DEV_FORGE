@@ -1,6 +1,7 @@
 import React from 'react'
 import { Space, Tooltip, Typography, message } from 'antd'
 import { useTranslation } from 'react-i18next'
+import { copyToClipboard } from '@/core/utils/clipboard'
 
 const { Text } = Typography
 
@@ -13,7 +14,7 @@ export const ColorPaletteStrip: React.FC<ColorPaletteStripProps> = ({ colors }) 
   if (colors.length === 0) return null
 
   const handleCopy = (hex: string) => {
-    void navigator.clipboard?.writeText(hex)
+    void copyToClipboard(hex)
     message.success(t('imageStudio.copiedHex', { hex }))
   }
 

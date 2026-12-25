@@ -18,7 +18,7 @@ export const CodegenTab: React.FC<CodegenTabProps> = ({ request }) => {
   const snippet = useMemo(() => generateRequestSnippet(lang, request), [lang, request])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="max-w-full overflow-x-auto">
           <Segmented

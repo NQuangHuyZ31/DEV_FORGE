@@ -27,7 +27,7 @@ export const Base64JwtPanel: React.FC<Base64JwtPanelProps> = ({
       <Alert
         type="warning"
         showIcon
-        message={t('base64.jwtWarning')}
+        title={t('base64.jwtWarning')}
       />
       <Card title={<Text strong>{t('base64.jwtTokenTitle')}</Text>} className="editor-card">
         <TextArea
@@ -49,7 +49,7 @@ export const Base64JwtPanel: React.FC<Base64JwtPanelProps> = ({
       </Card>
 
       {!jwtResult.success && jwtResult.error && (
-        <Alert type="error" showIcon message={t('base64.invalidJwt')} description={jwtResult.error} />
+        <Alert type="error" showIcon title={t('base64.invalidJwt')} description={jwtResult.error} />
       )}
 
       {jwtResult.success && (

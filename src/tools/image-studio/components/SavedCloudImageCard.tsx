@@ -3,8 +3,9 @@ import { Button, Card, Checkbox, Col, Popconfirm, Space, Tag, message } from 'an
 import { CopyOutlined, DeleteOutlined, DownloadOutlined, ExportOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import type { CloudStorageProvider } from '@/core/types/integration'
+import { copyToClipboard } from '@/core/utils/clipboard'
+import { formatBytes } from '@/core/utils/file'
 import type { SavedCloudImageItem } from '../services/cloudStorageApi'
-import { formatBytes } from '../utils/canvasProcessor'
 
 const PROVIDER_LABELS: Record<CloudStorageProvider, string> = { aws_s3: 'AWS S3', cloudinary: 'Cloudinary' }
 
@@ -50,7 +51,7 @@ export const SavedCloudImageCard: React.FC<SavedCloudImageCardProps> = ({
           </div>
         }
         actions={[
-          <Button key="copy" type="text" size="small" icon={<CopyOutlined />} onClick={(e) => { e.stopPropagation(); void navigator.clipboard.writeText(item.url); message.success(t('imageStudio.urlCopied')) }}>{t('imageStudio.copyUrl')}</Button>,
+          <Button key="copy" type="text" size="small" icon={<CopyOutlined />} onClick={(e) => { e.stopPropagation(); void copyToClipboard(item.url); message.success(t('imageStudio.urlCopied')) }}>{t('imageStudio.copyUrl')}</Button>,
           <Button key="download" type="text" size="small" icon={<DownloadOutlined />} loading={downloading} onClick={(e) => { e.stopPropagation(); onDownload(item) }} />,
           <Button key="open" type="text" size="small" icon={<ExportOutlined />} onClick={(e) => { e.stopPropagation(); window.open(item.url, '_blank', 'noopener,noreferrer') }} />,
           <Popconfirm key="del" title={t('imageStudio.confirmDeleteCloud')} onConfirm={() => onDelete(item.id)}>

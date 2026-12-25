@@ -39,7 +39,7 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
   }, [onRegisterExport, result.formatted, sourceJson])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Space.Compact style={{ width: '100%' }}>
         <Input
           prefix={<SearchOutlined />}
@@ -68,7 +68,7 @@ export const JsonQueryPanel: React.FC<JsonQueryPanelProps> = ({ currentInput, cl
       </Space>
 
       {!result.success && result.error && (
-        <Alert type="error" showIcon message={t('jf.queryError')} description={result.error} />
+        <Alert type="error" showIcon title={t('jf.queryError')} description={result.error} />
       )}
 
       <Row gutter={[16, 16]}>

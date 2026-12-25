@@ -1,6 +1,6 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
-import { Space, Tag } from 'antd'
+import { Space } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { VideoAudioPanel } from './components/VideoAudioPanel'
@@ -31,11 +31,7 @@ export const VideoStudioTool: React.FC = () => {
       <ToolHeader
         title={t('toolMeta.video-studio.title')}
         description={t('toolMeta.video-studio.desc')}
-        extra={
-          <Tag color="blue" style={{ marginInlineEnd: 0 }}>
-            {t(`submenus.video-studio.${activeView}`)}
-          </Tag>
-        }
+        sectionLabel={t(`submenus.video-studio.${activeView}`)}
       />
 
       <Space orientation="vertical" size="middle" className="w-full mt-3">

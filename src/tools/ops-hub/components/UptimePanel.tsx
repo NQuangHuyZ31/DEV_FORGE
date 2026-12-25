@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Button, Card, Empty, Input, Popconfirm, Space, Tag, Typography, message } from 'antd'
 import { DeleteOutlined, PlusOutlined, ReloadOutlined, SyncOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
+import { useAsyncData } from '@/core/hooks/useAsyncData'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { opsApi } from '../services/opsApi'
 import type { UptimeMonitorItem } from '../types/ops'
@@ -16,28 +17,14 @@ function daysUntil(iso: string | null): number | null {
 
 export const UptimePanel: React.FC = () => {
   const { t } = useTranslation()
-  const [monitors, setMonitors] = useState<UptimeMonitorItem[]>([])
-  const [loading, setLoading] = useState(false)
+  const { data: monitors, setData: setMonitors, loading, refresh: load } = useAsyncData<UptimeMonitorItem[]>({
+    initialData: [],
+    fetcher: () => opsApi.listMonitors(),
+  })
   const [checkingId, setCheckingId] = useState<number | null>(null)
   const [name, setName] = useState('')
   const [url, setUrl] = useState('')
   const [saving, setSaving] = useState(false)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try { setMonitors(await opsApi.listMonitors()) } catch { /* ignore */ } finally { setLoading(false) }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        const list = await opsApi.listMonitors()
-        if (!cancelled) setMonitors(list)
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
 
   const handleAdd = async () => {
     if (!name.trim() || !url.trim()) return

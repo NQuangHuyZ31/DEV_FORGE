@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Button, Card, Checkbox, Col, Empty, Input, Popconfirm, Row, Select, Space, Switch, Tag, Tooltip, Typography, message } from 'antd'
 import { DeleteOutlined, PlusOutlined, QuestionCircleOutlined, SendOutlined, SettingOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ResponsiveTable } from '@/core/components/common/ResponsiveTable'
+import { useAsyncData } from '@/core/hooks/useAsyncData'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { opsApi } from '../services/opsApi'
 import { WEBHOOK_EVENT_DEFS, type AlertWebhookItem, type WebhookChannel, type WebhookEventCategory } from '../types/ops'
@@ -13,7 +14,14 @@ const DEFAULT_EVENTS: WebhookEventCategory[] = ['uptime', 'ssl', 'deploy', 'sent
 
 export const WebhooksPanel: React.FC = () => {
   const { t } = useTranslation()
-  const [webhooks, setWebhooks] = useState<AlertWebhookItem[]>([])
+  const { data: webhooks, setData: setWebhooks } = useAsyncData<AlertWebhookItem[]>({
+    initialData: [],
+    fetcher: async () => {
+      const list = await opsApi.listWebhooks()
+      setSelectedId((prev) => prev ?? list[0]?.id ?? null)
+      return list
+    },
+  })
   const [name, setName] = useState('')
   const [channel, setChannel] = useState<WebhookChannel>('discord')
   const [target, setTarget] = useState('')
@@ -27,17 +35,6 @@ export const WebhooksPanel: React.FC = () => {
   const [sending, setSending] = useState(false)
   const [togglingId, setTogglingId] = useState<number | null>(null)
   const [editingHook, setEditingHook] = useState<AlertWebhookItem | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        const list = await opsApi.listWebhooks()
-        if (!cancelled) { setWebhooks(list); setSelectedId((prev) => prev ?? list[0]?.id ?? null) }
-      } catch { /* ignore */ }
-    })()
-    return () => { cancelled = true }
-  }, [])
 
   const handleSave = async () => {
     setSaving(true)

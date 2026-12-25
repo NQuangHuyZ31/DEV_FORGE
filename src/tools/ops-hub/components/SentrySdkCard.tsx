@@ -64,7 +64,7 @@ export const SentrySdkCard: React.FC<SentrySdkCardProps> = ({
     try {
       const eventId = await sendTestSentryError()
       message.success(t('opsHub.sdkTestSent', { id: eventId.slice(0, 8) }))
-    } catch (err) { message.error(err instanceof Error ? err.message : t('opsHub.sentryError')) } finally { setTesting(false) }
+    } catch (err) { message.error(extractApiErrorMessage(err, t('opsHub.sentryError'))) } finally { setTesting(false) }
   }
 
   return (

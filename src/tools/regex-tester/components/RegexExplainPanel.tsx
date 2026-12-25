@@ -72,7 +72,7 @@ export const RegexExplainPanel: React.FC<RegexExplainPanelProps> = ({ pattern, f
           title={<Text strong>{t('regexTester.snippetTitle')}</Text>}
           extra={<CopyButton text={snippet} size="small" label={t('regexTester.copyCode')} />}
         >
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Segmented
               value={lang}
               onChange={(val) => setLang(val as RegexCodeLang)}

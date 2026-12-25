@@ -59,7 +59,7 @@ export const RegexBuilderModal: React.FC<RegexBuilderModalProps> = ({ open, onCa
         {t('regexTester.builderDesc')}
       </Paragraph>
 
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <div className="flex flex-col gap-2 max-h-[280px] overflow-y-auto pr-1">
           {blocks.map((block, index) => (
             <RegexBuilderBlockRow

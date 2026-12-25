@@ -45,7 +45,7 @@ export const Base64TextTab: React.FC<Base64TextTabProps> = ({
         <Alert
           type="error"
           showIcon
-          message={t('base64.processingError')}
+          title={t('base64.processingError')}
           description={state.error}
           style={{ marginBottom: 16 }}
         />

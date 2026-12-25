@@ -1,5 +1,4 @@
 import React, { useState } from 'react'
-import { Tag } from 'antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { RequireAuth } from '@/core/components/auth/RequireAuth'
@@ -42,7 +41,7 @@ export const ImageStudioTool: React.FC = () => {
       <ToolHeader
         title={t('toolMeta.image-studio.title')}
         description={t('toolMeta.image-studio.desc')}
-        extra={<Tag color="blue" style={{ alignSelf: 'center', marginInlineEnd: 0 }}>{sectionLabel}</Tag>}
+        sectionLabel={sectionLabel}
       />
 
       {pathname === '/image-studio/editor' ? (

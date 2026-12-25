@@ -34,7 +34,7 @@ export const CronPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
         <Card title={<Text strong>{t('devopsCli.cronTitle')}</Text>} extra={<CopyButton text={expr} size="small" />}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('devopsCli.presets')}</Text>
               <Space wrap size={4} className="mt-1">
@@ -58,18 +58,18 @@ export const CronPanel: React.FC = () => {
               ))}
             </Row>
             {parsed.valid ? (
-              <Alert type="success" showIcon message={parsed.description} />
+              <Alert type="success" showIcon title={parsed.description} />
             ) : (
-              <Alert type="error" showIcon message={parsed.error} />
+              <Alert type="error" showIcon title={parsed.error} />
             )}
           </Space>
         </Card>
       </Col>
 
       <Col xs={24} lg={12}>
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <Card size="small" title={<Text strong>{t('devopsCli.crontabLineLabel', { defaultValue: 'Crontab Entry' })}</Text>}>
-            <Space direction="vertical" style={{ width: '100%' }} size="small">
+            <Space orientation="vertical" style={{ width: '100%' }} size="small">
               <Input
                 value={command}
                 onChange={(e) => setCommand(e.target.value)}
@@ -108,7 +108,7 @@ export const CronPanel: React.FC = () => {
             {parsed.nextRuns.length === 0 ? (
               <Text type="secondary">{t('devopsCli.noRunsMatched')}</Text>
             ) : (
-              <Space direction="vertical" style={{ width: '100%' }} size="small">
+              <Space orientation="vertical" style={{ width: '100%' }} size="small">
                 {parsed.nextRuns.map((run, idx) => (
                   <div key={run} className="flex items-center justify-between p-2 rounded border border-black/10 dark:border-white/10">
                     <Text className="monospace-editor">{run}</Text>

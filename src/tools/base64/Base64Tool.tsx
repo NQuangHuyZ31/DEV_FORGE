@@ -71,7 +71,7 @@ export const Base64Tool: React.FC = () => {
         type="info"
         showIcon
         icon={<InfoCircleOutlined />}
-        message={t('base64.noticeTitle')}
+        title={t('base64.noticeTitle')}
         description={t('base64.noticeDesc')}
         style={{ margin: '14px 0' }}
       />

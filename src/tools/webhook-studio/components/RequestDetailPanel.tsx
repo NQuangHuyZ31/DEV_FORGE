@@ -4,6 +4,8 @@ import { CopyOutlined, DeleteOutlined, DownloadOutlined, SafetyCertificateOutlin
 import { useTranslation } from 'react-i18next'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { copyToClipboard } from '@/core/utils/clipboard'
+import { downloadBlob } from '@/core/utils/file'
 import { webhookApi } from '../services/webhookApi'
 import type { ReplayResult, WebhookRequestItem } from '../types/webhook'
 import { buildCurlCommand } from '../utils/hmacSigner'
@@ -40,19 +42,13 @@ export const RequestDetailPanel: React.FC<RequestDetailPanelProps> = ({
   if (!request) return <Empty description={t('webhookStudio.selectRequestHint')} />
 
   const handleCopyCurl = async () => {
-    try {
-      await navigator.clipboard.writeText(buildCurlCommand(endpointUrl, request))
-      message.success(t('webhookStudio.curlCopied'))
-    } catch {
-      message.error(t('webhookStudio.actionError'))
-    }
+    const res = await copyToClipboard(buildCurlCommand(endpointUrl, request))
+    if (res.success) message.success(t('webhookStudio.curlCopied'))
+    else message.error(t('webhookStudio.actionError'))
   }
 
   const handleExport = () => {
-    const blob = new Blob([JSON.stringify(request, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    Object.assign(document.createElement('a'), { href: url, download: `webhook-request-${request.id}.json` }).click()
-    URL.revokeObjectURL(url)
+    downloadBlob(JSON.stringify(request, null, 2), `webhook-request-${request.id}.json`, 'application/json')
   }
 
   const handleReplay = async () => {

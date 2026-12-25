@@ -22,7 +22,7 @@ export const RegexSplitTab: React.FC<RegexSplitTabProps> = ({ parts, hasPattern 
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="small">
+    <Space orientation="vertical" style={{ width: '100%' }} size="small">
       <div className="flex items-center justify-between gap-2">
         <Text type="secondary">{t('regexTester.splitSegments', { count: parts.length })}</Text>
         <CopyButton text={JSON.stringify(parts, null, 2)} size="small" label={t('regexTester.copyJson')} />

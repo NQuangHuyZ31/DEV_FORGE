@@ -39,7 +39,7 @@ export const TimestampConverterPanel: React.FC<TimestampConverterPanelProps> = (
             </Button>
           }
         >
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('timestamp.unixTsLabel')}</Text>
               <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
@@ -102,7 +102,7 @@ export const TimestampConverterPanel: React.FC<TimestampConverterPanelProps> = (
               <Alert
                 type="warning"
                 showIcon
-                message={t('timestamp.invalidTs')}
+                title={t('timestamp.invalidTs')}
                 description={props.convResult.error || t('timestamp.invalidTsDesc')}
               />
             )}

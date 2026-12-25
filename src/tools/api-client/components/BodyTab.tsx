@@ -70,7 +70,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
           type="warning"
           showIcon
           icon={<WarningOutlined />}
-          message={t('apiClient.getBodyWarningTitle')}
+          title={t('apiClient.getBodyWarningTitle')}
           description={t('apiClient.getBodyWarningDesc')}
           className="!mb-3"
         />
@@ -81,7 +81,7 @@ export const BodyTab: React.FC<BodyTabProps> = ({
       ) : bodyType === 'form-data' ? (
         <FormDataEditor items={formData} onChange={onFormDataChange ?? (() => {})} />
       ) : bodyType === 'binary' ? (
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <Upload.Dragger
             multiple={false}
             beforeUpload={(file) => {

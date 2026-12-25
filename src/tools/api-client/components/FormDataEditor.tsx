@@ -34,7 +34,7 @@ export const FormDataEditor: React.FC<FormDataEditorProps> = ({ items, onChange 
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="small">
+    <Space orientation="vertical" style={{ width: '100%' }} size="small">
       {items.map((item) => (
         <div key={item.id} className="flex flex-wrap items-center gap-2">
           <Checkbox

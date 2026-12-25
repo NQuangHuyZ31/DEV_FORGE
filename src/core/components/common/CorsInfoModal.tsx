@@ -31,7 +31,7 @@ export const CorsInfoModal: React.FC<CorsInfoModalProps> = ({ open, onClose }) =
         type="info"
         showIcon
         icon={<InfoCircleOutlined />}
-        message={t('corsModal.whatIsTitle')}
+        title={t('corsModal.whatIsTitle')}
         description={t('corsModal.whatIsDesc')}
         style={{ marginBottom: 16 }}
       />
@@ -50,7 +50,7 @@ export const CorsInfoModal: React.FC<CorsInfoModalProps> = ({ open, onClose }) =
         <ApiOutlined /> {t('corsModal.practicesTitle')}
       </Title>
       <Paragraph>{t('corsModal.practicesIntro')}</Paragraph>
-      <Space direction="vertical" style={{ width: '100%' }}>
+      <Space orientation="vertical" style={{ width: '100%' }}>
         <div>
           <Tag color="cyan">{t('corsModal.practice1Tag')}</Tag>
           <Text>{t('corsModal.practice1Desc')}</Text>

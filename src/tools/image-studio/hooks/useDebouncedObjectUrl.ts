@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { revokeObjectUrl } from '../utils/memoryHelpers'
 
-export function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value)
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(value), delayMs)
-    return () => window.clearTimeout(timer)
-  }, [value, delayMs])
-
-  return debounced
-}
+export { useDebouncedValue } from '@/core/hooks/useDebouncedValue'
 
 export function useManagedSrcUrl(initialFile?: File) {
   const [localUrl, setLocalUrl] = useState('')

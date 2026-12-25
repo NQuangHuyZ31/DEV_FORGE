@@ -63,7 +63,7 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap size="middle">
         <Segmented
           value={mode}
@@ -107,7 +107,7 @@ export const JsonConvertPanel: React.FC<JsonConvertPanelProps> = ({ currentInput
         </Space>
       )}
 
-      {errorText && <Alert type="error" showIcon message={t('jf.conversionError')} description={errorText} />}
+      {errorText && <Alert type="error" showIcon title={t('jf.conversionError')} description={errorText} />}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>

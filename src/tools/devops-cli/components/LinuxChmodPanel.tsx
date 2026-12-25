@@ -52,7 +52,7 @@ export const LinuxChmodPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
         <Card title={<Text strong>{t('devopsCli.chmodTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap size={4}>
               {CHMOD_PRESETS.map((p) => (
                 <Button key={p.octal} size="small" type={octal === p.octal ? 'primary' : 'default'} onClick={() => { const next = octalToChmod(p.octal); if (next) setChmod(next); setOctalDraft(null) }}>
@@ -64,7 +64,7 @@ export const LinuxChmodPanel: React.FC = () => {
               {(['owner', 'group', 'public'] as const).map((scope) => (
                 <Col span={8} key={scope}>
                   <Card size="small" title={<Text strong>{t(`devopsCli.scopes.${scope}`)}</Text>}>
-                    <Space direction="vertical" size={4}>
+                    <Space orientation="vertical" size={4}>
                       <Checkbox checked={chmod[scope].r} onChange={() => toggleBit(scope, 'r')}>{t('devopsCli.readBit')}</Checkbox>
                       <Checkbox checked={chmod[scope].w} onChange={() => toggleBit(scope, 'w')}>{t('devopsCli.writeBit')}</Checkbox>
                       <Checkbox checked={chmod[scope].x} onChange={() => toggleBit(scope, 'x')}>{t('devopsCli.execBit')}</Checkbox>
@@ -102,14 +102,14 @@ export const LinuxChmodPanel: React.FC = () => {
 
       <Col xs={24} lg={12}>
         <Card title={<Text strong>{t('devopsCli.explainerTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap size={4}>
               {SAMPLE_LINUX_COMMANDS.map((cmd) => (
                 <Button key={cmd} size="small" onClick={() => setCommandInput(cmd)}>{cmd.split(' ')[0]}</Button>
               ))}
             </Space>
             <Input value={commandInput} onChange={(e) => setCommandInput(e.target.value)} placeholder={t('devopsCli.cmdPlaceholder')} className="monospace-editor" />
-            <Space direction="vertical" style={{ width: '100%' }} size="small">
+            <Space orientation="vertical" style={{ width: '100%' }} size="small">
               {tokens.map((t, idx) => (
                 <div key={`${t.token}-${idx}`} className="flex items-center justify-between gap-2 p-2 rounded border border-black/10 dark:border-white/10">
                   <Tag color="cyan" className="monospace-editor !m-0">{t.token}</Tag>

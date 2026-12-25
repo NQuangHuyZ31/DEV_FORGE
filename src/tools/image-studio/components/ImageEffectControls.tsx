@@ -15,7 +15,7 @@ export const ImageEffectControls: React.FC<ImageEffectControlsProps> = ({ opts, 
   const { t } = useTranslation()
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="small">
+    <Space orientation="vertical" style={{ width: '100%' }} size="small">
       <div>
         <Text strong className="text-xs block mb-1">{t('imageStudio.upscaleLabel')}</Text>
         <Space wrap size={4}>

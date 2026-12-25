@@ -99,7 +99,7 @@ export const RegexPatternBar: React.FC<RegexPatternBarProps> = ({
           type="error"
           showIcon
           icon={<CloseCircleOutlined />}
-          message={t('regexTester.syntaxError')}
+          title={t('regexTester.syntaxError')}
           description={error}
           style={{ marginTop: 12 }}
         />

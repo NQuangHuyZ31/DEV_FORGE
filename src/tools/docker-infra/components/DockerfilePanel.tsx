@@ -31,7 +31,7 @@ export const DockerfilePanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('dockerInfra.dockerfileOptionsTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('dockerInfra.runtimeStackLabel')}</Text>
               <Select
@@ -76,7 +76,7 @@ export const DockerfilePanel: React.FC = () => {
                 key: 'adv',
                 label: t('dockerInfra.advDockerfileLabel'),
                 children: (
-                  <Space direction="vertical" style={{ width: '100%' }} size="small">
+                  <Space orientation="vertical" style={{ width: '100%' }} size="small">
                     <Input value={cfg.systemPackages} onChange={(e) => setCfg({ ...cfg, systemPackages: e.target.value })} placeholder={t('dockerInfra.systemPackagesPlaceholder')} />
                     <Input.TextArea rows={2} value={cfg.buildArgs} onChange={(e) => setCfg({ ...cfg, buildArgs: e.target.value })} placeholder={t('dockerInfra.buildArgsPlaceholder')} />
                     <Input.TextArea rows={2} value={cfg.envVars} onChange={(e) => setCfg({ ...cfg, envVars: e.target.value })} placeholder={t('dockerInfra.envVarsPlaceholder')} />

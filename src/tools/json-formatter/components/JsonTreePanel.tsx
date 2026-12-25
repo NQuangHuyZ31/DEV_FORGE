@@ -43,7 +43,7 @@ export const JsonTreePanel: React.FC<JsonTreePanelProps> = ({ jsonText }) => {
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="small">
+    <Space orientation="vertical" style={{ width: '100%' }} size="small">
       <Search
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}

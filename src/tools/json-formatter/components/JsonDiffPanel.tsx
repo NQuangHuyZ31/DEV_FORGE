@@ -61,7 +61,7 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap size="middle">
         <Button icon={<SwapOutlined />} onClick={handleSwap}>{t('jf.swapSides')}</Button>
         <Button onClick={() => setLeftJson(currentInput)} disabled={!currentInput.trim()}>
@@ -95,7 +95,7 @@ export const JsonDiffPanel: React.FC<JsonDiffPanelProps> = ({
       </Row>
 
       {!diffResult.valid && diffResult.error && (
-        <Alert type="error" showIcon message={t('jf.cannotCompare')} description={diffResult.error} />
+        <Alert type="error" showIcon title={t('jf.cannotCompare')} description={diffResult.error} />
       )}
 
       {diffResult.valid && <JsonDiffResultCard diffResult={diffResult} layout={layout} />}

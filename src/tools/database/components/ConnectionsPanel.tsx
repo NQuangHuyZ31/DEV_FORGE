@@ -86,7 +86,7 @@ export const ConnectionsPanel: React.FC<ConnectionsPanelProps> = ({ connections,
             { title: t('dbStudio.driver'), dataIndex: 'driver', width: 100, render: (d: string) => <Tag color={d === 'pgsql' ? 'purple' : 'blue'}>{d.toUpperCase()}</Tag> },
             { title: 'Endpoint', key: 'endpoint', render: (_: unknown, r) => <Text code className="text-xs">{r.host}:{r.port}/{r.database_name}</Text> },
             { title: t('dbStudio.username'), dataIndex: 'username', width: 140 },
-            { title: t('deployHub.colActions'), key: 'actions', width: 200, render: (_: unknown, r) => renderActions(r) },
+            { title: t('common.actions'), key: 'actions', width: 200, render: (_: unknown, r) => renderActions(r) },
           ]}
         />
       </Card>

@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, Space, Tag, Typography, message } from 'antd'
 import { CheckOutlined, CloseOutlined, DeleteOutlined, DownOutlined, DownloadOutlined, EditOutlined, FolderAddOutlined, FolderOpenOutlined, RightOutlined, UploadOutlined } from '@ant-design/icons'
+import { downloadBlob } from '@/core/utils/file'
 import type { ApiCollectionStore, ApiFolder } from '../types/apiClient'
 
 const { Text } = Typography
@@ -35,9 +36,7 @@ export const FolderSidebarCard: React.FC<FolderSidebarCardProps> = (props) => {
   }, [props.store.folders])
 
   const handleExport = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(props.store, null, 2)], { type: 'application/json' }))
-    Object.assign(document.createElement('a'), { href: url, download: 'devforge-api-collections.json' }).click()
-    URL.revokeObjectURL(url)
+    downloadBlob(JSON.stringify(props.store, null, 2), 'devforge-api-collections.json', 'application/json')
   }
 
   const toggleCollapse = (id: string) => {
@@ -113,7 +112,7 @@ export const FolderSidebarCard: React.FC<FolderSidebarCardProps> = (props) => {
         </Space>
       }
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="small">
+      <Space orientation="vertical" style={{ width: '100%' }} size="small">
         {addingParentId && (
           <div className="flex items-center justify-between text-xs">
             <Text type="secondary">{t('apiClient.subfolderIn')} <strong>{props.store.folders.find((f) => f.id === addingParentId)?.name}</strong></Text>

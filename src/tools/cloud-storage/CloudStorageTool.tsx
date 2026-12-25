@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Col, Row, Spin, Tag } from 'antd'
+import React from 'react'
+import { Button, Col, Row, Spin, Tag } from 'antd'
 import { CloudOutlined, LinkOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { AuthRequiredAlert } from '@/core/components/common/AuthRequiredAlert'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
+import { useAsyncData } from '@/core/hooks/useAsyncData'
 import { useAuth } from '@/core/hooks/useAuth'
 import { AwsS3ConnectionCard } from './components/AwsS3ConnectionCard'
 import { CloudinaryConnectionCard } from './components/CloudinaryConnectionCard'
@@ -14,28 +16,12 @@ export const CloudStorageTool: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const [connections, setConnections] = useState<CloudConnection[]>([])
-  const [loading, setLoading] = useState(false)
-
-  const refreshConnections = useCallback(async () => {
-    if (!user) return
-    setLoading(true)
-    try {
-      const list = await cloudConnectionsApi.listConnections()
-      setConnections(list)
-    } catch { /* ignore */ } finally {
-      setLoading(false)
-    }
-  }, [user])
-
-  useEffect(() => {
-    if (!user) return
-    let active = true
-    void cloudConnectionsApi.listConnections()
-      .then((list) => { if (active) setConnections(list) })
-      .catch(() => { /* ignore */ })
-    return () => { active = false }
-  }, [user])
+  const { data: connections, loading, refresh: refreshConnections } = useAsyncData<CloudConnection[]>({
+    enabled: Boolean(user),
+    initialData: [],
+    fetcher: () => cloudConnectionsApi.listConnections(),
+    deps: [user?.id],
+  })
 
   const s3Conn = connections.find((c) => c.provider === 'aws_s3') ?? null
   const cloudinaryConn = connections.find((c) => c.provider === 'cloudinary') ?? null
@@ -56,11 +42,9 @@ export const CloudStorageTool: React.FC = () => {
       />
 
       {!user ? (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginTop: 14 }}
-          message={t('integrations.cloudLoginRequiredTitle')}
+        <AuthRequiredAlert
+          className="mt-3.5"
+          title={t('integrations.cloudLoginRequiredTitle')}
           description={t('integrations.cloudLoginRequiredDesc')}
           action={
             <Button type="primary" size="small" icon={<LinkOutlined />} onClick={() => void navigate('/login')}>

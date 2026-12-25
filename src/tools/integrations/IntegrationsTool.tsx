@@ -52,7 +52,7 @@ export const IntegrationsTool: React.FC = () => {
           type="warning"
           showIcon
           style={{ marginTop: 14 }}
-          message={cockpit.user ? t('integrations.connectRequiredTitle') : t('integrations.loginRequiredTitle')}
+          title={cockpit.user ? t('integrations.connectRequiredTitle') : t('integrations.loginRequiredTitle')}
           description={cockpit.user ? t('integrations.connectRequiredDesc') : t('integrations.loginRequiredDesc')}
           action={
             <Button type="primary" size="small" icon={<LinkOutlined />} onClick={() => void navigate(cockpit.user ? '/integrations/connections' : '/login')}>
@@ -96,7 +96,7 @@ export const IntegrationsTool: React.FC = () => {
             </Space>
           </Card>
 
-          {cockpit.error && <Alert type="error" showIcon message={cockpit.error} style={{ marginBottom: 14 }} />}
+          {cockpit.error && <Alert type="error" showIcon title={cockpit.error} style={{ marginBottom: 14 }} />}
 
           {activeView === 'pulls' ? (
             <PullsActionsPanel

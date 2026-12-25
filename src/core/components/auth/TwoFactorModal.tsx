@@ -89,12 +89,12 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
 
   return (
     <Modal title={t('auth.modalTitle')} open={open} onCancel={handleClose} footer={null} destroyOnHidden>
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
-        {error && <Alert type="error" showIcon message={error} />}
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
+        {error && <Alert type="error" showIcon title={error} />}
 
         {recoveryCodes ? (
           <>
-            <Alert type="success" showIcon message={t('auth.enabledSuccess')} />
+            <Alert type="success" showIcon title={t('auth.enabledSuccess')} />
             <div className="flex flex-wrap gap-1.5">
               {recoveryCodes.map((c) => <Tag key={c}>{c}</Tag>)}
             </div>
@@ -102,7 +102,7 @@ export const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ open, onClose })
           </>
         ) : user?.two_factor_enabled ? (
           <>
-            <Alert type="success" showIcon message={t('auth.currentlyActive')} />
+            <Alert type="success" showIcon title={t('auth.currentlyActive')} />
             {useRecovery ? (
               <Input size="large" placeholder={t('auth.enterRecoveryPlaceholder')} value={code} onChange={(e) => setCode(e.target.value)} onPressEnter={() => void handleDisable()} />
             ) : (

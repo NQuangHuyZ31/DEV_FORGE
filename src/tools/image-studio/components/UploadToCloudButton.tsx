@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import { Button, Dropdown, message } from 'antd'
 import { CloudUploadOutlined, DownOutlined } from '@ant-design/icons'
-import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
+import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { copyToClipboard } from '@/core/utils/clipboard'
 import type { CloudStorageProvider } from '@/core/types/integration'
 import { cloudStorageApi } from '../services/cloudStorageApi'
 
@@ -50,12 +51,11 @@ export const UploadToCloudButton: React.FC<UploadToCloudButtonProps> = ({
         provider,
         { width: payload.width, height: payload.height },
       )
-      await navigator.clipboard?.writeText(saved.url).catch(() => {})
+      await copyToClipboard(saved.url)
       message.success(t('imageStudio.uploadCloudSuccess', { provider: PROVIDER_LABELS[provider] }))
       onUploaded?.(saved.url)
     } catch (err) {
-      const msg = isAxiosError<{ message?: string }>(err) ? err.response?.data?.message : undefined
-      message.error(msg || t('imageStudio.uploadCloudError'))
+      message.error(extractApiErrorMessage(err, t('imageStudio.uploadCloudError')))
     } finally {
       setUploading(false)
     }

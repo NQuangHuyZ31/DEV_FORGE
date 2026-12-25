@@ -70,7 +70,7 @@ export const FrameCreatorPanel: React.FC<FrameCreatorPanelProps> = ({ initialFil
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('imageStudio.frameTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone onFilesSelected={([file]) => setFromFile(file)} />
             <Select value={frameOpts.style} onChange={(v: FrameStyle) => setFrameOpts((p) => ({ ...p, style: v }))} style={{ width: '100%' }} options={FRAME_STYLE_OPTIONS} />
             {frameOpts.style === 'custom' && (

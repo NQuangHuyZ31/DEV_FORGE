@@ -59,7 +59,7 @@ export const SaveRequestModal: React.FC<SaveRequestModalProps> = ({
         </Space>
       }
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <div>
           <Text strong>{t('apiClient.reqNameLabel')}</Text>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('apiClient.reqNamePlaceholder')} className="mt-1" />

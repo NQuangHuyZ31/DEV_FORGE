@@ -37,7 +37,7 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
   }, [props.presets, search, category])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Card size="small" className="config-card">
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           <Space wrap>
@@ -103,7 +103,7 @@ export const RegexPresetsPanel: React.FC<RegexPresetsPanelProps> = (props) => {
                 </Space>
               }
             >
-              <Space direction="vertical" style={{ width: '100%' }} size="small">
+              <Space orientation="vertical" style={{ width: '100%' }} size="small">
                 <Text type="secondary">{preset.description || t('regexTester.customPresetFallback')}</Text>
                 <Text code className="block break-all">
                   /{preset.pattern}/{preset.flags}

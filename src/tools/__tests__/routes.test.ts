@@ -3,15 +3,15 @@ import { DEFAULT_TOOL_PATH, buildToolRoutes, toolRouteModules } from '../routes'
 import { toolsRegistry } from '../registry'
 
 describe('Frontend Tool Route Registration', () => {
-  it('registers all 17 tools with unique IDs and leading-slash paths', () => {
-    expect(toolRouteModules).toHaveLength(17)
-    expect(toolsRegistry).toHaveLength(17)
+  it('registers all 19 tools with unique IDs and leading-slash paths', () => {
+    expect(toolRouteModules).toHaveLength(19)
+    expect(toolsRegistry).toHaveLength(19)
 
     const ids = new Set(toolsRegistry.map((t) => t.id))
     const paths = new Set(toolsRegistry.map((t) => t.path))
 
-    expect(ids.size).toBe(17)
-    expect(paths.size).toBe(17)
+    expect(ids.size).toBe(19)
+    expect(paths.size).toBe(19)
     for (const tool of toolsRegistry) {
       expect(tool.path.startsWith('/')).toBe(true)
     }

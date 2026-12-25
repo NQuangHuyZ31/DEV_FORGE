@@ -80,15 +80,15 @@ export const AuthCallbackPage: React.FC = () => {
         </Space>
 
         {(callbackError || runtimeError) && (
-          <Space direction="vertical" className="w-full mt-2">
-            <Alert type="error" showIcon message={callbackError || runtimeError} />
+          <Space orientation="vertical" className="w-full mt-2">
+            <Alert type="error" showIcon title={callbackError || runtimeError} />
             <Button block size="large" onClick={() => void navigate('/login')}>{t('auth.backToSignIn')}</Button>
           </Space>
         )}
 
         {!callbackError && !runtimeError && requires2fa && challengeToken && (
-          <Space direction="vertical" className="w-full mt-2" size="middle">
-            <Alert type="info" showIcon message={t('auth.oauth2faPrompt')} />
+          <Space orientation="vertical" className="w-full mt-2" size="middle">
+            <Alert type="info" showIcon title={t('auth.oauth2faPrompt')} />
             <Input
               size="large"
               prefix={<SafetyOutlined />}

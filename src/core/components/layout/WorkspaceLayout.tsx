@@ -78,7 +78,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
     <Layout className="min-h-screen" style={{ minHeight: '100dvh' }}>
       {maintenance.settings.enabled && isAdmin && (
         <Alert
-          banner type="warning" message={t('maintenance.adminBanner')}
+          banner type="warning" title={t('maintenance.adminBanner')}
           action={<Button size="small" type="primary" onClick={() => setMaintenanceModalOpen(true)}>{t('maintenance.manageBtn')}</Button>}
         />
       )}

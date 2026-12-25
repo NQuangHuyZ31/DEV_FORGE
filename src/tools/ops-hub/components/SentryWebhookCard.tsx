@@ -4,6 +4,7 @@ import { Alert, Button, Collapse, Input, Popconfirm, Space, Tag, Typography, mes
 import { CopyOutlined, SendOutlined, SyncOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { copyToClipboard } from '@/core/utils/clipboard'
 import { opsApi } from '../services/opsApi'
 
 const { Text } = Typography
@@ -21,12 +22,9 @@ export const SentryWebhookCard: React.FC<SentryWebhookCardProps> = ({ webhookUrl
 
   const handleCopy = async () => {
     if (!webhookUrl) return
-    try {
-      await navigator.clipboard.writeText(webhookUrl)
-      message.success(t('opsHub.webhookCopied'))
-    } catch {
-      message.error(t('opsHub.webhookError'))
-    }
+    const res = await copyToClipboard(webhookUrl)
+    if (res.success) message.success(t('opsHub.webhookCopied'))
+    else message.error(t('opsHub.webhookError'))
   }
 
   const handleRotate = async () => {

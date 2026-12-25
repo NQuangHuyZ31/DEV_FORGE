@@ -51,7 +51,7 @@ export const RegexPresetModal: React.FC<RegexPresetModalProps> = ({
         </Space>
       }
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <Row gutter={12}>
           <Col span={14}>
             <Text strong>{t('regexTester.presetNameLabel')}</Text>

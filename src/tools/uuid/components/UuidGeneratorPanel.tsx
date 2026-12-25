@@ -30,7 +30,7 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
   return (
     <>
       <Card style={{ margin: '16px 0' }} className="config-card">
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <div style={{ overflowX: 'auto' }}>
             <Segmented
               value={props.idType}
@@ -59,14 +59,14 @@ export const UuidGeneratorPanel: React.FC<UuidGeneratorPanelProps> = (props) => 
             ) : (
               <>
                 <Col xs={12} sm={6} md={4}>
-                  <Space direction="vertical" size="small">
+                  <Space orientation="vertical" size="small">
                     <Text strong>{t('uuid.uppercase')}</Text>
                     <Switch checked={props.uppercase} onChange={props.onUppercaseChange} aria-label="Uppercase" />
                   </Space>
                 </Col>
                 {isUuid && (
                   <Col xs={12} sm={6} md={4}>
-                    <Space direction="vertical" size="small">
+                    <Space orientation="vertical" size="small">
                       <Text strong>{t('uuid.hyphens')}</Text>
                       <Switch checked={props.hyphens} onChange={props.onHyphensChange} aria-label="Include Hyphens" />
                     </Space>
