@@ -87,4 +87,45 @@ export const cloudConnectionsApi = {
     )
     return res.data.data
   },
+
+  async presign(payload: {
+    provider: CloudStorageProvider
+    filename: string
+    mime_type: string
+    size_bytes: number
+    folder?: string
+  }): Promise<{
+    method: string
+    upload_url: string
+    headers: Record<string, string>
+    fields: Record<string, string>
+    bucket: string
+    object_key: string
+    final_url: string
+  }> {
+    const res = await authHttp.post<
+      ApiEnvelope<{
+        method: string
+        upload_url: string
+        headers: Record<string, string>
+        fields: Record<string, string>
+        bucket: string
+        object_key: string
+        final_url: string
+      }>
+    >('/integrations/cloud-storage/presign', payload)
+    return res.data.data
+  },
+
+  async confirm(payload: {
+    provider: CloudStorageProvider
+    bucket: string
+    object_key: string
+    url: string
+    filename: string
+    mime_type: string
+    size_bytes: number
+  }): Promise<void> {
+    await authHttp.post('/integrations/cloud-storage/confirm', payload)
+  },
 }

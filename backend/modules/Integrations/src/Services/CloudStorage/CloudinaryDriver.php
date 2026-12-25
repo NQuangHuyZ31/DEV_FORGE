@@ -54,12 +54,18 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         $cloudName = trim((string) ($config['cloud_name'] ?? ''));
         $apiKey = trim((string) ($credentials['api_key'] ?? ''));
         $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
-        $folder = trim((string) ($config['folder'] ?? 'devforge'), '/');
+        $hasExplicitFolder = array_key_exists('folder', $meta);
+        $folder = $hasExplicitFolder
+            ? trim((string) $meta['folder'], '/')
+            : trim((string) ($config['folder'] ?? 'devforge'), '/');
         $timestamp = time();
 
         $paramsToSign = [];
         if ($folder !== '') {
             $paramsToSign['folder'] = $folder;
+        }
+        if ($hasExplicitFolder) {
+            $paramsToSign['public_id'] = Str::slug(pathinfo($meta['filename'], PATHINFO_FILENAME)) ?: 'file';
         }
         $paramsToSign['timestamp'] = $timestamp;
 
@@ -70,6 +76,9 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         ];
         if ($folder !== '') {
             $fields['folder'] = $folder;
+        }
+        if (isset($paramsToSign['public_id'])) {
+            $fields['public_id'] = $paramsToSign['public_id'];
         }
 
         return [

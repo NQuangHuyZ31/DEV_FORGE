@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Alert, Button, Card, Space, Typography, message } from 'antd'
+import { Alert, Button, Card, Progress, Space, Typography, message } from 'antd'
 import { CopyOutlined, ScissorOutlined, SwapOutlined, SyncOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
+import { transferFilesClientFirst } from '../services/directTransfer'
 import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
 import { CloudExplorerPane } from './CloudExplorerPane'
 
@@ -39,6 +40,7 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
     emptyPane((activeProviders[1]?.provider ?? activeProviders[0]?.provider) as CloudStorageProvider | undefined),
   )
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
   const initializedRef = useRef(false)
 
   const loadPane = useCallback(async (side: 'left' | 'right', provider: CloudStorageProvider, folder: string) => {
@@ -69,19 +71,21 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
 
     const items = src.data.files.filter((f) => src.selected.includes(f.object_key))
     setBusy(true)
+    setProgress({ done: 0, total: items.length })
     try {
-      const res = await cloudConnectionsApi.transfer({
-        source_provider: src.provider,
-        target_provider: dst.provider,
-        target_folder: dst.folder,
+      const res = await transferFilesClientFirst({
+        sourceProvider: src.provider,
+        targetProvider: dst.provider,
+        targetFolder: dst.folder,
         mode,
         items,
+        onProgress: (done, total) => setProgress({ done, total }),
       })
       const msg = t('cloudExplorer.transferDone', { count: res.transferred, failed: res.failed })
       if (res.failed > 0 && res.transferred === 0) {
-        message.error(res.errors?.[0] || msg)
+        message.error(res.errors[0] || msg)
       } else if (res.failed > 0) {
-        message.warning(`${msg}${res.errors?.[0] ? ` — ${res.errors[0]}` : ''}`)
+        message.warning(`${msg}${res.errors[0] ? ` — ${res.errors[0]}` : ''}`)
       } else {
         message.success(msg)
       }
@@ -91,27 +95,40 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
       message.error(extractApiErrorMessage(err, t('cloudExplorer.transferError')))
     } finally {
       setBusy(false)
+      setProgress(null)
     }
   }
 
   const handleSync = async (direction: 'l2r' | 'r2l') => {
     const src = direction === 'l2r' ? left : right
     const dst = direction === 'l2r' ? right : left
-    if (!src.provider || !dst.provider) return
+    if (!src.provider || !dst.provider || !src.data || !dst.data) return
+
+    const existing = new Set(dst.data.files.map((f) => `${f.name.toLowerCase()}:${f.size_bytes}`))
+    const missing = src.data.files.filter((f) => !existing.has(`${f.name.toLowerCase()}:${f.size_bytes}`))
+    const skipped = src.data.files.length - missing.length
+
+    if (missing.length === 0) {
+      message.success(t('cloudExplorer.syncDone', { copied: 0, skipped, failed: 0 }))
+      return
+    }
 
     setBusy(true)
+    setProgress({ done: 0, total: missing.length })
     try {
-      const res = await cloudConnectionsApi.sync({
-        source_provider: src.provider,
-        source_folder: src.folder,
-        target_provider: dst.provider,
-        target_folder: dst.folder,
+      const res = await transferFilesClientFirst({
+        sourceProvider: src.provider,
+        targetProvider: dst.provider,
+        targetFolder: dst.folder,
+        mode: 'copy',
+        items: missing,
+        onProgress: (done, total) => setProgress({ done, total }),
       })
-      const msg = t('cloudExplorer.syncDone', { copied: res.copied, skipped: res.skipped, failed: res.failed })
-      if (res.failed > 0 && res.copied === 0) {
-        message.error(res.errors?.[0] || msg)
+      const msg = t('cloudExplorer.syncDone', { copied: res.transferred, skipped, failed: res.failed })
+      if (res.failed > 0 && res.transferred === 0) {
+        message.error(res.errors[0] || msg)
       } else if (res.failed > 0) {
-        message.warning(`${msg}${res.errors?.[0] ? ` — ${res.errors[0]}` : ''}`)
+        message.warning(`${msg}${res.errors[0] ? ` — ${res.errors[0]}` : ''}`)
       } else {
         message.success(msg)
       }
@@ -120,6 +137,7 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
       message.error(extractApiErrorMessage(err, t('cloudExplorer.syncError')))
     } finally {
       setBusy(false)
+      setProgress(null)
     }
   }
 
@@ -211,6 +229,18 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
             </Button>
           </Space>
         </div>
+        {progress && (
+          <div className="mt-2 flex items-center gap-3">
+            <Progress
+              percent={Math.round((progress.done / Math.max(1, progress.total)) * 100)}
+              size="small"
+              className="!m-0 flex-1"
+            />
+            <Text type="secondary" className="text-xs shrink-0">
+              {progress.done}/{progress.total}
+            </Text>
+          </div>
+        )}
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

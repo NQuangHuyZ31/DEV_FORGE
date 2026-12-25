@@ -59,8 +59,15 @@ class AwsS3Driver implements CloudStorageDriverInterface
     {
         $bucket = trim((string) ($config['bucket'] ?? ''));
         $region = trim((string) ($config['region'] ?? ''));
-        $prefix = $this->normalizePrefix((string) ($config['prefix'] ?? 'devforge'));
-        $key = $this->buildObjectKey($prefix, $meta['filename']);
+        if (array_key_exists('folder', $meta)) {
+            $cleanFolder = $this->normalizePrefix((string) $meta['folder']);
+            $safeBase = Str::slug(pathinfo($meta['filename'], PATHINFO_FILENAME)) ?: 'file';
+            $ext = strtolower(pathinfo($meta['filename'], PATHINFO_EXTENSION) ?: 'png');
+            $key = ltrim(($cleanFolder !== '' ? "{$cleanFolder}/" : '')."{$safeBase}.{$ext}", '/');
+        } else {
+            $prefix = $this->normalizePrefix((string) ($config['prefix'] ?? 'devforge'));
+            $key = $this->buildObjectKey($prefix, $meta['filename']);
+        }
         $mimeType = $meta['mime_type'] ?: 'application/octet-stream';
 
         try {

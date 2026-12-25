@@ -59,6 +59,7 @@ class CloudStorageController extends BaseController
                         'filename' => (string) $request->validated('filename'),
                         'mime_type' => (string) $request->validated('mime_type'),
                         'size_bytes' => (int) $request->validated('size_bytes'),
+                        ...($request->has('folder') ? ['folder' => (string) ($request->validated('folder') ?? '')] : []),
                     ],
                 );
 
