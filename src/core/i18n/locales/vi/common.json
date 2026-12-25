@@ -15,6 +15,7 @@
       "integrations": "TÍCH HỢP"
     },
     "backToWorkspace": "Về không gian làm việc",
+    "home": "Trang chủ",
     "notFoundSubtitle": "Xin lỗi, trang bạn truy cập không tồn tại."
   },
   "corsModal": {
@@ -248,5 +249,17 @@
     "seconds": "Giây",
     "reload": "Kiểm tra lại",
     "apologyFooter": "Cảm ơn bạn đã kiên nhẫn chờ đợi."
+  },
+  "home": {
+    "badge": "{{count}} Công cụ lập trình",
+    "title": "Trung tâm Công cụ DevForge",
+    "subtitle": "Bộ tiện ích lập trình, studio xử lý ảnh/video, API client, database và giám sát hệ thống trong một nơi.",
+    "searchPlaceholder": "Tìm trong {{count}} công cụ (json, sql, video, regex, webhook, ai)...",
+    "favorites": "Đã ghim yêu thích",
+    "recent": "Vừa dùng gần đây",
+    "pin": "Ghim yêu thích",
+    "unpin": "Bỏ ghim yêu thích",
+    "requiresAuth": "Cần đăng nhập",
+    "noResults": "Không tìm thấy công cụ nào khớp \"{{query}}\""
   }
 }

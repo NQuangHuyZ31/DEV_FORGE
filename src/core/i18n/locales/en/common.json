@@ -15,6 +15,7 @@
       "integrations": "INTEGRATIONS"
     },
     "backToWorkspace": "Back to Workspace",
+    "home": "Home",
     "notFoundSubtitle": "Sorry, the page you visited does not exist."
   },
   "corsModal": {
@@ -248,5 +249,17 @@
     "seconds": "Seconds",
     "reload": "Check Again",
     "apologyFooter": "Thank you for your patience."
+  },
+  "home": {
+    "badge": "{{count}} Developer Tools",
+    "title": "DevForge Command Hub",
+    "subtitle": "All-in-one privacy-first developer utilities, studios, API client, and monitoring cockpit.",
+    "searchPlaceholder": "Search {{count}} tools (json, sql, video, regex, webhook, ai)...",
+    "favorites": "Pinned Favorites",
+    "recent": "Recently Used",
+    "pin": "Pin to favorites",
+    "unpin": "Remove from favorites",
+    "requiresAuth": "Sign in required",
+    "noResults": "No tools matching \"{{query}}\""
   }
 }

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme } from 'antd'
-import { SearchOutlined } from '@ant-design/icons'
+import { HomeOutlined, SearchOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/core/hooks/useAuth'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
@@ -10,7 +10,7 @@ const { Sider } = Layout
 
 interface AppSidebarProps {
   tools: ToolMetadata[]
-  selectedToolId: ToolId
+  selectedToolId?: ToolId
   activePath: string
   onSelectTool: (id: ToolId) => void
   onSelectPath: (path: string) => void
@@ -58,14 +58,40 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   const hideBadges = isMobile ? false : collapsed
   const sidebarBlocks = buildSidebarBlocks(filteredTools, hideBadges, t, Boolean(user))
 
-  const activeTool = tools.find((t) => t.id === selectedToolId)
-  const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath)
-    ? activePath
-    : selectedToolId
+  const activeTool = selectedToolId ? tools.find((t) => t.id === selectedToolId) : undefined
+  const selectedKey =
+    activePath === '/'
+      ? '/'
+      : activeTool?.children?.some((sub) => sub.path === activePath)
+        ? activePath
+        : selectedToolId ?? ''
+
+  const homeMenu = (
+    <div
+      className={
+        hideBadges
+          ? 'border-b border-slate-200/70 dark:border-gray-800/70 pb-1.5'
+          : 'rounded-xl border border-slate-200/80 dark:border-gray-800/80 bg-slate-50/70 dark:bg-white/[0.02] p-1'
+      }
+    >
+      <Menu
+        mode="inline"
+        theme={isDarkMode ? 'dark' : 'light'}
+        selectedKeys={activePath === '/' ? ['/'] : []}
+        onClick={() => {
+          onSelectPath('/')
+          if (isMobile) onCloseMobile()
+        }}
+        items={[{ key: '/', icon: <HomeOutlined />, label: t('layout.home') }]}
+        className="!border-r-0 !bg-transparent"
+      />
+    </div>
+  )
 
   const menuContent =
     sidebarBlocks.length > 0 ? (
       <div className={hideBadges ? 'flex flex-col gap-2 px-1.5 py-2' : 'flex flex-col gap-2.5 px-2.5 py-2'}>
+        {!searchQuery.trim() && homeMenu}
         {sidebarBlocks.map((block) => (
           <div
             key={block.category}
