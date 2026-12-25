@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Integrations\Services\CloudStorage;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -22,28 +23,18 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function verify(array $credentials, array $config): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
-
-        if ($cloudName === '' || $apiKey === '' || $apiSecret === '') {
-            throw new RuntimeException('Cloudinary cloud name, API key, and API secret are required.', 422);
-        }
-
-        $response = Http::withBasicAuth($apiKey, $apiSecret)
-            ->timeout((int) config('integrations.http_timeout', 15))
-            ->get($this->baseUrl()."/{$cloudName}/resources/image", [
-                'max_results' => 1,
-            ]);
+        $auth = $this->extractAuth($credentials, $config, true);
+        $response = $this->cloudinaryHttp($auth['api_key'], $auth['api_secret'])
+            ->get($this->baseUrl()."/{$auth['cloud_name']}/resources/image", ['max_results' => 1]);
 
         if (! $response->successful()) {
             throw new RuntimeException('Invalid Cloudinary credentials or cloud name.', 422);
         }
 
         return [
-            'account_label' => $cloudName,
+            'account_label' => $auth['cloud_name'],
             'metadata' => [
-                'cloud_name' => $cloudName,
+                'cloud_name' => $auth['cloud_name'],
                 'folder' => trim((string) ($config['folder'] ?? 'devforge'), '/') ?: 'devforge',
             ],
         ];
@@ -51,9 +42,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function presign(array $meta, array $credentials, array $config): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $hasExplicitFolder = array_key_exists('folder', $meta);
         $folder = $hasExplicitFolder
             ? trim((string) $meta['folder'], '/')
@@ -70,9 +59,9 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         $paramsToSign['timestamp'] = $timestamp;
 
         $fields = [
-            'api_key' => $apiKey,
+            'api_key' => $auth['api_key'],
             'timestamp' => (string) $timestamp,
-            'signature' => $this->signParams($paramsToSign, $apiSecret),
+            'signature' => $this->signParams($paramsToSign, $auth['api_secret']),
         ];
         if ($folder !== '') {
             $fields['folder'] = $folder;
@@ -83,10 +72,10 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
         return [
             'method' => 'POST',
-            'upload_url' => $this->baseUrl()."/{$cloudName}/image/upload",
+            'upload_url' => $this->baseUrl()."/{$auth['cloud_name']}/image/upload",
             'headers' => [],
             'fields' => $fields,
-            'bucket' => $cloudName,
+            'bucket' => $auth['cloud_name'],
             'object_key' => '',
             'final_url' => '',
             'expires_in' => 300,
@@ -95,77 +84,34 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function upload(UploadedFile $file, array $credentials, array $config): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
-        $folder = trim((string) ($config['folder'] ?? 'devforge'), '/');
-        $timestamp = time();
-
-        $paramsToSign = [];
-        if ($folder !== '') {
-            $paramsToSign['folder'] = $folder;
-        }
-        $paramsToSign['timestamp'] = $timestamp;
-
-        $signature = $this->signParams($paramsToSign, $apiSecret);
-
-        $stream = fopen($file->getRealPath(), 'rb');
-        if ($stream === false) {
+        $bytes = file_get_contents($file->getRealPath());
+        if ($bytes === false) {
             throw new RuntimeException('Unable to read uploaded file.', 422);
         }
 
-        try {
-            $payload = [
-                'api_key' => $apiKey,
-                'timestamp' => (string) $timestamp,
-                'signature' => $signature,
-            ];
-            if ($folder !== '') {
-                $payload['folder'] = $folder;
-            }
-
-            $response = Http::timeout(30)
-                ->attach('file', $stream, $file->getClientOriginalName() ?: 'image.png')
-                ->post($this->baseUrl()."/{$cloudName}/image/upload", $payload);
-        } finally {
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
-        }
-
-        if (! $response->successful()) {
-            throw new RuntimeException('Failed to upload image to Cloudinary.', 502);
-        }
-
-        $data = $response->json();
-
-        return [
-            'bucket' => $cloudName,
-            'object_key' => (string) ($data['public_id'] ?? ''),
-            'url' => (string) ($data['secure_url'] ?? $data['url'] ?? ''),
-            'filename' => $file->getClientOriginalName() ?: 'image.png',
-            'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
-            'size_bytes' => (int) ($data['bytes'] ?? $file->getSize() ?? 0),
-        ];
+        return $this->uploadToFolder(
+            $bytes,
+            $file->getClientOriginalName() ?: 'image.png',
+            $file->getMimeType() ?: 'application/octet-stream',
+            trim((string) ($config['folder'] ?? 'devforge'), '/'),
+            $credentials,
+            $config,
+            false,
+        );
     }
 
     public function delete(string $objectKey, array $credentials, array $config): void
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $timestamp = time();
-
-        $signature = $this->signParams([
-            'public_id' => $objectKey,
-            'timestamp' => $timestamp,
-        ], $apiSecret);
+        $signature = $this->signParams(['public_id' => $objectKey, 'timestamp' => $timestamp], $auth['api_secret']);
 
         $response = Http::asForm()
+            ->withoutRedirecting()
             ->timeout((int) config('integrations.http_timeout', 15))
-            ->post($this->baseUrl()."/{$cloudName}/image/destroy", [
+            ->post($this->baseUrl()."/{$auth['cloud_name']}/image/destroy", [
                 'public_id' => $objectKey,
-                'api_key' => $apiKey,
+                'api_key' => $auth['api_key'],
                 'timestamp' => (string) $timestamp,
                 'signature' => $signature,
             ]);
@@ -177,17 +123,15 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function browse(string $folder, array $credentials, array $config): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $cleanFolder = trim($folder, '/');
-        $timeout = (int) config('integrations.http_timeout', 20);
+        $http = $this->cloudinaryHttp($auth['api_key'], $auth['api_secret']);
 
         $folderEndpoint = $cleanFolder === ''
-            ? $this->baseUrl()."/{$cloudName}/folders"
-            : $this->baseUrl()."/{$cloudName}/folders/{$cleanFolder}";
+            ? $this->baseUrl()."/{$auth['cloud_name']}/folders"
+            : $this->baseUrl()."/{$auth['cloud_name']}/folders/{$cleanFolder}";
 
-        $foldersResp = Http::withBasicAuth($apiKey, $apiSecret)->withoutRedirecting()->timeout($timeout)->get($folderEndpoint);
+        $foldersResp = $http->get($folderEndpoint);
         $folders = [];
         if ($foldersResp->successful()) {
             foreach ((array) $foldersResp->json('folders', []) as $item) {
@@ -205,10 +149,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         if ($cleanFolder !== '') {
             $query['prefix'] = "{$cleanFolder}/";
         }
-        $filesResp = Http::withBasicAuth($apiKey, $apiSecret)
-            ->withoutRedirecting()
-            ->timeout($timeout)
-            ->get($this->baseUrl()."/{$cloudName}/resources/image/upload", $query);
+        $filesResp = $http->get($this->baseUrl()."/{$auth['cloud_name']}/resources/image/upload", $query);
 
         if (! $filesResp->successful()) {
             throw new RuntimeException('Failed to list Cloudinary folder contents.', 502);
@@ -235,57 +176,56 @@ class CloudinaryDriver implements CloudStorageDriverInterface
             ];
         }
 
-        return [
-            'folder' => $cleanFolder,
-            'folders' => $folders,
-            'files' => $files,
-        ];
+        return ['folder' => $cleanFolder, 'folders' => $folders, 'files' => $files];
     }
 
     public function downloadContent(string $objectKey, string $url, array $credentials, array $config): string
     {
         SafeUrlValidator::assertSafeUrl($url, 422);
-        $resp = Http::withoutRedirecting()->timeout(30)->get($url);
+        $resp = Http::withoutRedirecting()->timeout((int) config('integrations.transfer_timeout', 35))->get($url);
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to download file from Cloudinary.', 502);
         }
         $bytes = $resp->body();
-        if (strlen($bytes) > 20 * 1024 * 1024) {
-            throw new RuntimeException('File exceeds 20 MB cross-cloud transfer limit.', 422);
+        if (strlen($bytes) > (int) config('integrations.max_transfer_bytes', 20 * 1024 * 1024)) {
+            throw new RuntimeException('File exceeds cross-cloud transfer size limit.', 422);
         }
 
         return $bytes;
     }
 
-    public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array
+    public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config, bool $explicitPublicId = true): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $cleanFolder = trim($folder, '/');
         $timestamp = time();
         $publicId = Str::slug(pathinfo($filename, PATHINFO_FILENAME)) ?: 'file';
 
-        $paramsToSign = ['public_id' => $publicId, 'timestamp' => $timestamp];
+        $paramsToSign = ['timestamp' => $timestamp];
         if ($cleanFolder !== '') {
             $paramsToSign['folder'] = $cleanFolder;
         }
-        $signature = $this->signParams($paramsToSign, $apiSecret);
+        if ($explicitPublicId) {
+            $paramsToSign['public_id'] = $publicId;
+        }
+        $signature = $this->signParams($paramsToSign, $auth['api_secret']);
 
         $payload = [
-            'api_key' => $apiKey,
+            'api_key' => $auth['api_key'],
             'timestamp' => (string) $timestamp,
-            'public_id' => $publicId,
             'signature' => $signature,
         ];
         if ($cleanFolder !== '') {
             $payload['folder'] = $cleanFolder;
         }
+        if ($explicitPublicId) {
+            $payload['public_id'] = $publicId;
+        }
 
         $resp = Http::withoutRedirecting()
-            ->timeout(30)
+            ->timeout((int) config('integrations.transfer_timeout', 35))
             ->attach('file', $contents, $filename ?: 'image.png')
-            ->post($this->baseUrl()."/{$cloudName}/image/upload", $payload);
+            ->post($this->baseUrl()."/{$auth['cloud_name']}/image/upload", $payload);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to upload file to Cloudinary.', 502);
@@ -293,7 +233,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         $data = $resp->json();
 
         return [
-            'bucket' => $cloudName,
+            'bucket' => $auth['cloud_name'],
             'object_key' => (string) ($data['public_id'] ?? ''),
             'url' => (string) ($data['secure_url'] ?? $data['url'] ?? ''),
             'filename' => $filename ?: 'image.png',
@@ -304,18 +244,14 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function createFolder(string $folderPath, array $credentials, array $config): void
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $clean = trim($folderPath, '/');
         if ($clean === '') {
             throw new RuntimeException('Folder name is required.', 422);
         }
 
-        $resp = Http::withBasicAuth($apiKey, $apiSecret)
-            ->withoutRedirecting()
-            ->timeout((int) config('integrations.http_timeout', 20))
-            ->post($this->baseUrl()."/{$cloudName}/folders/{$clean}");
+        $resp = $this->cloudinaryHttp($auth['api_key'], $auth['api_secret'])
+            ->post($this->baseUrl()."/{$auth['cloud_name']}/folders/{$clean}");
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to create folder on Cloudinary.', 502);
@@ -324,24 +260,15 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function deleteFolder(string $folderPath, array $credentials, array $config): void
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $clean = trim($folderPath, '/');
         if ($clean === '') {
             throw new RuntimeException('Folder path is required.', 422);
         }
 
-        $timeout = (int) config('integrations.http_timeout', 20);
-        Http::withBasicAuth($apiKey, $apiSecret)
-            ->withoutRedirecting()
-            ->timeout($timeout)
-            ->delete($this->baseUrl()."/{$cloudName}/resources/image/upload", ['prefix' => "{$clean}/"]);
-
-        $resp = Http::withBasicAuth($apiKey, $apiSecret)
-            ->withoutRedirecting()
-            ->timeout($timeout)
-            ->delete($this->baseUrl()."/{$cloudName}/folders/{$clean}");
+        $http = $this->cloudinaryHttp($auth['api_key'], $auth['api_secret']);
+        $http->delete($this->baseUrl()."/{$auth['cloud_name']}/resources/image/upload", ['prefix' => "{$clean}/"]);
+        $resp = $http->delete($this->baseUrl()."/{$auth['cloud_name']}/folders/{$clean}");
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to delete folder from Cloudinary.', 502);
@@ -350,9 +277,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
 
     public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array
     {
-        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
-        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
-        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $auth = $this->extractAuth($credentials, $config);
         $cleanName = basename(str_replace('\\', '/', trim($newName)));
         $stem = Str::slug(pathinfo($cleanName, PATHINFO_FILENAME)) ?: 'file';
         $dir = str_replace('\\', '/', dirname($objectKey));
@@ -367,15 +292,15 @@ class CloudinaryDriver implements CloudStorageDriverInterface
             'from_public_id' => $objectKey,
             'timestamp' => $timestamp,
             'to_public_id' => $toPublicId,
-        ], $apiSecret);
+        ], $auth['api_secret']);
 
         $resp = Http::asForm()
             ->withoutRedirecting()
             ->timeout((int) config('integrations.http_timeout', 20))
-            ->post($this->baseUrl()."/{$cloudName}/image/rename", [
+            ->post($this->baseUrl()."/{$auth['cloud_name']}/image/rename", [
                 'from_public_id' => $objectKey,
                 'to_public_id' => $toPublicId,
-                'api_key' => $apiKey,
+                'api_key' => $auth['api_key'],
                 'timestamp' => (string) $timestamp,
                 'signature' => $signature,
             ]);
@@ -391,6 +316,31 @@ class CloudinaryDriver implements CloudStorageDriverInterface
             'name' => basename($toPublicId).($format !== '' ? ".{$format}" : ''),
             'url' => (string) ($data['secure_url'] ?? $data['url'] ?? ''),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{cloud_name: string, api_key: string, api_secret: string}
+     */
+    private function extractAuth(array $credentials, array $config, bool $strict = false): array
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+
+        if ($strict && ($cloudName === '' || $apiKey === '' || $apiSecret === '')) {
+            throw new RuntimeException('Cloudinary cloud name, API key, and API secret are required.', 422);
+        }
+
+        return ['cloud_name' => $cloudName, 'api_key' => $apiKey, 'api_secret' => $apiSecret];
+    }
+
+    private function cloudinaryHttp(string $apiKey, string $apiSecret): PendingRequest
+    {
+        return Http::withBasicAuth($apiKey, $apiSecret)
+            ->withoutRedirecting()
+            ->timeout((int) config('integrations.http_timeout', 20));
     }
 
     /** @param array<string, string|int> $params */

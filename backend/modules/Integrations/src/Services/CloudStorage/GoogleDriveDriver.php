@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Integrations\Services\CloudStorage;
 
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -22,9 +23,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function verify(array $credentials, array $config): array
     {
         $token = $this->resolveAccessToken($credentials, true);
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout((int) config('integrations.http_timeout', 20))
+        $resp = $this->driveHttp($token)
             ->get($this->driveApiBase().'/about', ['fields' => 'user(emailAddress,displayName)']);
 
         if (! $resp->successful()) {
@@ -32,13 +31,12 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         }
 
         $email = (string) ($resp->json('user.emailAddress') ?? $resp->json('user.displayName') ?? 'Google Drive');
-        $rootFolder = $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
 
         return [
             'account_label' => $email,
             'metadata' => [
                 'email' => $email,
-                'root_folder_id' => $rootFolder,
+                'root_folder_id' => $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root')),
             ],
         ];
     }
@@ -46,14 +44,11 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function presign(array $meta, array $credentials, array $config): array
     {
         $token = $this->resolveAccessToken($credentials);
-        $folder = trim((string) ($meta['folder'] ?? ''));
-        $parentId = $folder !== '' ? $this->normalizeFolderId($folder) : $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
+        $parentId = $this->resolveParentId((string) ($meta['folder'] ?? ''), $config);
         $filename = basename(str_replace('\\', '/', (string) ($meta['filename'] ?? 'file.png')));
         $mimeType = (string) ($meta['mime_type'] ?? 'application/octet-stream');
 
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(20)
+        $resp = $this->driveHttp($token)
             ->withHeaders([
                 'X-Upload-Content-Type' => $mimeType,
                 'X-Upload-Content-Length' => (string) (int) ($meta['size_bytes'] ?? 0),
@@ -100,10 +95,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function delete(string $objectKey, array $credentials, array $config): void
     {
         $fileId = $this->normalizeFolderId($objectKey);
-        $token = $this->resolveAccessToken($credentials);
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(20)
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials))
             ->delete($this->driveApiBase()."/files/{$fileId}");
 
         if (! $resp->successful() && $resp->status() !== 404) {
@@ -113,13 +105,10 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
     public function browse(string $folder, array $credentials, array $config): array
     {
-        $token = $this->resolveAccessToken($credentials);
         $cleanFolder = trim($folder, '/');
-        $parentId = $cleanFolder !== '' ? $this->normalizeFolderId($cleanFolder) : $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
+        $parentId = $this->resolveParentId($cleanFolder, $config);
 
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout((int) config('integrations.http_timeout', 20))
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials))
             ->get($this->driveApiBase().'/files', [
                 'q' => "'{$parentId}' in parents and trashed = false",
                 'pageSize' => 200,
@@ -162,19 +151,15 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function downloadContent(string $objectKey, string $url, array $credentials, array $config): string
     {
         $fileId = $this->normalizeFolderId($objectKey);
-        $token = $this->resolveAccessToken($credentials);
-
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(35)
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials), $this->transferTimeout())
             ->get($this->driveApiBase()."/files/{$fileId}", ['alt' => 'media']);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to download file from Google Drive.', 502);
         }
         $bytes = $resp->body();
-        if (strlen($bytes) > 20 * 1024 * 1024) {
-            throw new RuntimeException('File exceeds 20 MB cross-cloud transfer limit.', 422);
+        if (strlen($bytes) > (int) config('integrations.max_transfer_bytes', 20 * 1024 * 1024)) {
+            throw new RuntimeException('File exceeds cross-cloud transfer size limit.', 422);
         }
 
         return $bytes;
@@ -182,9 +167,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
     public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array
     {
-        $token = $this->resolveAccessToken($credentials);
-        $cleanFolder = trim($folder, '/');
-        $parentId = $cleanFolder !== '' ? $this->normalizeFolderId($cleanFolder) : $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
+        $parentId = $this->resolveParentId($folder, $config);
         $cleanName = basename(str_replace('\\', '/', $filename ?: 'file.png'));
         $mime = $mimeType ?: 'application/octet-stream';
 
@@ -193,9 +176,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         $body = "--{$boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{$metaJson}\r\n"
             ."--{$boundary}\r\nContent-Type: {$mime}\r\n\r\n{$contents}\r\n--{$boundary}--";
 
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(35)
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials), $this->transferTimeout())
             ->withBody($body, "multipart/related; boundary={$boundary}")
             ->post($this->uploadApiBase().'/files?uploadType=multipart&fields=id,name,size,mimeType,webViewLink');
 
@@ -217,7 +198,6 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
     public function createFolder(string $folderPath, array $credentials, array $config): void
     {
-        $token = $this->resolveAccessToken($credentials);
         $trimmed = trim($folderPath, '/');
         if ($trimmed === '') {
             throw new RuntimeException('Folder name is required.', 422);
@@ -225,12 +205,9 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
         $parts = explode('/', $trimmed);
         $name = array_pop($parts);
-        $parentRaw = implode('/', $parts);
-        $parentId = $parentRaw !== '' ? $this->normalizeFolderId($parentRaw) : $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
+        $parentId = $this->resolveParentId(implode('/', $parts), $config);
 
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(20)
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials))
             ->post($this->driveApiBase().'/files', [
                 'name' => $name,
                 'mimeType' => 'application/vnd.google-apps.folder',
@@ -250,18 +227,13 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
     public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array
     {
         $fileId = $this->normalizeFolderId($objectKey);
-        $token = $this->resolveAccessToken($credentials);
         $cleanName = basename(str_replace('\\', '/', trim($newName)));
         if ($cleanName === '') {
             throw new RuntimeException('New filename is required.', 422);
         }
 
-        $resp = Http::withToken($token)
-            ->withoutRedirecting()
-            ->timeout(20)
-            ->patch($this->driveApiBase()."/files/{$fileId}?fields=id,name,webViewLink", [
-                'name' => $cleanName,
-            ]);
+        $resp = $this->driveHttp($this->resolveAccessToken($credentials))
+            ->patch($this->driveApiBase()."/files/{$fileId}?fields=id,name,webViewLink", ['name' => $cleanName]);
 
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to rename file on Google Drive.', 502);
@@ -296,7 +268,7 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
 
         $resp = Http::asForm()
             ->withoutRedirecting()
-            ->timeout(15)
+            ->timeout((int) config('integrations.http_timeout', 15))
             ->post($this->oauthTokenUrl(), [
                 'client_id' => $clientId,
                 'client_secret' => $clientSecret,
@@ -315,19 +287,26 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         return $accessToken;
     }
 
-    private function driveApiBase(): string
+    private function driveHttp(string $token, ?int $timeout = null): PendingRequest
     {
-        return rtrim((string) config('integrations.google_drive.api_base_url', 'https://www.googleapis.com/drive/v3'), '/');
+        return Http::withToken($token)
+            ->withoutRedirecting()
+            ->timeout($timeout ?? (int) config('integrations.http_timeout', 20));
     }
 
-    private function uploadApiBase(): string
+    private function transferTimeout(): int
     {
-        return rtrim((string) config('integrations.google_drive.upload_base_url', 'https://www.googleapis.com/upload/drive/v3'), '/');
+        return (int) config('integrations.transfer_timeout', 35);
     }
 
-    private function oauthTokenUrl(): string
+    /** @param array<string, mixed> $config */
+    private function resolveParentId(string $folder, array $config): string
     {
-        return (string) config('integrations.google_drive.oauth_token_url', 'https://oauth2.googleapis.com/token');
+        $clean = trim($folder, '/');
+
+        return $clean !== ''
+            ? $this->normalizeFolderId($clean)
+            : $this->normalizeFolderId((string) ($config['root_folder_id'] ?? 'root'));
     }
 
     private function normalizeFolderId(string $id): string
@@ -341,5 +320,20 @@ class GoogleDriveDriver implements CloudStorageDriverInterface
         }
 
         return $clean;
+    }
+
+    private function driveApiBase(): string
+    {
+        return rtrim((string) config('integrations.google_drive.api_base_url', 'https://www.googleapis.com/drive/v3'), '/');
+    }
+
+    private function uploadApiBase(): string
+    {
+        return rtrim((string) config('integrations.google_drive.upload_base_url', 'https://www.googleapis.com/upload/drive/v3'), '/');
+    }
+
+    private function oauthTokenUrl(): string
+    {
+        return (string) config('integrations.google_drive.oauth_token_url', 'https://oauth2.googleapis.com/token');
     }
 }

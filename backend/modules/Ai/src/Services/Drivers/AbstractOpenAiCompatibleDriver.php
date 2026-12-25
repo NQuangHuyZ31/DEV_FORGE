@@ -25,8 +25,7 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
 
-        $timeout = (int) config('ai.fetch_models_timeout', 15);
-        $resp = Http::withToken($apiKey)->withoutRedirecting()->timeout($timeout)->get("{$endpoint}/models");
+        $resp = $this->openAiHttp($apiKey, (int) config('ai.fetch_models_timeout', 25))->get("{$endpoint}/models");
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
             throw new RuntimeException("Failed to fetch models: {$err}", 422);
@@ -74,23 +73,9 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
 
-        $messages = [];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $messages[] = ['role' => 'system', 'content' => trim($systemPrompt)];
-        }
-        $messages[] = ['role' => 'user', 'content' => $prompt];
-
         $start = microtime(true);
-        $timeout = (int) config('ai.http_timeout', 45);
-        $resp = Http::withToken($apiKey)
-            ->withoutRedirecting()
-            ->timeout($timeout)
-            ->post("{$endpoint}/chat/completions", [
-                'model' => $model ?: $this->defaultModel(),
-                'messages' => $messages,
-                'temperature' => (float) ($options['temperature'] ?? 0.3),
-                'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
-            ]);
+        $resp = $this->openAiHttp($apiKey, (int) config('ai.http_timeout', 45))
+            ->post("{$endpoint}/chat/completions", $this->buildChatPayload($model ?: $this->defaultModel(), $prompt, $systemPrompt, $options));
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -112,25 +97,10 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
         $endpoint = rtrim($baseUrl ?: $this->defaultBaseUrl(), '/');
         SafeUrlValidator::assertSafeUrl($endpoint, 422);
 
-        $messages = [];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $messages[] = ['role' => 'system', 'content' => trim($systemPrompt)];
-        }
-        $messages[] = ['role' => 'user', 'content' => $prompt];
-
         $targetModel = $model ?: $this->defaultModel();
         $start = microtime(true);
-        $resp = Http::withToken($apiKey)
-            ->withOptions(['stream' => true])
-            ->withoutRedirecting()
-            ->timeout((int) config('ai.stream_timeout', 90))
-            ->post("{$endpoint}/chat/completions", [
-                'model' => $targetModel,
-                'messages' => $messages,
-                'temperature' => (float) ($options['temperature'] ?? 0.3),
-                'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
-                'stream' => true,
-            ]);
+        $resp = $this->openAiHttp($apiKey, (int) config('ai.stream_timeout', 90), true)
+            ->post("{$endpoint}/chat/completions", $this->buildChatPayload($targetModel, $prompt, $systemPrompt, $options, true));
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -161,5 +131,37 @@ abstract class AbstractOpenAiCompatibleDriver implements AiDriverInterface
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => $tokens,
         ];
+    }
+
+    private function openAiHttp(string $apiKey, int $timeout, bool $stream = false): \Illuminate\Http\Client\PendingRequest
+    {
+        $req = Http::withToken($apiKey)->withoutRedirecting()->timeout($timeout);
+
+        return $stream ? $req->withOptions(['stream' => true]) : $req;
+    }
+
+    /**
+     * @param  array{temperature?: float, max_tokens?: int}  $options
+     * @return array<string, mixed>
+     */
+    private function buildChatPayload(string $model, string $prompt, ?string $systemPrompt, array $options, bool $stream = false): array
+    {
+        $messages = [];
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $messages[] = ['role' => 'system', 'content' => trim($systemPrompt)];
+        }
+        $messages[] = ['role' => 'user', 'content' => $prompt];
+
+        $payload = [
+            'model' => $model,
+            'messages' => $messages,
+            'temperature' => (float) ($options['temperature'] ?? 0.3),
+            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+        ];
+        if ($stream) {
+            $payload['stream'] = true;
+        }
+
+        return $payload;
     }
 }

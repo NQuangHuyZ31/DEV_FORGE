@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'http_timeout' => (int) env('INTEGRATIONS_HTTP_TIMEOUT', 15),
+    'transfer_timeout' => (int) env('INTEGRATIONS_TRANSFER_TIMEOUT', 35),
+    'max_transfer_bytes' => (int) env('INTEGRATIONS_MAX_TRANSFER_BYTES', 20 * 1024 * 1024),
 
     'cloud_storage_providers' => ['aws_s3', 'cloudinary', 'google_drive'],
     'deploy_providers' => ['vercel', 'netlify', 'cloudflare_pages'],

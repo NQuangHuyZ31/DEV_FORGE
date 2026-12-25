@@ -36,7 +36,7 @@ class CloudStorageController extends BaseController
     #[RoutePolicy(methods: ['GET'], middleware: ['auth:api'])]
     public function images(Request $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+        return $this->handle($request, function (User $user) use ($request): JsonResponse {
             $provider = $request->query('provider');
             $items = $this->cloudStorage->listImagesForUser(
                 $user,
@@ -50,125 +50,84 @@ class CloudStorageController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
     public function presign(CloudStoragePresignRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
-            try {
-                $data = $this->cloudStorage->presignForUser(
-                    $user,
-                    (string) $request->validated('provider'),
-                    [
-                        'filename' => (string) $request->validated('filename'),
-                        'mime_type' => (string) $request->validated('mime_type'),
-                        'size_bytes' => (int) $request->validated('size_bytes'),
-                        ...($request->has('folder') ? ['folder' => (string) ($request->validated('folder') ?? '')] : []),
-                    ],
-                );
-
-                return $this->respondSuccess($data, 'Presigned upload target generated');
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
-                    ? $e->getCode()
-                    : Response::HTTP_UNPROCESSABLE_ENTITY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
-        });
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->cloudStorage->presignForUser(
+                $user,
+                (string) $request->validated('provider'),
+                [
+                    'filename' => (string) $request->validated('filename'),
+                    'mime_type' => (string) $request->validated('mime_type'),
+                    'size_bytes' => (int) $request->validated('size_bytes'),
+                    ...($request->has('folder') ? ['folder' => (string) ($request->validated('folder') ?? '')] : []),
+                ],
+            ),
+            'Presigned upload target generated',
+        ));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
     public function confirm(CloudStorageConfirmRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
-            try {
-                $saved = $this->cloudStorage->confirmForUser($user, $request->validated());
-
-                return $this->respondSuccess($saved, 'Cloud image saved', Response::HTTP_CREATED);
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
-                    ? $e->getCode()
-                    : Response::HTTP_UNPROCESSABLE_ENTITY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
-        });
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->cloudStorage->confirmForUser($user, $request->validated()),
+            'Cloud image saved',
+            Response::HTTP_CREATED,
+        ));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:30,1'])]
     public function upload(CloudStorageUploadRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+        return $this->handle($request, function (User $user) use ($request): JsonResponse {
             $file = $request->file('file');
             if ($file === null) {
                 return $this->respondError('Image file is required.', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
-            try {
-                $width = $request->validated('width');
-                $height = $request->validated('height');
-                $saved = $this->cloudStorage->uploadForUser(
-                    $user,
-                    (string) $request->validated('provider'),
-                    $file,
-                    $width !== null ? (int) $width : null,
-                    $height !== null ? (int) $height : null,
-                );
+            $width = $request->validated('width');
+            $height = $request->validated('height');
+            $saved = $this->cloudStorage->uploadForUser(
+                $user,
+                (string) $request->validated('provider'),
+                $file,
+                $width !== null ? (int) $width : null,
+                $height !== null ? (int) $height : null,
+            );
 
-                return $this->respondSuccess($saved, 'Image uploaded to cloud storage', Response::HTTP_CREATED);
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [401, 403, 422, 502], true)
-                    ? $e->getCode()
-                    : Response::HTTP_UNPROCESSABLE_ENTITY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
+            return $this->respondSuccess($saved, 'Image uploaded to cloud storage', Response::HTTP_CREATED);
         });
     }
 
     #[RoutePolicy(methods: ['DELETE', 'POST'], middleware: ['auth:api'])]
     public function destroy(ResourceIdRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
-            try {
-                $deleted = $this->cloudStorage->deleteImageForUser(
-                    $user,
-                    (int) $request->validated('id'),
-                    filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
-                );
+        return $this->handle($request, function (User $user) use ($request): JsonResponse {
+            $deleted = $this->cloudStorage->deleteImageForUser(
+                $user,
+                (int) $request->validated('id'),
+                filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
+            );
 
-                if (! $deleted) {
-                    return $this->respondError('Saved image not found.', Response::HTTP_NOT_FOUND);
-                }
-
-                return $this->respondSuccess(null, 'Saved cloud image deleted');
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [422, 502], true)
-                    ? $e->getCode()
-                    : Response::HTTP_BAD_GATEWAY;
-
-                return $this->respondError($e->getMessage(), $code);
+            if (! $deleted) {
+                return $this->respondError('Saved image not found.', Response::HTTP_NOT_FOUND);
             }
+
+            return $this->respondSuccess(null, 'Saved cloud image deleted');
         });
     }
 
     #[RoutePolicy(methods: ['DELETE', 'POST'], middleware: ['auth:api'])]
     public function bulkDestroy(CloudStorageBulkDestroyRequest $request): JsonResponse
     {
-        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
-            try {
-                $ids = array_map('intval', (array) $request->validated('ids'));
-                $deleted = $this->cloudStorage->bulkDeleteImagesForUser(
-                    $user,
-                    $ids,
-                    filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
-                );
+        return $this->handle($request, function (User $user) use ($request): JsonResponse {
+            $ids = array_map('intval', (array) $request->validated('ids'));
+            $deleted = $this->cloudStorage->bulkDeleteImagesForUser(
+                $user,
+                $ids,
+                filter_var($request->input('delete_remote', true), FILTER_VALIDATE_BOOL),
+            );
 
-                return $this->respondSuccess(['deleted' => $deleted], 'Saved cloud images deleted');
-            } catch (RuntimeException $e) {
-                $code = in_array($e->getCode(), [422, 502], true)
-                    ? $e->getCode()
-                    : Response::HTTP_BAD_GATEWAY;
-
-                return $this->respondError($e->getMessage(), $code);
-            }
+            return $this->respondSuccess(['deleted' => $deleted], 'Saved cloud images deleted');
         });
     }
 

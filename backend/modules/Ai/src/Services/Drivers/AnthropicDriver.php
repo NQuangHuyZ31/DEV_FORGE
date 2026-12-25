@@ -21,11 +21,9 @@ class AnthropicDriver implements AiDriverInterface
 
     public function fetchModels(string $apiKey, ?string $baseUrl = null): array
     {
-        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
-        $resp = Http::withHeaders([
-            'x-api-key' => $apiKey,
-            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->withoutRedirecting()->timeout((int) config('ai.fetch_models_timeout', 15))->get("{$endpoint}/models");
+        $endpoint = $this->resolveEndpoint($baseUrl);
+        $resp = $this->anthropicHttp($apiKey, (int) config('ai.fetch_models_timeout', 25))
+            ->get("{$endpoint}/models");
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -56,23 +54,13 @@ class AnthropicDriver implements AiDriverInterface
 
     public function complete(string $apiKey, string $model, string $prompt, ?string $systemPrompt = null, ?string $baseUrl = null, array $options = []): array
     {
-        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
+        $endpoint = $this->resolveEndpoint($baseUrl);
         $targetModel = trim($model ?: $this->defaultModel());
-        $payload = [
-            'model' => $targetModel,
-            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
-            'temperature' => (float) ($options['temperature'] ?? 0.3),
-            'messages' => [['role' => 'user', 'content' => $prompt]],
-        ];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $payload['system'] = trim($systemPrompt);
-        }
+        $payload = $this->buildPayload($targetModel, $prompt, $systemPrompt, $options);
 
         $start = microtime(true);
-        $resp = Http::withHeaders([
-            'x-api-key' => $apiKey,
-            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->withoutRedirecting()->timeout((int) config('ai.http_timeout', 45))->post("{$endpoint}/messages", $payload);
+        $resp = $this->anthropicHttp($apiKey, (int) config('ai.http_timeout', 45))
+            ->post("{$endpoint}/messages", $payload);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -92,24 +80,13 @@ class AnthropicDriver implements AiDriverInterface
 
     public function stream(string $apiKey, string $model, string $prompt, ?string $systemPrompt, ?string $baseUrl, array $options, callable $onDelta): array
     {
-        $endpoint = rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
+        $endpoint = $this->resolveEndpoint($baseUrl);
         $targetModel = trim($model ?: $this->defaultModel());
-        $payload = [
-            'model' => $targetModel,
-            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
-            'temperature' => (float) ($options['temperature'] ?? 0.3),
-            'messages' => [['role' => 'user', 'content' => $prompt]],
-            'stream' => true,
-        ];
-        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
-            $payload['system'] = trim($systemPrompt);
-        }
+        $payload = $this->buildPayload($targetModel, $prompt, $systemPrompt, $options, true);
 
         $start = microtime(true);
-        $resp = Http::withHeaders([
-            'x-api-key' => $apiKey,
-            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
-        ])->withOptions(['stream' => true])->withoutRedirecting()->timeout((int) config('ai.stream_timeout', 90))->post("{$endpoint}/messages", $payload);
+        $resp = $this->anthropicHttp($apiKey, (int) config('ai.stream_timeout', 90), true)
+            ->post("{$endpoint}/messages", $payload);
 
         if (! $resp->successful()) {
             $err = (string) ($resp->json('error.message') ?? "HTTP {$resp->status()}");
@@ -142,5 +119,42 @@ class AnthropicDriver implements AiDriverInterface
             'latency_ms' => (int) round((microtime(true) - $start) * 1000),
             'tokens' => $tokens,
         ];
+    }
+
+    private function resolveEndpoint(?string $baseUrl): string
+    {
+        return rtrim($baseUrl ?: (string) config('ai.providers.anthropic.base_url', 'https://api.anthropic.com/v1'), '/');
+    }
+
+    private function anthropicHttp(string $apiKey, int $timeout, bool $stream = false): \Illuminate\Http\Client\PendingRequest
+    {
+        $req = Http::withHeaders([
+            'x-api-key' => $apiKey,
+            'anthropic-version' => (string) config('ai.providers.anthropic.api_version', '2023-06-01'),
+        ])->withoutRedirecting()->timeout($timeout);
+
+        return $stream ? $req->withOptions(['stream' => true]) : $req;
+    }
+
+    /**
+     * @param  array{temperature?: float, max_tokens?: int}  $options
+     * @return array<string, mixed>
+     */
+    private function buildPayload(string $model, string $prompt, ?string $systemPrompt, array $options, bool $stream = false): array
+    {
+        $payload = [
+            'model' => $model,
+            'max_tokens' => (int) ($options['max_tokens'] ?? 2048),
+            'temperature' => (float) ($options['temperature'] ?? 0.3),
+            'messages' => [['role' => 'user', 'content' => $prompt]],
+        ];
+        if ($stream) {
+            $payload['stream'] = true;
+        }
+        if ($systemPrompt !== null && trim($systemPrompt) !== '') {
+            $payload['system'] = trim($systemPrompt);
+        }
+
+        return $payload;
     }
 }

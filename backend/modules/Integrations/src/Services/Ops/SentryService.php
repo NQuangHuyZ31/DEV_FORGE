@@ -52,7 +52,7 @@ class SentryService
         }
 
         OpsUrlGuard::assertSafeUrl($cleanBase, true);
-        $resp = Http::withToken($cleanToken)->timeout(10)->get("{$cleanBase}/api/0/organizations/{$cleanOrg}/projects/");
+        $resp = $this->sentryHttp($cleanToken)->get("{$cleanBase}/api/0/organizations/{$cleanOrg}/projects/");
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to authenticate with Sentry (HTTP '.$resp->status().').', 422);
         }
@@ -83,7 +83,7 @@ class SentryService
     public function projects(User $user): array
     {
         [$token, $org, $base] = $this->resolve($user);
-        $resp = Http::withToken($token)->timeout(10)->get("{$base}/api/0/organizations/{$org}/projects/");
+        $resp = $this->sentryHttp($token)->get("{$base}/api/0/organizations/{$org}/projects/");
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to load Sentry projects.', 422);
         }
@@ -110,7 +110,7 @@ class SentryService
             ? "{$base}/api/0/projects/{$org}/{$projectSlug}/issues/"
             : "{$base}/api/0/organizations/{$org}/issues/";
 
-        $resp = Http::withToken($token)->timeout(10)->get($url, $query);
+        $resp = $this->sentryHttp($token)->get($url, $query);
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to load Sentry issues.', 422);
         }
@@ -142,9 +142,9 @@ class SentryService
         }
         [$token, $org, $base] = $this->resolve($user);
         $cleanId = rawurlencode(trim($issueId));
-        $resp = Http::withToken($token)->timeout(10)->put("{$base}/api/0/organizations/{$org}/issues/{$cleanId}/", ['status' => $status]);
+        $resp = $this->sentryHttp($token)->put("{$base}/api/0/organizations/{$org}/issues/{$cleanId}/", ['status' => $status]);
         if ($resp->status() === 404) {
-            $resp = Http::withToken($token)->timeout(10)->put("{$base}/api/0/issues/{$cleanId}/", ['status' => $status]);
+            $resp = $this->sentryHttp($token)->put("{$base}/api/0/issues/{$cleanId}/", ['status' => $status]);
         }
         if (! $resp->successful()) {
             $detail = (string) ($resp->json('detail') ?? '');
@@ -192,7 +192,7 @@ class SentryService
             throw new RuntimeException('Invalid project slug.', 422);
         }
         [$token, $org, $base] = $this->resolve($user);
-        $resp = Http::withToken($token)->timeout(10)->get("{$base}/api/0/projects/{$org}/{$cleanSlug}/keys/");
+        $resp = $this->sentryHttp($token)->get("{$base}/api/0/projects/{$org}/{$cleanSlug}/keys/");
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to load Sentry project keys.', 422);
         }
@@ -352,5 +352,10 @@ class SentryService
         OpsUrlGuard::assertSafeUrl($base, true);
 
         return [Crypt::decryptString($conn->encrypted_token), $org, $base];
+    }
+
+    private function sentryHttp(string $token): \Illuminate\Http\Client\PendingRequest
+    {
+        return Http::withToken($token)->withoutRedirecting()->timeout((int) config('integrations.http_timeout', 15));
     }
 }

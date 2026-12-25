@@ -214,8 +214,8 @@ class AwsS3Driver implements CloudStorageDriverInterface
                 'Key' => $objectKey,
             ]);
             $bytes = (string) ($res['Body'] ?? '');
-            if (strlen($bytes) > 20 * 1024 * 1024) {
-                throw new RuntimeException('File exceeds 20 MB cross-cloud transfer limit.', 422);
+            if (strlen($bytes) > (int) config('integrations.max_transfer_bytes', 20 * 1024 * 1024)) {
+                throw new RuntimeException('File exceeds cross-cloud transfer size limit.', 422);
             }
 
             return $bytes;
@@ -328,25 +328,17 @@ class AwsS3Driver implements CloudStorageDriverInterface
      */
     private function buildDisk(array $credentials, array $config): Filesystem
     {
-        $accessKey = trim((string) ($credentials['access_key_id'] ?? ''));
-        $secretKey = trim((string) ($credentials['secret_access_key'] ?? ''));
-        if ($accessKey === '' || $secretKey === '') {
-            throw new RuntimeException('AWS S3 access key and secret key are required.', 422);
-        }
-
-        $endpoint = $this->nullableTrim($config['endpoint'] ?? null);
+        $base = $this->extractS3Params($credentials, $config);
         $diskConfig = [
             'driver' => 's3',
-            'key' => $accessKey,
-            'secret' => $secretKey,
-            'region' => trim((string) ($config['region'] ?? 'us-east-1')),
+            'key' => $base['key'],
+            'secret' => $base['secret'],
+            'region' => $base['region'],
             'bucket' => trim((string) ($config['bucket'] ?? '')),
             'throw' => true,
         ];
-
-        if ($endpoint !== null) {
-            $this->assertSafeEndpoint($endpoint);
-            $diskConfig['endpoint'] = $endpoint;
+        if ($base['endpoint'] !== null) {
+            $diskConfig['endpoint'] = $base['endpoint'];
             $diskConfig['use_path_style_endpoint'] = true;
         }
 
@@ -359,29 +351,47 @@ class AwsS3Driver implements CloudStorageDriverInterface
      */
     private function buildS3Client(array $credentials, array $config): S3Client
     {
+        $base = $this->extractS3Params($credentials, $config);
+        $clientConfig = [
+            'version' => 'latest',
+            'region' => $base['region'],
+            'credentials' => [
+                'key' => $base['key'],
+                'secret' => $base['secret'],
+            ],
+        ];
+        if ($base['endpoint'] !== null) {
+            $clientConfig['endpoint'] = $base['endpoint'];
+            $clientConfig['use_path_style_endpoint'] = true;
+        }
+
+        return new S3Client($clientConfig);
+    }
+
+    /**
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{key: string, secret: string, region: string, endpoint: string|null}
+     */
+    private function extractS3Params(array $credentials, array $config): array
+    {
         $accessKey = trim((string) ($credentials['access_key_id'] ?? ''));
         $secretKey = trim((string) ($credentials['secret_access_key'] ?? ''));
         if ($accessKey === '' || $secretKey === '') {
             throw new RuntimeException('AWS S3 access key and secret key are required.', 422);
         }
 
-        $clientConfig = [
-            'version' => 'latest',
-            'region' => trim((string) ($config['region'] ?? 'us-east-1')),
-            'credentials' => [
-                'key' => $accessKey,
-                'secret' => $secretKey,
-            ],
-        ];
-
         $endpoint = $this->nullableTrim($config['endpoint'] ?? null);
         if ($endpoint !== null) {
             $this->assertSafeEndpoint($endpoint);
-            $clientConfig['endpoint'] = $endpoint;
-            $clientConfig['use_path_style_endpoint'] = true;
         }
 
-        return new S3Client($clientConfig);
+        return [
+            'key' => $accessKey,
+            'secret' => $secretKey,
+            'region' => trim((string) ($config['region'] ?? 'us-east-1')),
+            'endpoint' => $endpoint,
+        ];
     }
 
     private function buildObjectKey(string $prefix, string $filename): string
