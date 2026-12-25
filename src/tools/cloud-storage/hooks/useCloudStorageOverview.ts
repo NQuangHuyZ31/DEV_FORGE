@@ -1,29 +1,53 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { message } from 'antd'
 import { useTranslation } from 'react-i18next'
+import type { BreadcrumbCrumb } from '../components/CloudExplorerPane'
 import { CLOUD_PROVIDER_KEYS, CLOUD_PROVIDER_META } from '../config/providers'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
-import type { CloudConnection, CloudStorageProvider, CloudStorageStats } from '../types'
+import type { CloudBrowseResult, CloudConnection, CloudStorageProvider, CloudStorageStats } from '../types'
+
+function buildBreadcrumbs(
+  provider: CloudStorageProvider,
+  folder: string,
+  prev: BreadcrumbCrumb[],
+  label?: string,
+): BreadcrumbCrumb[] {
+  if (!folder) return []
+  if (provider === 'google_drive') {
+    const idx = prev.findIndex((c) => c.path === folder)
+    return idx >= 0 ? prev.slice(0, idx + 1) : [...prev, { path: folder, label: label ?? folder }]
+  }
+  const parts = folder.split('/').filter(Boolean)
+  return parts.map((part, i) => ({ path: parts.slice(0, i + 1).join('/'), label: part }))
+}
 
 export function useCloudStorageOverview(connections: CloudConnection[]) {
   const { t } = useTranslation()
 
+  const activeConnections = useMemo(
+    () => connections.filter((c) => c.connected && CLOUD_PROVIDER_KEYS.has(c.provider)),
+    [connections],
+  )
+
   const connectedProviders = useMemo(
     () =>
-      connections
-        .filter((c) => c.connected && CLOUD_PROVIDER_KEYS.has(c.provider))
-        .map((c) => ({
-          provider: c.provider as CloudStorageProvider,
-          label: `${CLOUD_PROVIDER_META[c.provider as CloudStorageProvider].label}${c.account_username ? ` (${c.account_username})` : ''}`,
-        })),
-    [connections],
+      activeConnections.map((c) => ({
+        provider: c.provider as CloudStorageProvider,
+        label: `${CLOUD_PROVIDER_META[c.provider as CloudStorageProvider].label}${c.account_username ? ` (${c.account_username})` : ''}`,
+      })),
+    [activeConnections],
   )
 
   const [selectedProvider, setSelectedProvider] = useState<CloudStorageProvider | undefined>(undefined)
   const [stats, setStats] = useState<CloudStorageStats | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
+  const [statsLoading, setStatsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
+
+  const [folder, setFolder] = useState('')
+  const [breadcrumbs, setBreadcrumbs] = useState<BreadcrumbCrumb[]>([])
+  const [browseData, setBrowseData] = useState<CloudBrowseResult | null>(null)
+  const [browseLoading, setBrowseLoading] = useState(false)
+  const [selectedKeys, setSelectedKeys] = useState<string[]>([])
 
   const effectiveProvider = useMemo(() => {
     if (selectedProvider && connectedProviders.some((p) => p.provider === selectedProvider)) {
@@ -32,38 +56,35 @@ export function useCloudStorageOverview(connections: CloudConnection[]) {
     return connectedProviders[0]?.provider
   }, [connectedProviders, selectedProvider])
 
-  const fetchStats = useCallback(
-    async (provider: CloudStorageProvider, cursor?: string | null) => {
-      const isAppend = Boolean(cursor)
-      if (isAppend) {
-        setLoadingMore(true)
-      } else {
-        setLoading(true)
-        setError(null)
-      }
+  const loadStats = useCallback(
+    async (provider: CloudStorageProvider) => {
+      setStatsLoading(true)
+      setError(null)
       try {
-        const res = await cloudConnectionsApi.getStats(provider, cursor)
-        if (isAppend) {
-          setStats((prev) => {
-            if (!prev) return res
-            const mergedFiles = [...prev.files, ...res.files]
-            return {
-              ...prev,
-              used_bytes: prev.quota_bytes === null ? prev.used_bytes + res.used_bytes : prev.used_bytes,
-              file_count: mergedFiles.length,
-              truncated: res.truncated,
-              next_cursor: res.next_cursor,
-              files: mergedFiles,
-            }
-          })
-        } else {
-          setStats(res)
-        }
+        const res = await cloudConnectionsApi.getStats(provider)
+        setStats(res)
       } catch (err) {
         setError(err instanceof Error ? err.message : t('cloudExplorer.overviewLoadError'))
       } finally {
-        setLoading(false)
-        setLoadingMore(false)
+        setStatsLoading(false)
+      }
+    },
+    [t],
+  )
+
+  const loadFolder = useCallback(
+    async (provider: CloudStorageProvider, targetFolder: string, label?: string) => {
+      setBrowseLoading(true)
+      try {
+        const res = await cloudConnectionsApi.browse(provider, targetFolder)
+        setFolder(res.folder)
+        setBreadcrumbs((prev) => buildBreadcrumbs(provider, res.folder, prev, label))
+        setBrowseData(res)
+        setSelectedKeys([])
+      } catch (err) {
+        void message.error(err instanceof Error ? err.message : t('cloudExplorer.loadError'))
+      } finally {
+        setBrowseLoading(false)
       }
     },
     [t],
@@ -73,33 +94,50 @@ export function useCloudStorageOverview(connections: CloudConnection[]) {
     if (!effectiveProvider) return
     let active = true
     void Promise.resolve().then(async () => {
-      if (active) await fetchStats(effectiveProvider)
+      if (!active) return
+      setFolder('')
+      setBreadcrumbs([])
+      await Promise.all([loadStats(effectiveProvider), loadFolder(effectiveProvider, '')])
     })
     return () => {
       active = false
     }
-  }, [effectiveProvider, fetchStats])
+  }, [effectiveProvider, loadStats, loadFolder])
 
-  const filteredFiles = useMemo(() => {
-    const files = stats?.files ?? []
-    const q = searchQuery.trim().toLowerCase()
-    if (!q) return files
-    return files.filter(
-      (f) => f.name.toLowerCase().includes(q) || f.object_key.toLowerCase().includes(q) || f.mime_type.toLowerCase().includes(q),
-    )
-  }, [stats, searchQuery])
+  const toggleSelect = (key: string) => {
+    setSelectedKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]))
+  }
+
+  const runAction = async (
+    action: (provider: CloudStorageProvider, currentFolder: string) => Promise<unknown>,
+    successMsg: string,
+    errorMsg = t('cloudExplorer.actionError'),
+  ) => {
+    if (!effectiveProvider) return
+    try {
+      await action(effectiveProvider, folder)
+      void message.success(successMsg)
+      await Promise.all([loadStats(effectiveProvider), loadFolder(effectiveProvider, folder)])
+    } catch (err) {
+      void message.error(err instanceof Error ? err.message : errorMsg)
+    }
+  }
 
   return {
-    connectedProviders,
+    activeConnections,
     effectiveProvider,
     setSelectedProvider,
     stats,
-    loading,
-    loadingMore,
+    statsLoading,
     error,
-    searchQuery,
-    setSearchQuery,
-    filteredFiles,
-    fetchStats,
+    folder,
+    breadcrumbs,
+    browseData,
+    browseLoading,
+    selectedKeys,
+    loadStats,
+    loadFolder,
+    toggleSelect,
+    runAction,
   }
 }
