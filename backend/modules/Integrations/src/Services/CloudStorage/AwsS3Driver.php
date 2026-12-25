@@ -229,10 +229,14 @@ class AwsS3Driver implements CloudStorageDriverInterface
         $key = ltrim(($cleanFolder !== '' ? "{$cleanFolder}/" : '')."{$safeBase}.{$ext}", '/');
 
         try {
-            $this->buildDisk($credentials, $config)->put($key, $contents, [
-                'visibility' => 'public',
-                'ContentType' => $mimeType ?: 'application/octet-stream',
-            ]);
+            $disk = $this->buildDisk($credentials, $config);
+            $contentType = $mimeType ?: 'application/octet-stream';
+            try {
+                $disk->put($key, $contents, ['visibility' => 'public', 'ContentType' => $contentType]);
+            } catch (Throwable) {
+                // Retry without ACL visibility for buckets with "Bucket owner enforced" (ACLs disabled)
+                $disk->put($key, $contents, ['ContentType' => $contentType]);
+            }
         } catch (RuntimeException $e) {
             throw $e;
         } catch (Throwable $e) {

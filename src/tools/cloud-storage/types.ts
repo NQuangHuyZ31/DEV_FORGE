@@ -37,6 +37,7 @@ export interface CloudTransferResult {
   transferred: number
   failed: number
   mode: 'copy' | 'move'
+  errors?: string[]
 }
 
 export interface CloudSyncResult {
@@ -44,4 +45,5 @@ export interface CloudSyncResult {
   skipped: number
   failed: number
   total_source: number
+  errors?: string[]
 }

@@ -151,7 +151,7 @@ class CloudStorageService
 
     /**
      * @param  list<array{object_key: string, name: string, url: string, mime_type?: string|null}>  $items
-     * @return array{transferred: int, failed: int, mode: string}
+     * @return array{transferred: int, failed: int, mode: string, errors: list<string>}
      */
     public function transferForUser(
         User $user,
@@ -168,6 +168,7 @@ class CloudStorageService
 
         $transferred = 0;
         $failed = 0;
+        $errors = [];
         $cleanTarget = trim($targetFolder, '/');
 
         foreach ($items as $item) {
@@ -199,15 +200,22 @@ class CloudStorageService
                     $srcDriver->delete((string) $item['object_key'], $srcConn['credentials'], $srcConn['config']);
                 }
                 $transferred++;
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 $failed++;
+                if (count($errors) < 5) {
+                    $errors[] = "{$item['name']}: {$e->getMessage()}";
+                }
             }
         }
 
-        return ['transferred' => $transferred, 'failed' => $failed, 'mode' => $mode];
+        if ($transferred === 0 && $failed > 0) {
+            throw new RuntimeException($errors[0] ?? 'Cloud transfer failed for all files.', 422);
+        }
+
+        return ['transferred' => $transferred, 'failed' => $failed, 'mode' => $mode, 'errors' => $errors];
     }
 
-    /** @return array{copied: int, skipped: int, failed: int, total_source: int} */
+    /** @return array{copied: int, skipped: int, failed: int, total_source: int, errors: list<string>} */
     public function syncForUser(
         User $user,
         string $sourceProvider,
@@ -236,7 +244,7 @@ class CloudStorageService
 
         $batch = array_slice($missing, 0, 20);
         if ($batch === []) {
-            return ['copied' => 0, 'skipped' => $skipped, 'failed' => 0, 'total_source' => count($srcList['files'])];
+            return ['copied' => 0, 'skipped' => $skipped, 'failed' => 0, 'total_source' => count($srcList['files']), 'errors' => []];
         }
 
         $res = $this->transferForUser($user, $sourceProvider, $targetProvider, $targetFolder, 'copy', $batch);
@@ -246,6 +254,7 @@ class CloudStorageService
             'skipped' => $skipped,
             'failed' => $res['failed'],
             'total_source' => count($srcList['files']),
+            'errors' => $res['errors'],
         ];
     }
 

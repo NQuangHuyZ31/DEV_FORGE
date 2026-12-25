@@ -77,7 +77,14 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
         mode,
         items,
       })
-      message.success(t('cloudExplorer.transferDone', { count: res.transferred, failed: res.failed }))
+      const msg = t('cloudExplorer.transferDone', { count: res.transferred, failed: res.failed })
+      if (res.failed > 0 && res.transferred === 0) {
+        message.error(res.errors?.[0] || msg)
+      } else if (res.failed > 0) {
+        message.warning(`${msg}${res.errors?.[0] ? ` — ${res.errors[0]}` : ''}`)
+      } else {
+        message.success(msg)
+      }
       if (mode === 'move') await loadPane(direction === 'l2r' ? 'left' : 'right', src.provider, src.folder)
       await loadPane(direction === 'l2r' ? 'right' : 'left', dst.provider, dst.folder)
     } catch (err) {
@@ -100,7 +107,14 @@ export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }>
         target_provider: dst.provider,
         target_folder: dst.folder,
       })
-      message.success(t('cloudExplorer.syncDone', { copied: res.copied, skipped: res.skipped, failed: res.failed }))
+      const msg = t('cloudExplorer.syncDone', { copied: res.copied, skipped: res.skipped, failed: res.failed })
+      if (res.failed > 0 && res.copied === 0) {
+        message.error(res.errors?.[0] || msg)
+      } else if (res.failed > 0) {
+        message.warning(`${msg}${res.errors?.[0] ? ` — ${res.errors[0]}` : ''}`)
+      } else {
+        message.success(msg)
+      }
       await loadPane(direction === 'l2r' ? 'right' : 'left', dst.provider, dst.folder)
     } catch (err) {
       message.error(extractApiErrorMessage(err, t('cloudExplorer.syncError')))
