@@ -41,7 +41,7 @@ const MOCK_TOOLS: ToolMetadata[] = [
     category: 'workspace',
     icon: 'FileTextOutlined',
     tags: ['notes'],
-    badge: 'Pro',
+    badge: 'Beta',
   },
 ]
 
@@ -50,7 +50,7 @@ describe('buildSidebarGroupItems', () => {
     cleanup()
   })
 
-  it('hides internal code/category badges, keeps New/Beta badges, and reserves right padding', () => {
+  it('hides New and internal code badges, keeps Beta badge, and reserves right padding', () => {
     const groups = buildSidebarGroupItems('DATA UTILITIES', MOCK_TOOLS, 'blue', false)
     const items = (groups[0] as { children?: Array<{ key: string; label: React.ReactNode }> })?.children ?? []
     expect(items).toHaveLength(3)
@@ -66,9 +66,10 @@ describe('buildSidebarGroupItems', () => {
     expect(screen.queryByText('F-01')).toBeNull()
     expect(screen.queryByText('F-16')).toBeNull()
     expect(screen.queryByText('Core')).toBeNull()
+    expect(screen.queryByText('New')).toBeNull()
 
-    const newBadge = screen.getByText('New')
-    expect(newBadge.closest('div.group')?.className).toContain('pr-5')
+    const betaBadge = screen.getByText('Beta')
+    expect(betaBadge.closest('div.group')?.className).toContain('pr-5')
     expect(screen.getByText('JSON Formatter').className).toContain('truncate')
   })
 
@@ -84,7 +85,7 @@ describe('buildSidebarGroupItems', () => {
       </div>,
     )
 
-    expect(screen.queryByText('New')).toBeNull()
+    expect(screen.queryByText('Beta')).toBeNull()
     expect(screen.queryByLabelText('Sign in required')).toBeNull()
   })
 

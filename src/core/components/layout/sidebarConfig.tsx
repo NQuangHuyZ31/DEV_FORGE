@@ -46,7 +46,7 @@ export interface SidebarGroupOptions {
   showGroupHeader?: boolean
 }
 
-const HIGHLIGHT_BADGES = new Set(['New', 'Beta'])
+const HIGHLIGHT_BADGES = new Set(['Beta'])
 
 export const buildSidebarGroupItems = (
   label: string,
