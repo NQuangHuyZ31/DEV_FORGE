@@ -28,7 +28,7 @@ export const DateToTimestampCard: React.FC<DateToTimestampCardProps> = ({
       </Space>
     }
   >
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <div>
         <Text strong>{t('timestamp.selectDateTime')}</Text>
         <div style={{ marginTop: 6 }}>

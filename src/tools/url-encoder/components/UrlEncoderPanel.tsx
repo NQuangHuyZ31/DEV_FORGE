@@ -59,7 +59,7 @@ export const UrlEncoderPanel: React.FC<UrlEncoderPanelProps> = (props) => {
       </div>
 
       {props.error && (
-        <Alert type="error" showIcon message={t('urlEncoder.errorTitle')} description={props.error} className="mb-4" />
+        <Alert type="error" showIcon title={t('urlEncoder.errorTitle')} description={props.error} className="mb-4" />
       )}
 
       <Row gutter={[16, 16]}>

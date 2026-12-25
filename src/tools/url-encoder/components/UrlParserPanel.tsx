@@ -36,9 +36,9 @@ export const UrlParserPanel: React.FC = () => {
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
       <Card className="config-card">
-        <Space direction="vertical" style={{ width: '100%' }} size="small">
+        <Space orientation="vertical" style={{ width: '100%' }} size="small">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <Text strong>{t('urlEncoder.parseEditTitle')}</Text>
             <Space size="small">
@@ -51,7 +51,7 @@ export const UrlParserPanel: React.FC = () => {
       </Card>
 
       {!parsed.valid ? (
-        <Alert type="warning" showIcon message={t('urlEncoder.invalidUrl')} description={parsed.error} />
+        <Alert type="warning" showIcon title={t('urlEncoder.invalidUrl')} description={parsed.error} />
       ) : (
         <>
           <Card title={<Text strong>{t('urlEncoder.urlComponents')}</Text>}>

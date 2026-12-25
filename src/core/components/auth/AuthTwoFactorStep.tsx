@@ -55,7 +55,7 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
       <Alert
         type="info"
         showIcon
-        message={t('auth.twoFactorRequired')}
+        title={t('auth.twoFactorRequired')}
         description={useRecovery ? t('auth.recoveryAlertDesc') : t('auth.otpAlertDesc')}
       />
 
@@ -88,7 +88,7 @@ export const AuthTwoFactorStep: React.FC<AuthTwoFactorStepProps> = ({
         </Button>
       </div>
 
-      <Space className="w-full" direction="vertical" size="small">
+      <Space className="w-full" orientation="vertical" size="small">
         <motion.div whileHover={{ y: -1 }} whileTap={{ scale: 0.99 }}>
           <Button
             type="primary"

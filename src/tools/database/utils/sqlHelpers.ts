@@ -1,4 +1,5 @@
 import { format } from 'sql-formatter'
+import { getJsonStorageItem, setJsonStorageItem } from '@/core/utils/storage'
 import type { DbDriver } from '../types/database'
 
 export interface QueryHistoryEntry {
@@ -39,19 +40,10 @@ export function toSqlInserts(tableName: string, columns: string[], rows: Array<R
 }
 
 export function loadQueryHistory(): QueryHistoryEntry[] {
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : []
-  } catch {
-    return []
-  }
+  const parsed = getJsonStorageItem<unknown>(HISTORY_KEY, [])
+  return Array.isArray(parsed) ? (parsed as QueryHistoryEntry[]).slice(0, MAX_HISTORY) : []
 }
 
 export function saveQueryHistory(entries: QueryHistoryEntry[]): void {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)))
-  } catch {
-    // ignore storage quota errors
-  }
+  setJsonStorageItem(HISTORY_KEY, entries.slice(0, MAX_HISTORY))
 }

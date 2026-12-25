@@ -30,7 +30,7 @@ export const CommitDetailDrawer: React.FC<CommitDetailDrawerProps> = ({
       {loading ? (
         <div className="py-12 text-center"><Spin size="large" /></div>
       ) : detail ? (
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <Descriptions bordered size="small" column={1}>
             <Descriptions.Item label="SHA"><Text code>{detail.sha}</Text></Descriptions.Item>
             <Descriptions.Item label={t('integrations.authorLabel')}>{detail.author_name}</Descriptions.Item>

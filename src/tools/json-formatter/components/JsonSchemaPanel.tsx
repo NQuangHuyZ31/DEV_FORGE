@@ -37,7 +37,7 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, 
   }, [onRegisterExport, payloadJson])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap>
         <Button onClick={() => setPayloadJson(currentInput)} disabled={!currentInput.trim()}>
           {t('jf.useAsPayload')}
@@ -46,14 +46,14 @@ export const JsonSchemaPanel: React.FC<JsonSchemaPanelProps> = ({ currentInput, 
       </Space>
 
       {result.error ? (
-        <Alert type="error" showIcon message={t('jf.validationError')} description={result.error} />
+        <Alert type="error" showIcon title={t('jf.validationError')} description={result.error} />
       ) : result.valid ? (
-        <Alert type="success" showIcon message={t('jf.schemaPassed')} description={t('jf.schemaPassedDesc')} />
+        <Alert type="success" showIcon title={t('jf.schemaPassed')} description={t('jf.schemaPassedDesc')} />
       ) : (
         <Alert
           type="error"
           showIcon
-          message={t('jf.schemaFailed', { count: result.issues.length })}
+          title={t('jf.schemaFailed', { count: result.issues.length })}
           description={
             <List
               size="small"

@@ -16,7 +16,7 @@ export const AppBrand: React.FC = () => (
         </span>
         <Tag
           color="blue"
-          bordered={false}
+          variant="filled"
           className="!hidden sm:!inline-flex !text-[11px] !px-1.5 !font-semibold !m-0 !leading-[18px] shrink-0"
         >
           {__APP_VERSION__}

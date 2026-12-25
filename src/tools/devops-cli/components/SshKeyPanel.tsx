@@ -47,7 +47,7 @@ export const SshKeyPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={12}>
         <Card title={<Text strong>{t('devopsCli.sshKeypairTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Space wrap>
               <Segmented value={algo} onChange={(v) => setAlgo(v as 'ECDSA' | 'RSA')} options={[{ label: 'ECDSA (P-256)', value: 'ECDSA' }, { label: 'RSA (2048-bit)', value: 'RSA' }]} />
               <Button type="primary" icon={<KeyOutlined />} loading={generating} onClick={() => void handleGenerate()}>{t('devopsCli.generateKeypair')}</Button>
@@ -79,7 +79,7 @@ export const SshKeyPanel: React.FC = () => {
 
       <Col xs={24} lg={12}>
         <Card title={<Text strong>{t('devopsCli.sshConfigTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Space orientation="vertical" style={{ width: '100%' }} size="small">
             <Row gutter={8}>
               <Col span={12}><Input value={alias} onChange={(e) => setAlias(e.target.value)} placeholder={t('devopsCli.hostAlias')} /></Col>
               <Col span={12}><Input value={hostName} onChange={(e) => setHostName(e.target.value)} placeholder={t('devopsCli.ipDomain')} /></Col>

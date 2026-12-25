@@ -14,9 +14,9 @@ export const UuidInspectorPanel: React.FC = () => {
   const result = useMemo(() => inspectId(input), [input])
 
   return (
-    <Space direction="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%', marginTop: 16 }} size="middle">
       <Card className="config-card">
-        <Space direction="vertical" style={{ width: '100%' }} size="small">
+        <Space orientation="vertical" style={{ width: '100%' }} size="small">
           <Input
             prefix={<SearchOutlined />}
             value={input}
@@ -34,7 +34,7 @@ export const UuidInspectorPanel: React.FC = () => {
       </Card>
 
       {!result.valid ? (
-        <Alert type="error" showIcon message={t('uuid.invalidId')} description={result.error} />
+        <Alert type="error" showIcon title={t('uuid.invalidId')} description={result.error} />
       ) : (
         <Card title={<Text strong>{t('uuid.inspectionResult')}</Text>} extra={<CopyButton text={result.normalized ?? ''} size="small" />}>
           <Descriptions bordered column={1} size="small">

@@ -76,7 +76,7 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
         <Alert
           type="error"
           showIcon
-          message={t('jf.syntaxError')}
+          title={t('jf.syntaxError')}
           description={
             <div>
               <Text>{props.errorInfo.message}</Text>
@@ -92,7 +92,7 @@ export const FormatterWorkspace: React.FC<FormatterWorkspaceProps> = (props) => 
       )}
 
       {props.isValid === true && !props.errorInfo && (
-        <Alert type="success" showIcon message={t('jf.validTitle')} description={t('jf.validDesc')} style={{ marginBottom: 16 }} />
+        <Alert type="success" showIcon title={t('jf.validTitle')} description={t('jf.validDesc')} style={{ marginBottom: 16 }} />
       )}
 
       <Row gutter={[16, 16]}>

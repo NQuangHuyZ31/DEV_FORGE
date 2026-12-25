@@ -98,7 +98,7 @@ export const ResponseViewer: React.FC<ResponseViewerProps> = ({
         <Alert
           type={errorInfo.group === 'cors' || errorInfo.group === 'network' ? 'warning' : 'error'}
           showIcon
-          message={errorInfo.title}
+          title={errorInfo.title}
           description={
             <div>
               <Paragraph>{errorInfo.message}</Paragraph>

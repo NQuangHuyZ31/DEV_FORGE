@@ -94,7 +94,7 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
           </div>
 
           {state.fileError && (
-            <Alert type="error" showIcon message={state.fileError} style={{ marginBottom: 12 }} />
+            <Alert type="error" showIcon title={state.fileError} style={{ marginBottom: 12 }} />
           )}
 
           {state.imagePreviewUrl ? (
@@ -119,7 +119,7 @@ export const Base64FileTab: React.FC<Base64FileTabProps> = ({ onRegisterExport }
               <Alert
                 type="info"
                 showIcon
-                message={t('base64.binaryDetected')}
+                title={t('base64.binaryDetected')}
                 description={t('base64.binaryDetectedDesc')}
               />
             )

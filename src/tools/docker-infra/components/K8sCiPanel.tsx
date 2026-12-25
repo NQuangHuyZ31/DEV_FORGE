@@ -33,7 +33,7 @@ export const K8sCiPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('dockerInfra.k8sCiTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div className="overflow-x-auto max-w-full">
               <Segmented
                 value={kind} onChange={(val) => setKind(val as K8sCiKind)}
@@ -68,7 +68,7 @@ export const K8sCiPanel: React.FC = () => {
                   items={[{
                     key: 'k8s-adv', label: t('dockerInfra.advK8sLabel'),
                     children: (
-                      <Space direction="vertical" style={{ width: '100%' }} size="small">
+                      <Space orientation="vertical" style={{ width: '100%' }} size="small">
                         {k8s.includeIngress && <Input value={k8s.host} onChange={(e) => setK8s({ ...k8s, host: e.target.value })} placeholder={t('dockerInfra.ingressHostPlaceholder')} />}
                         {k8s.includeProbes && <Input value={k8s.healthPath} onChange={(e) => setK8s({ ...k8s, healthPath: e.target.value })} placeholder={t('dockerInfra.healthPathPlaceholder')} />}
                         {k8s.includeConfigMap && <Input.TextArea rows={2} value={k8s.envConfig} onChange={(e) => setK8s({ ...k8s, envConfig: e.target.value })} placeholder="KEY=VALUE" />}

@@ -33,7 +33,7 @@ export const UrlQrPanel: React.FC = () => {
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={14}>
         <Card title={<Text strong>{t('urlEncoder.qrStyleTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Segmented
               value={type}
               onChange={(v) => setType(v as QrContentType)}
@@ -75,7 +75,7 @@ export const UrlQrPanel: React.FC = () => {
             )}
 
             {type === 'email' && (
-              <Space direction="vertical" style={{ width: '100%' }} size="small">
+              <Space orientation="vertical" style={{ width: '100%' }} size="small">
                 <Input value={emailTo} onChange={(e) => setEmailTo(e.target.value)} placeholder={t('urlEncoder.emailToPlaceholder')} />
                 <Input value={emailSubject} onChange={(e) => setEmailSubject(e.target.value)} placeholder={t('urlEncoder.emailSubjectPlaceholder')} />
                 <Input.TextArea rows={2} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} placeholder={t('urlEncoder.emailBodyPlaceholder')} />

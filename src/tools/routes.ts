@@ -1,9 +1,12 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import type { RouteObject } from 'react-router-dom'
 import { RequireAuth } from '@/core/components/auth/RequireAuth'
 import { NotFoundPage } from '@/core/components/common/NotFoundPage'
-import { HomeLauncherPage } from '@/core/components/home/HomeLauncherPage'
 import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
+
+const LazyHomeLauncherPage = lazy(() =>
+  import('@/core/components/home/HomeLauncherPage').then((m) => ({ default: m.HomeLauncherPage })),
+)
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
 import { uuidRoute } from './uuid/route'
@@ -49,10 +52,14 @@ export const toolRouteModules: ToolRouteModule[] = [
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
-  const homeElement = React.createElement(HomeLauncherPage, {
-    tools: toolRouteModules.map((module) => module.metadata),
-    onSelectTool: context.onSelectTool,
-  })
+  const homeElement = React.createElement(
+    Suspense,
+    { fallback: null },
+    React.createElement(LazyHomeLauncherPage, {
+      tools: toolRouteModules.map((module) => module.metadata),
+      onSelectTool: context.onSelectTool,
+    }),
+  )
 
   return [
     {

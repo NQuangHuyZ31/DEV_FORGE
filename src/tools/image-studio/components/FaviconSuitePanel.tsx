@@ -55,7 +55,7 @@ export const FaviconSuitePanel: React.FC<FaviconSuitePanelProps> = ({ initialFil
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('imageStudio.faviconTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone hint={t('imageStudio.faviconHint')} onFilesSelected={([file]) => setFromFile(file)} />
             <div className="flex items-center justify-between gap-2">
               <Text>{t('imageStudio.backgroundLabel')}</Text>

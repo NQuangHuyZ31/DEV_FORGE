@@ -67,7 +67,7 @@ export const Base64HexTab: React.FC<Base64HexTabProps> = ({
         <Alert
           type="error"
           showIcon
-          message={t('base64.hexError')}
+          title={t('base64.hexError')}
           description={state.error}
           style={{ marginBottom: 16 }}
         />

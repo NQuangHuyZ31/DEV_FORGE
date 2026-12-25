@@ -26,7 +26,7 @@ export const UrlUtmPanel: React.FC = () => {
     <Row gutter={[16, 16]} className="mt-4">
       <Col xs={24} lg={14}>
         <Card title={<Text strong>{t('urlEncoder.utmTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Space orientation="vertical" style={{ width: '100%' }} size="small">
             <Space wrap size="small">
               <Text type="secondary">{t('urlEncoder.presets')}</Text>
               {UTM_PRESETS.map((p) => (
@@ -79,9 +79,9 @@ export const UrlUtmPanel: React.FC = () => {
           extra={<CopyButton text={result.result} size="small" />}
         >
           {!result.success ? (
-            <Alert type="warning" showIcon message={result.error} />
+            <Alert type="warning" showIcon title={result.error} />
           ) : (
-            <Space direction="vertical" style={{ width: '100%' }} size="middle" align="center">
+            <Space orientation="vertical" style={{ width: '100%' }} size="middle" align="center">
               <Input.TextArea value={result.result} readOnly rows={3} className="monospace-editor" />
               <QrPreviewCard value={result.result} size={172} filenameBase="devforge-utm-qr" />
             </Space>

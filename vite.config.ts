@@ -138,6 +138,16 @@ export default defineConfig({
               priority: 40,
             },
             {
+              name: 'vendor-antd',
+              test: /[\\/]node_modules[\\/](antd|@ant-design|@rc-component|rc-[a-z-]+)[\\/]/,
+              priority: 35,
+            },
+            {
+              name: 'vendor-state',
+              test: /[\\/]node_modules[\\/](@reduxjs|react-redux|redux|immer|i18next|react-i18next|axios)[\\/]/,
+              priority: 30,
+            },
+            {
               name: 'vendor-codemirror',
               test: /[\\/]node_modules[\\/](@codemirror|@uiw[\\/]react-codemirror|@lezer)[\\/]/,
               priority: 25,

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Alert, Button, Col, Row, Select, Space, Tag } from 'antd'
+import { Alert, Button, Col, Row, Select, Space } from 'antd'
 import { DatabaseOutlined, SettingOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
@@ -23,19 +23,16 @@ export const DatabaseTool: React.FC = () => {
       <ToolHeader
         title={t('toolMeta.database.title')}
         description={t('toolMeta.database.desc')}
+        sectionIcon={<DatabaseOutlined />}
+        sectionLabel={t(`submenus.database.${activeView}`)}
         extra={
-          <Space wrap>
-            <Tag color="blue" icon={<DatabaseOutlined />} style={{ marginInlineEnd: 0 }}>
-              {t(`submenus.database.${activeView}`)}
-            </Tag>
-            <Button
-              size="small"
-              icon={<SettingOutlined />}
-              onClick={() => void navigate(activeView === 'connections' ? '/database' : '/database/connections')}
-            >
-              {activeView === 'connections' ? t('dbStudio.openWorkbench') : t('dbStudio.manageConnections')}
-            </Button>
-          </Space>
+          <Button
+            size="small"
+            icon={<SettingOutlined />}
+            onClick={() => void navigate(activeView === 'connections' ? '/database' : '/database/connections')}
+          >
+            {activeView === 'connections' ? t('dbStudio.openWorkbench') : t('dbStudio.manageConnections')}
+          </Button>
         }
       />
 

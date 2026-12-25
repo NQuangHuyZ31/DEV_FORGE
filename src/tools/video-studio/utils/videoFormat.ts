@@ -1,3 +1,4 @@
+import { formatBytes } from '@/core/utils/file'
 import { ALLOWED_VIDEO_EXTENSIONS, ASPECT_OPTIONS, MAX_CANVAS_SIDE } from '../configs/videoPresets'
 import type { VideoAspectPreset, VideoFilterState } from '../types/video'
 
@@ -14,9 +15,7 @@ export function formatDuration(seconds: number): string {
 
 export function formatVideoSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B'
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return formatBytes(bytes)
 }
 
 export function buildCssFilterString(f?: VideoFilterState): string {

@@ -54,7 +54,7 @@ export const ImageBase64Panel: React.FC = () => {
           title={<Text strong>{t('imageStudio.base64Title')}</Text>}
           extra={formattedOutput && <CopyButton text={formattedOutput} size="small" />}
         >
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <ImageDropzone onFilesSelected={([file]) => handleFile(file)} />
             <Segmented size="small" value={snippetMode} onChange={(v) => setSnippetMode(v as 'uri' | 'img' | 'css')} options={[{ label: 'Data URI', value: 'uri' }, { label: 'HTML <img>', value: 'img' }, { label: 'CSS url()', value: 'css' }]} />
             <Input.TextArea rows={5} value={formattedOutput} onChange={(e) => setDataUri(e.target.value)} placeholder={t('imageStudio.base64Placeholder')} className="monospace-editor text-xs" />

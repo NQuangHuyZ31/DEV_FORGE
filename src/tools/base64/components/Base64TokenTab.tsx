@@ -46,7 +46,7 @@ export const Base64TokenTab: React.FC<Base64TokenTabProps> = ({ defaultToken, on
   }, [basicDecodeResult, basicInput, jwtInput, jwtResult, mode, onRegisterExport])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Space wrap>
         <Segmented
           value={mode}

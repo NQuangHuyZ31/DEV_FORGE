@@ -29,7 +29,7 @@ export const DockerComposePanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('dockerInfra.composeServicesTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('dockerInfra.stackPresetsLabel')}</Text>
               <Space wrap size={4} className="mt-1">

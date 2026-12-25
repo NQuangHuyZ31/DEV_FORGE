@@ -38,12 +38,12 @@ export const AuthTab: React.FC<AuthTabProps> = ({
         type="info"
         showIcon
         icon={<SafetyCertificateOutlined />}
-        message={t('apiClient.authIsolationTitle')}
+        title={t('apiClient.authIsolationTitle')}
         description={t('apiClient.authIsolationDesc')}
         style={{ marginBottom: 16 }}
       />
 
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <div>
           <Text strong>{t('apiClient.authTypeLabel')}</Text>
           <div style={{ marginTop: 8 }}>
@@ -81,7 +81,7 @@ export const AuthTab: React.FC<AuthTabProps> = ({
         )}
 
         {authType === 'apikey' && (
-          <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Space orientation="vertical" style={{ width: '100%' }} size="small">
             <Row gutter={[12, 12]}>
               <Col xs={24} sm={10}>
                 <Text strong>{t('apiClient.apiKeyNameLabel')}</Text>

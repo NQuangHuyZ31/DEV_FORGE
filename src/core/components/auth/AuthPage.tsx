@@ -57,7 +57,7 @@ export const AuthPage: React.FC = () => {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2 }}
             >
-              <Alert type="error" showIcon message={auth.error} className="!mt-4" />
+              <Alert type="error" showIcon title={auth.error} className="!mt-4" />
             </motion.div>
           )}
         </AnimatePresence>

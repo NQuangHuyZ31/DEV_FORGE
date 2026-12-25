@@ -46,7 +46,7 @@ export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaul
             </Button>
           }
         >
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('timestamp.startLabel')}</Text>
               <Input value={startInput} onChange={(e) => setStartInput(e.target.value)} style={{ marginTop: 6 }} />
@@ -57,7 +57,7 @@ export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaul
             </div>
 
             {!diffResult.isValid ? (
-              <Alert type="warning" showIcon message={diffResult.error} />
+              <Alert type="warning" showIcon title={diffResult.error} />
             ) : (
               <Descriptions bordered size="small" column={1}>
                 <Descriptions.Item label={t('timestamp.direction')}>
@@ -86,7 +86,7 @@ export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaul
 
       <Col xs={24} lg={12}>
         <Card title={t('timestamp.addSubtractTitle')}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <div>
               <Text strong>{t('timestamp.baseLabel')}</Text>
               <Input value={mathBase} onChange={(e) => setMathBase(e.target.value)} style={{ marginTop: 6 }} />
@@ -111,7 +111,7 @@ export const DateCalculatorPanel: React.FC<DateCalculatorPanelProps> = ({ defaul
             </Space>
 
             {!mathResult.isValid ? (
-              <Alert type="warning" showIcon message={mathResult.error} />
+              <Alert type="warning" showIcon title={mathResult.error} />
             ) : (
               <Descriptions bordered size="small" column={1}>
                 <Descriptions.Item label={t('timestamp.utcIso')}>

@@ -54,7 +54,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
     <div style={{ width: 300, maxWidth: 'calc(100vw - 32px)', maxHeight: '75vh', overflowY: 'auto' }}>
       {props.isAdmin && (
         <>
-          <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Space orientation="vertical" style={{ width: '100%' }} size="small">
             <div className="flex items-center justify-between gap-2">
               <Text strong style={{ fontSize: 12 }}>{t('theme.preset')} {props.isPreviewing ? t('theme.previewSuffix') : ''}</Text>
               <Tag color={currentPreset.primaryColor} style={{ marginInlineEnd: 0 }}>{currentPreset.label}</Tag>
@@ -92,7 +92,7 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
         />
       </div>
 
-      <Space direction="vertical" style={{ width: '100%', marginTop: 10 }} size="small">
+      <Space orientation="vertical" style={{ width: '100%', marginTop: 10 }} size="small">
         {THEME_EFFECT_ITEMS.map((item) => (
           <div key={item.key} className="flex items-center justify-between gap-2">
             <Text style={{ fontSize: 13 }}>{t(`theme.effects.${item.key}`, { defaultValue: item.label })}</Text>
@@ -124,11 +124,11 @@ export const ThemePopoverContent: React.FC<ThemePopoverContentProps> = (props) =
       {props.isAdmin && (
         <>
           <Divider style={{ margin: '10px 0' }} />
-          <Space direction="vertical" style={{ width: '100%' }} size="small">
+          <Space orientation="vertical" style={{ width: '100%' }} size="small">
             <Button type="primary" size="small" block loading={props.savingGlobal} onClick={props.onApplyGlobal}>
               {t('theme.applyGlobal')}
             </Button>
-            {props.feedback && <Alert type="info" showIcon message={props.feedback} />}
+            {props.feedback && <Alert type="info" showIcon title={props.feedback} />}
           </Space>
         </>
       )}

@@ -32,7 +32,7 @@ export const WebServerPanel: React.FC = () => {
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={10}>
         <Card title={<Text strong>{t('dockerInfra.webServerTitle')}</Text>}>
-          <Space direction="vertical" style={{ width: '100%' }} size="middle">
+          <Space orientation="vertical" style={{ width: '100%' }} size="middle">
             <Segmented
               value={cfg.kind} onChange={(val) => setCfg({ ...cfg, kind: val as WebServerKind })}
               options={[{ label: 'Nginx', value: 'nginx' }, { label: 'Apache VirtualHost', value: 'apache' }]}

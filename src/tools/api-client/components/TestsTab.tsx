@@ -30,7 +30,7 @@ export const TestsTab: React.FC<TestsTabProps> = ({ rules, onChange }) => {
   }
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="small">
+    <Space orientation="vertical" style={{ width: '100%' }} size="small">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <Paragraph type="secondary" style={{ margin: 0 }}>
           {t('apiClient.testsDesc')}

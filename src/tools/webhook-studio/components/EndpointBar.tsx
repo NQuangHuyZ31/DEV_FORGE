@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button, Card, Input, Popconfirm, Select, Space, Tag, Tooltip, message } from 'antd'
 import { CopyOutlined, DeleteOutlined, PlusOutlined, SettingOutlined, SyncOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { copyToClipboard } from '@/core/utils/clipboard'
 import type { WebhookEndpointItem } from '../types/webhook'
 
 export interface EndpointBarProps {
@@ -46,12 +47,9 @@ export const EndpointBar: React.FC<EndpointBarProps> = ({
 
   const handleCopy = async () => {
     if (!selected?.url) return
-    try {
-      await navigator.clipboard.writeText(selected.url)
-      message.success(t('webhookStudio.urlCopied'))
-    } catch {
-      message.error(t('webhookStudio.actionError'))
-    }
+    const res = await copyToClipboard(selected.url)
+    if (res.success) message.success(t('webhookStudio.urlCopied'))
+    else message.error(t('webhookStudio.actionError'))
   }
 
   const handlePing = async () => {

@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Alert, Button, Card, Segmented, Select, Space, Tag } from 'antd'
+import { Button, Card, Segmented, Select, Space, Tag } from 'antd'
 import { LinkOutlined, PlusOutlined, ReloadOutlined, RocketOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { AuthRequiredAlert } from '@/core/components/common/AuthRequiredAlert'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
 import { useAppDispatch } from '@/core/store/hooks'
 import { DeployConnectionsPanel } from './components/DeployConnectionsPanel'
@@ -34,11 +35,13 @@ export const DeployHubTool: React.FC = () => {
       <ToolHeader
         title={t('toolMeta.deploy-hub.title')}
         description={t('toolMeta.deploy-hub.desc')}
+        sectionLabel={t(`submenus.deploy-hub.${activeView}`)}
         extra={
-          <Space wrap>
-            <Tag color="blue" style={{ marginInlineEnd: 0 }}>{t(`submenus.deploy-hub.${activeView}`)}</Tag>
-            {hub.activeConnection && <Tag color="green" style={{ marginInlineEnd: 0 }}><RocketOutlined /> {hub.activeConnection.account_username ?? hub.provider}</Tag>}
-          </Space>
+          hub.activeConnection ? (
+            <Tag color="green" className="!me-0">
+              <RocketOutlined /> {hub.activeConnection.account_username ?? hub.provider}
+            </Tag>
+          ) : undefined
         }
       />
 
@@ -94,9 +97,8 @@ export const DeployHubTool: React.FC = () => {
           </Card>
 
           {!isConnected ? (
-            <Alert
+            <AuthRequiredAlert
               type="warning"
-              showIcon
               title={hub.user ? t('deployHub.connectRequiredTitle') : t('deployHub.loginRequiredTitle')}
               description={hub.user ? t('deployHub.connectRequiredDesc') : t('deployHub.loginRequiredDesc')}
               action={

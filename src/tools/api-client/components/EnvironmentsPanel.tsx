@@ -45,7 +45,7 @@ export const EnvironmentsPanel: React.FC<EnvironmentsPanelProps> = (props) => {
         </Button>
       }
     >
-      <Space direction="vertical" style={{ width: '100%' }} size="middle">
+      <Space orientation="vertical" style={{ width: '100%' }} size="middle">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Space wrap>
             <Text strong>{t('apiClient.activeProfile')}</Text>

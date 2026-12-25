@@ -47,7 +47,7 @@ export const AuthBrandPanel: React.FC = () => {
             <Text strong className="text-base block leading-tight">
               DevForge
             </Text>
-            <Tag color="blue" bordered={false} className="!m-0 !mt-0.5 text-[11px]">
+            <Tag color="blue" variant="filled" className="!m-0 !mt-0.5 text-[11px]">
               {t('auth.cockpitTag')}
             </Tag>
           </div>

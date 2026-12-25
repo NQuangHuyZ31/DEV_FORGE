@@ -32,9 +32,9 @@ export const DockerCommandPanel: React.FC = () => {
   const activeCommand = draft ?? command
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Card title={<Text strong>{t('dockerInfra.cliBuilderTitle')}</Text>}>
-        <Space direction="vertical" style={{ width: '100%' }} size="middle">
+        <Space orientation="vertical" style={{ width: '100%' }} size="middle">
           <Radio.Group
             value={cfg.action}
             onChange={(e) => setCfg({ ...cfg, action: e.target.value as DockerCliAction })}

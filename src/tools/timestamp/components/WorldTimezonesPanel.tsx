@@ -22,7 +22,7 @@ export const WorldTimezonesPanel: React.FC<WorldTimezonesPanelProps> = ({ defaul
   }, [parsed])
 
   return (
-    <Space direction="vertical" style={{ width: '100%' }} size="middle">
+    <Space orientation="vertical" style={{ width: '100%' }} size="middle">
       <Card className="config-card">
         <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -44,7 +44,7 @@ export const WorldTimezonesPanel: React.FC<WorldTimezonesPanelProps> = ({ defaul
       </Card>
 
       {!parsed ? (
-        <Alert type="warning" showIcon message={t('timestamp.invalidDateEpoch')} description={t('timestamp.invalidDateEpochDesc')} />
+        <Alert type="warning" showIcon title={t('timestamp.invalidDateEpoch')} description={t('timestamp.invalidDateEpochDesc')} />
       ) : (
         <Card
           title={

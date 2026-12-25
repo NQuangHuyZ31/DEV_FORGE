@@ -1,6 +1,5 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
-import { Tag } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
@@ -23,11 +22,8 @@ export const OpsHubTool: React.FC = () => {
       <ToolHeader
         title={t('toolMeta.ops-hub.title')}
         description={t('toolMeta.ops-hub.desc')}
-        extra={
-          <Tag color="blue" icon={<BellOutlined />} style={{ marginInlineEnd: 0 }}>
-            {t(`submenus.ops-hub.${activeView}`)}
-          </Tag>
-        }
+        sectionIcon={<BellOutlined />}
+        sectionLabel={t(`submenus.ops-hub.${activeView}`)}
       />
 
       <div className="mt-3">

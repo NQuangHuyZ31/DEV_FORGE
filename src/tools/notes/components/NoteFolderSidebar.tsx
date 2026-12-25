@@ -25,7 +25,7 @@ export const NoteFolderSidebar: React.FC<NoteFolderSidebarProps> = (props) => {
 
   return (
     <Card size="small" title={<Text strong>{t('notesPanel.folders')}</Text>}>
-      <Space direction="vertical" style={{ width: '100%' }} size="small">
+      <Space orientation="vertical" style={{ width: '100%' }} size="small">
         <Space.Compact style={{ width: '100%' }}>
           <Input
             size="small"
