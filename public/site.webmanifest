@@ -2,7 +2,7 @@
   "id": "/",
   "name": "DevForge — Developer Utilities & API Cockpit",
   "short_name": "DevForge",
-  "description": "Privacy-first developer utilities, REST API cockpit, Markdown/Spreadsheet notes, Image & Video Studio, Database Studio, Deploy Hub, and Ops Monitor.",
+  "description": "Privacy-first developer utilities, REST API & Webhook cockpit, Markdown/Spreadsheet notes, Image & Video Studio, Database Studio, Cross-Cloud Storage, Deploy Hub, Ops Monitor, and AI Hub.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
@@ -11,6 +11,11 @@
     {
       "name": "JSON Formatter",
       "url": "/json-formatter",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Webhook Studio",
+      "url": "/webhook-studio",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
@@ -36,6 +41,11 @@
     {
       "name": "Ops Monitor & Alerts",
       "url": "/ops-hub",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "AI Integration & Settings",
+      "url": "/ai-hub",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],

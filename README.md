@@ -8,9 +8,9 @@
 [![Ant Design](https://img.shields.io/badge/Ant%20Design-6-1677ff.svg)](https://ant.design/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4.svg)](https://tailwindcss.com/)
 [![Laravel](https://img.shields.io/badge/Laravel-12%20(PHP%208.3%2B)-ff2d20.svg)](https://laravel.com/)
-[![Vitest](https://img.shields.io/badge/Vitest-241%20passed-brightgreen.svg)](https://vitest.dev/)
-[![PHPUnit](https://img.shields.io/badge/PHPUnit-55%20passed-brightgreen.svg)](https://phpunit.de/)
-[![Version](https://img.shields.io/badge/Version-1.6.0-blue.svg)](./CHANGELOG.md)
+[![Vitest](https://img.shields.io/badge/Vitest-264%20passed-brightgreen.svg)](https://vitest.dev/)
+[![PHPUnit](https://img.shields.io/badge/PHPUnit-61%20passed-brightgreen.svg)](https://phpunit.de/)
+[![Version](https://img.shields.io/badge/Version-1.7.0-blue.svg)](./CHANGELOG.md)
 
 ---
 
@@ -31,7 +31,7 @@
 DevForge is organized into two cleanly separated parts with modular **Core + Feature/Tool** architecture on both sides:
 
 - **Frontend SPA (`src/`):** React 19 + TypeScript + Vite 8 + Ant Design 6 + Tailwind CSS 4 + Redux Toolkit (thunks & slices). Data utilities execute locally in the browser for instant feedback, with lazy-loaded tool routes and Rolldown vendor chunk splitting.
-- **Backend API (`backend/`):** PHP 8.3+ / Laravel 12 + PostgreSQL using modular packages (`modules/Core/`, `modules/Auth/`, `modules/ApiClient/`, `modules/Database/`, `modules/Integrations/`, `modules/Notes/`, `modules/Regex/`, `modules/Theme/`) and strict `Controller → Service → Repository` layering.
+- **Backend API (`backend/`):** PHP 8.3+ / Laravel 12 + PostgreSQL using modular packages (`modules/Core/`, `modules/Auth/`, `modules/Ai/`, `modules/ApiClient/`, `modules/Database/`, `modules/Integrations/`, `modules/Notes/`, `modules/Regex/`, `modules/Theme/`, `modules/Webhook/`) and strict `Controller → Service → Repository` layering.
 
 ---
 
@@ -48,18 +48,20 @@ DevForge is organized into two cleanly separated parts with modular **Core + Fea
 - **Image Studio (`src/tools/image-studio/`):** Browser Canvas & ONNX WebGPU/WASM AI Upscale (x2/x4) studio for batch compression, crop/filters, shape masks, custom frames, ICO favicons, sticky preview, before/after comparison, direct cloud image gallery with multi-select/bulk delete, and full EN/VI i18n.
 - **Video Studio (`src/tools/video-studio/`):** Client-side video trimmer/compressor, frame capture & contact sheets, filter/aspect editor, dual-engine GIF & Images-to-GIF maker (boomerang, reverse, captions, transitions, Web Worker encoding), WAV extractor, and FFmpeg WASM MP3/MP4 converter.
 - **Database Studio (`F-18`, `src/tools/database/`, `backend/modules/Database/`):** Connect to remote MySQL & PostgreSQL databases with encrypted credentials, inspect tables/columns, format & highlight SQL (`@codemirror/lang-sql`), browse query history, and run guarded read-only or write-enabled SQL queries with CSV/JSON export.
-- **Integrations, Cloud Storage, Deploy Hub & Ops Monitor (`src/tools/integrations/`, `src/tools/cloud-storage/`, `src/tools/deploy-hub/`, `src/tools/ops-hub/`):** GitHub Cockpit, multi-provider Cloud Storage (AWS S3 presigned & Cloudinary signed uploads), Deploy Hub (Vercel, Netlify, Cloudflare Pages, GitHub repo deploys, build settings, `.env` import/CRUD), and Ops Monitor & Alerts (Uptime/SSL monitoring, Sentry issues & incoming webhooks, `@sentry/react` browser capture, Slack/Discord/Telegram alerts).
+- **Integrations, Cloud Storage, Deploy Hub & Ops Monitor (`src/tools/integrations/`, `src/tools/cloud-storage/`, `src/tools/deploy-hub/`, `src/tools/ops-hub/`):** GitHub Cockpit, multi-provider Cloud Storage (AWS S3 presigned, Cloudinary signed uploads, Google Drive driver, dual-pane Cross-Cloud Explorer & Sync, Data & Storage overview), Deploy Hub (Vercel, Netlify, Cloudflare Pages, GitHub repo deploys, build settings, `.env` import/CRUD), and Ops Monitor & Alerts (Uptime/SSL monitoring, Sentry issues & incoming webhooks, `@sentry/react` browser capture, Slack/Discord/Telegram alerts).
+- **AI Hub & Floating AI Chat (`src/tools/ai-hub/`, `backend/modules/Ai/`, `src/core/components/ai/`):** Multi-provider BYOK AI integration (Gemini, OpenAI, Claude, Groq, OpenRouter, Custom) with live model discovery, task routing, fallback, usage stats, and workspace-wide SSE streaming AI chat.
 - **Developer Notes & Spreadsheets (`src/tools/notes/`):** CodeMirror Markdown & rich-text editor with sanitized live preview (`marked` + `DOMPurify`), DOCX import/export (`mammoth`), Excel-compatible spreadsheets with formulas & templates, folder organization, and PostgreSQL cloud sync.
 
-### 2. REST API Cockpit (`F-09`)
-- Full HTTP method support (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) powered by Axios with `AbortController` cancellation, 30s timeout, and 5MB payload safety guard.
+### 2. REST API & Webhook Cockpit (`F-09`, `F-19`)
+- **REST API Client (`src/tools/api-client/`):** Full HTTP method support (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) powered by Axios with `AbortController` cancellation, 30s timeout, and 5MB payload safety guard.
+- **Webhook Studio (`src/tools/webhook-studio/`, `backend/modules/Webhook/`):** Real-time incoming webhook inspector with filters, configurable mock responses & delays, request replay, Slack/Svix presets, HMAC-SHA256 signature debugger/sender, and persisted sent history.
 - Postman-style **Collections & Folders** persisted in PostgreSQL with cloud sync, folder rename/move, request history, environments, cURL import, multi-language codegen, and response assertions.
 - **Dual CORS Proxy:** Local Vite middleware (`/api/proxy`) in development and configurable proxy/fallback handling, plus smart preflight optimization (omitting `Content-Type` on bodyless `GET` requests).
 
 ### 3. Auth, Theme & Workspace Experience
 - **Authentication (`backend/modules/Auth/`):** JWT authentication with refresh token rotation & automatic 401 retry, registration, password change modal/endpoint, Google OAuth, env-toggleable Two-Factor Authentication (`Input.OTP` + recovery codes), and rate-limit throttling.
 - **Theme Module (`backend/modules/Theme/`):** Light/Dark mode, Ant Design primary color sync, local preview, intensity levels, and admin-managed global presets with Framer Motion & `canvas-confetti` effects.
-- **Responsive Bilingual Cockpit UI (EN/VI):** Full English & Vietnamese `i18n` with `LanguageSwitcher`, sticky collapsible sidebar on desktop, drawer navigation on mobile, live tool search, and unified clipboard utilities.
+- **Home Launcher, Maintenance Mode & Responsive Bilingual UI (EN/VI):** Dedicated `/` Home Launcher with search, per-user synced pinned favorites, and recents; global Maintenance Mode with animated countdown & admin bypass; full English & Vietnamese `i18n` with `LanguageSwitcher`, sticky collapsible sidebar, mobile drawer, and unified clipboard utilities.
 
 ---
 
@@ -84,23 +86,26 @@ DevForge/
 ├── .agents/                        # AI agent engineering rules & skills
 ├── backend/                        # Laravel 12 Modular API (PHP 8.3+ / PostgreSQL)
 │   ├── modules/
-│   │   ├── Core/                   # BaseController, BaseRepository, ApiResponseTrait, SafeUrlValidator, dynamic routing
-│   │   ├── Auth/                   # JWT auth, refresh rotation, change password, Google OAuth, 2FA
+│   │   ├── Core/                   # BaseController, BaseRepository, ApiResponseTrait, SafeUrlValidator, Maintenance, dynamic routing
+│   │   ├── Auth/                   # JWT auth, refresh rotation, user UI prefs, change password, Google OAuth, 2FA
+│   │   ├── Ai/                     # Multi-provider BYOK AI connections, model discovery, SSE streaming & routing
 │   │   ├── ApiClient/              # Saved folders, environments, HTTP requests & SSRF-safe CORS proxy
 │   │   ├── Database/               # Remote MySQL/PostgreSQL connections, schema explorer & guarded SQL runner
-│   │   ├── Integrations/           # GitHub, Cloud Storage (S3/Cloudinary), Deploy Hub & Ops Monitor/Alerts
+│   │   ├── Integrations/           # GitHub, Cloud Storage (S3/Cloudinary/Google Drive), Deploy Hub & Ops Monitor/Alerts
 │   │   ├── Notes/                  # Notes, spreadsheets & folders persistence
 │   │   ├── Regex/                  # Cloud-synced custom regex presets
-│   │   └── Theme/                  # Admin-managed global theme presets
+│   │   ├── Theme/                  # Admin-managed global theme presets
+│   │   └── Webhook/                # Incoming webhook inspector, mock responses, replay & HMAC debugger
 │   ├── routes/
 │   ├── tests/
 │   └── composer.json
 ├── public/                         # Favicons, webmanifest, robots.txt, sitemap.xml, llms.txt, .well-known/ard.json
 ├── src/                            # Frontend SPA (React 19 + TypeScript + Vite 8)
 │   ├── core/                       # Shared system layer (auth, theme, layout, store, i18n, common UI, http, utils)
-│   └── tools/                      # 17 isolated tool modules (route.tsx, components/, store/, hooks/, utils/, configs/)
+│   └── tools/                      # 19 isolated tool modules (route.tsx, components/, store/, hooks/, utils/, configs/)
 │       ├── routes.ts               # Aggregates RouteObject[] for react-router-dom
 │       ├── registry.ts             # Tool metadata derived from toolRouteModules
+│       ├── ai-hub/
 │       ├── api-client/
 │       ├── base64/
 │       ├── cloud-storage/
@@ -117,7 +122,8 @@ DevForge/
 │       ├── timestamp/
 │       ├── url-encoder/
 │       ├── uuid/
-│       └── video-studio/
+│       ├── video-studio/
+│       └── webhook-studio/
 ├── CHANGELOG.md
 ├── AGENTS.md
 ├── package.json
@@ -186,6 +192,12 @@ php artisan test --filter <AffectedTestOrModule>   # or: php artisan test for fu
 ---
 
 ## Changelog
+
+### [1.7.0] - 2026-12-25
+- Added **Webhook Studio** (`src/tools/webhook-studio/`, `backend/modules/Webhook/`) with real-time incoming inspector, mock responses, request replay, and HMAC-SHA256 debugger/sender.
+- Added **AI Integration & Settings** (`src/tools/ai-hub/`, `backend/modules/Ai/`) and global **Floating AI Chat** with SSE streaming across Gemini, OpenAI, Claude, Groq, OpenRouter, and Custom providers.
+- Added **Home Launcher (`/`)** with search, per-user synced pinned favorites, and recents, plus **Website Maintenance Mode** with admin controls.
+- Upgraded **Cloud Storage** with **Google Drive** driver, dual-pane **Cross-Cloud Explorer & Sync**, and **Data & Storage** overview.
 
 ### [1.6.0] - 2026-12-24
 - Added **Database Studio** (`src/tools/database/`, `backend/modules/Database/`) for remote MySQL/PostgreSQL connections, schema inspection, SQL formatting/highlighting, and guarded query execution with CSV/JSON export.

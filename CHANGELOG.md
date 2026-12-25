@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-25
+
+### Added
+- **Webhook Studio (`src/tools/webhook-studio/`, `backend/modules/Webhook/`):** Real-time incoming webhook inspector with filters, configurable mock responses & delays, request replay, Slack/Svix presets, HMAC-SHA256 signature debugger/sender, and persisted sent history.
+- **AI Hub & Global Floating AI Chat (`src/tools/ai-hub/`, `backend/modules/Ai/`, `src/core/components/ai/`):** Multi-provider BYOK AI integration (Gemini, OpenAI, Claude, Groq, OpenRouter, Custom) with live model discovery, task routing, fallback, usage stats, and an animated workspace-wide SSE streaming AI chat widget.
+- **Home Launcher Dashboard (`src/core/components/home/`):** Dedicated `/` launcher with search, pinned favorites (synced per-user in PostgreSQL + scoped storage), and recent tools.
+- **Cloud Storage Explorer & Google Drive (`src/tools/cloud-storage/`, `backend/modules/Integrations/`):** Added Google Drive driver (including Shared with me & Computers virtual folders), dual-pane Cross-Cloud Explorer & Sync, Data & Storage overview, folder create/delete, file rename, and client direct-to-cloud copy/move/sync with progress.
+- **Website Maintenance Mode (`backend/modules/Core/`, `src/core/components/maintenance/`):** Global maintenance screen with animated countdown and admin bypass/control modal.
+
+### Changed
+- Streamlined sidebar & Home launcher cards (removed redundant badges, unified per-user pin sync, added `ToolPageSkeleton` fallback).
+- Optimized AntD/CodeMirror bundle splitting, deduplicated backend HTTP clients/controller handlers/config lists (`config/ai.php`, `config/integrations.php`), and extracted `WebhookChannelManager`.
+- Improved mobile header/card responsiveness and migrated deprecated AntD v6 props.
+
+### Fixed & Security
+- Hardened Webhook Studio mock responses, endpoint quotas, replay headers, and cURL escaping; enforced HTTPS base URLs, disabled redirects, and hardened AI model validation.
+- Fixed SSE markdown line breaks, Gemini inline system prompt fallback, maintenance mode initial flash, and S3 ACL fallback on cross-cloud transfers.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added
