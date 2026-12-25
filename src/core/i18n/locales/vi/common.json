@@ -342,6 +342,8 @@
     "overviewDriveTrash": "Thùng rác: {{size}}",
     "overviewCloudinaryPlan": "Gói: {{plan}}",
     "overviewCloudinaryBandwidth": "Băng thông: {{size}}",
-    "overviewS3Bucket": "Bucket: {{bucket}} ({{region}})"
+    "overviewS3Bucket": "Bucket: {{bucket}} ({{region}})",
+    "gdriveSharedWithMe": "Được chia sẻ với tôi",
+    "gdriveComputers": "Máy tính"
   }
 }

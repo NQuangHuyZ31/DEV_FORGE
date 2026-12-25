@@ -135,28 +135,39 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
           <Empty description={t('cloudExplorer.emptyFolder')} />
         ) : (
           <div className="flex flex-col gap-1.5 max-h-[380px] overflow-y-auto pr-1">
-            {data.folders.map((f) => (
+            {data.folders.map((f) => {
+              const displayName =
+                f.path === '__shared_with_me__'
+                  ? t('cloudExplorer.gdriveSharedWithMe')
+                  : f.path === '__computers__'
+                    ? t('cloudExplorer.gdriveComputers')
+                    : f.name
+              const isVirtual = f.path === '__shared_with_me__' || f.path === '__computers__'
+              return (
               <div
                 key={f.path}
                 role="button"
                 tabIndex={0}
-                onClick={() => onNavigateFolder(f.path, f.name)}
-                onKeyDown={(e) => { if (e.key === 'Enter') onNavigateFolder(f.path, f.name) }}
+                onClick={() => onNavigateFolder(f.path, displayName)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onNavigateFolder(f.path, displayName) }}
                 className="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer hover:opacity-90"
                 style={{ backgroundColor: token.colorFillQuaternary, border: `1px solid ${token.colorBorderSecondary}` }}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <FolderOutlined style={{ color: '#faad14', fontSize: 16 }} />
-                  <Text strong className="truncate">{f.name}</Text>
+                  <Text strong className="truncate">{displayName}</Text>
                 </span>
                 <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
                   <Tag className="!m-0 !text-[11px]">{t('cloudExplorer.folder')}</Tag>
-                  <Popconfirm title={t('cloudExplorer.deleteFolderConfirm')} onConfirm={() => onDeleteFolder(f.path)}>
-                    <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
-                  </Popconfirm>
+                  {!isVirtual ? (
+                    <Popconfirm title={t('cloudExplorer.deleteFolderConfirm')} onConfirm={() => onDeleteFolder(f.path)}>
+                      <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
+                    </Popconfirm>
+                  ) : null}
                 </div>
               </div>
-            ))}
+              )
+            })}
 
             {data.files.map((file) => (
               <div
