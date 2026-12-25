@@ -1,13 +1,11 @@
 import React from 'react'
-import { Alert, Button, Card, Empty, Select, Space, Typography } from 'antd'
-import { ReloadOutlined } from '@ant-design/icons'
+import { Alert, Empty, Space } from 'antd'
 import { useTranslation } from 'react-i18next'
+import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import { useCloudStorageOverview } from '../hooks/useCloudStorageOverview'
-import type { CloudConnection, CloudStorageProvider } from '../types'
-import { CloudOverviewFilesTable } from './CloudOverviewFilesTable'
+import type { CloudConnection } from '../types'
+import { CloudExplorerPane } from './CloudExplorerPane'
 import { CloudOverviewStatsRow } from './CloudOverviewStatsRow'
-
-const { Text } = Typography
 
 interface Props {
   connections: CloudConnection[]
@@ -16,59 +14,68 @@ interface Props {
 export const CloudStorageOverview: React.FC<Props> = ({ connections }) => {
   const { t } = useTranslation()
   const {
-    connectedProviders,
+    activeConnections,
     effectiveProvider,
     setSelectedProvider,
     stats,
-    loading,
-    loadingMore,
+    statsLoading,
     error,
-    searchQuery,
-    setSearchQuery,
-    filteredFiles,
-    fetchStats,
+    folder,
+    breadcrumbs,
+    browseData,
+    browseLoading,
+    selectedKeys,
+    loadStats,
+    loadFolder,
+    toggleSelect,
+    runAction,
   } = useCloudStorageOverview(connections)
 
-  if (connectedProviders.length === 0) {
+  if (activeConnections.length === 0) {
     return <Empty description={t('cloudExplorer.needConnection')} style={{ marginTop: 32 }} />
   }
 
   return (
     <Space orientation="vertical" size={16} style={{ width: '100%' }}>
-      <Card size="small">
-        <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Space wrap>
-            <Text strong>{t('cloudExplorer.overviewSelectLabel')}:</Text>
-            <Select<CloudStorageProvider>
-              style={{ minWidth: 260 }}
-              value={effectiveProvider}
-              onChange={(val) => setSelectedProvider(val)}
-              options={connectedProviders.map((p) => ({ value: p.provider, label: p.label }))}
-            />
-          </Space>
-          <Button
-            icon={<ReloadOutlined />}
-            loading={loading}
-            onClick={() => effectiveProvider && void fetchStats(effectiveProvider)}
-          >
-            {t('cloudExplorer.overviewRefresh')}
-          </Button>
-        </Space>
-      </Card>
-
       {error ? <Alert type="error" showIcon message={error} /> : null}
 
-      <CloudOverviewStatsRow provider={effectiveProvider} stats={stats} loading={loading} />
+      <CloudOverviewStatsRow provider={effectiveProvider} stats={stats} loading={statsLoading} />
 
-      <CloudOverviewFilesTable
+      <CloudExplorerPane
+        title={t('cloudExplorer.tabOverview')}
         provider={effectiveProvider}
-        files={filteredFiles}
-        loading={loading}
-        loadingMore={loadingMore}
-        nextCursor={stats?.next_cursor ?? null}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onLoadMore={() => effectiveProvider && stats?.next_cursor && void fetchStats(effectiveProvider, stats.next_cursor)}
+        connections={activeConnections}
+        folder={folder}
+        breadcrumbs={breadcrumbs}
+        data={browseData}
+        loading={browseLoading}
+        selectedKeys={selectedKeys}
+        onProviderChange={(p) => setSelectedProvider(p)}
+        onNavigateFolder={(f, lbl) => effectiveProvider && void loadFolder(effectiveProvider, f, lbl)}
+        onRefresh={() => {
+          if (!effectiveProvider) return
+          void Promise.all([loadStats(effectiveProvider), loadFolder(effectiveProvider, folder)])
+        }}
+        onToggleSelect={toggleSelect}
+        onDeleteFile={(k) =>
+          void runAction(
+            (p) => cloudConnectionsApi.deleteRemote(p, k),
+            t('cloudExplorer.deleteSuccess'),
+            t('cloudExplorer.deleteError'),
+          )
+        }
+        onCreateFolder={(name) =>
+          runAction(
+            (p, fld) => cloudConnectionsApi.createFolder(p, fld ? `${fld}/${name}` : name),
+            t('cloudExplorer.folderCreated'),
+          )
+        }
+        onDeleteFolder={(path) =>
+          void runAction((p) => cloudConnectionsApi.deleteFolder(p, path), t('cloudExplorer.folderDeleted'))
+        }
+        onRenameFile={(k, newName) =>
+          runAction((p) => cloudConnectionsApi.renameFile(p, k, newName), t('cloudExplorer.fileRenamed'))
+        }
       />
     </Space>
   )

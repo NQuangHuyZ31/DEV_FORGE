@@ -35,7 +35,7 @@ describe('CloudStorageOverview', () => {
     expect(screen.getByText(/Connect at least one cloud provider/i)).toBeInTheDocument()
   })
 
-  it('loads and displays stats and files for selected connected storage', async () => {
+  it('loads and displays stats and folder/file explorer for selected connected storage', async () => {
     const getStatsSpy = vi.spyOn(cloudConnectionsApi, 'getStats').mockResolvedValue({
       provider: 'google_drive',
       account_label: 'demo@gmail.com',
@@ -57,6 +57,21 @@ describe('CloudStorageOverview', () => {
       ],
     })
 
+    const browseSpy = vi.spyOn(cloudConnectionsApi, 'browse').mockResolvedValue({
+      folder: '',
+      folders: [{ name: 'Design', path: 'folder-1' }],
+      files: [
+        {
+          object_key: 'file-1',
+          name: 'banner.png',
+          url: 'https://drive.google.com/uc?id=file-1',
+          size_bytes: 1048576,
+          mime_type: 'image/png',
+          updated_at: '2026-12-25T00:00:00Z',
+        },
+      ],
+    })
+
     const connections: CloudConnection[] = [
       { provider: 'google_drive', connected: true, account_username: 'demo@gmail.com', metadata: {} },
     ]
@@ -64,7 +79,9 @@ describe('CloudStorageOverview', () => {
     render(<CloudStorageOverview connections={connections} />)
 
     await waitFor(() => {
-      expect(getStatsSpy).toHaveBeenCalledWith('google_drive', undefined)
+      expect(getStatsSpy).toHaveBeenCalledWith('google_drive')
+      expect(browseSpy).toHaveBeenCalledWith('google_drive', '')
+      expect(screen.getByText('Design')).toBeInTheDocument()
       expect(screen.getByText('banner.png')).toBeInTheDocument()
       expect(screen.getAllByText('1.00 MB').length).toBeGreaterThan(0)
     })
