@@ -166,6 +166,20 @@ class AuthService
     }
 
     /**
+     * Merge and persist UI preferences (pinned tools, collapsed sidebar groups) for a user.
+     *
+     * @param  array<string, mixed>  $prefs
+     */
+    public function updateUiPreferences(User $user, array $prefs): User
+    {
+        $current = is_array($user->ui_preferences) ? $user->ui_preferences : [];
+        $merged = array_merge($current, $prefs);
+
+        /** @var User */
+        return $this->users->update($user->getKey(), ['ui_preferences' => $merged]);
+    }
+
+    /**
      * @return array{access_token: string, refresh_token: string, token_type: string, expires_in: int, user: User}
      */
     private function issueTokenPair(User $user): array

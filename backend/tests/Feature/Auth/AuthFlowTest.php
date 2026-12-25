@@ -229,4 +229,40 @@ class AuthFlowTest extends TestCase
         $allowed->assertOk()
             ->assertHeader('Access-Control-Allow-Origin', 'https://dev-forge-pied.vercel.app');
     }
+
+    public function test_authenticated_user_can_persist_ui_preferences(): void
+    {
+        $this->putJson('/api/auth/auth/preferences', ['pinned_tools' => ['json-formatter']])
+            ->assertUnauthorized();
+
+        $user = User::factory()->create([
+            'email' => 'prefs@devforge.io',
+            'password' => 'secret1234',
+        ]);
+
+        $login = $this->postJson('/api/auth/auth/login', [
+            'email' => $user->email,
+            'password' => 'secret1234',
+        ])->assertOk();
+
+        $token = $login->json('data.access_token');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->putJson('/api/auth/auth/preferences', [
+                'pinned_tools' => ['json-formatter', 'uuid'],
+                'collapsed_groups' => ['devops'],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.user.ui_preferences.pinned_tools', ['json-formatter', 'uuid'])
+            ->assertJsonPath('data.user.ui_preferences.collapsed_groups', ['devops']);
+
+        $this->assertSame(['json-formatter', 'uuid'], $user->fresh()?->ui_preferences['pinned_tools'] ?? null);
+
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/auth/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.ui_preferences.pinned_tools', ['json-formatter', 'uuid']);
+    }
 }

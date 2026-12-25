@@ -14,6 +14,7 @@ import type {
   AuthUser,
   LoginResponse,
   TwoFactorSetupData,
+  UiPreferences,
 } from '@/core/types/auth'
 
 export {
@@ -94,6 +95,11 @@ export const authApi = {
     password_confirmation: string
   }): Promise<{ user: AuthUser }> {
     const res = await apiClient.post<ApiEnvelope<{ user: AuthUser }>>('/auth/auth/change-password', payload)
+    return res.data.data
+  },
+
+  async updatePreferences(payload: UiPreferences): Promise<{ user: AuthUser }> {
+    const res = await apiClient.put<ApiEnvelope<{ user: AuthUser }>>('/auth/auth/preferences', payload)
     return res.data.data
   },
 }

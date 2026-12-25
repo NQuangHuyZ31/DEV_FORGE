@@ -12,6 +12,7 @@ use Modules\Auth\Http\Requests\ChangePasswordRequest;
 use Modules\Auth\Http\Requests\LoginRequest;
 use Modules\Auth\Http\Requests\RefreshTokenRequest;
 use Modules\Auth\Http\Requests\RegisterRequest;
+use Modules\Auth\Http\Requests\UpdatePreferencesRequest;
 use Modules\Auth\Resources\UserResource;
 use Modules\Auth\Services\AuthService;
 use Modules\Auth\Services\TwoFactorService;
@@ -137,6 +138,16 @@ class AuthController extends BaseController
             }
 
             return $this->respondSuccess(['user' => new UserResource($user->fresh() ?? $user)], 'Password updated successfully');
+        });
+    }
+
+    #[RoutePolicy(methods: ['PUT', 'POST'], middleware: ['auth:api', 'throttle:60,1'])]
+    public function preferences(UpdatePreferencesRequest $request): JsonResponse
+    {
+        return $this->withAuthenticatedUser($request, function (User $user) use ($request): JsonResponse {
+            $updated = $this->authService->updateUiPreferences($user, $request->validated());
+
+            return $this->respondSuccess(['user' => new UserResource($updated)], 'Preferences updated');
         });
     }
 }

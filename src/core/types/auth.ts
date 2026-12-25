@@ -1,3 +1,10 @@
+import type { ToolId } from '@/core/types/tools'
+
+export interface UiPreferences {
+  pinned_tools?: ToolId[]
+  collapsed_groups?: string[]
+}
+
 export interface AuthUser {
   id: number
   name: string
@@ -8,6 +15,7 @@ export interface AuthUser {
   two_factor_feature_enabled: boolean
   has_google: boolean
   has_password?: boolean
+  ui_preferences?: UiPreferences | null
 }
 
 export interface AuthConfig {
