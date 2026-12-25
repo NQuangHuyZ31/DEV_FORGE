@@ -69,8 +69,9 @@ export const buildSidebarGroupItems = (
     const showLock = Boolean(tool.requiresAuth && !isAuthenticated && !collapsed)
     const isPinned = pinnedIds.includes(tool.id)
 
+    const hasChildren = Boolean(tool.children?.length)
     const labelNode = (
-      <div className="group flex justify-between items-center gap-1.5 pr-5 min-w-0">
+      <div className={`group flex justify-between items-center gap-1.5 min-w-0 ${hasChildren ? 'pr-0' : 'pr-[18px]'}`}>
         <span className="truncate">{displayName}</span>
         <span className="flex items-center gap-1 shrink-0">
           {showLock && (
@@ -99,11 +100,11 @@ export const buildSidebarGroupItems = (
                   onTogglePin(tool.id)
                 }
               }}
-              className={
+              className={`inline-flex items-center justify-center w-4 h-4 leading-none ${
                 isPinned
                   ? 'text-blue-500 opacity-90 hover:opacity-100'
                   : 'opacity-50 md:opacity-0 md:group-hover:opacity-70 hover:!opacity-100 text-slate-400'
-              }
+              }`}
             >
               {isPinned ? <PushpinFilled className="text-[11px]" /> : <PushpinOutlined className="text-[11px]" />}
             </span>

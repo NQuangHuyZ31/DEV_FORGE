@@ -69,7 +69,8 @@ describe('buildSidebarGroupItems', () => {
     expect(screen.queryByText('New')).toBeNull()
 
     const betaBadge = screen.getByText('Beta')
-    expect(betaBadge.closest('div.group')?.className).toContain('pr-5')
+    expect(betaBadge.closest('div.group')?.className).toContain('pr-[18px]')
+    expect(screen.getByText('JSON Formatter').closest('div.group')?.className).toContain('pr-0')
     expect(screen.getByText('JSON Formatter').className).toContain('truncate')
   })
 

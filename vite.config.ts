@@ -138,9 +138,19 @@ export default defineConfig({
               priority: 40,
             },
             {
+              name: 'vendor-antd-icons',
+              test: /[\\/]node_modules[\\/]@ant-design[\\/]icons[\\/]/,
+              priority: 38,
+            },
+            {
+              name: 'vendor-rc',
+              test: /[\\/]node_modules[\\/](@rc-component|rc-[a-z-]+)[\\/]/,
+              priority: 36,
+            },
+            {
               name: 'vendor-antd',
-              test: /[\\/]node_modules[\\/](antd|@ant-design|@rc-component|rc-[a-z-]+)[\\/]/,
-              priority: 35,
+              test: /[\\/]node_modules[\\/](antd|@ant-design)[\\/]/,
+              priority: 34,
             },
             {
               name: 'vendor-state',
@@ -149,7 +159,7 @@ export default defineConfig({
             },
             {
               name: 'vendor-codemirror',
-              test: /[\\/]node_modules[\\/](@codemirror|@uiw[\\/]react-codemirror|@lezer)[\\/]/,
+              test: /[\\/]node_modules[\\/](@codemirror[\\/](state|view|language|commands|lint|search|autocomplete)|@uiw[\\/]react-codemirror|@lezer[\\/](common|highlight|lr))[\\/]/,
               priority: 25,
             },
           ],
