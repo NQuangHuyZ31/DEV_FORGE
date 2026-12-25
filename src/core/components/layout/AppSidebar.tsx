@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { Layout, Menu, Drawer, Input, Empty, theme, type InputRef } from 'antd'
-import { RightOutlined, SearchOutlined } from '@ant-design/icons'
+import { HomeOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useSidebarPrefs } from '@/core/hooks/useSidebarPrefs'
@@ -11,7 +11,7 @@ const { Sider } = Layout
 
 interface AppSidebarProps {
   tools: ToolMetadata[]
-  selectedToolId: ToolId
+  selectedToolId?: ToolId
   activePath: string
   onSelectTool: (id: ToolId) => void
   onSelectPath: (path: string) => void
@@ -64,18 +64,17 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
     category: 'pinned',
     label: t('layout.pinnedGroup'),
     items: buildSidebarGroupItems(t('layout.pinnedGroup'), pinnedTools, 'blue', hideBadges, t, isAuthenticated, {
-      ...pinOpts,
-      showGroupHeader: false,
+      ...pinOpts, showGroupHeader: false,
     }),
   }] : []
 
-  const sidebarBlocks = [
-    ...pinnedBlock,
-    ...buildSidebarBlocks(filteredTools, hideBadges, t, isAuthenticated, pinOpts),
-  ]
-
-  const activeTool = tools.find((item) => item.id === selectedToolId)
-  const selectedKey = activeTool?.children?.some((sub) => sub.path === activePath) ? activePath : selectedToolId
+  const sidebarBlocks = [...pinnedBlock, ...buildSidebarBlocks(filteredTools, hideBadges, t, isAuthenticated, pinOpts)]
+  const activeTool = selectedToolId ? tools.find((item) => item.id === selectedToolId) : undefined
+  const selectedKey = activePath === '/'
+    ? '/'
+    : activeTool?.children?.some((sub) => sub.path === activePath)
+      ? activePath
+      : (selectedToolId ?? '')
 
   const handleMenuClick = ({ key }: { key: string }) => {
     if (key.startsWith('/')) onSelectPath(key)
@@ -85,6 +84,18 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   const menuContent = sidebarBlocks.length > 0 ? (
     <div className={hideBadges ? 'flex flex-col gap-1.5 px-1.5 py-2' : 'flex flex-col gap-2 px-2 py-2'}>
+      {!hasSearch && (
+        <div className="border-b border-slate-200/60 dark:border-gray-800/60 pb-1.5">
+          <Menu
+            mode="inline"
+            theme={isDarkMode ? 'dark' : 'light'}
+            selectedKeys={activePath === '/' ? ['/'] : []}
+            onClick={handleMenuClick}
+            items={[{ key: '/', icon: <HomeOutlined />, label: t('layout.home') }]}
+            className="!border-r-0 !bg-transparent"
+          />
+        </div>
+      )}
       {sidebarBlocks.map((block) => {
         const isGroupCollapsed = !hideBadges && !hasSearch && collapsedGroups.includes(block.category)
         return (
@@ -101,12 +112,8 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             )}
             {!isGroupCollapsed && (
               <Menu
-                mode="inline"
-                theme={isDarkMode ? 'dark' : 'light'}
-                selectedKeys={[selectedKey]}
-                onClick={handleMenuClick}
-                items={block.items}
-                className="!border-r-0 !bg-transparent"
+                mode="inline" theme={isDarkMode ? 'dark' : 'light'} selectedKeys={[selectedKey]}
+                onClick={handleMenuClick} items={block.items} className="!border-r-0 !bg-transparent"
               />
             )}
           </div>
@@ -118,21 +125,13 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   if (isMobile) {
     return (
       <Drawer
-        title={t('layout.drawerTitle')}
-        placement="left"
-        open={mobileOpen}
-        onClose={onCloseMobile}
-        size="default"
-        styles={{ body: { padding: '12px 0' } }}
+        title={t('layout.drawerTitle')} placement="left" open={mobileOpen} onClose={onCloseMobile}
+        size="default" styles={{ body: { padding: '12px 0' } }}
       >
         <div className="px-4 pb-3 space-y-2.5 border-b border-slate-200/70 dark:border-gray-800/70">
           <Input
-            ref={mobileSearchRef}
-            prefix={<SearchOutlined style={{ color: token.colorTextTertiary }} />}
-            placeholder={t('layout.searchShort')}
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            allowClear
+            ref={mobileSearchRef} prefix={<SearchOutlined style={{ color: token.colorTextTertiary }} />}
+            placeholder={t('layout.searchShort')} value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} allowClear
           />
           {mobileControls && <div className="flex items-center justify-between gap-2">{mobileControls}</div>}
         </div>
@@ -143,14 +142,9 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <Sider
-      collapsible
-      collapsed={collapsed}
-      onCollapse={onCollapse}
-      breakpoint="lg"
-      width={256}
+      collapsible collapsed={collapsed} onCollapse={onCollapse} breakpoint="lg" width={256}
       className="app-sidebar !sticky top-16 h-[calc(100vh-64px)] self-start overflow-hidden border-r border-slate-200 dark:border-gray-800"
-      theme={isDarkMode ? 'dark' : 'light'}
-      style={{ background: token.colorBgContainer }}
+      theme={isDarkMode ? 'dark' : 'light'} style={{ background: token.colorBgContainer }}
     >
       <div className="flex-1 min-h-0 overflow-y-auto pt-1">{menuContent}</div>
     </Sider>

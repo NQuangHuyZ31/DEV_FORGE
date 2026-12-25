@@ -1,7 +1,8 @@
 import React from 'react'
-import { Navigate, type RouteObject } from 'react-router-dom'
+import type { RouteObject } from 'react-router-dom'
 import { RequireAuth } from '@/core/components/auth/RequireAuth'
 import { NotFoundPage } from '@/core/components/common/NotFoundPage'
+import { HomeLauncherPage } from '@/core/components/home/HomeLauncherPage'
 import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
@@ -48,15 +49,15 @@ export const toolRouteModules: ToolRouteModule[] = [
 ]
 
 export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
-  const defaultRedirect = React.createElement(Navigate, {
-    to: DEFAULT_TOOL_PATH,
-    replace: true,
+  const homeElement = React.createElement(HomeLauncherPage, {
+    tools: toolRouteModules.map((module) => module.metadata),
+    onSelectTool: context.onSelectTool,
   })
 
   return [
     {
       path: '/',
-      element: defaultRedirect,
+      element: homeElement,
     },
     ...toolRouteModules.flatMap((module) => {
       const rendered = module.render(context)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
 import type { HttpRequest } from '@/core/types/http'
+import { recordRecentTool } from './useToolHistory'
 
 const MOBILE_MEDIA_QUERY = '(max-width: 767px)'
 
@@ -32,12 +33,20 @@ export function useWorkspaceLayout(tools: ToolMetadata[]) {
   const [pendingApiRequest, setPendingApiRequest] = useState<HttpRequest | undefined>(undefined)
 
   const activeTool =
-    tools.find(
-      (tool) =>
-        tool.path === location.pathname ||
-        tool.children?.some((sub) => sub.path === location.pathname),
-    ) ?? tools[0]
-  const selectedToolId: ToolId = activeTool?.id ?? 'json-formatter'
+    location.pathname === '/'
+      ? undefined
+      : tools.find(
+          (tool) =>
+            tool.path === location.pathname ||
+            tool.children?.some((sub) => sub.path === location.pathname),
+        )
+  const selectedToolId: ToolId | undefined = activeTool?.id
+
+  useEffect(() => {
+    if (activeTool?.id) {
+      recordRecentTool(activeTool.id)
+    }
+  }, [activeTool?.id])
 
   const handleSelectTool = (id: ToolId) => {
     const target = tools.find((tool) => tool.id === id)

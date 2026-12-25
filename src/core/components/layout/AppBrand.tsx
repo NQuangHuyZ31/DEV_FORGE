@@ -1,9 +1,11 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { Space, Tag } from 'antd'
 import { CodeOutlined } from '@ant-design/icons'
 
 export const AppBrand: React.FC = () => (
-  <Space align="center" size="small" className="min-w-0">
+  <Link to="/" className="no-underline inline-flex items-center min-w-0">
+    <Space align="center" size="small" className="min-w-0">
     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-gradient-to-br from-[#1677ff] to-[#722ed1] flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0">
       <CodeOutlined className="text-lg sm:text-xl !text-white" />
     </div>
@@ -25,4 +27,5 @@ export const AppBrand: React.FC = () => (
       </div>
     </div>
   </Space>
+  </Link>
 )
