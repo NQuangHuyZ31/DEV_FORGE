@@ -3,6 +3,7 @@ import { Alert, Button, Card, Progress, Space, Typography, message } from 'antd'
 import { CopyOutlined, ScissorOutlined, SwapOutlined, SyncOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { CLOUD_PROVIDER_KEYS } from '../config/providers'
 import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
 import { transferFilesClientFirst } from '../services/directTransfer'
 import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
@@ -19,8 +20,6 @@ interface PaneState {
   selected: string[]
 }
 
-const CLOUD_PROVIDERS = new Set<string>(['aws_s3', 'cloudinary', 'google_drive'])
-
 const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
   provider,
   folder: '',
@@ -33,7 +32,7 @@ const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
 export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }> = ({ connections }) => {
   const { t } = useTranslation()
   const activeProviders = useMemo(
-    () => connections.filter((c) => c.connected && CLOUD_PROVIDERS.has(c.provider)),
+    () => connections.filter((c) => c.connected && CLOUD_PROVIDER_KEYS.has(c.provider)),
     [connections],
   )
 

@@ -12,7 +12,7 @@ class CloudStorageDeleteRemoteRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.cloud_storage_providers', []))],
             'object_key' => ['required', 'string', 'max:500', 'not_regex:/\.\./'],
         ];
     }

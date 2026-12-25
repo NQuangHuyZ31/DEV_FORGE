@@ -12,7 +12,7 @@ class DeployRedeployRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:vercel,netlify,cloudflare_pages'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.deploy_providers', []))],
             'project_id' => ['required', 'string', 'max:200'],
             'deployment_id' => ['required', 'string', 'max:200'],
         ];

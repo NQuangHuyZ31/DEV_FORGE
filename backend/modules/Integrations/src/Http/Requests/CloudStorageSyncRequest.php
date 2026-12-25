@@ -11,10 +11,12 @@ class CloudStorageSyncRequest extends ApiFormRequest
     /** @return array<string, array<int, string>> */
     public function rules(): array
     {
+        $cloudIn = 'in:'.implode(',', (array) config('integrations.cloud_storage_providers', []));
+
         return [
-            'source_provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'source_provider' => ['required', 'string', $cloudIn],
             'source_folder' => ['nullable', 'string', 'max:300', 'not_regex:/\.\./'],
-            'target_provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'target_provider' => ['required', 'string', $cloudIn],
             'target_folder' => ['nullable', 'string', 'max:300', 'not_regex:/\.\./'],
         ];
     }

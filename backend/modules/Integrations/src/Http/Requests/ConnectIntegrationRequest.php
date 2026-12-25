@@ -11,8 +11,15 @@ class ConnectIntegrationRequest extends ApiFormRequest
     /** @return array<string, array<int, string>> */
     public function rules(): array
     {
+        $allProviders = array_merge(
+            (array) config('integrations.other_providers', []),
+            (array) config('integrations.cloud_storage_providers', []),
+            (array) config('integrations.deploy_providers', []),
+        );
+        $deployIn = implode(',', (array) config('integrations.deploy_providers', []));
+
         return [
-            'provider' => ['required', 'string', 'in:github,aws_s3,cloudinary,google_drive,vercel,netlify,cloudflare_pages'],
+            'provider' => ['required', 'string', 'in:'.implode(',', $allProviders)],
             'token' => ['required_if:provider,github', 'nullable', 'string', 'min:10', 'max:300'],
             'credentials' => ['required_unless:provider,github', 'nullable', 'array'],
             'credentials.access_key_id' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:128'],
@@ -22,7 +29,7 @@ class ConnectIntegrationRequest extends ApiFormRequest
             'credentials.client_id' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:256'],
             'credentials.client_secret' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:256'],
             'credentials.refresh_token' => ['required_if:provider,google_drive', 'nullable', 'string', 'max:1024'],
-            'credentials.token' => ['required_if:provider,vercel,netlify,cloudflare_pages', 'nullable', 'string', 'min:8', 'max:512'],
+            'credentials.token' => ["required_if:provider,{$deployIn}", 'nullable', 'string', 'min:8', 'max:512'],
             'config' => ['required_if:provider,aws_s3,cloudinary,cloudflare_pages', 'nullable', 'array'],
             'config.region' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:64'],
             'config.bucket' => ['required_if:provider,aws_s3', 'nullable', 'string', 'max:128'],

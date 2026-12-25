@@ -13,7 +13,7 @@ class SaveAiConnectionRequest extends ApiFormRequest
     {
         return [
             'id' => ['nullable', 'integer', 'min:1'],
-            'provider' => ['required', 'string', 'in:gemini,openai,anthropic,groq,openrouter,custom'],
+            'provider' => ['required', 'string', 'in:'.implode(',', array_keys((array) config('ai.providers', [])))],
             'label' => ['required', 'string', 'max:120'],
             'api_key' => ['nullable', 'string', 'max:500'],
             'base_url' => ['nullable', 'url', 'max:500'],
@@ -21,7 +21,7 @@ class SaveAiConnectionRequest extends ApiFormRequest
             'temperature' => ['sometimes', 'numeric', 'min:0', 'max:2'],
             'max_tokens' => ['sometimes', 'integer', 'min:128', 'max:32768'],
             'system_instruction' => ['nullable', 'string', 'max:4000'],
-            'task_role' => ['sometimes', 'string', 'in:general,fast,coding'],
+            'task_role' => ['sometimes', 'string', 'in:'.implode(',', (array) config('ai.task_roles', []))],
             'is_default' => ['sometimes', 'boolean'],
             'is_fallback' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],

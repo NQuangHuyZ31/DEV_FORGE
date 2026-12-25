@@ -12,7 +12,7 @@ class DeployCreateProjectRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:vercel,netlify,cloudflare_pages'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.deploy_providers', []))],
             'name' => ['required', 'string', 'regex:/^[a-z0-9][a-z0-9._-]{0,99}$/'],
             'repo' => ['required', 'string', 'regex:/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/'],
             'branch' => ['required', 'string', 'max:120'],

@@ -12,7 +12,7 @@ class CloudStorageUploadRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.cloud_storage_providers', []))],
             'file' => ['required', 'file', 'image', 'max:20480'],
             'width' => ['nullable', 'integer', 'min:1', 'max:20000'],
             'height' => ['nullable', 'integer', 'min:1', 'max:20000'],

@@ -12,6 +12,7 @@ class DatabaseServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../../config/database_module.php', 'database_module');
         $this->app->bind(DatabaseConnectionRepositoryInterface::class, DatabaseConnectionRepository::class);
     }
 

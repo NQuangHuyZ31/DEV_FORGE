@@ -12,9 +12,9 @@ class CloudStoragePresignRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:aws_s3,cloudinary,google_drive'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.cloud_storage_providers', []))],
             'filename' => ['required', 'string', 'max:255'],
-            'mime_type' => ['required', 'string', 'in:image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,application/octet-stream'],
+            'mime_type' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.allowed_mime_types', []))],
             'size_bytes' => ['required', 'integer', 'min:1', 'max:52428800'],
             'folder' => ['nullable', 'string', 'max:300', 'not_regex:/\.\./'],
         ];

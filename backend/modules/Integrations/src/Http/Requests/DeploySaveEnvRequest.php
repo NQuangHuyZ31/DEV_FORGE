@@ -12,7 +12,7 @@ class DeploySaveEnvRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'provider' => ['required', 'string', 'in:vercel,netlify,cloudflare_pages'],
+            'provider' => ['required', 'string', 'in:'.implode(',', (array) config('integrations.deploy_providers', []))],
             'project_id' => ['required', 'string', 'max:200'],
             'env_id' => ['nullable', 'string', 'max:200'],
             'key' => ['required', 'string', 'regex:/^[A-Za-z_][A-Za-z0-9_]*$/', 'max:128'],

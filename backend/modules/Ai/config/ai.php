@@ -7,6 +7,7 @@ return [
     'stream_timeout' => (int) env('AI_STREAM_TIMEOUT', 90),
     'fetch_models_timeout' => (int) env('AI_FETCH_MODELS_TIMEOUT', 25),
     'max_connections_per_user' => (int) env('AI_MAX_CONNECTIONS', 15),
+    'task_roles' => ['general', 'fast', 'coding'],
 
     'ignored_model_keywords' => [
         'whisper', 'tts', 'dall-e', 'embedding', 'moderation',

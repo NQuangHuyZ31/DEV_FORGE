@@ -5,6 +5,15 @@ declare(strict_types=1);
 return [
     'http_timeout' => (int) env('INTEGRATIONS_HTTP_TIMEOUT', 15),
 
+    'cloud_storage_providers' => ['aws_s3', 'cloudinary', 'google_drive'],
+    'deploy_providers' => ['vercel', 'netlify', 'cloudflare_pages'],
+    'other_providers' => ['github'],
+    'allowed_mime_types' => [
+        'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+        'image/avif', 'image/svg+xml', 'image/x-icon', 'image/vnd.microsoft.icon',
+        'application/octet-stream',
+    ],
+
     'github' => [
         'base_url' => rtrim((string) env('GITHUB_API_BASE_URL', 'https://api.github.com'), '/'),
     ],

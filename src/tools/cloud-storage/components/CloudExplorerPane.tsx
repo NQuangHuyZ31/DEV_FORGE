@@ -12,6 +12,7 @@ import {
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/core/components/common/CopyButton'
+import { CLOUD_PROVIDER_META } from '../config/providers'
 import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
 
 const { Text } = Typography
@@ -19,12 +20,6 @@ const { Text } = Typography
 export interface BreadcrumbCrumb {
   path: string
   label: string
-}
-
-const PROVIDER_LABELS: Record<CloudStorageProvider, string> = {
-  aws_s3: 'AWS S3',
-  cloudinary: 'Cloudinary',
-  google_drive: 'Google Drive',
 }
 
 interface CloudExplorerPaneProps {
@@ -108,7 +103,7 @@ export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
               const p = c.provider as CloudStorageProvider
               return {
                 value: p,
-                label: `${PROVIDER_LABELS[p] ?? c.provider}${c.account_username ? ` (${c.account_username})` : ''}`,
+                label: `${CLOUD_PROVIDER_META[p]?.label ?? c.provider}${c.account_username ? ` (${c.account_username})` : ''}`,
               }
             })}
           />
