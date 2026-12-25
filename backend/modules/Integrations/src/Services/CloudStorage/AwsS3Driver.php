@@ -141,6 +141,114 @@ class AwsS3Driver implements CloudStorageDriverInterface
         }
     }
 
+    public function browse(string $folder, array $credentials, array $config): array
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+        $region = trim((string) ($config['region'] ?? ''));
+        $cleanFolder = $this->normalizePrefix($folder);
+        $prefix = $cleanFolder !== '' ? "{$cleanFolder}/" : '';
+
+        try {
+            $res = $this->buildS3Client($credentials, $config)->listObjectsV2([
+                'Bucket' => $bucket,
+                'Prefix' => $prefix,
+                'Delimiter' => '/',
+                'MaxKeys' => 200,
+            ]);
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to list AWS S3 folder contents.', 502, $e);
+        }
+
+        $folders = [];
+        foreach ((array) ($res['CommonPrefixes'] ?? []) as $cp) {
+            $path = trim((string) ($cp['Prefix'] ?? ''), '/');
+            if ($path === '') {
+                continue;
+            }
+            $folders[] = [
+                'name' => basename($path),
+                'path' => $path,
+            ];
+        }
+
+        $files = [];
+        foreach ((array) ($res['Contents'] ?? []) as $obj) {
+            $key = (string) ($obj['Key'] ?? '');
+            if ($key === '' || $key === $prefix || str_ends_with($key, '/')) {
+                continue;
+            }
+            $lastMod = $obj['LastModified'] ?? null;
+            $files[] = [
+                'object_key' => $key,
+                'name' => basename($key),
+                'url' => $this->buildPublicUrl($key, $bucket, $region, $config),
+                'size_bytes' => (int) ($obj['Size'] ?? 0),
+                'mime_type' => 'application/octet-stream',
+                'updated_at' => $lastMod instanceof \DateTimeInterface ? $lastMod->format(\DateTimeInterface::ATOM) : null,
+            ];
+        }
+
+        return [
+            'folder' => $cleanFolder,
+            'folders' => $folders,
+            'files' => $files,
+        ];
+    }
+
+    public function downloadContent(string $objectKey, string $url, array $credentials, array $config): string
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+
+        try {
+            $res = $this->buildS3Client($credentials, $config)->getObject([
+                'Bucket' => $bucket,
+                'Key' => $objectKey,
+            ]);
+            $bytes = (string) ($res['Body'] ?? '');
+            if (strlen($bytes) > 20 * 1024 * 1024) {
+                throw new RuntimeException('File exceeds 20 MB cross-cloud transfer limit.', 422);
+            }
+
+            return $bytes;
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to read file from AWS S3.', 502, $e);
+        }
+    }
+
+    public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array
+    {
+        $bucket = trim((string) ($config['bucket'] ?? ''));
+        $region = trim((string) ($config['region'] ?? ''));
+        $cleanFolder = $this->normalizePrefix($folder);
+        $safeBase = Str::slug(pathinfo($filename, PATHINFO_FILENAME)) ?: 'file';
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION) ?: 'png');
+        $key = ltrim(($cleanFolder !== '' ? "{$cleanFolder}/" : '')."{$safeBase}.{$ext}", '/');
+
+        try {
+            $this->buildDisk($credentials, $config)->put($key, $contents, [
+                'visibility' => 'public',
+                'ContentType' => $mimeType ?: 'application/octet-stream',
+            ]);
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new RuntimeException('Failed to upload file to AWS S3.', 502, $e);
+        }
+
+        return [
+            'bucket' => $bucket,
+            'object_key' => $key,
+            'url' => $this->buildPublicUrl($key, $bucket, $region, $config),
+            'filename' => "{$safeBase}.{$ext}",
+            'mime_type' => $mimeType ?: 'application/octet-stream',
+            'size_bytes' => strlen($contents),
+        ];
+    }
+
     /**
      * @param  array<string, mixed>  $credentials
      * @param  array<string, mixed>  $config

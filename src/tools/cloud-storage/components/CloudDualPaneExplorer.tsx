@@ -1,0 +1,196 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, Button, Card, Space, Typography, message } from 'antd'
+import { CopyOutlined, ScissorOutlined, SwapOutlined, SyncOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { extractApiErrorMessage } from '@/core/services/http/error-mapper'
+import { cloudConnectionsApi } from '../services/cloudConnectionsApi'
+import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
+import { CloudExplorerPane } from './CloudExplorerPane'
+
+const { Text } = Typography
+
+interface PaneState {
+  provider: CloudStorageProvider | undefined
+  folder: string
+  data: CloudBrowseResult | null
+  loading: boolean
+  selected: string[]
+}
+
+const emptyPane = (provider?: CloudStorageProvider): PaneState => ({
+  provider,
+  folder: '',
+  data: null,
+  loading: false,
+  selected: [],
+})
+
+export const CloudDualPaneExplorer: React.FC<{ connections: CloudConnection[] }> = ({ connections }) => {
+  const { t } = useTranslation()
+  const activeProviders = useMemo(() => connections.filter((c) => c.connected), [connections])
+
+  const [left, setLeft] = useState<PaneState>(() => emptyPane(activeProviders[0]?.provider as CloudStorageProvider | undefined))
+  const [right, setRight] = useState<PaneState>(() =>
+    emptyPane((activeProviders[1]?.provider ?? activeProviders[0]?.provider) as CloudStorageProvider | undefined),
+  )
+  const [busy, setBusy] = useState(false)
+  const initializedRef = useRef(false)
+
+  const loadPane = useCallback(async (side: 'left' | 'right', provider: CloudStorageProvider, folder: string) => {
+    const setter = side === 'left' ? setLeft : setRight
+    setter((prev) => ({ ...prev, provider, folder, loading: true, selected: [] }))
+    try {
+      const data = await cloudConnectionsApi.browse(provider, folder)
+      setter((prev) => ({ ...prev, data, loading: false }))
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.loadError')))
+      setter((prev) => ({ ...prev, loading: false }))
+    }
+  }, [t])
+
+  useEffect(() => {
+    if (initializedRef.current || activeProviders.length === 0) return
+    initializedRef.current = true
+    const p1 = activeProviders[0].provider as CloudStorageProvider
+    const p2 = (activeProviders[1]?.provider ?? p1) as CloudStorageProvider
+    void loadPane('left', p1, '')
+    void loadPane('right', p2, '')
+  }, [activeProviders, loadPane])
+
+  const handleTransfer = async (direction: 'l2r' | 'r2l', mode: 'copy' | 'move') => {
+    const src = direction === 'l2r' ? left : right
+    const dst = direction === 'l2r' ? right : left
+    if (!src.provider || !dst.provider || !src.data || src.selected.length === 0) return
+
+    const items = src.data.files.filter((f) => src.selected.includes(f.object_key))
+    setBusy(true)
+    try {
+      const res = await cloudConnectionsApi.transfer({
+        source_provider: src.provider,
+        target_provider: dst.provider,
+        target_folder: dst.folder,
+        mode,
+        items,
+      })
+      message.success(t('cloudExplorer.transferDone', { count: res.transferred, failed: res.failed }))
+      if (mode === 'move') await loadPane(direction === 'l2r' ? 'left' : 'right', src.provider, src.folder)
+      await loadPane(direction === 'l2r' ? 'right' : 'left', dst.provider, dst.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.transferError')))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleSync = async (direction: 'l2r' | 'r2l') => {
+    const src = direction === 'l2r' ? left : right
+    const dst = direction === 'l2r' ? right : left
+    if (!src.provider || !dst.provider) return
+
+    setBusy(true)
+    try {
+      const res = await cloudConnectionsApi.sync({
+        source_provider: src.provider,
+        source_folder: src.folder,
+        target_provider: dst.provider,
+        target_folder: dst.folder,
+      })
+      message.success(t('cloudExplorer.syncDone', { copied: res.copied, skipped: res.skipped, failed: res.failed }))
+      await loadPane(direction === 'l2r' ? 'right' : 'left', dst.provider, dst.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.syncError')))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleDelete = async (side: 'left' | 'right', objectKey: string) => {
+    const pane = side === 'left' ? left : right
+    if (!pane.provider) return
+    try {
+      await cloudConnectionsApi.deleteRemote(pane.provider, objectKey)
+      message.success(t('cloudExplorer.deleteSuccess'))
+      await loadPane(side, pane.provider, pane.folder)
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, t('cloudExplorer.deleteError')))
+    }
+  }
+
+  if (activeProviders.length === 0) {
+    return <Alert type="info" showIcon message={t('cloudExplorer.needConnection')} />
+  }
+
+  const canL2R = Boolean(left.provider && right.provider && left.selected.length > 0 && !busy)
+  const canR2L = Boolean(left.provider && right.provider && right.selected.length > 0 && !busy)
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Card size="small">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <Space wrap size="small">
+            <Button size="small" type="primary" icon={<CopyOutlined />} disabled={!canL2R} loading={busy} onClick={() => void handleTransfer('l2r', 'copy')}>
+              {t('cloudExplorer.copyL2R')} ({left.selected.length})
+            </Button>
+            <Button size="small" icon={<ScissorOutlined />} disabled={!canL2R} loading={busy} onClick={() => void handleTransfer('l2r', 'move')}>
+              {t('cloudExplorer.moveL2R')}
+            </Button>
+            <Button size="small" icon={<SyncOutlined />} disabled={!left.provider || !right.provider || busy} loading={busy} onClick={() => void handleSync('l2r')}>
+              {t('cloudExplorer.syncL2R')}
+            </Button>
+          </Space>
+
+          <Text type="secondary" className="hidden md:inline-flex items-center gap-1 text-xs">
+            <SwapOutlined /> {t('cloudExplorer.dualPaneHint')}
+          </Text>
+
+          <Space wrap size="small">
+            <Button size="small" type="primary" icon={<CopyOutlined />} disabled={!canR2L} loading={busy} onClick={() => void handleTransfer('r2l', 'copy')}>
+              {t('cloudExplorer.copyR2L')} ({right.selected.length})
+            </Button>
+            <Button size="small" icon={<ScissorOutlined />} disabled={!canR2L} loading={busy} onClick={() => void handleTransfer('r2l', 'move')}>
+              {t('cloudExplorer.moveR2L')}
+            </Button>
+            <Button size="small" icon={<SyncOutlined />} disabled={!left.provider || !right.provider || busy} loading={busy} onClick={() => void handleSync('r2l')}>
+              {t('cloudExplorer.syncR2L')}
+            </Button>
+          </Space>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <CloudExplorerPane
+          title={t('cloudExplorer.leftPane')}
+          provider={left.provider}
+          connections={activeProviders}
+          folder={left.folder}
+          data={left.data}
+          loading={left.loading}
+          selectedKeys={left.selected}
+          onProviderChange={(p) => void loadPane('left', p, '')}
+          onNavigateFolder={(f) => left.provider && void loadPane('left', left.provider, f)}
+          onRefresh={() => left.provider && void loadPane('left', left.provider, left.folder)}
+          onToggleSelect={(k) =>
+            setLeft((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))
+          }
+          onDeleteFile={(k) => void handleDelete('left', k)}
+        />
+        <CloudExplorerPane
+          title={t('cloudExplorer.rightPane')}
+          provider={right.provider}
+          connections={activeProviders}
+          folder={right.folder}
+          data={right.data}
+          loading={right.loading}
+          selectedKeys={right.selected}
+          onProviderChange={(p) => void loadPane('right', p, '')}
+          onNavigateFolder={(f) => right.provider && void loadPane('right', right.provider, f)}
+          onRefresh={() => right.provider && void loadPane('right', right.provider, right.folder)}
+          onToggleSelect={(k) =>
+            setRight((p) => ({ ...p, selected: p.selected.includes(k) ? p.selected.filter((x) => x !== k) : [...p.selected, k] }))
+          }
+          onDeleteFile={(k) => void handleDelete('right', k)}
+        />
+      </div>
+    </div>
+  )
+}

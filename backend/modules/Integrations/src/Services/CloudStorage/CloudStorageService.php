@@ -137,6 +137,124 @@ class CloudStorageService
         return $deletedCount;
     }
 
+    /** @return array{folder: string, folders: list<array{name: string, path: string}>, files: list<array<string, mixed>>} */
+    public function browseForUser(User $user, string $provider, string $folder = ''): array
+    {
+        $connection = $this->requireCloudConnection($user, $provider);
+
+        return $this->manager->driver($provider)->browse(
+            trim($folder, '/'),
+            $connection['credentials'],
+            $connection['config'],
+        );
+    }
+
+    /**
+     * @param  list<array{object_key: string, name: string, url: string, mime_type?: string|null}>  $items
+     * @return array{transferred: int, failed: int, mode: string}
+     */
+    public function transferForUser(
+        User $user,
+        string $sourceProvider,
+        string $targetProvider,
+        string $targetFolder,
+        string $mode,
+        array $items,
+    ): array {
+        $srcConn = $this->requireCloudConnection($user, $sourceProvider);
+        $dstConn = $this->requireCloudConnection($user, $targetProvider);
+        $srcDriver = $this->manager->driver($sourceProvider);
+        $dstDriver = $this->manager->driver($targetProvider);
+
+        $transferred = 0;
+        $failed = 0;
+        $cleanTarget = trim($targetFolder, '/');
+
+        foreach ($items as $item) {
+            try {
+                $bytes = $srcDriver->downloadContent(
+                    (string) $item['object_key'],
+                    (string) $item['url'],
+                    $srcConn['credentials'],
+                    $srcConn['config'],
+                );
+                $uploaded = $dstDriver->uploadToFolder(
+                    $bytes,
+                    (string) $item['name'],
+                    (string) ($item['mime_type'] ?? 'application/octet-stream'),
+                    $cleanTarget,
+                    $dstConn['credentials'],
+                    $dstConn['config'],
+                );
+                $this->repository->createSavedImage((int) $user->id, [
+                    'provider' => $targetProvider,
+                    'bucket' => $uploaded['bucket'],
+                    'object_key' => $uploaded['object_key'],
+                    'url' => $uploaded['url'],
+                    'filename' => $uploaded['filename'],
+                    'mime_type' => $uploaded['mime_type'],
+                    'size_bytes' => $uploaded['size_bytes'],
+                ]);
+                if ($mode === 'move') {
+                    $srcDriver->delete((string) $item['object_key'], $srcConn['credentials'], $srcConn['config']);
+                }
+                $transferred++;
+            } catch (\Throwable) {
+                $failed++;
+            }
+        }
+
+        return ['transferred' => $transferred, 'failed' => $failed, 'mode' => $mode];
+    }
+
+    /** @return array{copied: int, skipped: int, failed: int, total_source: int} */
+    public function syncForUser(
+        User $user,
+        string $sourceProvider,
+        string $sourceFolder,
+        string $targetProvider,
+        string $targetFolder,
+    ): array {
+        $srcList = $this->browseForUser($user, $sourceProvider, $sourceFolder);
+        $dstList = $this->browseForUser($user, $targetProvider, $targetFolder);
+
+        $existingSignatures = [];
+        foreach ($dstList['files'] as $file) {
+            $existingSignatures[strtolower((string) $file['name']).':'.(int) $file['size_bytes']] = true;
+        }
+
+        $missing = [];
+        $skipped = 0;
+        foreach ($srcList['files'] as $file) {
+            $sig = strtolower((string) $file['name']).':'.(int) $file['size_bytes'];
+            if (isset($existingSignatures[$sig])) {
+                $skipped++;
+                continue;
+            }
+            $missing[] = $file;
+        }
+
+        $batch = array_slice($missing, 0, 20);
+        if ($batch === []) {
+            return ['copied' => 0, 'skipped' => $skipped, 'failed' => 0, 'total_source' => count($srcList['files'])];
+        }
+
+        $res = $this->transferForUser($user, $sourceProvider, $targetProvider, $targetFolder, 'copy', $batch);
+
+        return [
+            'copied' => $res['transferred'],
+            'skipped' => $skipped,
+            'failed' => $res['failed'],
+            'total_source' => count($srcList['files']),
+        ];
+    }
+
+    public function deleteRemoteForUser(User $user, string $provider, string $objectKey): void
+    {
+        $conn = $this->requireCloudConnection($user, $provider);
+        $this->manager->driver($provider)->delete($objectKey, $conn['credentials'], $conn['config']);
+    }
+
     /**
      * @return array{credentials: array<string, mixed>, config: array<string, mixed>}
      */

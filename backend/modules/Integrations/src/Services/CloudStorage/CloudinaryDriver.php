@@ -6,6 +6,8 @@ namespace Modules\Integrations\Services\CloudStorage;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Modules\Core\Support\SafeUrlValidator;
 use RuntimeException;
 
 /**
@@ -162,6 +164,133 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         if (! $response->successful()) {
             throw new RuntimeException('Failed to delete image from Cloudinary.', 502);
         }
+    }
+
+    public function browse(string $folder, array $credentials, array $config): array
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $cleanFolder = trim($folder, '/');
+        $timeout = (int) config('integrations.http_timeout', 20);
+
+        $folderEndpoint = $cleanFolder === ''
+            ? $this->baseUrl()."/{$cloudName}/folders"
+            : $this->baseUrl()."/{$cloudName}/folders/{$cleanFolder}";
+
+        $foldersResp = Http::withBasicAuth($apiKey, $apiSecret)->withoutRedirecting()->timeout($timeout)->get($folderEndpoint);
+        $folders = [];
+        if ($foldersResp->successful()) {
+            foreach ((array) $foldersResp->json('folders', []) as $item) {
+                if (! is_array($item) || empty($item['path'])) {
+                    continue;
+                }
+                $folders[] = [
+                    'name' => (string) ($item['name'] ?? basename((string) $item['path'])),
+                    'path' => trim((string) $item['path'], '/'),
+                ];
+            }
+        }
+
+        $query = ['max_results' => 100];
+        if ($cleanFolder !== '') {
+            $query['prefix'] = "{$cleanFolder}/";
+        }
+        $filesResp = Http::withBasicAuth($apiKey, $apiSecret)
+            ->withoutRedirecting()
+            ->timeout($timeout)
+            ->get($this->baseUrl()."/{$cloudName}/resources/image/upload", $query);
+
+        if (! $filesResp->successful()) {
+            throw new RuntimeException('Failed to list Cloudinary folder contents.', 502);
+        }
+
+        $files = [];
+        foreach ((array) $filesResp->json('resources', []) as $res) {
+            if (! is_array($res) || empty($res['public_id'])) {
+                continue;
+            }
+            $publicId = (string) $res['public_id'];
+            $relative = $cleanFolder === '' ? $publicId : ltrim(Str::after($publicId, "{$cleanFolder}/"), '/');
+            if (str_contains($relative, '/')) {
+                continue;
+            }
+            $format = (string) ($res['format'] ?? 'png');
+            $files[] = [
+                'object_key' => $publicId,
+                'name' => basename($relative).($format !== '' ? ".{$format}" : ''),
+                'url' => (string) ($res['secure_url'] ?? $res['url'] ?? ''),
+                'size_bytes' => (int) ($res['bytes'] ?? 0),
+                'mime_type' => $format !== '' ? "image/{$format}" : 'application/octet-stream',
+                'updated_at' => isset($res['created_at']) ? (string) $res['created_at'] : null,
+            ];
+        }
+
+        return [
+            'folder' => $cleanFolder,
+            'folders' => $folders,
+            'files' => $files,
+        ];
+    }
+
+    public function downloadContent(string $objectKey, string $url, array $credentials, array $config): string
+    {
+        SafeUrlValidator::assertSafeUrl($url, 422);
+        $resp = Http::withoutRedirecting()->timeout(30)->get($url);
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to download file from Cloudinary.', 502);
+        }
+        $bytes = $resp->body();
+        if (strlen($bytes) > 20 * 1024 * 1024) {
+            throw new RuntimeException('File exceeds 20 MB cross-cloud transfer limit.', 422);
+        }
+
+        return $bytes;
+    }
+
+    public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array
+    {
+        $cloudName = trim((string) ($config['cloud_name'] ?? ''));
+        $apiKey = trim((string) ($credentials['api_key'] ?? ''));
+        $apiSecret = trim((string) ($credentials['api_secret'] ?? ''));
+        $cleanFolder = trim($folder, '/');
+        $timestamp = time();
+        $publicId = Str::slug(pathinfo($filename, PATHINFO_FILENAME)) ?: 'file';
+
+        $paramsToSign = ['public_id' => $publicId, 'timestamp' => $timestamp];
+        if ($cleanFolder !== '') {
+            $paramsToSign['folder'] = $cleanFolder;
+        }
+        $signature = $this->signParams($paramsToSign, $apiSecret);
+
+        $payload = [
+            'api_key' => $apiKey,
+            'timestamp' => (string) $timestamp,
+            'public_id' => $publicId,
+            'signature' => $signature,
+        ];
+        if ($cleanFolder !== '') {
+            $payload['folder'] = $cleanFolder;
+        }
+
+        $resp = Http::withoutRedirecting()
+            ->timeout(30)
+            ->attach('file', $contents, $filename ?: 'image.png')
+            ->post($this->baseUrl()."/{$cloudName}/image/upload", $payload);
+
+        if (! $resp->successful()) {
+            throw new RuntimeException('Failed to upload file to Cloudinary.', 502);
+        }
+        $data = $resp->json();
+
+        return [
+            'bucket' => $cloudName,
+            'object_key' => (string) ($data['public_id'] ?? ''),
+            'url' => (string) ($data['secure_url'] ?? $data['url'] ?? ''),
+            'filename' => $filename ?: 'image.png',
+            'mime_type' => $mimeType ?: 'application/octet-stream',
+            'size_bytes' => (int) ($data['bytes'] ?? strlen($contents)),
+        ];
     }
 
     /** @param array<string, string|int> $params */

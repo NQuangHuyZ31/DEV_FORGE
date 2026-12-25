@@ -64,4 +64,34 @@ interface CloudStorageDriverInterface
      * @param  array<string, mixed>  $config
      */
     public function delete(string $objectKey, array $credentials, array $config): void;
+
+    /**
+     * List folders and files inside a folder/prefix.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{
+     *     folder: string,
+     *     folders: list<array{name: string, path: string}>,
+     *     files: list<array{object_key: string, name: string, url: string, size_bytes: int, mime_type: string, updated_at: string|null}>
+     * }
+     */
+    public function browse(string $folder, array $credentials, array $config): array;
+
+    /**
+     * Download raw object bytes safely for cross-cloud transfer.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     */
+    public function downloadContent(string $objectKey, string $url, array $credentials, array $config): string;
+
+    /**
+     * Upload raw file bytes into a specific destination folder.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{bucket: string, object_key: string, url: string, filename: string, mime_type: string, size_bytes: int}
+     */
+    public function uploadToFolder(string $contents, string $filename, string $mimeType, string $folder, array $credentials, array $config): array;
 }

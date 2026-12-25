@@ -1,27 +1,45 @@
-import React from 'react'
-import { Button, Col, Row, Spin, Tag } from 'antd'
-import { CloudOutlined, LinkOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Alert, Button, Col, Row, Spin, Tabs, Tag } from 'antd'
+import { CloudOutlined, FolderOpenOutlined, LinkOutlined, SettingOutlined } from '@ant-design/icons'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AuthRequiredAlert } from '@/core/components/common/AuthRequiredAlert'
 import { ToolHeader } from '@/core/components/common/ToolHeader'
-import { useAsyncData } from '@/core/hooks/useAsyncData'
 import { useAuth } from '@/core/hooks/useAuth'
 import { AwsS3ConnectionCard } from './components/AwsS3ConnectionCard'
 import { CloudinaryConnectionCard } from './components/CloudinaryConnectionCard'
+import { CloudDualPaneExplorer } from './components/CloudDualPaneExplorer'
 import { cloudConnectionsApi } from './services/cloudConnectionsApi'
 import type { CloudConnection } from './types'
 
 export const CloudStorageTool: React.FC = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useTranslation()
-  const { data: connections, loading, refresh: refreshConnections } = useAsyncData<CloudConnection[]>({
-    enabled: Boolean(user),
-    initialData: [],
-    fetcher: () => cloudConnectionsApi.listConnections(),
-    deps: [user?.id],
-  })
+  const [connections, setConnections] = useState<CloudConnection[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const activeTab = location.pathname.startsWith('/cloud-storage/explorer') ? 'explorer' : 'connections'
+
+  const refreshConnections = useCallback(async () => {
+    if (!user) return
+    setLoading(true)
+    try {
+      const list = await cloudConnectionsApi.listConnections()
+      setConnections(list)
+    } catch { /* ignore */ } finally {
+      setLoading(false)
+    }
+  }, [user])
+
+  useEffect(() => {
+    if (!user) return
+    let active = true
+    void cloudConnectionsApi.listConnections()
+      .then((list) => { if (active) setConnections(list) })
+      .catch(() => { /* ignore */ })
+    return () => { active = false }
+  }, [user])
 
   const s3Conn = connections.find((c) => c.provider === 'aws_s3') ?? null
   const cloudinaryConn = connections.find((c) => c.provider === 'cloudinary') ?? null
@@ -42,9 +60,11 @@ export const CloudStorageTool: React.FC = () => {
       />
 
       {!user ? (
-        <AuthRequiredAlert
-          className="mt-3.5"
-          title={t('integrations.cloudLoginRequiredTitle')}
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginTop: 14 }}
+          message={t('integrations.cloudLoginRequiredTitle')}
           description={t('integrations.cloudLoginRequiredDesc')}
           action={
             <Button type="primary" size="small" icon={<LinkOutlined />} onClick={() => void navigate('/login')}>
@@ -53,16 +73,42 @@ export const CloudStorageTool: React.FC = () => {
           }
         />
       ) : (
-        <Spin spinning={loading}>
-          <Row gutter={[16, 16]} style={{ marginTop: 14 }}>
-            <Col xs={24} lg={12}>
-              <AwsS3ConnectionCard connection={s3Conn} onRefresh={refreshConnections} />
-            </Col>
-            <Col xs={24} lg={12}>
-              <CloudinaryConnectionCard connection={cloudinaryConn} onRefresh={refreshConnections} />
-            </Col>
-          </Row>
-        </Spin>
+        <Tabs
+          activeKey={activeTab}
+          style={{ marginTop: 10 }}
+          onChange={(key) => void navigate(key === 'explorer' ? '/cloud-storage/explorer' : '/cloud-storage')}
+          items={[
+            {
+              key: 'connections',
+              label: (
+                <span>
+                  <SettingOutlined /> {t('cloudExplorer.tabConnections')}
+                </span>
+              ),
+              children: (
+                <Spin spinning={loading}>
+                  <Row gutter={[16, 16]}>
+                    <Col xs={24} lg={12}>
+                      <AwsS3ConnectionCard connection={s3Conn} onRefresh={refreshConnections} />
+                    </Col>
+                    <Col xs={24} lg={12}>
+                      <CloudinaryConnectionCard connection={cloudinaryConn} onRefresh={refreshConnections} />
+                    </Col>
+                  </Row>
+                </Spin>
+              ),
+            },
+            {
+              key: 'explorer',
+              label: (
+                <span>
+                  <FolderOpenOutlined /> {t('cloudExplorer.tabExplorer')}
+                </span>
+              ),
+              children: <CloudDualPaneExplorer connections={connections} />,
+            },
+          ]}
+        />
       )}
     </div>
   )

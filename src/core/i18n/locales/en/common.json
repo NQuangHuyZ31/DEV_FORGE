@@ -266,5 +266,32 @@
     "unpin": "Remove from favorites",
     "requiresAuth": "Sign in required",
     "noResults": "No tools matching \"{{query}}\""
+  },
+  "cloudExplorer": {
+    "tabConnections": "Cloud Connections",
+    "tabExplorer": "Explorer & Sync",
+    "leftPane": "Left Cloud",
+    "rightPane": "Right Cloud",
+    "selectCloud": "Select connected cloud",
+    "root": "Root",
+    "folder": "Folder",
+    "noCloudSelected": "Select a connected cloud above",
+    "emptyFolder": "This folder is empty",
+    "needConnection": "Connect at least one cloud provider (AWS S3 or Cloudinary) in the Connections tab first.",
+    "dualPaneHint": "Select files on either side to copy, move, or sync",
+    "copyL2R": "Copy →",
+    "moveL2R": "Move →",
+    "syncL2R": "Sync →",
+    "copyR2L": "← Copy",
+    "moveR2L": "← Move",
+    "syncR2L": "← Sync",
+    "deleteConfirm": "Delete this file from the cloud?",
+    "deleteSuccess": "File deleted from cloud",
+    "deleteError": "Failed to delete cloud file",
+    "loadError": "Failed to load cloud folder",
+    "transferDone": "Transferred {{count}} file(s) ({{failed}} failed)",
+    "transferError": "Failed to transfer files",
+    "syncDone": "Synced: {{copied}} copied, {{skipped}} skipped, {{failed}} failed",
+    "syncError": "Failed to sync folders"
   }
 }

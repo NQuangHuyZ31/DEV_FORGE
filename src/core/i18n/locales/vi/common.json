@@ -266,5 +266,32 @@
     "unpin": "Bỏ ghim yêu thích",
     "requiresAuth": "Cần đăng nhập",
     "noResults": "Không tìm thấy công cụ nào khớp \"{{query}}\""
+  },
+  "cloudExplorer": {
+    "tabConnections": "Kết nối Cloud",
+    "tabExplorer": "Trình duyệt & Đồng bộ",
+    "leftPane": "Cloud bên trái",
+    "rightPane": "Cloud bên phải",
+    "selectCloud": "Chọn cloud đã kết nối",
+    "root": "Thư mục gốc",
+    "folder": "Thư mục",
+    "noCloudSelected": "Chọn một cloud đã kết nối ở trên",
+    "emptyFolder": "Thư mục này đang trống",
+    "needConnection": "Hãy kết nối ít nhất 1 cloud (AWS S3 hoặc Cloudinary) ở tab Kết nối Cloud trước.",
+    "dualPaneHint": "Chọn file ở một bên để sao chép, di chuyển hoặc đồng bộ sang bên kia",
+    "copyL2R": "Sao chép →",
+    "moveL2R": "Di chuyển →",
+    "syncL2R": "Đồng bộ →",
+    "copyR2L": "← Sao chép",
+    "moveR2L": "← Di chuyển",
+    "syncR2L": "← Đồng bộ",
+    "deleteConfirm": "Xóa file này trực tiếp trên cloud?",
+    "deleteSuccess": "Đã xóa file trên cloud",
+    "deleteError": "Không thể xóa file trên cloud",
+    "loadError": "Không thể tải thư mục trên cloud",
+    "transferDone": "Đã chuyển {{count}} file ({{failed}} lỗi)",
+    "transferError": "Không thể chuyển file giữa 2 cloud",
+    "syncDone": "Đồng bộ xong: {{copied}} đã chép, {{skipped}} bỏ qua, {{failed}} lỗi",
+    "syncError": "Không thể đồng bộ thư mục"
   }
 }

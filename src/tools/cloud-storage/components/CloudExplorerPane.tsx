@@ -1,0 +1,158 @@
+import React from 'react'
+import { Breadcrumb, Button, Card, Checkbox, Empty, Popconfirm, Select, Spin, Tag, Typography, theme } from 'antd'
+import {
+  ArrowUpOutlined,
+  DeleteOutlined,
+  FileImageOutlined,
+  FolderOutlined,
+  HomeOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
+import { CopyButton } from '@/core/components/common/CopyButton'
+import type { CloudBrowseResult, CloudConnection, CloudStorageProvider } from '../types'
+
+const { Text } = Typography
+
+interface CloudExplorerPaneProps {
+  title: string
+  provider: CloudStorageProvider | undefined
+  connections: CloudConnection[]
+  folder: string
+  data: CloudBrowseResult | null
+  loading: boolean
+  selectedKeys: string[]
+  onProviderChange: (p: CloudStorageProvider) => void
+  onNavigateFolder: (folder: string) => void
+  onRefresh: () => void
+  onToggleSelect: (key: string) => void
+  onDeleteFile: (objectKey: string) => void
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
+export const CloudExplorerPane: React.FC<CloudExplorerPaneProps> = ({
+  title,
+  provider,
+  connections,
+  folder,
+  data,
+  loading,
+  selectedKeys,
+  onProviderChange,
+  onNavigateFolder,
+  onRefresh,
+  onToggleSelect,
+  onDeleteFile,
+}) => {
+  const { t } = useTranslation()
+  const { token } = theme.useToken()
+  const segments = folder ? folder.split('/').filter(Boolean) : []
+  const parentFolder = segments.length > 1 ? segments.slice(0, -1).join('/') : ''
+
+  return (
+    <Card
+      size="small"
+      title={
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <Text strong>{title}</Text>
+          <Select
+            size="small"
+            value={provider}
+            placeholder={t('cloudExplorer.selectCloud')}
+            style={{ minWidth: 185 }}
+            onChange={(v) => onProviderChange(v)}
+            options={connections.map((c) => ({
+              value: c.provider as CloudStorageProvider,
+              label: `${c.provider === 'aws_s3' ? 'AWS S3' : 'Cloudinary'}${c.account_username ? ` (${c.account_username})` : ''}`,
+            }))}
+          />
+        </div>
+      }
+    >
+      <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <Breadcrumb
+          items={[
+            {
+              title: (
+                <a onClick={() => onNavigateFolder('')}>
+                  <HomeOutlined /> {t('cloudExplorer.root')}
+                </a>
+              ),
+            },
+            ...segments.map((seg, idx) => {
+              const target = segments.slice(0, idx + 1).join('/')
+              return { title: <a onClick={() => onNavigateFolder(target)}>{seg}</a> }
+            }),
+          ]}
+        />
+        <div className="flex items-center gap-1">
+          <Button size="small" icon={<ArrowUpOutlined />} disabled={!folder || loading} onClick={() => onNavigateFolder(parentFolder)} />
+          <Button size="small" icon={<ReloadOutlined />} loading={loading} disabled={!provider} onClick={onRefresh} />
+        </div>
+      </div>
+
+      <Spin spinning={loading}>
+        {!provider ? (
+          <Empty description={t('cloudExplorer.noCloudSelected')} />
+        ) : !data || (data.folders.length === 0 && data.files.length === 0) ? (
+          <Empty description={t('cloudExplorer.emptyFolder')} />
+        ) : (
+          <div className="flex flex-col gap-1.5 max-h-[380px] overflow-y-auto pr-1">
+            {data.folders.map((f) => (
+              <div
+                key={f.path}
+                role="button"
+                tabIndex={0}
+                onClick={() => onNavigateFolder(f.path)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onNavigateFolder(f.path) }}
+                className="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer hover:opacity-90"
+                style={{ backgroundColor: token.colorFillQuaternary, border: `1px solid ${token.colorBorderSecondary}` }}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <FolderOutlined style={{ color: '#faad14', fontSize: 16 }} />
+                  <Text strong className="truncate">{f.name}</Text>
+                </span>
+                <Tag className="!m-0 !text-[11px]">{t('cloudExplorer.folder')}</Tag>
+              </div>
+            ))}
+
+            {data.files.map((file) => (
+              <div
+                key={file.object_key}
+                className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg"
+                style={{ border: `1px solid ${token.colorBorderSecondary}` }}
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <Checkbox
+                    checked={selectedKeys.includes(file.object_key)}
+                    onChange={() => onToggleSelect(file.object_key)}
+                  />
+                  {file.url ? (
+                    <img src={file.url} alt={file.name} className="w-7 h-7 rounded object-cover shrink-0" />
+                  ) : (
+                    <FileImageOutlined style={{ fontSize: 18, color: token.colorPrimary }} />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13px] font-medium">{file.name}</div>
+                    <Text type="secondary" style={{ fontSize: 11 }}>{formatBytes(file.size_bytes)}</Text>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {file.url && <CopyButton text={file.url} size="small" type="text" />}
+                  <Popconfirm title={t('cloudExplorer.deleteConfirm')} onConfirm={() => onDeleteFile(file.object_key)}>
+                    <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={t('common.delete')} />
+                  </Popconfirm>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Spin>
+    </Card>
+  )
+}

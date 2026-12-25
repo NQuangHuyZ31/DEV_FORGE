@@ -15,8 +15,12 @@ export const cloudStorageRoute: ToolRouteModule = {
     description: 'Connect AWS S3 (or R2/MinIO) and Cloudinary using encrypted credentials for direct browser image uploads.',
     category: 'integrations',
     icon: 'CloudOutlined',
-    tags: ['cloud', 's3', 'aws', 'cloudinary', 'storage', 'upload', 'integrations'],
+    tags: ['cloud', 's3', 'aws', 'cloudinary', 'storage', 'upload', 'sync', 'integrations'],
     badge: 'New',
+    children: [
+      { key: 'connections', path: '/cloud-storage', label: 'Connections' },
+      { key: 'explorer', path: '/cloud-storage/explorer', label: 'Explorer & Sync', requiresAuth: true },
+    ],
   },
   render: () => renderCloudStorage(),
 }

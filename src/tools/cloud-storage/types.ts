@@ -12,3 +12,36 @@ export interface ConnectCloudPayload {
   credentials: Record<string, string>
   config: Record<string, string>
 }
+
+export interface CloudFolderItem {
+  name: string
+  path: string
+}
+
+export interface CloudRemoteFile {
+  object_key: string
+  name: string
+  url: string
+  size_bytes: number
+  mime_type: string
+  updated_at: string | null
+}
+
+export interface CloudBrowseResult {
+  folder: string
+  folders: CloudFolderItem[]
+  files: CloudRemoteFile[]
+}
+
+export interface CloudTransferResult {
+  transferred: number
+  failed: number
+  mode: 'copy' | 'move'
+}
+
+export interface CloudSyncResult {
+  copied: number
+  skipped: number
+  failed: number
+  total_source: number
+}
