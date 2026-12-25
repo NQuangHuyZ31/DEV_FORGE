@@ -1,8 +1,6 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
-import { json, jsonParseLinter } from '@codemirror/lang-json'
-import { markdown } from '@codemirror/lang-markdown'
-import { sql } from '@codemirror/lang-sql'
+import type { Extension } from '@codemirror/state'
 import { linter, lintGutter } from '@codemirror/lint'
 import { EditorView } from '@codemirror/view'
 import { theme } from 'antd'
@@ -28,6 +26,26 @@ const isDarkHex = (hexColor: string): boolean => {
   return (r * 299 + g * 587 + b * 114) / 1000 < 128
 }
 
+async function loadLangExtensions(
+  language: 'json' | 'markdown' | 'sql' | 'text',
+  enableJsonLint: boolean,
+  readOnly: boolean,
+): Promise<Extension[]> {
+  if (language === 'json') {
+    const { json, jsonParseLinter } = await import('@codemirror/lang-json')
+    return enableJsonLint && !readOnly ? [json(), lintGutter(), linter(jsonParseLinter())] : [json()]
+  }
+  if (language === 'markdown') {
+    const { markdown } = await import('@codemirror/lang-markdown')
+    return [markdown()]
+  }
+  if (language === 'sql') {
+    const { sql } = await import('@codemirror/lang-sql')
+    return [sql()]
+  }
+  return []
+}
+
 export const CodeEditor: React.FC<CodeEditorProps> = ({
   value,
   onChange,
@@ -41,6 +59,16 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const isDark = isDarkHex(token.colorBgContainer)
+  const [langExts, setLangExts] = useState<Extension[]>([])
+
+  useEffect(() => {
+    let active = true
+    void loadLangExtensions(language, enableJsonLint, readOnly).then((exts) => {
+      if (active) setLangExts(exts)
+    })
+    return () => { active = false }
+  }, [language, enableJsonLint, readOnly])
+
   const resolvedAriaLabel =
     ariaLabel ||
     placeholder ||
@@ -51,75 +79,24 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   const extensions = useMemo(() => {
     const editorTheme = EditorView.theme(
       {
-        '&, &.cm-editor': {
-          backgroundColor: token.colorBgContainer,
-          color: token.colorText,
-          fontSize: '13px',
-          fontFamily: token.fontFamilyCode,
-        },
-        '.cm-scroller': {
-          fontFamily: token.fontFamilyCode,
-        },
-        '.cm-gutters': {
-          backgroundColor: token.colorFillTertiary,
-          color: token.colorTextTertiary,
-          borderRight: `1px solid ${token.colorBorderSecondary}`,
-        },
-        '.cm-activeLine': {
-          backgroundColor: token.colorFillQuaternary,
-        },
-        '.cm-activeLineGutter': {
-          backgroundColor: token.colorFillSecondary,
-        },
-        '&.cm-focused .cm-cursor': {
-          borderLeftColor: token.colorPrimary,
-        },
+        '&, &.cm-editor': { backgroundColor: token.colorBgContainer, color: token.colorText, fontSize: '13px', fontFamily: token.fontFamilyCode },
+        '.cm-scroller': { fontFamily: token.fontFamilyCode },
+        '.cm-gutters': { backgroundColor: token.colorFillTertiary, color: token.colorTextTertiary, borderRight: `1px solid ${token.colorBorderSecondary}` },
+        '.cm-activeLine': { backgroundColor: token.colorFillQuaternary },
+        '.cm-activeLineGutter': { backgroundColor: token.colorFillSecondary },
+        '&.cm-focused .cm-cursor': { borderLeftColor: token.colorPrimary },
       },
-      { dark: isDark }
+      { dark: isDark },
     )
-
-    const base = [
-      editorTheme,
-      EditorView.lineWrapping,
-      EditorView.contentAttributes.of({ 'aria-label': resolvedAriaLabel }),
-    ]
-    if (language === 'json') {
-      base.unshift(json())
-      if (enableJsonLint && !readOnly) {
-        base.push(lintGutter(), linter(jsonParseLinter()))
-      }
-    } else if (language === 'markdown') {
-      base.unshift(markdown())
-    } else if (language === 'sql') {
-      base.unshift(sql())
-    }
-    return base
-  }, [enableJsonLint, isDark, language, readOnly, resolvedAriaLabel, token])
+    return [editorTheme, EditorView.lineWrapping, EditorView.contentAttributes.of({ 'aria-label': resolvedAriaLabel }), ...langExts]
+  }, [isDark, langExts, resolvedAriaLabel, token])
 
   return (
-    <div
-      style={{
-        border: `1px solid ${token.colorBorderSecondary}`,
-        borderRadius: token.borderRadiusSM,
-        overflow: 'hidden',
-      }}
-    >
+    <div style={{ border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadiusSM, overflow: 'hidden' }}>
       <CodeMirror
-        value={value}
-        height={height}
-        theme={isDark ? 'dark' : 'light'}
-        readOnly={readOnly}
-        editable={!readOnly}
-        placeholder={placeholder}
-        extensions={extensions}
-        onChange={onChange}
-        basicSetup={{
-          lineNumbers: true,
-          foldGutter: language === 'json',
-          highlightActiveLine: !readOnly,
-          bracketMatching: true,
-          closeBrackets: !readOnly,
-        }}
+        value={value} height={height} theme={isDark ? 'dark' : 'light'} readOnly={readOnly} editable={!readOnly}
+        placeholder={placeholder} extensions={extensions} onChange={onChange}
+        basicSetup={{ lineNumbers: true, foldGutter: language === 'json', highlightActiveLine: !readOnly, bracketMatching: true, closeBrackets: !readOnly }}
       />
     </div>
   )
