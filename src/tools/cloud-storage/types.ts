@@ -47,3 +47,15 @@ export interface CloudSyncResult {
   total_source: number
   errors?: string[]
 }
+
+export interface CloudStorageStats {
+  provider: CloudStorageProvider
+  account_label: string
+  used_bytes: number
+  quota_bytes: number | null
+  file_count: number | null
+  truncated: boolean
+  next_cursor: string | null
+  details: Record<string, unknown>
+  files: CloudRemoteFile[]
+}

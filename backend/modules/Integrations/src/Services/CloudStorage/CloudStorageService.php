@@ -284,6 +284,14 @@ class CloudStorageService
         return $this->manager->driver($provider)->renameFile($objectKey, $newName, $conn['credentials'], $conn['config']);
     }
 
+    /** @return array<string, mixed> */
+    public function statsForUser(User $user, string $provider, ?string $cursor = null): array
+    {
+        $conn = $this->requireCloudConnection($user, $provider);
+
+        return $this->manager->driver($provider)->stats($conn['credentials'], $conn['config'], $cursor);
+    }
+
     /**
      * @return array{credentials: array<string, mixed>, config: array<string, mixed>}
      */

@@ -17,6 +17,7 @@ use Modules\Integrations\Http\Requests\CloudStorageDeleteRemoteRequest;
 use Modules\Integrations\Http\Requests\CloudStorageFolderRequest;
 use Modules\Integrations\Http\Requests\CloudStoragePresignRequest;
 use Modules\Integrations\Http\Requests\CloudStorageRenameRequest;
+use Modules\Integrations\Http\Requests\CloudStorageStatsRequest;
 use Modules\Integrations\Http\Requests\CloudStorageSyncRequest;
 use Modules\Integrations\Http\Requests\CloudStorageTransferRequest;
 use Modules\Integrations\Http\Requests\CloudStorageUploadRequest;
@@ -226,6 +227,18 @@ class CloudStorageController extends BaseController
                 (string) $v['new_name'],
             ),
             'Cloud file renamed',
+        ));
+    }
+
+    #[RoutePolicy(methods: ['GET'], middleware: ['auth:api', 'throttle:20,1'])]
+    public function stats(CloudStorageStatsRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+        $cursor = isset($v['cursor']) && is_string($v['cursor']) && $v['cursor'] !== '' ? $v['cursor'] : null;
+
+        return $this->handle($request, fn (User $user) => $this->respondSuccess(
+            $this->cloudStorage->statsForUser($user, (string) $v['provider'], $cursor),
+            'Cloud storage stats loaded',
         ));
     }
 }

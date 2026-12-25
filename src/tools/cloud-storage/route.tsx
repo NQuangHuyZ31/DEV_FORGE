@@ -20,6 +20,7 @@ export const cloudStorageRoute: ToolRouteModule = {
     children: [
       { key: 'connections', path: '/cloud-storage', label: 'Connections' },
       { key: 'explorer', path: '/cloud-storage/explorer', label: 'Explorer & Sync', requiresAuth: true },
+      { key: 'overview', path: '/cloud-storage/overview', label: 'Data & Storage', requiresAuth: true },
     ],
   },
   render: () => renderCloudStorage(),

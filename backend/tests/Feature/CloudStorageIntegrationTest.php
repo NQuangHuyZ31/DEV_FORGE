@@ -252,4 +252,48 @@ class CloudStorageIntegrationTest extends TestCase
 
         $this->assertDatabaseCount('saved_cloud_images', 0);
     }
+
+    public function test_user_can_fetch_cloud_storage_stats_and_files(): void
+    {
+        Http::fake([
+            'https://api.cloudinary.com/v1_1/demo-cloud/usage' => Http::response([
+                'plan' => 'Free',
+                'storage' => ['usage' => 2048, 'limit' => 26843545600],
+                'bandwidth' => ['usage' => 4096],
+                'credits' => ['usage' => 0.1],
+                'resources' => 1,
+            ], 200),
+            'https://api.cloudinary.com/v1_1/demo-cloud/resources/image*' => Http::response([
+                'resources' => [
+                    [
+                        'public_id' => 'devforge/hero',
+                        'format' => 'png',
+                        'bytes' => 2048,
+                        'secure_url' => 'https://res.cloudinary.com/demo-cloud/image/upload/devforge/hero.png',
+                        'created_at' => '2026-12-25T00:00:00Z',
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $user = User::factory()->create();
+        $headers = $this->authHeader($user);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/integrations/integration/connect', [
+                'provider' => 'cloudinary',
+                'credentials' => ['api_key' => '1234567890', 'api_secret' => 'secret-xyz'],
+                'config' => ['cloud_name' => 'demo-cloud', 'folder' => 'devforge'],
+            ])
+            ->assertOk();
+
+        $this->withHeaders($headers)
+            ->getJson('/api/integrations/cloud-storage/stats?provider=cloudinary')
+            ->assertOk()
+            ->assertJsonPath('data.provider', 'cloudinary')
+            ->assertJsonPath('data.used_bytes', 2048)
+            ->assertJsonPath('data.quota_bytes', 26843545600)
+            ->assertJsonPath('data.files.0.object_key', 'devforge/hero')
+            ->assertJsonPath('data.files.0.name', 'hero.png');
+    }
 }

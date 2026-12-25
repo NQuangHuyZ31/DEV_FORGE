@@ -165,15 +165,7 @@ class CloudinaryDriver implements CloudStorageDriverInterface
             if (str_contains($relative, '/')) {
                 continue;
             }
-            $format = (string) ($res['format'] ?? 'png');
-            $files[] = [
-                'object_key' => $publicId,
-                'name' => basename($relative).($format !== '' ? ".{$format}" : ''),
-                'url' => (string) ($res['secure_url'] ?? $res['url'] ?? ''),
-                'size_bytes' => (int) ($res['bytes'] ?? 0),
-                'mime_type' => $format !== '' ? "image/{$format}" : 'application/octet-stream',
-                'updated_at' => isset($res['created_at']) ? (string) $res['created_at'] : null,
-            ];
+            $files[] = $this->mapCloudinaryFile($res, $relative);
         }
 
         return ['folder' => $cleanFolder, 'folders' => $folders, 'files' => $files];
@@ -256,6 +248,85 @@ class CloudinaryDriver implements CloudStorageDriverInterface
         if (! $resp->successful()) {
             throw new RuntimeException('Failed to create folder on Cloudinary.', 502);
         }
+    }
+
+    public function stats(array $credentials, array $config, ?string $cursor = null): array
+    {
+        $auth = $this->extractAuth($credentials, $config);
+        $http = $this->cloudinaryHttp($auth['api_key'], $auth['api_secret']);
+
+        $usedBytes = 0;
+        $quotaBytes = null;
+        $fileCount = null;
+        $details = ['cloud_name' => $auth['cloud_name']];
+
+        if ($cursor === null || $cursor === '') {
+            $usageResp = $http->get($this->baseUrl()."/{$auth['cloud_name']}/usage");
+            if ($usageResp->successful()) {
+                $usage = $usageResp->json();
+                $usedBytes = (int) ($usage['storage']['usage'] ?? 0);
+                $quotaBytes = isset($usage['storage']['limit']) ? (int) $usage['storage']['limit'] : null;
+                $fileCount = isset($usage['resources']) ? (int) $usage['resources'] : null;
+                $details = [
+                    'cloud_name' => $auth['cloud_name'],
+                    'plan' => (string) ($usage['plan'] ?? ''),
+                    'bandwidth_bytes' => (int) ($usage['bandwidth']['usage'] ?? 0),
+                    'credits_used' => (float) ($usage['credits']['usage'] ?? 0),
+                ];
+            }
+        }
+
+        $query = ['max_results' => 500];
+        if ($cursor !== null && $cursor !== '') {
+            $query['next_cursor'] = $cursor;
+        }
+
+        $filesResp = $http->get($this->baseUrl()."/{$auth['cloud_name']}/resources/image/upload", $query);
+        if (! $filesResp->successful()) {
+            throw new RuntimeException('Failed to list Cloudinary resources.', 502);
+        }
+
+        $files = [];
+        foreach ((array) $filesResp->json('resources', []) as $res) {
+            if (! is_array($res) || empty($res['public_id'])) {
+                continue;
+            }
+            $files[] = $this->mapCloudinaryFile($res, (string) $res['public_id']);
+        }
+
+        $nextCursor = $filesResp->json('next_cursor');
+        $nextCursor = is_string($nextCursor) && $nextCursor !== '' ? $nextCursor : null;
+
+        return [
+            'provider' => $this->provider(),
+            'account_label' => $auth['cloud_name'],
+            'used_bytes' => $usedBytes,
+            'quota_bytes' => $quotaBytes,
+            'file_count' => $fileCount ?? count($files),
+            'truncated' => $nextCursor !== null,
+            'next_cursor' => $nextCursor,
+            'details' => $details,
+            'files' => $files,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $res
+     * @return array{object_key: string, name: string, url: string, size_bytes: int, mime_type: string, updated_at: string|null}
+     */
+    private function mapCloudinaryFile(array $res, string $relative): array
+    {
+        $publicId = (string) $res['public_id'];
+        $format = (string) ($res['format'] ?? 'png');
+
+        return [
+            'object_key' => $publicId,
+            'name' => basename($relative).($format !== '' ? ".{$format}" : ''),
+            'url' => (string) ($res['secure_url'] ?? $res['url'] ?? ''),
+            'size_bytes' => (int) ($res['bytes'] ?? 0),
+            'mime_type' => $format !== '' ? "image/{$format}" : 'application/octet-stream',
+            'updated_at' => isset($res['created_at']) ? (string) $res['created_at'] : null,
+        ];
     }
 
     public function deleteFolder(string $folderPath, array $credentials, array $config): void

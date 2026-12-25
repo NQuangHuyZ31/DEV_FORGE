@@ -113,4 +113,23 @@ interface CloudStorageDriverInterface
      * @return array{object_key: string, name: string, url: string}
      */
     public function renameFile(string $objectKey, string $newName, array $credentials, array $config): array;
+
+    /**
+     * Retrieve storage usage/quota and paginated full file listing for the connected provider.
+     *
+     * @param  array<string, mixed>  $credentials
+     * @param  array<string, mixed>  $config
+     * @return array{
+     *     provider: string,
+     *     account_label: string,
+     *     used_bytes: int,
+     *     quota_bytes: int|null,
+     *     file_count: int|null,
+     *     truncated: bool,
+     *     next_cursor: string|null,
+     *     details: array<string, mixed>,
+     *     files: list<array{object_key: string, name: string, url: string, size_bytes: int, mime_type: string, updated_at: string|null}>
+     * }
+     */
+    public function stats(array $credentials, array $config, ?string $cursor = null): array;
 }
