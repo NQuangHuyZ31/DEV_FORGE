@@ -3,6 +3,7 @@ import { Empty, Input, Tag, Typography, theme } from 'antd'
 import { ClockCircleOutlined, SearchOutlined, StarFilled } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/core/hooks/useAuth'
+import { useSidebarPrefs } from '@/core/hooks/useSidebarPrefs'
 import { useToolHistory } from '@/core/hooks/useToolHistory'
 import { SIDEBAR_CATEGORY_BLOCKS } from '@/core/components/layout/sidebarConfig'
 import type { ToolId, ToolMetadata } from '@/core/types/tools'
@@ -16,7 +17,8 @@ export const HomeLauncherPage: React.FC<HomeLauncherPageProps> = ({ tools, onSel
   const { t } = useTranslation()
   const { token } = theme.useToken()
   const { user } = useAuth()
-  const { recentIds, favoriteIds, toggleFavorite } = useToolHistory()
+  const { recentIds } = useToolHistory()
+  const { pinnedIds: favoriteIds, togglePin: toggleFavorite } = useSidebarPrefs()
   const [query, setQuery] = useState('')
   const trimmed = query.trim().toLowerCase()
   const isAuthenticated = Boolean(user)
