@@ -18,6 +18,7 @@ use Modules\Auth\Services\AuthService;
 use Modules\Auth\Services\TwoFactorService;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
+use Modules\Core\Services\TelemetryService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -28,6 +29,7 @@ class AuthController extends BaseController
     public function __construct(
         private readonly AuthService $authService,
         private readonly TwoFactorService $twoFactor,
+        private readonly TelemetryService $telemetry,
     ) {}
 
     #[RoutePolicy(methods: ['GET'])]
@@ -50,12 +52,14 @@ class AuthController extends BaseController
     #[RoutePolicy(methods: ['POST'], middleware: ['throttle:10,1'])]
     public function login(LoginRequest $request): JsonResponse
     {
+        $email = $request->string('email')->toString();
         $result = $this->authService->login(
-            $request->string('email')->toString(),
+            $email,
             $request->string('password')->toString(),
         );
 
         if (! $result['ok']) {
+            $this->telemetry->recordAudit(null, 'auth.login_failed', 'auth', $request->ip(), [], $email);
             return $this->respondError('Invalid email or password.', Response::HTTP_UNAUTHORIZED);
         }
 
@@ -65,6 +69,9 @@ class AuthController extends BaseController
                 'challenge_token' => $result['challenge_token'],
             ], 'Two-factor authentication required');
         }
+
+        $loggedInUser = $result['user'] ?? null;
+        $this->telemetry->recordAudit($loggedInUser instanceof User ? $loggedInUser : null, 'auth.login', 'auth', $request->ip());
 
         return $this->respondWithTokens($result, 'Logged in successfully', Response::HTTP_OK, ['requires_2fa' => false]);
     }
@@ -136,6 +143,8 @@ class AuthController extends BaseController
             if (! $result['ok']) {
                 return $this->respondError($result['message'] ?? 'Unable to change password.', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
+
+            $this->telemetry->recordAudit($user, 'auth.password_changed', 'auth', $request->ip());
 
             return $this->respondSuccess(['user' => new UserResource($user->fresh() ?? $user)], 'Password updated successfully');
         });

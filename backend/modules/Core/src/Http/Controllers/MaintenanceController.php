@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Requests\UpdateMaintenanceRequest;
 use Modules\Core\Services\MaintenanceService;
+use Modules\Core\Services\TelemetryService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,6 +19,7 @@ class MaintenanceController extends BaseController
 {
     public function __construct(
         private readonly MaintenanceService $maintenance,
+        private readonly TelemetryService $telemetry,
     ) {}
 
     #[RoutePolicy(methods: ['GET'], middleware: [])]
@@ -34,8 +36,13 @@ class MaintenanceController extends BaseController
                 return $this->respondError('Only administrators can update website maintenance mode.', Response::HTTP_FORBIDDEN);
             }
 
+            $updated = $this->maintenance->updateSettings($user, $request->validated());
+            $this->telemetry->recordAudit($user, 'maintenance.updated', 'maintenance', $request->ip(), [
+                'enabled' => $updated['enabled'],
+            ]);
+
             return $this->respondSuccess(
-                $this->maintenance->updateSettings($user, $request->validated()),
+                $updated,
                 'Website maintenance settings updated',
             );
         });

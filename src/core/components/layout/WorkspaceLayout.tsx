@@ -9,6 +9,7 @@ import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { useWorkspaceLayout } from '@/core/hooks/useWorkspaceLayout'
 import { useMaintenanceMode } from '@/core/hooks/useMaintenanceMode'
 import { useRouteSeo } from '@/core/hooks/useRouteSeo'
+import { useToolTelemetry } from '@/core/hooks/useToolTelemetry'
 import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
 import { ToolPageSkeleton } from '@/core/components/common/ToolPageSkeleton'
 import { ToolSeoSummary } from '@/core/components/common/ToolSeoSummary'
@@ -40,6 +41,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const activeTool = ws.selectedToolId ? tools.find((item) => item.id === ws.selectedToolId) : undefined
   const [overlayReady, setOverlayReady] = useState(false)
   const [focusMobileSearch, setFocusMobileSearch] = useState(false)
+  useToolTelemetry(activeTool?.id, ws.pathname, Boolean(user))
 
   useEffect(() => {
     const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
