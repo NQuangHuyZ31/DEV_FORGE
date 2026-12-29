@@ -3,12 +3,19 @@ export interface AdminTopTool {
   hits: number
 }
 
+export interface AdminEventBreakdown {
+  event_name: string
+  category: string
+  hits: number
+}
+
 export interface AdminOverview {
   total_users: number
   new_users_7d: number
   tool_events_7d: number
   open_tickets: number
   top_tools: AdminTopTool[]
+  events_by_type?: AdminEventBreakdown[]
 }
 
 export interface AdminAuditLog {

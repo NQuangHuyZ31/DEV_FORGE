@@ -14,10 +14,20 @@ interface ToolUsageRepositoryInterface extends BaseRepositoryInterface
      */
     public function recordEvent(array $attributes): ToolUsageEvent;
 
-    public function countSince(Carbon $since): int;
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     */
+    public function recordBatch(array $rows): void;
+
+    public function countSince(Carbon $since, ?string $eventName = null): int;
 
     /**
      * @return list<array{tool_id: string, hits: int}>
      */
     public function topTools(Carbon $since, int $limit = 10): array;
+
+    /**
+     * @return list<array{event_name: string, category: string, hits: int}>
+     */
+    public function eventBreakdown(Carbon $since, int $limit = 10): array;
 }

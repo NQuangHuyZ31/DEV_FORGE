@@ -9,6 +9,9 @@ export function useToolTelemetry(toolId: string | undefined, pathname: string, a
     const key = `${toolId}:${pathname}`
     if (lastTrackedRef.current === key) return
     lastTrackedRef.current = key
-    void telemetryApi.trackToolUsage(toolId, pathname, authenticated).catch(() => { /* ignore */ })
+    telemetryApi.trackEvent(
+      { event_name: 'tool.opened', tool_id: toolId, path: pathname, target: toolId },
+      authenticated,
+    )
   }, [toolId, pathname, authenticated])
 }

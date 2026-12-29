@@ -22,6 +22,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__.'/../../config/telemetry.php', 'telemetry');
         $this->app->bind(FeedbackTicketRepositoryInterface::class, FeedbackTicketRepository::class);
         $this->app->bind(ToolUsageRepositoryInterface::class, ToolUsageRepository::class);
         $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);
