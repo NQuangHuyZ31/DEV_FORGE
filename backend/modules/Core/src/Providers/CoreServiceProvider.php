@@ -6,8 +6,12 @@ namespace Modules\Core\Providers;
 
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Http\Controllers\DynamicRouteController;
+use Modules\Core\Repositories\AuditLogRepository;
 use Modules\Core\Repositories\FeedbackTicketRepository;
+use Modules\Core\Repositories\Interfaces\AuditLogRepositoryInterface;
 use Modules\Core\Repositories\Interfaces\FeedbackTicketRepositoryInterface;
+use Modules\Core\Repositories\Interfaces\ToolUsageRepositoryInterface;
+use Modules\Core\Repositories\ToolUsageRepository;
 
 /**
  * Service provider for the DevForge Core module package.
@@ -17,6 +21,8 @@ class CoreServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(FeedbackTicketRepositoryInterface::class, FeedbackTicketRepository::class);
+        $this->app->bind(ToolUsageRepositoryInterface::class, ToolUsageRepository::class);
+        $this->app->bind(AuditLogRepositoryInterface::class, AuditLogRepository::class);
     }
     /**
      * Bootstrap Core routes, discover module routes, and register dynamic module routing fallback.
