@@ -27,7 +27,6 @@ interface AdminHeaderProps {
   onBackToApp: () => void
   onOpenTwoFactor: () => void
   onOpenChangePassword: () => void
-  onOpenMaintenance: () => void
   onLogout: () => void
 }
 
@@ -42,7 +41,6 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onBackToApp,
   onOpenTwoFactor,
   onOpenChangePassword,
-  onOpenMaintenance,
   onLogout,
 }) => {
   const { t } = useTranslation()
@@ -82,7 +80,6 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           onOpenLogin={onBackToApp}
           onOpenTwoFactor={onOpenTwoFactor}
           onOpenChangePassword={onOpenChangePassword}
-          onOpenMaintenance={onOpenMaintenance}
           onLogout={onLogout}
         />
       </Space>

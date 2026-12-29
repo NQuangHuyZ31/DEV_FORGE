@@ -7,12 +7,13 @@ import { TwoFactorModal } from '@/core/components/auth/TwoFactorModal'
 import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
 import { NotFoundPage } from '@/core/components/common/NotFoundPage'
 import { ToolPageSkeleton } from '@/core/components/common/ToolPageSkeleton'
-import { MaintenanceControlModal } from '@/core/components/maintenance/MaintenanceControlModal'
 import { useAuth } from '@/core/hooks/useAuth'
 import { useMaintenanceMode } from '@/core/hooks/useMaintenanceMode'
 import { useTheme } from '@/core/hooks/useTheme'
+import { useThemeEffects } from '@/core/hooks/useThemeEffects'
 import { AdminAuditTab } from '../components/AdminAuditTab'
 import { AdminOverviewTab } from '../components/AdminOverviewTab'
+import { AdminSettingsTab } from '../components/AdminSettingsTab'
 import { AdminTicketsTab } from '../components/AdminTicketsTab'
 import { AdminUsersTab } from '../components/AdminUsersTab'
 import { useAdminConsole } from '../hooks/useAdminConsole'
@@ -34,12 +35,12 @@ export const AdminLayout: React.FC = () => {
   const isAdmin = user?.role === 'admin'
   const consoleData = useAdminConsole(isAdmin)
   const maintenance = useMaintenanceMode()
+  const themeFx = useThemeEffects()
 
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [twoFactorOpen, setTwoFactorOpen] = useState(false)
   const [changePasswordOpen, setChangePasswordOpen] = useState(false)
-  const [maintenanceOpen, setMaintenanceOpen] = useState(false)
 
   if (authLoading) {
     return <div className="p-6 min-h-screen"><ToolPageSkeleton /></div>
@@ -73,6 +74,18 @@ export const AdminLayout: React.FC = () => {
         />
       )
     }
+    if (location.pathname.startsWith('/admin/settings')) {
+      return (
+        <AdminSettingsTab
+          maintenanceSettings={maintenance.settings}
+          savingMaintenance={maintenance.saving}
+          onSaveMaintenance={maintenance.updateSettings}
+          globalTheme={themeFx.globalTheme}
+          savingTheme={themeFx.savingGlobal}
+          onSaveGlobalTheme={themeFx.updateGlobalTheme}
+        />
+      )
+    }
     return <AdminOverviewTab overview={consoleData.overview} loading={consoleData.loading} />
   }
 
@@ -89,7 +102,6 @@ export const AdminLayout: React.FC = () => {
         onBackToApp={() => void navigate('/')}
         onOpenTwoFactor={() => setTwoFactorOpen(true)}
         onOpenChangePassword={() => setChangePasswordOpen(true)}
-        onOpenMaintenance={() => setMaintenanceOpen(true)}
         onLogout={() => void logout()}
       />
       <Layout className="flex-1">
@@ -113,15 +125,6 @@ export const AdminLayout: React.FC = () => {
       </Layout>
       <TwoFactorModal open={twoFactorOpen} onClose={() => setTwoFactorOpen(false)} />
       <ChangePasswordModal open={changePasswordOpen} onClose={() => setChangePasswordOpen(false)} />
-      {maintenanceOpen && (
-        <MaintenanceControlModal
-          open={maintenanceOpen}
-          settings={maintenance.settings}
-          saving={maintenance.saving}
-          onClose={() => setMaintenanceOpen(false)}
-          onSave={maintenance.updateSettings}
-        />
-      )}
     </Layout>
   )
 }

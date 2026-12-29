@@ -5,6 +5,7 @@ import {
   BarChartOutlined,
   MessageOutlined,
   SafetyCertificateOutlined,
+  SettingOutlined,
   UserOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +23,8 @@ function renderNavIcon(name: AdminNavItem['iconName']) {
       return <SafetyCertificateOutlined />
     case 'users':
       return <UserOutlined />
+    case 'settings':
+      return <SettingOutlined />
   }
 }
 

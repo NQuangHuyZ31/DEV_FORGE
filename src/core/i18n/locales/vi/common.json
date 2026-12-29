@@ -416,6 +416,9 @@
     "searchUsers": "Tìm theo tên hoặc email...",
     "colName": "Tên",
     "colRole": "Quyền",
-    "backToApp": "Về trang chính"
+    "backToApp": "Về trang chính",
+    "tabSettings": "Cài đặt hệ thống",
+    "globalThemeTitle": "Giao diện toàn hệ thống",
+    "themePresetLabel": "Chủ đề giao diện"
   }
 }
