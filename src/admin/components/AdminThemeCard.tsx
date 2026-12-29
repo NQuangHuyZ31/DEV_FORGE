@@ -62,27 +62,27 @@ export const AdminThemeCard: React.FC<Props> = ({ globalTheme, saving, onSaveGlo
             </Form.Item>
           </Col>
           <Col xs={12}>
-            <Form.Item name="click_burst" label={t('theme.clickBurst')} valuePropName="checked">
+            <Form.Item name="click_burst" label={t('theme.effects.clickBurst')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
           <Col xs={12}>
-            <Form.Item name="click_ripple" label={t('theme.clickRipple')} valuePropName="checked">
+            <Form.Item name="click_ripple" label={t('theme.effects.clickRipple')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
           <Col xs={12}>
-            <Form.Item name="cursor_trail" label={t('theme.cursorTrail')} valuePropName="checked">
+            <Form.Item name="cursor_trail" label={t('theme.effects.cursorTrail')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
           <Col xs={12}>
-            <Form.Item name="card_spotlight" label={t('theme.cardSpotlight')} valuePropName="checked">
+            <Form.Item name="card_spotlight" label={t('theme.effects.cardSpotlight')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
           <Col xs={12}>
-            <Form.Item name="ambient_particles" label={t('theme.ambientParticles')} valuePropName="checked">
+            <Form.Item name="ambient_particles" label={t('theme.effects.ambientParticles')} valuePropName="checked">
               <Switch />
             </Form.Item>
           </Col>
