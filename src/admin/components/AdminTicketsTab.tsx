@@ -3,8 +3,8 @@ import { Button, Card, Form, Input, Modal, Select, Space, Table, Tag, Typography
 import { EditOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { FEEDBACK_STATUS_COLOR } from '@/core/configs/feedbackConfig'
-import { adminApi } from '@/core/services/admin/adminApi'
 import type { FeedbackStatus, FeedbackTicket } from '@/core/types/feedback'
+import { adminApi } from '../services/adminApi'
 
 const { Text } = Typography
 

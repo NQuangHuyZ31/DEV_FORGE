@@ -412,6 +412,7 @@
     "usersTitle": "Danh sách Người dùng",
     "searchUsers": "Tìm theo tên hoặc email...",
     "colName": "Tên",
-    "colRole": "Quyền"
+    "colRole": "Quyền",
+    "backToApp": "Về trang chính"
   }
 }

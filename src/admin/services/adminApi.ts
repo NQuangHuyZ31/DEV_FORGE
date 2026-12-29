@@ -1,7 +1,7 @@
 import { authHttp } from '@/core/services/auth/authApi'
 import type { ApiEnvelope } from '@/core/services/http/apiClient'
-import type { AdminAuditLog, AdminOverview, AdminUserItem } from '@/core/types/admin'
 import type { FeedbackStatus, FeedbackTicket } from '@/core/types/feedback'
+import type { AdminAuditLog, AdminOverview, AdminUserItem } from '../types/admin'
 
 export const adminApi = {
   async getOverview(): Promise<AdminOverview> {

@@ -5,9 +5,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import '@/core/i18n'
 import { useAuth } from '@/core/hooks/useAuth'
-import { adminApi } from '@/core/services/admin/adminApi'
 import type { AuthUser } from '@/core/types/auth'
-import { AdminConsolePage } from '../AdminConsolePage'
+import { AdminLayout } from '../layout/AdminLayout'
+import { adminApi } from '../services/adminApi'
 
 vi.mock('@/core/hooks/useAuth', () => ({ useAuth: vi.fn() }))
 
@@ -36,8 +36,8 @@ afterEach(() => {
 const makeAuthValue = (role: string) => ({
   user: {
     id: 1,
-    name: 'User',
-    email: 'u@example.com',
+    name: 'Admin',
+    email: 'admin@example.com',
     avatar: null,
     role,
     two_factor_enabled: false,
@@ -54,18 +54,18 @@ const makeAuthValue = (role: string) => ({
   logout: vi.fn(),
 })
 
-describe('AdminConsolePage', () => {
-  it('hides admin console from non-admin users', () => {
+describe('AdminLayout', () => {
+  it('hides admin layout from non-admin users', () => {
     vi.mocked(useAuth).mockReturnValue(makeAuthValue('user'))
     render(
-      <MemoryRouter>
-        <AdminConsolePage />
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminLayout />
       </MemoryRouter>,
     )
     expect(screen.queryByText(/Admin Console/i)).not.toBeInTheDocument()
   })
 
-  it('loads overview and top tools for admin users', async () => {
+  it('renders dedicated sidebar, header, and overview stats for admin users', async () => {
     vi.mocked(useAuth).mockReturnValue(makeAuthValue('admin'))
     vi.spyOn(adminApi, 'getOverview').mockResolvedValue({
       total_users: 42,
@@ -79,12 +79,13 @@ describe('AdminConsolePage', () => {
     vi.spyOn(adminApi, 'listUsers').mockResolvedValue([])
 
     render(
-      <MemoryRouter>
-        <AdminConsolePage />
+      <MemoryRouter initialEntries={['/admin']}>
+        <AdminLayout />
       </MemoryRouter>,
     )
 
     await waitFor(() => {
+      expect(screen.getAllByText(/Admin Console/i).length).toBeGreaterThan(0)
       expect(screen.getByText('42')).toBeInTheDocument()
       expect(screen.getByText('88')).toBeInTheDocument()
     })
