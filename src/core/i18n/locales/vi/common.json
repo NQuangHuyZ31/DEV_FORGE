@@ -419,6 +419,9 @@
     "backToApp": "Về trang chính",
     "tabSettings": "Cài đặt hệ thống",
     "globalThemeTitle": "Giao diện toàn hệ thống",
-    "themePresetLabel": "Chủ đề giao diện"
+    "themePresetLabel": "Chủ đề giao diện",
+    "eventsBreakdown30d": "Phân bổ sự kiện (30 ngày)",
+    "colEvent": "Sự kiện",
+    "colCategory": "Nhóm"
   }
 }

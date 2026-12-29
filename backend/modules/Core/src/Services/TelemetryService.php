@@ -10,7 +10,7 @@ use Modules\Core\Repositories\Interfaces\ToolUsageRepositoryInterface;
 use Throwable;
 
 /**
- * Records first-party tool usage events and security/admin audit logs.
+ * Records first-party generic telemetry events (single & batch) and security audit logs.
  */
 class TelemetryService
 {
@@ -21,16 +21,62 @@ class TelemetryService
 
     public function recordToolUsage(?User $user, string $toolId, string $path): void
     {
+        $this->recordBatch($user, [[
+            'event_name' => 'tool.opened',
+            'tool_id' => $toolId,
+            'path' => $path,
+            'target' => $toolId,
+        ]]);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $events
+     */
+    public function recordBatch(?User $user, array $events): int
+    {
         try {
-            $this->toolUsage->recordEvent([
-                'user_id' => $user?->getKey(),
-                'tool_id' => mb_substr(trim($toolId), 0, 64),
-                'path' => mb_substr(trim($path), 0, 255),
-                'is_authenticated' => $user !== null,
-                'created_at' => now(),
-            ]);
+            $allowed = (array) config('telemetry.allowed_events', ['tool.opened' => 'navigation']);
+            $now = now();
+            $rows = [];
+
+            foreach ($events as $item) {
+                $eventName = trim((string) ($item['event_name'] ?? ''));
+                if ($eventName === '' || ! array_key_exists($eventName, $allowed)) {
+                    continue;
+                }
+                $toolId = isset($item['tool_id']) && trim((string) $item['tool_id']) !== ''
+                    ? mb_substr(trim((string) $item['tool_id']), 0, 64)
+                    : null;
+                $path = isset($item['path']) && trim((string) $item['path']) !== ''
+                    ? mb_substr(trim((string) $item['path']), 0, 255)
+                    : null;
+                $target = isset($item['target']) && trim((string) $item['target']) !== ''
+                    ? mb_substr(trim((string) $item['target']), 0, 120)
+                    : $toolId;
+                $props = isset($item['properties']) && is_array($item['properties']) && $item['properties'] !== []
+                    ? json_encode($item['properties'], JSON_UNESCAPED_UNICODE)
+                    : null;
+
+                $rows[] = [
+                    'user_id' => $user?->getKey(),
+                    'event_name' => mb_substr($eventName, 0, 64),
+                    'category' => mb_substr((string) $allowed[$eventName], 0, 32),
+                    'target' => $target,
+                    'tool_id' => $toolId,
+                    'path' => $path,
+                    'properties' => $props,
+                    'is_authenticated' => $user !== null,
+                    'created_at' => $now,
+                ];
+            }
+
+            if ($rows !== []) {
+                $this->toolUsage->recordBatch($rows);
+            }
+
+            return count($rows);
         } catch (Throwable) {
-            // Never disrupt user requests on telemetry failure
+            return 0;
         }
     }
 

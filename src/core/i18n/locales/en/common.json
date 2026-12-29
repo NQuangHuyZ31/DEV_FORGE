@@ -419,6 +419,9 @@
     "backToApp": "Back to App",
     "tabSettings": "System Settings",
     "globalThemeTitle": "Global Website Theme",
-    "themePresetLabel": "Theme Preset"
+    "themePresetLabel": "Theme Preset",
+    "eventsBreakdown30d": "Events Breakdown (Last 30 Days)",
+    "colEvent": "Event",
+    "colCategory": "Category"
   }
 }

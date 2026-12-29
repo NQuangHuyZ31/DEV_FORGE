@@ -8,12 +8,13 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Modules\Core\Attributes\RoutePolicy;
+use Modules\Core\Http\Requests\TrackTelemetryBatchRequest;
 use Modules\Core\Http\Requests\TrackToolUsageRequest;
 use Modules\Core\Services\TelemetryService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Receives lightweight first-party tool usage telemetry events.
+ * Receives lightweight first-party telemetry events (single & batched).
  */
 class TelemetryController extends BaseController
 {
@@ -34,5 +35,17 @@ class TelemetryController extends BaseController
         );
 
         return $this->respondSuccess(['recorded' => true], 'Telemetry recorded', Response::HTTP_ACCEPTED);
+    }
+
+    #[RoutePolicy(methods: ['POST'], middleware: ['throttle:60,1'])]
+    public function batch(TrackTelemetryBatchRequest $request): JsonResponse
+    {
+        $user = Auth::guard('api')->user();
+        $count = $this->telemetry->recordBatch(
+            $user instanceof User ? $user : null,
+            (array) $request->validated('events'),
+        );
+
+        return $this->respondSuccess(['recorded' => $count], 'Telemetry batch recorded', Response::HTTP_ACCEPTED);
     }
 }

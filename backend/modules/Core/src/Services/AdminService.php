@@ -39,6 +39,7 @@ class AdminService
             'tool_events_7d' => $this->toolUsage->countSince($since7d),
             'open_tickets' => $this->tickets->countOpen(),
             'top_tools' => $this->toolUsage->topTools($since30d, 10),
+            'events_by_type' => $this->toolUsage->eventBreakdown($since30d, 10),
         ];
     }
 

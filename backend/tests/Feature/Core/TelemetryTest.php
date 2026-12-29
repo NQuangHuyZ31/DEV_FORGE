@@ -51,6 +51,35 @@ class TelemetryTest extends TestCase
         ])->assertStatus(422);
     }
 
+    public function test_batch_endpoint_records_generic_events_and_rejects_unregistered_events(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user, 'api')
+            ->postJson('/api/core/telemetry/batch', [
+                'events' => [
+                    ['event_name' => 'tool.opened', 'tool_id' => 'ai-hub', 'path' => '/ai-hub'],
+                    ['event_name' => 'ai.prompt_sent', 'target' => 'gemini', 'properties' => ['tokens' => 120]],
+                    ['event_name' => 'search.performed', 'target' => 'home', 'properties' => ['query' => 'jwt']],
+                ],
+            ])
+            ->assertStatus(202)
+            ->assertJsonPath('data.recorded', 3);
+
+        $this->assertDatabaseHas('tool_usage_events', [
+            'user_id' => $user->id,
+            'event_name' => 'ai.prompt_sent',
+            'category' => 'ai',
+            'target' => 'gemini',
+        ]);
+
+        $this->postJson('/api/core/telemetry/batch', [
+            'events' => [
+                ['event_name' => 'unknown.evil_event'],
+            ],
+        ])->assertStatus(422);
+    }
+
     public function test_admin_actions_and_failed_login_record_audit_logs(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@example.com']);
