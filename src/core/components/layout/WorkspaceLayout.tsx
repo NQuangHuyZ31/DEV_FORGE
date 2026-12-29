@@ -24,6 +24,7 @@ const LazyThemeOverlay = lazy(() => import('@/core/components/theme/ThemeOverlay
 const LazyFloatingAiChat = lazy(() => import('@/core/components/ai/FloatingAiChat').then((m) => ({ default: m.FloatingAiChat })))
 const LazyMaintenanceScreen = lazy(() => import('@/core/components/maintenance/MaintenanceScreen').then((m) => ({ default: m.MaintenanceScreen })))
 const LazyMaintenanceControlModal = lazy(() => import('@/core/components/maintenance/MaintenanceControlModal').then((m) => ({ default: m.MaintenanceControlModal })))
+const LazyFeedbackModal = lazy(() => import('@/core/components/feedback/FeedbackModal').then((m) => ({ default: m.FeedbackModal })))
 
 interface WorkspaceLayoutProps { tools: ToolMetadata[]; buildRoutes: ToolRoutesBuilder }
 
@@ -35,6 +36,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const ws = useWorkspaceLayout(tools)
   const maintenance = useMaintenanceMode()
   const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false)
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const activeTool = ws.selectedToolId ? tools.find((item) => item.id === ws.selectedToolId) : undefined
   const [overlayReady, setOverlayReady] = useState(false)
   const [focusMobileSearch, setFocusMobileSearch] = useState(false)
@@ -88,7 +90,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenMobileSearch={() => { setFocusMobileSearch(true); ws.setMobileDrawerOpen(true) }}
         user={user} authLoading={authLoading} onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)} onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
-        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined} onLogout={() => void logout()} effectsControl={themeControl}
+        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined} onOpenFeedback={() => setFeedbackModalOpen(true)} onLogout={() => void logout()} effectsControl={themeControl}
       />
       {overlayReady && (
         <Suspense fallback={null}>
@@ -124,6 +126,17 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
           <LazyMaintenanceControlModal
             open={maintenanceModalOpen} settings={maintenance.settings} saving={maintenance.saving}
             onClose={() => setMaintenanceModalOpen(false)} onSave={maintenance.updateSettings}
+          />
+        </Suspense>
+      )}
+      {feedbackModalOpen && (
+        <Suspense fallback={null}>
+          <LazyFeedbackModal
+            open={feedbackModalOpen}
+            userEmail={user?.email}
+            isAuthenticated={Boolean(user)}
+            currentPath={ws.pathname}
+            onClose={() => setFeedbackModalOpen(false)}
           />
         </Suspense>
       )}

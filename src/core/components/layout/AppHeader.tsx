@@ -5,6 +5,7 @@ import {
   BulbOutlined,
   BulbFilled,
   MenuOutlined,
+  QuestionCircleOutlined,
 } from '@ant-design/icons'
 import { HeaderAuthControl } from '@/core/components/auth/HeaderAuthControl'
 import { LanguageSwitcher } from '@/core/components/common/LanguageSwitcher'
@@ -28,6 +29,7 @@ interface AppHeaderProps {
   onOpenTwoFactor: () => void
   onOpenChangePassword: () => void
   onOpenMaintenance?: () => void
+  onOpenFeedback?: () => void
   onLogout: () => void
   effectsControl?: React.ReactNode
 }
@@ -46,6 +48,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenTwoFactor,
   onOpenChangePassword,
   onOpenMaintenance,
+  onOpenFeedback,
   onLogout,
   effectsControl,
 }) => {
@@ -118,6 +121,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </Tooltip>
 
           {!isMobile && effectsControl}
+
+          {onOpenFeedback && (
+            <Tooltip title={t('feedback.headerTooltip')}>
+              <Button
+                type="text"
+                icon={<QuestionCircleOutlined />}
+                onClick={onOpenFeedback}
+                aria-label={t('feedback.headerTooltip')}
+              />
+            </Tooltip>
+          )}
 
           <HeaderAuthControl
             user={user}
