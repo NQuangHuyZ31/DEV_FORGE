@@ -92,7 +92,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenMobileSearch={() => { setFocusMobileSearch(true); ws.setMobileDrawerOpen(true) }}
         user={user} authLoading={authLoading} onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)} onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
-        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined} onOpenFeedback={() => setFeedbackModalOpen(true)} onLogout={() => void logout()} effectsControl={themeControl}
+        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined} onOpenAdmin={isAdmin ? () => void ws.navigate('/admin') : undefined} onOpenFeedback={() => setFeedbackModalOpen(true)} onLogout={() => void logout()} effectsControl={themeControl}
       />
       {overlayReady && (
         <Suspense fallback={null}>

@@ -33,6 +33,40 @@ class FeedbackTicketRepository extends BaseRepository implements FeedbackTicketR
             ->get();
     }
 
+    public function listAll(?string $status = null, ?string $type = null, int $limit = 50): Collection
+    {
+        return $this->query()
+            ->when($status !== null && $status !== '', fn ($q) => $q->where('status', $status))
+            ->when($type !== null && $type !== '', fn ($q) => $q->where('type', $type))
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function countOpen(): int
+    {
+        return $this->query()->whereIn('status', ['open', 'in_progress'])->count();
+    }
+
+    public function replyTicket(int $id, string $status, ?string $adminReply, int $adminId): ?FeedbackTicket
+    {
+        /** @var FeedbackTicket|null $ticket */
+        $ticket = $this->find($id);
+        if ($ticket === null) {
+            return null;
+        }
+
+        $ticket->status = $status;
+        if ($adminReply !== null) {
+            $ticket->admin_reply = $adminReply;
+            $ticket->replied_by = $adminId;
+            $ticket->replied_at = now();
+        }
+        $ticket->save();
+
+        return $ticket;
+    }
+
     public function findFirstAdmin(): ?User
     {
         /** @var User|null */

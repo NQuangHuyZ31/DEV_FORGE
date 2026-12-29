@@ -29,6 +29,7 @@ interface AppHeaderProps {
   onOpenTwoFactor: () => void
   onOpenChangePassword: () => void
   onOpenMaintenance?: () => void
+  onOpenAdmin?: () => void
   onOpenFeedback?: () => void
   onLogout: () => void
   effectsControl?: React.ReactNode
@@ -48,6 +49,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenTwoFactor,
   onOpenChangePassword,
   onOpenMaintenance,
+  onOpenAdmin,
   onOpenFeedback,
   onLogout,
   effectsControl,
@@ -141,6 +143,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onOpenTwoFactor={onOpenTwoFactor}
             onOpenChangePassword={onOpenChangePassword}
             onOpenMaintenance={onOpenMaintenance}
+            onOpenAdmin={onOpenAdmin}
             onLogout={onLogout}
           />
         </Space>

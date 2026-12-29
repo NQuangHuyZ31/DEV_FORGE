@@ -7,6 +7,9 @@ import type { ToolRenderContext, ToolRouteModule } from '@/core/types/tools'
 const LazyHomeLauncherPage = lazy(() =>
   import('@/core/components/home/HomeLauncherPage').then((m) => ({ default: m.HomeLauncherPage })),
 )
+const LazyAdminConsolePage = lazy(() =>
+  import('@/core/components/admin/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage })),
+)
 import { jsonFormatterRoute } from './json-formatter/route'
 import { base64Route } from './base64/route'
 import { uuidRoute } from './uuid/route'
@@ -65,6 +68,14 @@ export function buildToolRoutes(context: ToolRenderContext): RouteObject[] {
     {
       path: '/',
       element: homeElement,
+    },
+    {
+      path: '/admin',
+      element: React.createElement(
+        Suspense,
+        { fallback: null },
+        React.createElement(LazyAdminConsolePage),
+      ),
     },
     ...toolRouteModules.flatMap((module) => {
       const rendered = module.render(context)
