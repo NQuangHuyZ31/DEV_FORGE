@@ -20,5 +20,14 @@ interface FeedbackTicketRepositoryInterface extends BaseRepositoryInterface
      */
     public function listForUser(int $userId, int $limit = 50): Collection;
 
+    /**
+     * @return Collection<int, FeedbackTicket>
+     */
+    public function listAll(?string $status = null, ?string $type = null, int $limit = 50): Collection;
+
+    public function countOpen(): int;
+
+    public function replyTicket(int $id, string $status, ?string $adminReply, int $adminId): ?FeedbackTicket;
+
     public function findFirstAdmin(): ?User;
 }
