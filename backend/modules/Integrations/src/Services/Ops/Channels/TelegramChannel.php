@@ -26,7 +26,7 @@ class TelegramChannel implements WebhookChannelInterface
     {
         $text = trim($title) !== '' ? "{$title}\n{$message}" : $message;
 
-        return Http::timeout(8)->post("https://api.telegram.org/bot{$secret}/sendMessage", [
+        return Http::timeout(8)->withoutRedirecting()->post("https://api.telegram.org/bot{$secret}/sendMessage", [
             'chat_id' => $chatId,
             'text' => $text,
             'disable_web_page_preview' => true,

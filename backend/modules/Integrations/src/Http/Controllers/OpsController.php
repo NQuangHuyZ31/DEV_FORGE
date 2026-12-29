@@ -9,6 +9,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Core\Attributes\RoutePolicy;
 use Modules\Core\Http\Controllers\BaseController;
+use Modules\Integrations\Http\Requests\OpsSaveMonitorRequest;
+use Modules\Integrations\Http\Requests\OpsSaveWebhookRequest;
+use Modules\Integrations\Http\Requests\OpsUpdateWebhookConfigRequest;
 use Modules\Integrations\Services\Ops\SentryService;
 use Modules\Integrations\Services\Ops\UptimeService;
 use Modules\Integrations\Services\Ops\WebhookAlertService;
@@ -29,9 +32,9 @@ class OpsController extends BaseController
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
-    public function saveMonitor(Request $request): JsonResponse
+    public function saveMonitor(OpsSaveMonitorRequest $request): JsonResponse
     {
-        return $this->handle($request, fn (User $user) => $this->respondSuccess($this->uptime->save($user, $request->all()), 'Monitor saved & checked'));
+        return $this->handle($request, fn (User $user) => $this->respondSuccess($this->uptime->save($user, $request->validated()), 'Monitor saved & checked'));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
@@ -154,9 +157,9 @@ class OpsController extends BaseController
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
-    public function saveWebhook(Request $request): JsonResponse
+    public function saveWebhook(OpsSaveWebhookRequest $request): JsonResponse
     {
-        return $this->handle($request, fn (User $user) => $this->respondSuccess($this->webhooks->save($user, $request->all()), 'Webhook saved'));
+        return $this->handle($request, fn (User $user) => $this->respondSuccess($this->webhooks->save($user, $request->validated()), 'Webhook saved'));
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
@@ -181,11 +184,12 @@ class OpsController extends BaseController
     }
 
     #[RoutePolicy(methods: ['POST'], middleware: ['auth:api', 'throttle:20,1'])]
-    public function updateWebhookConfig(Request $request): JsonResponse
+    public function updateWebhookConfig(OpsUpdateWebhookConfigRequest $request): JsonResponse
     {
-        $id = (int) $request->input('id', 0);
+        $validated = $request->validated();
+        $id = (int) $validated['id'];
         return $this->handle($request, fn (User $user) => $this->respondSuccess(
-            $this->webhooks->updateConfig($user, $id, $request->all()),
+            $this->webhooks->updateConfig($user, $id, $validated),
             'Webhook event config updated',
         ));
     }
