@@ -1,12 +1,9 @@
-import React, { useState } from 'react'
-import { Button, Card, Form, Input, Modal, Select, Space, Table, Tag, Typography, message } from 'antd'
-import { EditOutlined } from '@ant-design/icons'
+import React, { useMemo, useState } from 'react'
+import { Button, Card, Form, Input, Modal, Select, Space, Table, message } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { FEEDBACK_STATUS_COLOR } from '@/core/configs/feedbackConfig'
 import type { FeedbackStatus, FeedbackTicket } from '@/core/types/feedback'
+import { buildAdminTicketColumns } from '../configs/adminTicketColumns'
 import { adminApi } from '../services/adminApi'
-
-const { Text } = Typography
 
 interface Props {
   tickets: FeedbackTicket[]
@@ -28,10 +25,14 @@ export const AdminTicketsTab: React.FC<Props> = ({
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm<{ status: FeedbackStatus; admin_reply?: string }>()
 
-  const openReply = (ticket: FeedbackTicket) => {
-    setEditing(ticket)
-    form.setFieldsValue({ status: ticket.status, admin_reply: ticket.admin_reply ?? '' })
-  }
+  const columns = useMemo(
+    () =>
+      buildAdminTicketColumns(t, (ticket) => {
+        setEditing(ticket)
+        form.setFieldsValue({ status: ticket.status, admin_reply: ticket.admin_reply ?? '' })
+      }),
+    [t, form],
+  )
 
   const handleSave = async (values: { status: FeedbackStatus; admin_reply?: string }) => {
     if (!editing) return
@@ -73,45 +74,9 @@ export const AdminTicketsTab: React.FC<Props> = ({
         size="small"
         loading={loading}
         dataSource={tickets}
+        columns={columns}
         scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 15 }}
-        columns={[
-          { title: 'ID', dataIndex: 'id', width: 60 },
-          {
-            title: t('feedback.typeLabel'),
-            dataIndex: 'type',
-            width: 110,
-            render: (tp: string) => <Tag>{t(`feedback.type_${tp}`)}</Tag>,
-          },
-          {
-            title: t('feedback.subjectLabel'),
-            dataIndex: 'subject',
-            render: (sub: string, row: FeedbackTicket) => (
-              <div className="flex flex-col">
-                <Text strong>{sub}</Text>
-                <Text type="secondary" className="text-xs">{row.message}</Text>
-              </div>
-            ),
-          },
-          { title: t('admin.colContact'), dataIndex: 'contact_email', width: 170, render: (v: string | null) => v || 'Guest' },
-          { title: t('admin.colPage'), dataIndex: 'page_path', width: 140, render: (v: string | null) => v || '—' },
-          {
-            title: t('admin.colStatus'),
-            dataIndex: 'status',
-            width: 120,
-            render: (st: FeedbackStatus) => <Tag color={FEEDBACK_STATUS_COLOR[st]}>{t(`feedback.status_${st}`)}</Tag>,
-          },
-          {
-            title: t('admin.colActions'),
-            key: 'actions',
-            width: 100,
-            render: (_: unknown, row: FeedbackTicket) => (
-              <Button size="small" icon={<EditOutlined />} onClick={() => openReply(row)}>
-                {t('admin.replyBtn')}
-              </Button>
-            ),
-          },
-        ]}
       />
 
       <Modal

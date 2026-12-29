@@ -26,7 +26,7 @@ class FeedbackTicketRepository extends BaseRepository implements FeedbackTicketR
 
     public function listForUser(int $userId, int $limit = 50): Collection
     {
-        return $this->query()
+        return $this->query(['repliedByUser:id,name,email'])
             ->where('user_id', $userId)
             ->orderByDesc('id')
             ->limit($limit)
@@ -35,7 +35,7 @@ class FeedbackTicketRepository extends BaseRepository implements FeedbackTicketR
 
     public function listAll(?string $status = null, ?string $type = null, int $limit = 50): Collection
     {
-        return $this->query()
+        return $this->query(['user:id,name,email', 'repliedByUser:id,name,email'])
             ->when($status !== null && $status !== '', fn ($q) => $q->where('status', $status))
             ->when($type !== null && $type !== '', fn ($q) => $q->where('type', $type))
             ->orderByDesc('id')
@@ -57,14 +57,14 @@ class FeedbackTicketRepository extends BaseRepository implements FeedbackTicketR
         }
 
         $ticket->status = $status;
+        $ticket->replied_by = $adminId;
         if ($adminReply !== null) {
             $ticket->admin_reply = $adminReply;
-            $ticket->replied_by = $adminId;
             $ticket->replied_at = now();
         }
         $ticket->save();
 
-        return $ticket;
+        return $ticket->load(['user:id,name,email', 'repliedByUser:id,name,email']);
     }
 
     public function findFirstAdmin(): ?User

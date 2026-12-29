@@ -34,9 +34,30 @@ export const FeedbackHistoryList: React.FC<FeedbackHistoryListProps> = ({ ticket
                   <Tag color={FEEDBACK_STATUS_COLOR[tk.status]}>{t(`feedback.status_${tk.status}`)}</Tag>
                 </Space>
               </div>
-              <Paragraph className="!mb-1 text-[13px]">{tk.message}</Paragraph>
+              <Text type="secondary" className="block text-[11px] mb-1.5">
+                {t('feedback.submittedAt', { date: tk.created_at ? new Date(tk.created_at).toLocaleString() : '—' })}
+              </Text>
+              <Paragraph className="!mb-1.5 text-[13px]">{tk.message}</Paragraph>
               {tk.admin_reply ? (
-                <Alert type="success" showIcon title={t('feedback.adminReplyLabel')} description={tk.admin_reply} />
+                <Alert
+                  type="success"
+                  showIcon
+                  title={
+                    tk.handled_by
+                      ? `${t('feedback.adminReplyLabel')} (${tk.handled_by.name})`
+                      : t('feedback.adminReplyLabel')
+                  }
+                  description={
+                    <div>
+                      <div>{tk.admin_reply}</div>
+                      {tk.replied_at ? (
+                        <Text type="secondary" className="block text-[11px] mt-1">
+                          {new Date(tk.replied_at).toLocaleString()}
+                        </Text>
+                      ) : null}
+                    </div>
+                  }
+                />
               ) : null}
             </div>
           ))}
