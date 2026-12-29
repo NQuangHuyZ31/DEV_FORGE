@@ -1,6 +1,6 @@
 import React from 'react'
 import { Avatar, Button, Dropdown, Space, Spin } from 'antd'
-import { DashboardOutlined, KeyOutlined, LoginOutlined, LogoutOutlined, SafetyOutlined, ToolOutlined, UserOutlined } from '@ant-design/icons'
+import { DashboardOutlined, KeyOutlined, LoginOutlined, LogoutOutlined, SafetyOutlined, UserOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import type { AuthUser } from '@/core/types/auth'
 
@@ -11,7 +11,6 @@ export interface HeaderAuthControlProps {
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
   onOpenChangePassword: () => void
-  onOpenMaintenance?: () => void
   onOpenAdmin?: () => void
   onLogout: () => void
 }
@@ -23,7 +22,6 @@ export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
   onOpenLogin,
   onOpenTwoFactor,
   onOpenChangePassword,
-  onOpenMaintenance,
   onOpenAdmin,
   onLogout,
 }) => {
@@ -68,16 +66,6 @@ export const HeaderAuthControl: React.FC<HeaderAuthControlProps> = ({
                   icon: <DashboardOutlined />,
                   label: t('admin.menuItem'),
                   onClick: onOpenAdmin,
-                },
-              ]
-            : []),
-          ...(user.role === 'admin' && onOpenMaintenance
-            ? [
-                {
-                  key: 'maintenance',
-                  icon: <ToolOutlined />,
-                  label: t('maintenance.menuItem'),
-                  onClick: onOpenMaintenance,
                 },
               ]
             : []),

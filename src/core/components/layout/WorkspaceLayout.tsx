@@ -24,7 +24,6 @@ const { Text } = Typography
 const LazyThemeOverlay = lazy(() => import('@/core/components/theme/ThemeOverlay').then((m) => ({ default: m.ThemeOverlay })))
 const LazyFloatingAiChat = lazy(() => import('@/core/components/ai/FloatingAiChat').then((m) => ({ default: m.FloatingAiChat })))
 const LazyMaintenanceScreen = lazy(() => import('@/core/components/maintenance/MaintenanceScreen').then((m) => ({ default: m.MaintenanceScreen })))
-const LazyMaintenanceControlModal = lazy(() => import('@/core/components/maintenance/MaintenanceControlModal').then((m) => ({ default: m.MaintenanceControlModal })))
 const LazyFeedbackModal = lazy(() => import('@/core/components/feedback/FeedbackModal').then((m) => ({ default: m.FeedbackModal })))
 
 interface WorkspaceLayoutProps { tools: ToolMetadata[]; buildRoutes: ToolRoutesBuilder }
@@ -36,7 +35,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
   const themeFx = useThemeEffects()
   const ws = useWorkspaceLayout(tools)
   const maintenance = useMaintenanceMode()
-  const [maintenanceModalOpen, setMaintenanceModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
   const activeTool = ws.selectedToolId ? tools.find((item) => item.id === ws.selectedToolId) : undefined
   const [overlayReady, setOverlayReady] = useState(false)
@@ -71,7 +69,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
       cardSpotlight={themeFx.effective.cardSpotlight} ambientParticles={themeFx.effective.ambientParticles}
       intensity={themeFx.effective.intensity} customConfig={themeFx.effective.customConfig}
       isPreviewing={themeFx.effective.isPreviewing} hasLocalOverride={themeFx.hasLocalOverride}
-      isAdmin={isAdmin} savingGlobal={themeFx.savingGlobal} compact={ws.isMobile}
+      isAdmin={false} savingGlobal={false} compact={ws.isMobile}
       onSetEnabled={themeFx.setEnabled} onToggleEffect={themeFx.toggleEffect} onSetIntensity={themeFx.setIntensity}
       onSetPreviewTheme={themeFx.setPreviewTheme} onSetCustomConfig={themeFx.setCustomConfig}
       onResetLocal={themeFx.resetLocalPrefs} onSaveGlobalTheme={themeFx.updateGlobalTheme}
@@ -83,7 +81,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
       {maintenance.settings.enabled && isAdmin && (
         <Alert
           banner type="warning" title={t('maintenance.adminBanner')}
-          action={<Button size="small" type="primary" onClick={() => setMaintenanceModalOpen(true)}>{t('maintenance.manageBtn')}</Button>}
+          action={<Button size="small" type="primary" onClick={() => void ws.navigate('/admin/settings')}>{t('maintenance.manageBtn')}</Button>}
         />
       )}
       <AppHeader
@@ -92,7 +90,7 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
         onOpenMobileSearch={() => { setFocusMobileSearch(true); ws.setMobileDrawerOpen(true) }}
         user={user} authLoading={authLoading} onOpenLogin={() => void ws.navigate('/login')}
         onOpenTwoFactor={() => ws.setTwoFactorOpen(true)} onOpenChangePassword={() => ws.setChangePasswordOpen(true)}
-        onOpenMaintenance={isAdmin ? () => setMaintenanceModalOpen(true) : undefined} onOpenAdmin={isAdmin ? () => void ws.navigate('/admin') : undefined} onOpenFeedback={() => setFeedbackModalOpen(true)} onLogout={() => void logout()} effectsControl={themeControl}
+        onOpenAdmin={isAdmin ? () => void ws.navigate('/admin') : undefined} onOpenFeedback={() => setFeedbackModalOpen(true)} onLogout={() => void logout()} effectsControl={themeControl}
       />
       {overlayReady && (
         <Suspense fallback={null}>
@@ -123,14 +121,6 @@ export const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ tools, buildRo
       </Layout>
       <TwoFactorModal open={ws.twoFactorOpen} onClose={() => ws.setTwoFactorOpen(false)} />
       <ChangePasswordModal open={ws.changePasswordOpen} onClose={() => ws.setChangePasswordOpen(false)} />
-      {isAdmin && maintenanceModalOpen && (
-        <Suspense fallback={null}>
-          <LazyMaintenanceControlModal
-            open={maintenanceModalOpen} settings={maintenance.settings} saving={maintenance.saving}
-            onClose={() => setMaintenanceModalOpen(false)} onSave={maintenance.updateSettings}
-          />
-        </Suspense>
-      )}
       {feedbackModalOpen && (
         <Suspense fallback={null}>
           <LazyFeedbackModal

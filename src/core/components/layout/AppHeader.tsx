@@ -28,7 +28,6 @@ interface AppHeaderProps {
   onOpenLogin: () => void
   onOpenTwoFactor: () => void
   onOpenChangePassword: () => void
-  onOpenMaintenance?: () => void
   onOpenAdmin?: () => void
   onOpenFeedback?: () => void
   onLogout: () => void
@@ -48,7 +47,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenLogin,
   onOpenTwoFactor,
   onOpenChangePassword,
-  onOpenMaintenance,
   onOpenAdmin,
   onOpenFeedback,
   onLogout,
@@ -142,7 +140,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             onOpenLogin={onOpenLogin}
             onOpenTwoFactor={onOpenTwoFactor}
             onOpenChangePassword={onOpenChangePassword}
-            onOpenMaintenance={onOpenMaintenance}
             onOpenAdmin={onOpenAdmin}
             onLogout={onLogout}
           />

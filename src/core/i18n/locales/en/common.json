@@ -416,6 +416,9 @@
     "searchUsers": "Search name or email...",
     "colName": "Name",
     "colRole": "Role",
-    "backToApp": "Back to App"
+    "backToApp": "Back to App",
+    "tabSettings": "System Settings",
+    "globalThemeTitle": "Global Website Theme",
+    "themePresetLabel": "Theme Preset"
   }
 }
