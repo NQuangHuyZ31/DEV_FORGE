@@ -1,20 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { Alert, Button, Empty, Form, Input, Modal, Select, Space, Spin, Tabs, Tag, Typography, message } from 'antd'
+import { Button, Form, Input, Modal, Select, Space, Tabs, Typography, message } from 'antd'
 import { MessageOutlined, SendOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { feedbackApi } from '@/core/services/feedback/feedbackApi'
-import type { FeedbackStatus, FeedbackTicket, FeedbackType } from '@/core/types/feedback'
+import type { FeedbackTicket, FeedbackType } from '@/core/types/feedback'
+import { FeedbackHistoryList } from './FeedbackHistoryList'
 
-const { Text, Paragraph } = Typography
+const { Text } = Typography
 
-const STATUS_COLOR: Record<FeedbackStatus, string> = {
-  open: 'blue',
-  in_progress: 'gold',
-  resolved: 'green',
-  closed: 'default',
-}
-
-interface Props {
+interface FeedbackModalProps {
   open: boolean
   userEmail?: string | null
   isAuthenticated: boolean
@@ -22,7 +16,7 @@ interface Props {
   onClose: () => void
 }
 
-export const FeedbackModal: React.FC<Props> = ({ open, userEmail, isAuthenticated, currentPath, onClose }) => {
+export const FeedbackModal: React.FC<FeedbackModalProps> = ({ open, userEmail, isAuthenticated, currentPath, onClose }) => {
   const { t } = useTranslation()
   const [form] = Form.useForm<{ type: FeedbackType; subject: string; message: string; contact_email?: string }>()
   const [submitting, setSubmitting] = useState(false)
@@ -106,41 +100,11 @@ export const FeedbackModal: React.FC<Props> = ({ open, userEmail, isAuthenticate
       <Form.Item name="contact_email" label={t('feedback.emailLabel')} rules={[{ type: 'email', message: t('feedback.emailInvalid') }]}>
         <Input maxLength={180} placeholder={t('feedback.emailPlaceholder')} />
       </Form.Item>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <Text type="secondary" style={{ fontSize: 12 }}>
-          {t('feedback.contextPage', { path: currentPath })}
-        </Text>
-        <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={submitting}>
-          {t('feedback.submitBtn')}
-        </Button>
+      <div className="flex justify-between items-center gap-2 flex-wrap">
+        <Text type="secondary" className="text-xs">{t('feedback.contextPage', { path: currentPath })}</Text>
+        <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={submitting}>{t('feedback.submitBtn')}</Button>
       </div>
     </Form>
-  )
-
-  const historyList = (
-    <Spin spinning={loadingHistory}>
-      {tickets.length === 0 ? (
-        <Empty description={t('feedback.emptyHistory')} />
-      ) : (
-        <Space orientation="vertical" size={10} style={{ width: '100%', maxHeight: 380, overflowY: 'auto' }}>
-          {tickets.map((tk) => (
-            <div key={tk.id} className="p-3 rounded-lg border border-slate-200 dark:border-gray-700">
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-                <Text strong>{tk.subject}</Text>
-                <Space size={4}>
-                  <Tag>{t(`feedback.type_${tk.type}`)}</Tag>
-                  <Tag color={STATUS_COLOR[tk.status]}>{t(`feedback.status_${tk.status}`)}</Tag>
-                </Space>
-              </div>
-              <Paragraph style={{ marginBottom: 4, fontSize: 13 }}>{tk.message}</Paragraph>
-              {tk.admin_reply ? (
-                <Alert type="success" showIcon title={t('feedback.adminReplyLabel')} description={tk.admin_reply} />
-              ) : null}
-            </div>
-          ))}
-        </Space>
-      )}
-    </Spin>
   )
 
   return (
@@ -149,12 +113,7 @@ export const FeedbackModal: React.FC<Props> = ({ open, userEmail, isAuthenticate
       onCancel={onClose}
       footer={null}
       destroyOnHidden
-      title={
-        <Space>
-          <MessageOutlined />
-          <span>{t('feedback.modalTitle')}</span>
-        </Space>
-      }
+      title={<Space><MessageOutlined /><span>{t('feedback.modalTitle')}</span></Space>}
     >
       {isAuthenticated ? (
         <Tabs
@@ -162,7 +121,7 @@ export const FeedbackModal: React.FC<Props> = ({ open, userEmail, isAuthenticate
           onChange={(k) => setActiveTab(k as 'submit' | 'history')}
           items={[
             { key: 'submit', label: t('feedback.tabSubmit'), children: submitForm },
-            { key: 'history', label: t('feedback.tabHistory'), children: historyList },
+            { key: 'history', label: t('feedback.tabHistory'), children: <FeedbackHistoryList tickets={tickets} loading={loadingHistory} /> },
           ]}
         />
       ) : (

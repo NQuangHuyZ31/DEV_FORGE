@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Modules\Core\Events\SystemAlertTriggered;
 use Modules\Core\Models\FeedbackTicket;
+use Modules\Core\Repositories\Interfaces\FeedbackTicketRepositoryInterface;
 use Throwable;
 
 /**
@@ -15,6 +16,10 @@ use Throwable;
  */
 class FeedbackService
 {
+    public function __construct(
+        private readonly FeedbackTicketRepositoryInterface $tickets,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -25,7 +30,7 @@ class FeedbackService
             ? trim((string) $data['contact_email'])
             : ($user?->email ?? null);
 
-        $ticket = FeedbackTicket::query()->create([
+        $ticket = $this->tickets->createTicket([
             'user_id' => $user?->getKey(),
             'type' => (string) $data['type'],
             'subject' => trim((string) $data['subject']),
@@ -46,11 +51,7 @@ class FeedbackService
     /** @return list<array<string, mixed>> */
     public function listForUser(User $user): array
     {
-        return FeedbackTicket::query()
-            ->where('user_id', $user->getKey())
-            ->orderByDesc('id')
-            ->limit(50)
-            ->get()
+        return $this->tickets->listForUser((int) $user->getKey())
             ->map(fn (FeedbackTicket $t): array => $this->format($t))
             ->values()
             ->all();
@@ -76,7 +77,7 @@ class FeedbackService
     private function notifyAdmins(FeedbackTicket $ticket): void
     {
         try {
-            $admin = User::query()->where('role', 'admin')->orderBy('id')->first();
+            $admin = $this->tickets->findFirstAdmin();
             if ($admin === null) {
                 return;
             }
