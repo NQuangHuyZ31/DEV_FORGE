@@ -2,7 +2,7 @@ import React from 'react'
 import { Card, Col, Row, Statistic, Table, Tag } from 'antd'
 import { BarChartOutlined, MessageOutlined, RiseOutlined, UserOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import type { AdminOverview, AdminTopTool } from '@/core/types/admin'
+import type { AdminOverview, AdminTopTool } from '../types/admin'
 
 interface Props {
   overview: AdminOverview | null

@@ -14,6 +14,9 @@ const LazyAuthPage = lazy(() =>
 const LazyAuthCallbackPage = lazy(() =>
   import('@/core/components/auth/AuthCallbackPage').then((m) => ({ default: m.AuthCallbackPage })),
 )
+const LazyAdminLayout = lazy(() =>
+  import('@/admin/layout/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+)
 
 function App() {
   return (
@@ -41,6 +44,14 @@ function App() {
                 }
               />
             </Route>
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense fallback={null}>
+                  <LazyAdminLayout />
+                </Suspense>
+              }
+            />
             <Route
               path="/*"
               element={<WorkspaceLayout tools={toolsRegistry} buildRoutes={buildToolRoutes} />}

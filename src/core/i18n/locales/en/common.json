@@ -412,6 +412,7 @@
     "usersTitle": "Registered Users",
     "searchUsers": "Search name or email...",
     "colName": "Name",
-    "colRole": "Role"
+    "colRole": "Role",
+    "backToApp": "Back to App"
   }
 }
