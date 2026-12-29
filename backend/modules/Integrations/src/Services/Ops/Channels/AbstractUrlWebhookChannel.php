@@ -22,7 +22,7 @@ abstract class AbstractUrlWebhookChannel implements WebhookChannelInterface
     {
         OpsUrlGuard::assertSafeUrl($secret, true);
 
-        return Http::timeout(8)->post($secret, $this->buildPayload($title, $message));
+        return Http::timeout(8)->withoutRedirecting()->post($secret, $this->buildPayload($title, $message));
     }
 
     /** @return array<string, mixed> */
