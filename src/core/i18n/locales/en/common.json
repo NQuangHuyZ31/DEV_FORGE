@@ -378,7 +378,8 @@
     "submitSuccess": "Thank you! Your feedback has been sent.",
     "submitError": "Failed to submit feedback",
     "emptyHistory": "You haven't submitted any tickets yet.",
-    "adminReplyLabel": "Admin Reply"
+    "adminReplyLabel": "Admin Reply",
+    "submittedAt": "Submitted: {{date}}"
   },
   "admin": {
     "menuItem": "Admin Console",
@@ -400,6 +401,8 @@
     "colContact": "Contact",
     "colPage": "Page",
     "colStatus": "Status",
+    "colCreatedAt": "Submitted",
+    "colHandledBy": "Handler / Updated",
     "colActions": "Actions",
     "replyBtn": "Reply",
     "ticketUpdated": "Ticket updated",

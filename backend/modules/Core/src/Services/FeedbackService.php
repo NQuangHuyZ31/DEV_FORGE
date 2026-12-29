@@ -60,6 +60,9 @@ class FeedbackService
     /** @return array<string, mixed> */
     public function format(FeedbackTicket $ticket): array
     {
+        $handler = $ticket->relationLoaded('repliedByUser') ? $ticket->repliedByUser : null;
+        $submitter = $ticket->relationLoaded('user') ? $ticket->user : null;
+
         return [
             'id' => $ticket->id,
             'type' => $ticket->type,
@@ -69,8 +72,19 @@ class FeedbackService
             'page_path' => $ticket->page_path,
             'status' => $ticket->status,
             'admin_reply' => $ticket->admin_reply,
+            'handled_by' => $handler ? [
+                'id' => $handler->id,
+                'name' => $handler->name,
+                'email' => $handler->email,
+            ] : null,
+            'submitted_by' => $submitter ? [
+                'id' => $submitter->id,
+                'name' => $submitter->name,
+                'email' => $submitter->email,
+            ] : null,
             'replied_at' => $ticket->replied_at?->toIso8601String(),
             'created_at' => $ticket->created_at?->toIso8601String(),
+            'updated_at' => $ticket->updated_at?->toIso8601String(),
         ];
     }
 

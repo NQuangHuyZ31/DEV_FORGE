@@ -66,7 +66,9 @@ class AdminConsoleTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'resolved')
-            ->assertJsonPath('data.admin_reply', 'Fixed in latest deploy.');
+            ->assertJsonPath('data.admin_reply', 'Fixed in latest deploy.')
+            ->assertJsonPath('data.handled_by.name', 'Admin User')
+            ->assertJsonPath('data.submitted_by.name', 'Alice Dev');
 
         $this->assertSame('resolved', FeedbackTicket::query()->find($ticketId)?->status);
         $this->assertTrue(AuditLog::query()->where('action', 'feedback.replied')->exists());

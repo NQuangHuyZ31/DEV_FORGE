@@ -53,4 +53,9 @@ class FeedbackTicket extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function repliedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'replied_by');
+    }
 }
