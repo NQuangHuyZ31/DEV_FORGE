@@ -85,6 +85,9 @@ export const DatabaseTool: React.FC = () => {
                 <QueryEditorPanel
                   sql={db.sql}
                   driver={db.activeDriver}
+                  tables={db.tables}
+                  selectedTable={db.selectedTable}
+                  columns={db.columns}
                   allowWrite={db.allowWrite}
                   running={db.running}
                   error={db.queryError}

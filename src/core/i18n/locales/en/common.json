@@ -423,5 +423,31 @@
     "eventsBreakdown30d": "Events Breakdown (Last 30 Days)",
     "colEvent": "Event",
     "colCategory": "Category"
+  },
+  "aiAssist": {
+    "button": "AI Assist",
+    "placeholder": "Describe what you want AI to generate, explain, or transform...",
+    "hint": "Ctrl+Enter to send",
+    "send": "Ask AI",
+    "stop": "Stop",
+    "apply": "Apply",
+    "generating": "Generating...",
+    "errorFallback": "AI request failed. Please check your AI connection in AI Hub.",
+    "dbTitle": "SQL AI Assistant",
+    "dbPresetGenerate": "Generate SQL",
+    "dbPresetExplain": "Explain SQL",
+    "dbPresetOptimize": "Optimize Query",
+    "dbApplySql": "Use SQL",
+    "regexTitle": "Regex AI Assistant",
+    "regexPresetGenerate": "Generate Regex",
+    "regexPresetExplain": "Explain Regex",
+    "regexPresetFix": "Debug / Fix",
+    "regexApplyPattern": "Use Pattern",
+    "notesTitle": "Notes AI Assistant",
+    "notesPresetSummarize": "Summarize",
+    "notesPresetPolish": "Polish & Fix Grammar",
+    "notesPresetTranslate": "Translate EN ↔ VI",
+    "notesPresetExpand": "Expand Ideas",
+    "notesApplyContent": "Replace Content"
   }
 }
