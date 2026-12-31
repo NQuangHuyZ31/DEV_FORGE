@@ -2,25 +2,13 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Card, Input, Select, Space, Switch, Tag, message } from 'antd'
 import { PushpinOutlined } from '@ant-design/icons'
 import { EditorContent, useEditor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import TextAlign from '@tiptap/extension-text-align'
-import TipTapImage from '@tiptap/extension-image'
 import { useTranslation } from 'react-i18next'
+import { DOC_EDITOR_CLASS, createDocEditorExtensions } from '../configs/docEditorConfig'
 import type { NoteFolder } from '../types/notes'
 import { exportDocumentToHtml, importDocxFile, sanitizeDocumentHtml } from '../utils/docxIo'
 import { DocImageModal } from './DocImageModal'
 import { DocToolbar } from './DocToolbar'
 import { NoteActionButtons } from './NoteActionButtons'
-
-const EDITOR_CLASS =
-  'prose dark:prose-invert max-w-none min-h-[380px] p-4 outline-none focus:outline-none text-sm leading-relaxed ' +
-  '[&_h1]:text-2xl [&_h1]:font-bold [&_h1]:my-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:my-2.5 ' +
-  '[&_h3]:text-lg [&_h3]:font-semibold [&_h3]:my-2 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 ' +
-  '[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded [&_img]:my-2 ' +
-  '[&_blockquote]:border-l-4 [&_blockquote]:border-blue-500/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:opacity-85 ' +
-  '[&_pre]:rounded [&_pre]:bg-slate-900 [&_pre]:text-slate-100 [&_pre]:p-3 [&_pre]:overflow-x-auto ' +
-  '[&_table]:border-collapse [&_table]:w-full [&_td]:border [&_td]:border-black/15 [&_td]:dark:border-white/15 [&_td]:p-1.5 ' +
-  '[&_th]:border [&_th]:border-black/15 [&_th]:dark:border-white/15 [&_th]:p-1.5 [&_th]:font-semibold'
 
 export interface DocumentEditorPanelProps {
   noteId?: string
@@ -49,13 +37,9 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
   const lastNoteIdRef = useRef<string | undefined>(props.noteId)
 
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      TipTapImage.configure({ allowBase64: true }),
-    ],
+    extensions: createDocEditorExtensions(),
     content: props.content || '<p></p>',
-    editorProps: { attributes: { class: EDITOR_CLASS } },
+    editorProps: { attributes: { class: DOC_EDITOR_CLASS } },
     onUpdate: ({ editor: ed }) => props.onContentChange(ed.getHTML()),
   })
 

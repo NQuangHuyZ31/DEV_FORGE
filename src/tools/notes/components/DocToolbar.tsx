@@ -1,5 +1,5 @@
 import React, { useRef } from 'react'
-import { Button, Divider, Select, Tooltip } from 'antd'
+import { Button, ColorPicker, Divider, Dropdown, Select, Tooltip } from 'antd'
 import {
   AlignCenterOutlined,
   AlignLeftOutlined,
@@ -8,11 +8,14 @@ import {
   ClearOutlined,
   CodeOutlined,
   DownloadOutlined,
+  FontColorsOutlined,
+  HighlightOutlined,
   ItalicOutlined,
   OrderedListOutlined,
   PictureOutlined,
   RedoOutlined,
   StrikethroughOutlined,
+  TableOutlined,
   UnderlineOutlined,
   UndoOutlined,
   UnorderedListOutlined,
@@ -97,6 +100,24 @@ export const DocToolbar: React.FC<DocToolbarProps> = ({
       <Button size="small" type={editor?.isActive('underline') ? 'primary' : 'default'} icon={<UnderlineOutlined />} onClick={() => editor?.chain().focus().toggleUnderline().run()} />
       <Button size="small" type={editor?.isActive('strike') ? 'primary' : 'default'} icon={<StrikethroughOutlined />} onClick={() => editor?.chain().focus().toggleStrike().run()} />
       <Button size="small" type={editor?.isActive('code') ? 'primary' : 'default'} icon={<CodeOutlined />} onClick={() => editor?.chain().focus().toggleCode().run()} />
+      <Tooltip title={t('notesDoc.textColor')}>
+        <ColorPicker
+          size="small"
+          value={(editor?.getAttributes('textStyle').color as string | undefined) ?? '#111827'}
+          onChangeComplete={(c) => editor?.chain().focus().setColor(c.toHexString()).run()}
+        >
+          <Button size="small" icon={<FontColorsOutlined />} />
+        </ColorPicker>
+      </Tooltip>
+      <Tooltip title={t('notesDoc.highlightColor')}>
+        <ColorPicker
+          size="small"
+          value={(editor?.getAttributes('highlight').color as string | undefined) ?? '#fef08a'}
+          onChangeComplete={(c) => editor?.chain().focus().setHighlight({ color: c.toHexString() }).run()}
+        >
+          <Button size="small" type={editor?.isActive('highlight') ? 'primary' : 'default'} icon={<HighlightOutlined />} />
+        </ColorPicker>
+      </Tooltip>
       <Divider type="vertical" />
       <Button size="small" type={editor?.isActive({ textAlign: 'left' }) ? 'primary' : 'default'} icon={<AlignLeftOutlined />} onClick={() => editor?.chain().focus().setTextAlign('left').run()} />
       <Button size="small" type={editor?.isActive({ textAlign: 'center' }) ? 'primary' : 'default'} icon={<AlignCenterOutlined />} onClick={() => editor?.chain().focus().setTextAlign('center').run()} />
@@ -104,6 +125,20 @@ export const DocToolbar: React.FC<DocToolbarProps> = ({
       <Divider type="vertical" />
       <Button size="small" type={editor?.isActive('bulletList') ? 'primary' : 'default'} icon={<UnorderedListOutlined />} onClick={() => editor?.chain().focus().toggleBulletList().run()} />
       <Button size="small" type={editor?.isActive('orderedList') ? 'primary' : 'default'} icon={<OrderedListOutlined />} onClick={() => editor?.chain().focus().toggleOrderedList().run()} />
+      <Dropdown
+        menu={{
+          items: [
+            { key: 'insert', label: t('notesDoc.insertTable'), onClick: () => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+            { key: 'addRow', label: t('notesDoc.addRow'), disabled: !editor?.isActive('table'), onClick: () => editor?.chain().focus().addRowAfter().run() },
+            { key: 'addCol', label: t('notesDoc.addColumn'), disabled: !editor?.isActive('table'), onClick: () => editor?.chain().focus().addColumnAfter().run() },
+            { key: 'delTable', label: t('notesDoc.deleteTable'), danger: true, disabled: !editor?.isActive('table'), onClick: () => editor?.chain().focus().deleteTable().run() },
+          ],
+        }}
+      >
+        <Tooltip title={t('notesDoc.tableMenu')}>
+          <Button size="small" type={editor?.isActive('table') ? 'primary' : 'default'} icon={<TableOutlined />} />
+        </Tooltip>
+      </Dropdown>
       <Tooltip title={t('notesDoc.insertImage')}>
         <Button size="small" icon={<PictureOutlined />} onClick={onOpenImageModal} />
       </Tooltip>

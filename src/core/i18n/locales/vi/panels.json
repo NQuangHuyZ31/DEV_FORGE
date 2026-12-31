@@ -151,7 +151,14 @@
     "imageCompressHint": "Ảnh tải lên sẽ tự động thu nhỏ (tối đa 1000px) và nén gọn trước khi nhúng.",
     "invalidImageUrl": "Vui lòng nhập URL ảnh http(s) hợp lệ.",
     "invalidImageFile": "Vui lòng chọn tệp hình ảnh hợp lệ.",
-    "imageUploadError": "Không thể xử lý tệp hình ảnh."
+    "imageUploadError": "Không thể xử lý tệp hình ảnh.",
+    "textColor": "Màu chữ",
+    "highlightColor": "Tô nền chữ",
+    "tableMenu": "Bảng",
+    "insertTable": "Chèn bảng 3x3",
+    "addRow": "Thêm hàng bên dưới",
+    "addColumn": "Thêm cột bên phải",
+    "deleteTable": "Xóa bảng"
   },
   "apiClient": {
     "urlPlaceholder": "Nhập URL request (vd: {{baseUrl}}/posts/1)",

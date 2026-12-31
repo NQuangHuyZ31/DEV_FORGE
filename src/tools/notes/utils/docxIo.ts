@@ -1,17 +1,29 @@
 import DOMPurify from 'dompurify'
 import { downloadBlob } from '@/core/utils/file'
+import { enrichDocxHtmlFormatting } from './docxFormatEnricher'
+
+const DOCX_STYLE_MAP = [
+  'u => u',
+  'strike => s',
+  "p[style-name='Title'] => h1:fresh",
+  "p[style-name='Subtitle'] => h2:fresh",
+  "p[style-name='Quote'] => blockquote:fresh",
+  "p[style-name='Intense Quote'] => blockquote:fresh",
+]
 
 export function sanitizeDocumentHtml(html: string): string {
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true },
+    ADD_ATTR: ['data-color'],
   })
 }
 
 export async function importDocxFile(file: File): Promise<string> {
   const mammoth = await import('mammoth')
   const arrayBuffer = await file.arrayBuffer()
-  const result = await mammoth.convertToHtml({ arrayBuffer })
-  return sanitizeDocumentHtml(result.value || '<p></p>')
+  const result = await mammoth.convertToHtml({ arrayBuffer }, { styleMap: DOCX_STYLE_MAP })
+  const enriched = await enrichDocxHtmlFormatting(arrayBuffer, result.value || '<p></p>')
+  return sanitizeDocumentHtml(enriched)
 }
 
 export function exportDocumentToHtml(html: string, filename: string): void {
