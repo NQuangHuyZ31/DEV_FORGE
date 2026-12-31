@@ -151,7 +151,14 @@
     "imageCompressHint": "Images are automatically resized (max 1000px) and compressed before embedding.",
     "invalidImageUrl": "Please enter a valid http(s) image URL.",
     "invalidImageFile": "Please select a valid image file.",
-    "imageUploadError": "Failed to process image file."
+    "imageUploadError": "Failed to process image file.",
+    "textColor": "Text color",
+    "highlightColor": "Highlight color",
+    "tableMenu": "Table",
+    "insertTable": "Insert 3x3 table",
+    "addRow": "Add row below",
+    "addColumn": "Add column right",
+    "deleteTable": "Delete table"
   },
   "apiClient": {
     "urlPlaceholder": "Enter request URL (e.g. {{baseUrl}}/posts/1)",
