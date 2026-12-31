@@ -423,5 +423,31 @@
     "eventsBreakdown30d": "Phân bổ sự kiện (30 ngày)",
     "colEvent": "Sự kiện",
     "colCategory": "Nhóm"
+  },
+  "aiAssist": {
+    "button": "Trợ lý AI",
+    "placeholder": "Nhập yêu cầu để AI tạo mã, giải thích hoặc chỉnh sửa nội dung...",
+    "hint": "Ctrl+Enter để gửi",
+    "send": "Hỏi AI",
+    "stop": "Dừng",
+    "apply": "Áp dụng",
+    "generating": "Đang tạo...",
+    "errorFallback": "Gọi AI thất bại. Vui lòng kiểm tra kết nối trong AI Hub.",
+    "dbTitle": "Trợ lý AI cho SQL",
+    "dbPresetGenerate": "Sinh SQL từ mô tả",
+    "dbPresetExplain": "Giải thích SQL",
+    "dbPresetOptimize": "Tối ưu Query",
+    "dbApplySql": "Dùng SQL này",
+    "regexTitle": "Trợ lý AI cho Regex",
+    "regexPresetGenerate": "Tạo Regex",
+    "regexPresetExplain": "Giải thích Regex",
+    "regexPresetFix": "Kiểm tra & Sửa lỗi",
+    "regexApplyPattern": "Dùng Pattern",
+    "notesTitle": "Trợ lý AI cho Ghi chú",
+    "notesPresetSummarize": "Tóm tắt",
+    "notesPresetPolish": "Sửa lỗi & Chuẩn hóa",
+    "notesPresetTranslate": "Dịch Anh ↔ Việt",
+    "notesPresetExpand": "Triển khai ý",
+    "notesApplyContent": "Thay thế nội dung"
   }
 }

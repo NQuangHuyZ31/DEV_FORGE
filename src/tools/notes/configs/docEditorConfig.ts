@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+import type { AiAssistPreset } from '@/core/components/ai/AiAssistButton'
 import StarterKit from '@tiptap/starter-kit'
 import TextAlign from '@tiptap/extension-text-align'
 import TipTapImage from '@tiptap/extension-image'
@@ -27,4 +29,16 @@ export function createDocEditorExtensions() {
     Color,
     Highlight.configure({ multicolor: true }),
   ]
+}
+
+export function getNotesAiPresets(t: TFunction, includeExpand = false): AiAssistPreset[] {
+  const base: AiAssistPreset[] = [
+    { key: 'sum', label: t('aiAssist.notesPresetSummarize'), prompt: 'Summarize this note into key bullet points.' },
+    { key: 'polish', label: t('aiAssist.notesPresetPolish'), prompt: 'Fix spelling/grammar and improve clarity while keeping the same language.' },
+    { key: 'trans', label: t('aiAssist.notesPresetTranslate'), prompt: 'Translate this note between English and Vietnamese.' },
+  ]
+  if (includeExpand) {
+    base.push({ key: 'expand', label: t('aiAssist.notesPresetExpand'), prompt: 'Expand these notes into a structured draft.' })
+  }
+  return base
 }

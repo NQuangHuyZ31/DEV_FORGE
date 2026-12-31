@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react'
 import { Button, Card, Col, Input, Row, Segmented, Select, Space, Switch, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { DownloadOutlined, PushpinOutlined } from '@ant-design/icons'
+import { AiAssistButton } from '@/core/components/ai/AiAssistButton'
 import { CopyButton } from '@/core/components/common/CopyButton'
+import { getNotesAiPresets } from '../configs/docEditorConfig'
 import { CodeEditor } from '@/core/components/common/CodeEditor'
 import { downloadBlob } from '@/core/utils/file'
 import type { NoteEditorMode, NoteFolder } from '../types/notes'
@@ -67,6 +69,15 @@ export const NoteEditorPanel: React.FC<NoteEditorPanelProps> = (props) => {
           onDelete={props.onDelete}
           extraBeforeSave={
             <>
+              <AiAssistButton
+                title={t('aiAssist.notesTitle')}
+                taskRole="fast"
+                systemPrompt="You are a concise writing assistant for Markdown notes. Preserve Markdown formatting when rewriting or translating."
+                presets={getNotesAiPresets(t, true)}
+                buildContextPrompt={(inst) => `Note title: ${props.title}\nContent:\n${props.content}\n\nRequest: ${inst}`}
+                applyLabel={t('aiAssist.notesApplyContent')}
+                onApply={props.onContentChange}
+              />
               <CopyButton text={props.content} size="small" />
               <Button size="small" icon={<DownloadOutlined />} onClick={() => downloadBlob(props.content, `${props.title || 'note'}.md`, 'text/markdown')}>
                 {t('notesPanel.exportMd')}

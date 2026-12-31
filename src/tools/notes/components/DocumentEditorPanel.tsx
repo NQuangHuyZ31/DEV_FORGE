@@ -3,9 +3,10 @@ import { Card, Input, Select, Space, Switch, Tag, message } from 'antd'
 import { PushpinOutlined } from '@ant-design/icons'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
-import { DOC_EDITOR_CLASS, createDocEditorExtensions } from '../configs/docEditorConfig'
+import { AiAssistButton } from '@/core/components/ai/AiAssistButton'
+import { DOC_EDITOR_CLASS, createDocEditorExtensions, getNotesAiPresets } from '../configs/docEditorConfig'
 import type { NoteFolder } from '../types/notes'
-import { exportDocumentToHtml, importDocxFile, sanitizeDocumentHtml } from '../utils/docxIo'
+import { exportDocumentToHtml, importDocxFile, sanitizeDocumentHtml, stripHtmlPreview } from '../utils/docxIo'
 import { DocImageModal } from './DocImageModal'
 import { DocToolbar } from './DocToolbar'
 import { NoteActionButtons } from './NoteActionButtons'
@@ -109,6 +110,21 @@ export const DocumentEditorPanel: React.FC<DocumentEditorPanelProps> = (props) =
             <PushpinOutlined />
             <Switch size="small" checked={props.isPinned} onChange={props.onPinnedChange} />
           </Space>
+          <AiAssistButton
+            title={t('aiAssist.notesTitle')}
+            taskRole="fast"
+            systemPrompt="You are a concise writing assistant. Return clean plain text or simple HTML paragraphs."
+            presets={getNotesAiPresets(t)}
+            buildContextPrompt={(inst) => `Title: ${props.title}\nDocument text:\n${stripHtmlPreview(props.content)}\n\nRequest: ${inst}`}
+            applyLabel={t('aiAssist.notesApplyContent')}
+            onApply={(raw) => {
+              const html = sanitizeDocumentHtml(
+                raw.includes('<p') ? raw : raw.split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, '<br />')}</p>`).join(''),
+              )
+              editor?.commands.setContent(html)
+              props.onContentChange(html)
+            }}
+          />
         </div>
 
         <DocToolbar
